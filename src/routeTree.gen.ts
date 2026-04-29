@@ -13,6 +13,8 @@ import { Route as VotersRouteImport } from './routes/voters'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DirectoryAreaRouteImport } from './routes/directory.$area'
+import { Route as DirectoryAreaWardRouteImport } from './routes/directory.$area.$ward'
 
 const VotersRoute = VotersRouteImport.update({
   id: '/voters',
@@ -34,18 +36,32 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DirectoryAreaRoute = DirectoryAreaRouteImport.update({
+  id: '/directory/$area',
+  path: '/directory/$area',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryAreaWardRoute = DirectoryAreaWardRouteImport.update({
+  id: '/$ward',
+  path: '/$ward',
+  getParentRoute: () => DirectoryAreaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
+  '/directory/$area': typeof DirectoryAreaRouteWithChildren
+  '/directory/$area/$ward': typeof DirectoryAreaWardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
+  '/directory/$area': typeof DirectoryAreaRouteWithChildren
+  '/directory/$area/$ward': typeof DirectoryAreaWardRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +69,34 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
+  '/directory/$area': typeof DirectoryAreaRouteWithChildren
+  '/directory/$area/$ward': typeof DirectoryAreaWardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/settings' | '/upload' | '/voters'
+  fullPaths:
+    | '/'
+    | '/settings'
+    | '/upload'
+    | '/voters'
+    | '/directory/$area'
+    | '/directory/$area/$ward'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/settings' | '/upload' | '/voters'
-  id: '__root__' | '/' | '/settings' | '/upload' | '/voters'
+  to:
+    | '/'
+    | '/settings'
+    | '/upload'
+    | '/voters'
+    | '/directory/$area'
+    | '/directory/$area/$ward'
+  id:
+    | '__root__'
+    | '/'
+    | '/settings'
+    | '/upload'
+    | '/voters'
+    | '/directory/$area'
+    | '/directory/$area/$ward'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +104,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
   VotersRoute: typeof VotersRoute
+  DirectoryAreaRoute: typeof DirectoryAreaRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -99,15 +137,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/directory/$area': {
+      id: '/directory/$area'
+      path: '/directory/$area'
+      fullPath: '/directory/$area'
+      preLoaderRoute: typeof DirectoryAreaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory/$area/$ward': {
+      id: '/directory/$area/$ward'
+      path: '/$ward'
+      fullPath: '/directory/$area/$ward'
+      preLoaderRoute: typeof DirectoryAreaWardRouteImport
+      parentRoute: typeof DirectoryAreaRoute
+    }
   }
 }
+
+interface DirectoryAreaRouteChildren {
+  DirectoryAreaWardRoute: typeof DirectoryAreaWardRoute
+}
+
+const DirectoryAreaRouteChildren: DirectoryAreaRouteChildren = {
+  DirectoryAreaWardRoute: DirectoryAreaWardRoute,
+}
+
+const DirectoryAreaRouteWithChildren = DirectoryAreaRoute._addFileChildren(
+  DirectoryAreaRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
   VotersRoute: VotersRoute,
+  DirectoryAreaRoute: DirectoryAreaRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
