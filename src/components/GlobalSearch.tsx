@@ -8,7 +8,7 @@ export function GlobalSearch() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate({ to: "/voters", search: { q } as never });
+    navigate({ to: "/voters", search: { q } });
   };
 
   return (
