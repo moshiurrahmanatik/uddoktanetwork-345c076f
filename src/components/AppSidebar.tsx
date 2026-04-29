@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Upload, Database, Settings, Vote, MapPin } from "lucide-react";
+import { LayoutDashboard, Upload, Database, Settings, Vote } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,7 +17,6 @@ const items = [
   { title: "Directory", url: "/", icon: LayoutDashboard },
   { title: "Upload PDF", url: "/upload", icon: Upload },
   { title: "Voter Database", url: "/voters", icon: Database },
-  { title: "Areas", url: "/", icon: MapPin },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
