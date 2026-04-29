@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Upload List", url: "/upload", icon: Upload },
+  { title: "Directory", url: "/", icon: LayoutDashboard },
+  { title: "Upload PDF", url: "/upload", icon: Upload },
   { title: "Voter Database", url: "/voters", icon: Database },
   { title: "Settings", url: "/settings", icon: Settings },
 ];

@@ -1,111 +1,118 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Users, MapPin, FileUp, TrendingUp, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { MapPin, Users, FileUp, Sparkles, ChevronRight, Vote } from "lucide-react";
 import { useVoterStore } from "@/lib/voter-store";
-import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: Dashboard,
+  component: DirectoryHome,
 });
 
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  accent,
-  hint,
-}: {
-  label: string;
-  value: string | number;
-  icon: typeof Users;
-  accent: "primary" | "success" | "warning" | "ai";
-  hint?: string;
-}) {
-  const accentMap = {
-    primary: "from-primary to-primary-glow",
-    success: "from-success to-success/70",
-    warning: "from-warning to-warning/70",
-    ai: "from-ai to-ai-glow",
-  } as const;
+function DirectoryHome() {
+  const voters = useVoterStore((s) => s.voters);
+  const uploads = useVoterStore((s) => s.uploads);
+
+  const areaGroups = useMemo(() => {
+    const map = new Map<string, { area: string; areaBn: string; count: number; male: number; female: number }>();
+    for (const v of voters) {
+      const g = map.get(v.area) ?? { area: v.area, areaBn: v.areaBn, count: 0, male: 0, female: 0 };
+      g.count++;
+      if (v.gender === "Male") g.male++;
+      else g.female++;
+      map.set(v.area, g);
+    }
+    return Array.from(map.values()).sort((a, b) => b.count - a.count);
+  }, [voters]);
+
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card transition-all hover:shadow-elegant">
-      <div className={`absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br ${accentMap[accent]} opacity-10 blur-2xl transition-opacity group-hover:opacity-20`} />
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">{value}</p>
-          {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    <div className="mx-auto max-w-5xl space-y-6 pb-24">
+      {/* Hero */}
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-ai p-6 text-primary-foreground shadow-elegant">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
+            <Vote className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold leading-tight">ভোটার তথ্য ডিরেক্টরি</h1>
+            <p className="text-sm opacity-90">Smart Voter Information System</p>
+          </div>
         </div>
-        <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${accentMap[accent]} text-white shadow-md`}>
-          <Icon className="h-5 w-5" />
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          <Stat icon={<Users className="h-4 w-4" />} label="মোট ভোটার" value={voters.length.toLocaleString()} />
+          <Stat icon={<MapPin className="h-4 w-4" />} label="এলাকা" value={areaGroups.length.toString()} />
+          <Stat icon={<FileUp className="h-4 w-4" />} label="আপলোড" value={uploads.length.toString()} />
         </div>
+      </div>
+
+      {/* AI status */}
+      <Link
+        to="/upload"
+        className="flex items-center gap-3 rounded-2xl border border-ai/30 bg-gradient-to-r from-ai/10 to-ai/5 p-4 transition-all hover:scale-[1.01]"
+      >
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-ai to-ai-glow text-ai-foreground shadow-ai">
+          <Sparkles className="h-5 w-5" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-ai">PDF আপলোড করুন</p>
+          <p className="text-xs text-muted-foreground">AI স্বয়ংক্রিয়ভাবে ভোটার তথ্য বের করবে</p>
+        </div>
+        <ChevronRight className="h-5 w-5 text-ai" />
+      </Link>
+
+      {/* Areas grid */}
+      <div>
+        <h2 className="mb-3 px-1 text-lg font-bold tracking-tight">এলাকা / উপজেলা নির্বাচন করুন</h2>
+        {areaGroups.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+            <p className="text-sm text-muted-foreground">কোনো ভোটার নেই। PDF আপলোড করে শুরু করুন।</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {areaGroups.map((g, idx) => {
+              // Alternate red and purple per reference design
+              const isRed = idx % 2 === 0;
+              return (
+                <Link
+                  key={g.area}
+                  to="/directory/$area"
+                  params={{ area: encodeURIComponent(g.area) }}
+                  className={`group relative overflow-hidden rounded-2xl p-5 text-white shadow-card transition-all hover:scale-[1.02] hover:shadow-elegant ${
+                    isRed
+                      ? "bg-gradient-to-br from-destructive to-[#a30000]"
+                      : "bg-gradient-to-br from-primary to-[#5a2776]"
+                  }`}
+                >
+                  <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 blur-xl" />
+                  <div className="relative flex items-start justify-between">
+                    <div>
+                      <p className="text-xs font-medium opacity-80">এলাকা</p>
+                      <h3 className="mt-0.5 text-xl font-bold leading-tight">{g.areaBn}</h3>
+                      <p className="mt-0.5 text-xs opacity-80">{g.area}</p>
+                    </div>
+                    <MapPin className="h-5 w-5 opacity-80" />
+                  </div>
+                  <div className="relative mt-4 flex items-center justify-between text-xs">
+                    <span className="rounded-full bg-white/20 px-2.5 py-1 font-medium backdrop-blur">
+                      {g.count} ভোটার
+                    </span>
+                    <span className="inline-flex items-center gap-1 opacity-90 group-hover:translate-x-1 transition-transform">
+                      বিস্তারিত <ChevronRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function Dashboard() {
-  const voters = useVoterStore((s) => s.voters);
-  const uploads = useVoterStore((s) => s.uploads);
-  const areas = new Set(voters.map((v) => v.area));
-  const recent = uploads.slice(0, 5);
-
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">Real-time overview of your voter database and AI extractions.</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Voters" value={voters.length.toLocaleString()} icon={Users} accent="primary" hint="Across all uploads" />
-        <StatCard label="Areas Covered" value={areas.size} icon={MapPin} accent="success" hint="Unique constituencies" />
-        <StatCard label="Recent Uploads" value={uploads.length} icon={FileUp} accent="warning" hint="PDF documents" />
-        <StatCard label="AI Accuracy" value="98.7%" icon={Sparkles} accent="ai" hint="Field extraction" />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 shadow-card">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Recent Uploads</h2>
-            <Link to="/upload" className="text-sm font-medium text-primary hover:underline">Upload new →</Link>
-          </div>
-          <div className="space-y-3">
-            {recent.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted-foreground">No uploads yet. Upload a voter list PDF to get started.</p>
-            )}
-            {recent.map((u) => (
-              <div key={u.id} className="flex items-center gap-3 rounded-xl border border-border bg-background/50 p-3 transition-colors hover:bg-accent/40">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ai/10 text-ai">
-                  <FileUp className="h-5 w-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{u.fileName}</p>
-                  <p className="text-xs text-muted-foreground">{u.area} • {u.voterCount} voters</p>
-                </div>
-                <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">Processed</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-ai/20 bg-gradient-to-br from-ai/5 via-card to-card p-6 shadow-card">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-ai" />
-            <h2 className="text-lg font-semibold">AI Engine</h2>
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Our extraction pipeline parses voter PDFs and maps fields to your database with high accuracy.
-          </p>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-ai" /> Smart field mapping</li>
-            <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-ai" /> Multi-language OCR</li>
-            <li className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-ai" /> Duplicate detection</li>
-          </ul>
-          <Link to="/upload" className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-ai to-ai-glow px-4 py-2.5 text-sm font-semibold text-ai-foreground shadow-md transition-transform hover:scale-[1.02]">
-            Upload PDF
-          </Link>
-        </div>
-      </div>
+    <div className="rounded-xl bg-white/15 p-3 backdrop-blur">
+      <div className="flex items-center gap-1.5 text-xs opacity-90">{icon} {label}</div>
+      <div className="mt-1 text-xl font-bold">{value}</div>
     </div>
   );
 }

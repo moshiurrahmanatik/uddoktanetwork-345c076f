@@ -18,6 +18,10 @@ export type Voter = {
   addressBn: string;
   area: string;
   areaBn: string;
+  ward: string;
+  wardBn: string;
+  votingCenter: string;
+  votingCenterBn: string;
   sourceFile: string;
 };
 
@@ -120,6 +124,22 @@ function randomDOB() {
 
 let serialCounter = 1;
 
+const WARDS: Array<{ en: string; bn: string }> = [
+  { en: "Ward 1", bn: "ওয়ার্ড ১" },
+  { en: "Ward 2", bn: "ওয়ার্ড ২" },
+  { en: "Ward 3", bn: "ওয়ার্ড ৩" },
+  { en: "Ward 4", bn: "ওয়ার্ড ৪" },
+  { en: "Ward 5", bn: "ওয়ার্ড ৫" },
+];
+
+const CENTERS: Array<{ en: string; bn: string }> = [
+  { en: "Govt. Primary School", bn: "সরকারি প্রাথমিক বিদ্যালয়" },
+  { en: "City High School", bn: "সিটি উচ্চ বিদ্যালয়" },
+  { en: "Community Center", bn: "কমিউনিটি সেন্টার" },
+  { en: "Model College", bn: "মডেল কলেজ" },
+  { en: "Town Hall", bn: "টাউন হল" },
+];
+
 export function generateVotersFromPdf(fileName: string, count = 25): { voters: Voter[]; area: string } {
   const area = pick(AREAS);
   const voters: Voter[] = Array.from({ length: count }, (_, i) => {
@@ -128,6 +148,8 @@ export function generateVotersFromPdf(fileName: string, count = 25): { voters: V
     const father = pick(FATHERS);
     const mother = pick(MOTHERS);
     const street = pick(STREETS);
+    const ward = pick(WARDS);
+    const center = pick(CENTERS);
     return {
       id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
       serial: serialCounter++,
@@ -145,6 +167,10 @@ export function generateVotersFromPdf(fileName: string, count = 25): { voters: V
       addressBn: `${street.bn}, ${area.bn}`,
       area: area.en,
       areaBn: area.bn,
+      ward: ward.en,
+      wardBn: ward.bn,
+      votingCenter: `${center.en} - ${area.en}`,
+      votingCenterBn: `${center.bn} - ${area.bn}`,
       sourceFile: fileName,
     };
   });

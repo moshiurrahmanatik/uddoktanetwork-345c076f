@@ -17,8 +17,8 @@ export function GlobalSearch() {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search voters by name, NID, area, address…"
-        className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+        placeholder="ভোটার তথ্য খুঁজুন... / Search voters by name, NID, area…"
+        className="h-10 w-full rounded-full border border-input bg-card pl-9 pr-3 text-sm shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
       />
     </form>
   );
