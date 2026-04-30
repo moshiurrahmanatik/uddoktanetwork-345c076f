@@ -1,152 +1,265 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { MapPin, Users, FileUp, Sparkles, ChevronRight, Vote, Database } from "lucide-react";
-import { useVoterStore } from "@/lib/voter-store";
+import { useState, useRef, useCallback } from "react";
+import { Upload, FileText, CheckCircle2, X, AlertCircle, ArrowRight, Database, Search } from "lucide-react";
+import { ingestPdf, useVoterStore, voterStore } from "@/lib/voter-store";
 
 export const Route = createFileRoute("/")({
-  component: DirectoryHome,
+  component: HomePage,
 });
 
-function DirectoryHome() {
+type UploadJob = {
+  id: string;
+  name: string;
+  progress: number;
+  stage: "uploading" | "extracting" | "done" | "error";
+  voterCount?: number;
+  error?: string;
+};
+
+function HomePage() {
+  const [dragOver, setDragOver] = useState(false);
+  const [jobs, setJobs] = useState<UploadJob[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
   const voters = useVoterStore((s) => s.voters);
   const uploads = useVoterStore((s) => s.uploads);
 
-  const areaGroups = useMemo(() => {
-    const map = new Map<
-      string,
-      { area: string; areaBn: string; count: number; male: number; female: number }
-    >();
-    for (const v of voters) {
-      const g = map.get(v.area) ?? { area: v.area, areaBn: v.areaBn, count: 0, male: 0, female: 0 };
-      g.count++;
-      if (v.gender === "Male") g.male++;
-      else g.female++;
-      map.set(v.area, g);
+  const processFile = useCallback(async (file: File) => {
+    if (!file.name.toLowerCase().endsWith(".pdf")) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setJobs((prev) => [{ id, name: file.name, progress: 5, stage: "uploading" }, ...prev]);
+
+    let p = 5;
+    const interval = setInterval(() => {
+      p = Math.min(90, p + 3 + Math.random() * 5);
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === id && j.stage !== "done" && j.stage !== "error"
+            ? { ...j, progress: p, stage: p > 25 ? "extracting" : "uploading" }
+            : j,
+        ),
+      );
+    }, 180);
+
+    try {
+      const res = await ingestPdf(file);
+      clearInterval(interval);
+      setJobs((prev) =>
+        prev.map((j) => (j.id === id ? { ...j, progress: 100, stage: "done", voterCount: res.added } : j)),
+      );
+    } catch (err: any) {
+      clearInterval(interval);
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === id ? { ...j, progress: 100, stage: "error", error: err?.message ?? "PDF পার্স করা যায়নি" } : j,
+        ),
+      );
     }
-    return Array.from(map.values()).sort((a, b) => b.count - a.count);
-  }, [voters]);
+  }, []);
+
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    Array.from(e.dataTransfer.files).forEach(processFile);
+  };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 pb-12 sm:space-y-6">
-      {/* Hero */}
-      <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-ai p-5 text-primary-foreground shadow-elegant sm:rounded-3xl sm:p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur sm:h-12 sm:w-12">
-            <Vote className="h-5 w-5 sm:h-6 sm:w-6" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold leading-tight sm:text-2xl">ভোটার তথ্য ডিরেক্টরি</h1>
-            <p className="text-xs opacity-90 sm:text-sm">Smart Voter Information System</p>
-          </div>
+    <div className="space-y-6">
+      {/* Upload card — matches reference dashed green border */}
+      <section
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={onDrop}
+        onClick={() => inputRef.current?.click()}
+        className={`relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all sm:p-14 ${
+          dragOver
+            ? "scale-[1.005] border-primary bg-primary/10"
+            : "border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10"
+        }`}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/pdf"
+          multiple
+          className="hidden"
+          onChange={(e) => Array.from(e.target.files ?? []).forEach(processFile)}
+        />
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary sm:h-16 sm:w-16">
+          <Upload className="h-7 w-7 sm:h-8 sm:w-8" />
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
-          <Stat icon={<Users className="h-4 w-4" />} label="মোট ভোটার" value={voters.length.toLocaleString()} />
-          <Stat icon={<MapPin className="h-4 w-4" />} label="এলাকা" value={areaGroups.length.toString()} />
-          <Stat icon={<FileUp className="h-4 w-4" />} label="আপলোড" value={uploads.length.toString()} />
-        </div>
-      </div>
-
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Link
-          to="/upload"
-          className="flex items-center gap-3 rounded-2xl border border-ai/30 bg-gradient-to-r from-ai/10 to-ai/5 p-4 transition-all hover:scale-[1.01]"
+        <h3 className="text-lg font-bold text-foreground sm:text-xl">পিডিএফ ফাইল টেনে আনুন অথবা ক্লিক করুন</h3>
+        <p className="mt-2 text-sm text-muted-foreground">শুধুমাত্র PDF ফাইল সমর্থিত</p>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            inputRef.current?.click();
+          }}
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-ai to-ai-glow text-ai-foreground shadow-ai">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-ai">PDF আপলোড করুন</p>
-            <p className="truncate text-xs text-muted-foreground">AI স্বয়ংক্রিয়ভাবে তথ্য বের করবে</p>
-          </div>
-          <ChevronRight className="h-5 w-5 shrink-0 text-ai" />
-        </Link>
-        <Link
-          to="/voters"
-          className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 to-primary/5 p-4 transition-all hover:scale-[1.01]"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow text-primary-foreground shadow-elegant">
-            <Database className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-primary">ভোটার ডাটাবেস</p>
-            <p className="truncate text-xs text-muted-foreground">খুঁজুন, ফিল্টার করুন, এক্সপোর্ট করুন</p>
-          </div>
-          <ChevronRight className="h-5 w-5 shrink-0 text-primary" />
-        </Link>
-      </div>
+          <Upload className="h-4 w-4" /> ফাইল নির্বাচন করুন
+        </button>
+      </section>
 
-      {/* Areas grid */}
-      <div>
-        <h2 className="mb-3 px-1 text-base font-bold tracking-tight sm:text-lg">
-          এলাকা / উপজেলা নির্বাচন করুন
-        </h2>
-        {areaGroups.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center sm:p-10">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-              <FileUp className="h-5 w-5 text-muted-foreground" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              এখনো কোনো ভোটার নেই। শুরু করতে একটি PDF আপলোড করুন।
-            </p>
-            <Link
-              to="/upload"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
-              <FileUp className="h-4 w-4" /> PDF আপলোড করুন
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {areaGroups.map((g, idx) => {
-              const isRed = idx % 2 === 0;
-              return (
-                <Link
-                  key={g.area}
-                  to="/directory/$area"
-                  params={{ area: encodeURIComponent(g.area) }}
-                  className={`group relative overflow-hidden rounded-2xl p-4 text-white shadow-card transition-all hover:scale-[1.02] hover:shadow-elegant sm:p-5 ${
-                    isRed
-                      ? "bg-gradient-to-br from-destructive to-[#a30000]"
-                      : "bg-gradient-to-br from-primary to-[#5a2776]"
+      {/* Processing queue */}
+      {jobs.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold sm:text-lg">প্রসেসিং কিউ</h2>
+          {jobs.map((j) => (
+            <div key={j.id} className="rounded-xl border border-border bg-card p-3 shadow-card sm:p-4">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                    j.stage === "done"
+                      ? "bg-success/10 text-success"
+                      : j.stage === "error"
+                      ? "bg-destructive/10 text-destructive"
+                      : "bg-primary/10 text-primary"
                   }`}
                 >
-                  <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 blur-xl" />
-                  <div className="relative flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium opacity-80">এলাকা</p>
-                      <h3 className="mt-0.5 truncate text-lg font-bold leading-tight sm:text-xl">
-                        {g.areaBn}
-                      </h3>
-                      <p className="mt-0.5 truncate text-xs opacity-80">{g.area}</p>
-                    </div>
-                    <MapPin className="h-5 w-5 shrink-0 opacity-80" />
-                  </div>
-                  <div className="relative mt-3 flex items-center justify-between text-xs sm:mt-4">
-                    <span className="rounded-full bg-white/20 px-2.5 py-1 font-medium backdrop-blur">
-                      {g.count} ভোটার
-                    </span>
-                    <span className="inline-flex items-center gap-1 opacity-90 transition-transform group-hover:translate-x-1">
-                      বিস্তারিত <ChevronRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
+                  {j.stage === "done" ? (
+                    <CheckCircle2 className="h-5 w-5" />
+                  ) : j.stage === "error" ? (
+                    <AlertCircle className="h-5 w-5" />
+                  ) : (
+                    <FileText className="h-5 w-5" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{j.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {j.stage === "uploading" && "ফাইল পড়া হচ্ছে…"}
+                    {j.stage === "extracting" && (
+                      <span className="text-primary">ভোটার তথ্য বের করা হচ্ছে…</span>
+                    )}
+                    {j.stage === "done" && (
+                      <span className="text-success">{j.voterCount} জন ভোটার পাওয়া গেছে</span>
+                    )}
+                    {j.stage === "error" && <span className="text-destructive">{j.error}</span>}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setJobs((prev) => prev.filter((x) => x.id !== j.id))}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
+                  aria-label="বন্ধ করুন"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    j.stage === "done"
+                      ? "bg-success"
+                      : j.stage === "error"
+                      ? "bg-destructive/70"
+                      : j.stage === "extracting"
+                      ? "shimmer"
+                      : "bg-primary"
+                  }`}
+                  style={{ width: `${j.progress}%` }}
+                />
+              </div>
+              {j.stage === "done" && (
+                <Link
+                  to="/voters"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                >
+                  ডাটাবেসে দেখুন <ArrowRight className="h-3 w-3" />
                 </Link>
-              );
-            })}
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* Stats / quick links — only when there's data */}
+      {voters.length > 0 && (
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <StatCard label="মোট ভোটার" value={voters.length.toLocaleString("bn-BD")} />
+          <StatCard label="আপলোডকৃত ফাইল" value={uploads.length.toLocaleString("bn-BD")} />
+          <StatCard label="এলাকা" value={new Set(voters.map((v) => v.area)).size.toLocaleString("bn-BD")} />
+        </section>
+      )}
+
+      {voters.length > 0 && (
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Link
+            to="/voters"
+            className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/50 hover:shadow-elegant"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Search className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">ভোটার খুঁজুন</p>
+              <p className="truncate text-xs text-muted-foreground">নাম, NID, ঠিকানা দিয়ে সার্চ করুন</p>
+            </div>
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </Link>
+          <Link
+            to="/voters"
+            className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/50 hover:shadow-elegant"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Database className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">সম্পূর্ণ ডাটাবেস</p>
+              <p className="truncate text-xs text-muted-foreground">এলাকা অনুযায়ী ফিল্টার ও এক্সপোর্ট</p>
+            </div>
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </Link>
+        </section>
+      )}
+
+      {/* Upload history */}
+      {uploads.length > 0 && (
+        <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold">আপলোড হিস্টোরি</h2>
+            <button
+              onClick={() => {
+                if (confirm("সব ভোটার ডাটা মুছবেন?")) voterStore.clearAll();
+              }}
+              className="text-xs font-medium text-destructive hover:underline"
+            >
+              সব মুছুন
+            </button>
           </div>
-        )}
-      </div>
+          <div className="divide-y divide-border">
+            {uploads.map((u) => (
+              <div key={u.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate">{u.fileName}</span>
+                <span className="hidden text-xs text-muted-foreground sm:inline">{u.area}</span>
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                  {u.voterCount}
+                </span>
+                <button
+                  onClick={() => voterStore.removeUpload(u.id)}
+                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive"
+                  aria-label="মুছুন"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white/15 p-2.5 backdrop-blur sm:p-3">
-      <div className="flex items-center gap-1 text-[11px] opacity-90 sm:text-xs">
-        {icon} <span className="truncate">{label}</span>
-      </div>
-      <div className="mt-0.5 text-lg font-bold sm:text-xl">{value}</div>
+    <div className="rounded-xl border border-border bg-card p-4 shadow-card">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-primary">{value}</p>
     </div>
   );
 }
