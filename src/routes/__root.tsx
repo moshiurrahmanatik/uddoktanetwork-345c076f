@@ -6,11 +6,11 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist.</p>
-        <Link to="/" className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-          Go home
+        <h1 className="text-7xl font-bold text-primary">404</h1>
+        <h2 className="mt-4 text-xl font-semibold">পেজ পাওয়া যায়নি</h2>
+        <p className="mt-2 text-sm text-muted-foreground">আপনি যে পেজটি খুঁজছেন তা নেই।</p>
+        <Link to="/" className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
+          হোম পেজে যান
         </Link>
       </div>
     </div>
@@ -22,8 +22,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "VoterIQ — AI-Powered Voter Information Management" },
-      { name: "description", content: "Upload voter PDFs, extract data with AI, and manage your voter database in one place." },
+      { title: "ভোটার তালিকা সার্চ — নির্বাচন কমিশন বাংলাদেশ" },
+      { name: "description", content: "পিডিএফ আপলোড করুন এবং ভোটার খুঁজুন। ভোটার তালিকা সার্চ সিস্টেম।" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
@@ -34,7 +34,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="bn">
       <head><HeadContent /></head>
       <body>
         {children}
