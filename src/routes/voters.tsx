@@ -5,7 +5,6 @@ import {
   MapPin,
   Calendar,
   Filter,
-  Database,
   Download,
   ChevronLeft,
   ChevronRight,
@@ -70,18 +69,13 @@ function VotersPage() {
   const exportToExcel = () => {
     const rows = filtered.map((v) => ({
       Serial: v.serial,
-      "Name (English)": v.name,
-      "Name (Bengali)": v.nameBn,
+      Name: v.name,
       NID: v.nid,
-      "Father/Husband (EN)": v.fatherHusbandName,
-      "Father/Husband (BN)": v.fatherHusbandNameBn,
-      "Mother (EN)": v.motherName,
-      "Mother (BN)": v.motherNameBn,
+      "Father/Husband": v.fatherHusbandName,
+      Mother: v.motherName,
       "Date of Birth": v.dateOfBirth,
       Gender: v.gender,
-      Occupation: v.occupation,
-      "Address (EN)": v.address,
-      "Address (BN)": v.addressBn,
+      Address: v.address,
       Area: v.area,
       "Source File": v.sourceFile,
     }));
@@ -93,33 +87,25 @@ function VotersPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Voter Database</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার ডাটাবেস</h1>
           <p className="text-sm text-muted-foreground">
-            {filtered.length.toLocaleString()} of {voters.length.toLocaleString()} voters
+            {filtered.length.toLocaleString("bn-BD")} / {voters.length.toLocaleString("bn-BD")} জন ভোটার
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="hidden items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-card sm:flex">
-            <Database className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">{areas.length} areas</span>
-          </div>
-          <button
-            onClick={exportToExcel}
-            disabled={filtered.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-white shadow-card transition-all hover:opacity-90 disabled:opacity-50 sm:px-4"
-            style={{ backgroundColor: "#008e48" }}
-          >
-            <Download className="h-4 w-4" />
-            <span className="hidden sm:inline">Export to Excel</span>
-            <span className="sm:hidden">Excel</span>
-          </button>
-        </div>
+        <button
+          onClick={exportToExcel}
+          disabled={filtered.length === 0}
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
+        >
+          <Download className="h-4 w-4" />
+          এক্সেল এক্সপোর্ট
+        </button>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -128,7 +114,7 @@ function VotersPage() {
               setQuery(e.target.value);
               resetPage();
             }}
-            placeholder="Search name, NID, address…"
+            placeholder="নাম, NID, ঠিকানা দিয়ে খুঁজুন…"
             className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -142,7 +128,7 @@ function VotersPage() {
             }}
             className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-auto"
           >
-            <option value="all">Filter by Area — All</option>
+            <option value="all">সব এলাকা</option>
             {areas.map((a) => (
               <option key={a} value={a}>
                 {a}
@@ -153,25 +139,27 @@ function VotersPage() {
       </div>
 
       {voters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center sm:p-10">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-            <FileUp className="h-5 w-5 text-muted-foreground" />
+        <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-8 text-center sm:p-10">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+            <FileUp className="h-5 w-5 text-primary" />
           </div>
-          <p className="text-sm text-muted-foreground">No voters yet. Upload a PDF to get started.</p>
+          <p className="text-sm text-muted-foreground">
+            এখনো কোনো ভোটার নেই। শুরু করতে একটি PDF আপলোড করুন।
+          </p>
           <Link
-            to="/upload"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+            to="/"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
           >
-            <FileUp className="h-4 w-4" /> Upload PDF
+            <FileUp className="h-4 w-4" /> PDF আপলোড করুন
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-          {/* Mobile card list */}
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+          {/* Mobile cards */}
           <div className="divide-y divide-border md:hidden">
             {pageItems.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted-foreground">
-                No voters match your search.
+                কোনো ভোটার পাওয়া যায়নি।
               </div>
             ) : (
               pageItems.map((v) => (
@@ -185,14 +173,18 @@ function VotersPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">{v.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{v.nameBn}</p>
+                    {v.nameBn !== v.name && (
+                      <p className="truncate text-xs text-muted-foreground">{v.nameBn}</p>
+                    )}
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
                       <span className="font-mono">{v.nid}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3 w-3" /> {v.dateOfBirth || "—"}
-                      </span>
+                      {v.dateOfBirth && (
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3 w-3" /> {v.dateOfBirth}
+                        </span>
+                      )}
                     </div>
-                    <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-medium">
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
                       <MapPin className="h-2.5 w-2.5" /> {v.area}
                     </div>
                   </div>
@@ -206,21 +198,21 @@ function VotersPage() {
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border bg-success/5 text-left">
-                  <th className="px-4 py-3 font-semibold text-success">#</th>
-                  <th className="px-4 py-3 font-semibold text-success">Name</th>
-                  <th className="px-4 py-3 font-semibold text-success">NID</th>
-                  <th className="px-4 py-3 font-semibold text-success">Father / Husband</th>
-                  <th className="px-4 py-3 font-semibold text-success">Date of Birth</th>
-                  <th className="px-4 py-3 font-semibold text-success">Address</th>
-                  <th className="px-4 py-3 font-semibold text-success">Area</th>
+                <tr className="border-b border-border bg-primary/5 text-left">
+                  <th className="px-4 py-3 font-semibold text-primary">#</th>
+                  <th className="px-4 py-3 font-semibold text-primary">নাম</th>
+                  <th className="px-4 py-3 font-semibold text-primary">NID</th>
+                  <th className="px-4 py-3 font-semibold text-primary">পিতা / স্বামী</th>
+                  <th className="px-4 py-3 font-semibold text-primary">জন্ম তারিখ</th>
+                  <th className="px-4 py-3 font-semibold text-primary">ঠিকানা</th>
+                  <th className="px-4 py-3 font-semibold text-primary">এলাকা</th>
                 </tr>
               </thead>
               <tbody>
                 {pageItems.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
-                      No voters match your search.
+                      কোনো ভোটার পাওয়া যায়নি।
                     </td>
                   </tr>
                 )}
@@ -238,14 +230,13 @@ function VotersPage() {
                         className="text-left font-medium text-primary hover:underline"
                       >
                         {v.name}
-                        <div className="text-xs font-normal text-muted-foreground">{v.nameBn}</div>
+                        {v.nameBn !== v.name && (
+                          <div className="text-xs font-normal text-muted-foreground">{v.nameBn}</div>
+                        )}
                       </button>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs">{v.nid}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {v.fatherHusbandName}
-                      <div className="text-xs">{v.fatherHusbandNameBn}</div>
-                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{v.fatherHusbandName}</td>
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5" /> {v.dateOfBirth || "—"}
@@ -253,7 +244,7 @@ function VotersPage() {
                     </td>
                     <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">{v.address}</td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2.5 py-0.5 text-xs font-medium text-warning-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                         <MapPin className="h-3 w-3" /> {v.area}
                       </span>
                     </td>
@@ -266,9 +257,8 @@ function VotersPage() {
           {filtered.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/20 px-3 py-2.5 text-xs sm:px-4 sm:py-3 sm:text-sm">
               <div className="text-muted-foreground">
-                Page {currentPage} / {totalPages} · {(currentPage - 1) * PAGE_SIZE + 1}–
-                {Math.min(currentPage * PAGE_SIZE, filtered.length)} of{" "}
-                {filtered.length.toLocaleString()}
+                পেজ {currentPage} / {totalPages} · {(currentPage - 1) * PAGE_SIZE + 1}–
+                {Math.min(currentPage * PAGE_SIZE, filtered.length)} / {filtered.length.toLocaleString("bn-BD")}
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -276,7 +266,7 @@ function VotersPage() {
                   disabled={currentPage === 1}
                   className="inline-flex h-8 items-center gap-1 rounded-md border border-input bg-background px-2 hover:bg-accent disabled:opacity-40"
                 >
-                  <ChevronLeft className="h-4 w-4" /> <span className="hidden sm:inline">Prev</span>
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   const start = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
@@ -301,7 +291,7 @@ function VotersPage() {
                   disabled={currentPage === totalPages}
                   className="inline-flex h-8 items-center gap-1 rounded-md border border-input bg-background px-2 hover:bg-accent disabled:opacity-40"
                 >
-                  <span className="hidden sm:inline">Next</span> <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -324,11 +314,14 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
         className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative bg-gradient-to-br from-primary to-primary/80 p-5 text-primary-foreground sm:p-6">
+        <div
+          className="relative p-5 text-white sm:p-6"
+          style={{ background: "linear-gradient(135deg, #2da55a 0%, #1a7a3f 100%)" }}
+        >
           <button
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-md p-1.5 text-primary-foreground/80 hover:bg-white/15"
-            aria-label="Close"
+            className="absolute right-3 top-3 rounded-md p-1.5 text-white/80 hover:bg-white/15"
+            aria-label="বন্ধ করুন"
           >
             <X className="h-5 w-5" />
           </button>
@@ -338,7 +331,9 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
             </div>
             <div className="min-w-0">
               <h2 className="truncate text-xl font-bold sm:text-2xl">{voter.name}</h2>
-              <p className="truncate text-base opacity-90 sm:text-lg">{voter.nameBn}</p>
+              {voter.nameBn !== voter.name && (
+                <p className="truncate text-base opacity-90 sm:text-lg">{voter.nameBn}</p>
+              )}
               <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs">
                 <MapPin className="h-3 w-3" /> {voter.area}
               </div>
@@ -347,23 +342,19 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
         </div>
 
         <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6">
-          <DetailRow icon={<IdCard className="h-4 w-4" />} label="NID Number" value={voter.nid} mono />
-          <DetailRow icon={<Calendar className="h-4 w-4" />} label="Date of Birth" value={voter.dateOfBirth || "—"} />
-          <DetailRow icon={<User className="h-4 w-4" />} label="Gender" value={voter.gender} />
-          <DetailRow icon={<Briefcase className="h-4 w-4" />} label="Occupation" value={voter.occupation} />
-          <DetailRow
-            icon={<Users className="h-4 w-4" />}
-            label="Father / Husband"
-            value={voter.fatherHusbandName}
-          />
-          <DetailRow icon={<Users className="h-4 w-4" />} label="Mother" value={voter.motherName} />
+          <DetailRow icon={<IdCard className="h-4 w-4" />} label="NID নম্বর" value={voter.nid} mono />
+          <DetailRow icon={<Calendar className="h-4 w-4" />} label="জন্ম তারিখ" value={voter.dateOfBirth || "—"} />
+          <DetailRow icon={<User className="h-4 w-4" />} label="লিঙ্গ" value={voter.gender} />
+          <DetailRow icon={<Briefcase className="h-4 w-4" />} label="পেশা" value={voter.occupation} />
+          <DetailRow icon={<Users className="h-4 w-4" />} label="পিতা / স্বামী" value={voter.fatherHusbandName} />
+          <DetailRow icon={<Users className="h-4 w-4" />} label="মাতা" value={voter.motherName} />
           <div className="sm:col-span-2">
-            <DetailRow icon={<MapPin className="h-4 w-4" />} label="Address" value={voter.address} />
+            <DetailRow icon={<MapPin className="h-4 w-4" />} label="ঠিকানা" value={voter.address} />
           </div>
           <div className="sm:col-span-2">
             <DetailRow
               icon={<FileText className="h-4 w-4" />}
-              label="Source PDF"
+              label="সোর্স ফাইল"
               value={voter.sourceFile}
               mono
             />
@@ -371,12 +362,12 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-6">
-          <span className="text-xs text-muted-foreground">Serial #{voter.serial}</span>
+          <span className="text-xs text-muted-foreground">সিরিয়াল #{voter.serial}</span>
           <button
             onClick={onClose}
             className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
           >
-            Close
+            বন্ধ করুন
           </button>
         </div>
       </div>
