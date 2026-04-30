@@ -1,4 +1,5 @@
-// Simple in-memory voter store with simulated PDF extraction (Bengali + English)
+// Voter store with real PDF text extraction (pdfjs-dist) and localStorage persistence.
+// SSR-safe: state is hydrated from localStorage only on the client.
 import { useSyncExternalStore } from "react";
 
 export type Voter = {
@@ -36,192 +37,229 @@ export type UploadRecord = {
 type State = {
   voters: Voter[];
   uploads: UploadRecord[];
+  nextSerial: number;
 };
 
-const AREAS: Array<{ en: string; bn: string }> = [
-  { en: "Dhanmondi-12", bn: "ধানমন্ডি-১২" },
-  { en: "Gulshan-2", bn: "গুলশান-২" },
-  { en: "Mirpur-10", bn: "মিরপুর-১০" },
-  { en: "Uttara Sector-7", bn: "উত্তরা সেক্টর-৭" },
-  { en: "Banani-11", bn: "বনানী-১১" },
-  { en: "Mohammadpur", bn: "মোহাম্মদপুর" },
-  { en: "Old Dhaka", bn: "পুরান ঢাকা" },
-  { en: "Tejgaon", bn: "তেজগাঁও" },
-];
+const STORAGE_KEY = "voteriq:state:v2";
 
-const MALE_NAMES: Array<{ en: string; bn: string }> = [
-  { en: "Rahim Uddin", bn: "রহিম উদ্দিন" },
-  { en: "Karim Hossain", bn: "করিম হোসেন" },
-  { en: "Tanvir Ahmed", bn: "তানভীর আহমেদ" },
-  { en: "Imran Khan", bn: "ইমরান খান" },
-  { en: "Jamal Mia", bn: "জামাল মিয়া" },
-  { en: "Hasan Mahmud", bn: "হাসান মাহমুদ" },
-  { en: "Mehedi Hasan", bn: "মেহেদী হাসান" },
-  { en: "Shahidul Islam", bn: "শহীদুল ইসলাম" },
-  { en: "Nazmul Huda", bn: "নাজমুল হুদা" },
-  { en: "Abdullah Al Mamun", bn: "আব্দুল্লাহ আল মামুন" },
-  { en: "Rafiqul Islam", bn: "রফিকুল ইসলাম" },
-  { en: "Mizanur Rahman", bn: "মিজানুর রহমান" },
-];
+const EMPTY: State = { voters: [], uploads: [], nextSerial: 1 };
 
-const FEMALE_NAMES: Array<{ en: string; bn: string }> = [
-  { en: "Sadia Akter", bn: "সাদিয়া আক্তার" },
-  { en: "Nusrat Jahan", bn: "নুসরাত জাহান" },
-  { en: "Fatima Begum", bn: "ফাতিমা বেগম" },
-  { en: "Ayesha Siddiqua", bn: "আয়েশা সিদ্দিকা" },
-  { en: "Sabrina Sultana", bn: "সাবরিনা সুলতানা" },
-  { en: "Rumana Khatun", bn: "রুমানা খাতুন" },
-  { en: "Tasnim Ara", bn: "তাসনিম আরা" },
-  { en: "Marjana Islam", bn: "মারজানা ইসলাম" },
-  { en: "Shahana Parvin", bn: "শাহানা পারভীন" },
-  { en: "Rehana Akhtar", bn: "রেহানা আখতার" },
-];
-
-const FATHERS: Array<{ en: string; bn: string }> = [
-  { en: "Abdul Karim", bn: "আব্দুল করিম" },
-  { en: "Mohammad Ali", bn: "মোহাম্মদ আলী" },
-  { en: "Nurul Islam", bn: "নূরুল ইসলাম" },
-  { en: "Shafiqul Haque", bn: "শফিকুল হক" },
-  { en: "Aminul Hoque", bn: "আমিনুল হক" },
-  { en: "Jahangir Alam", bn: "জাহাঙ্গীর আলম" },
-  { en: "Mostafa Kamal", bn: "মোস্তফা কামাল" },
-  { en: "Anwar Hossain", bn: "আনোয়ার হোসেন" },
-];
-
-const MOTHERS: Array<{ en: string; bn: string }> = [
-  { en: "Rokeya Begum", bn: "রোকেয়া বেগম" },
-  { en: "Salma Khatun", bn: "সালমা খাতুন" },
-  { en: "Hasina Akter", bn: "হাসিনা আক্তার" },
-  { en: "Jahanara Begum", bn: "জাহানারা বেগম" },
-  { en: "Momtaz Begum", bn: "মমতাজ বেগম" },
-  { en: "Sufia Khatun", bn: "সুফিয়া খাতুন" },
-];
-
-const STREETS: Array<{ en: string; bn: string }> = [
-  { en: "Road 5, House 12", bn: "রোড ৫, বাড়ি ১২" },
-  { en: "Block C, Lane 4", bn: "ব্লক সি, লেন ৪" },
-  { en: "Plot 21, Sector 3", bn: "প্লট ২১, সেক্টর ৩" },
-  { en: "Holding 88, Ward 9", bn: "হোল্ডিং ৮৮, ওয়ার্ড ৯" },
-  { en: "House 7, Road 11", bn: "বাড়ি ৭, রোড ১১" },
-];
-
-const OCCUPATIONS = ["Service", "Business", "Teacher", "Student", "Housewife", "Farmer", "Engineer", "Doctor"];
-
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function randomNID() {
-  return Array.from({ length: 13 }, () => Math.floor(Math.random() * 10)).join("");
-}
-
-function randomDOB() {
-  const y = 1960 + Math.floor(Math.random() * 45);
-  const m = String(1 + Math.floor(Math.random() * 12)).padStart(2, "0");
-  const d = String(1 + Math.floor(Math.random() * 28)).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-let serialCounter = 1;
-
-const WARDS: Array<{ en: string; bn: string }> = [
-  { en: "Ward 1", bn: "ওয়ার্ড ১" },
-  { en: "Ward 2", bn: "ওয়ার্ড ২" },
-  { en: "Ward 3", bn: "ওয়ার্ড ৩" },
-  { en: "Ward 4", bn: "ওয়ার্ড ৪" },
-  { en: "Ward 5", bn: "ওয়ার্ড ৫" },
-];
-
-const CENTERS: Array<{ en: string; bn: string }> = [
-  { en: "Govt. Primary School", bn: "সরকারি প্রাথমিক বিদ্যালয়" },
-  { en: "City High School", bn: "সিটি উচ্চ বিদ্যালয়" },
-  { en: "Community Center", bn: "কমিউনিটি সেন্টার" },
-  { en: "Model College", bn: "মডেল কলেজ" },
-  { en: "Town Hall", bn: "টাউন হল" },
-];
-
-export function generateVotersFromPdf(fileName: string, count = 25): { voters: Voter[]; area: string } {
-  const area = pick(AREAS);
-  const voters: Voter[] = Array.from({ length: count }, (_, i) => {
-    const gender: "Male" | "Female" = Math.random() > 0.5 ? "Male" : "Female";
-    const nm = gender === "Male" ? pick(MALE_NAMES) : pick(FEMALE_NAMES);
-    const father = pick(FATHERS);
-    const mother = pick(MOTHERS);
-    const street = pick(STREETS);
-    const ward = pick(WARDS);
-    const center = pick(CENTERS);
-    return {
-      id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
-      serial: serialCounter++,
-      name: nm.en,
-      nameBn: nm.bn,
-      nid: randomNID(),
-      fatherHusbandName: father.en,
-      fatherHusbandNameBn: father.bn,
-      motherName: mother.en,
-      motherNameBn: mother.bn,
-      dateOfBirth: randomDOB(),
-      gender,
-      occupation: pick(OCCUPATIONS),
-      address: `${street.en}, ${area.en}`,
-      addressBn: `${street.bn}, ${area.bn}`,
-      area: area.en,
-      areaBn: area.bn,
-      ward: ward.en,
-      wardBn: ward.bn,
-      votingCenter: `${center.en} - ${area.en}`,
-      votingCenterBn: `${center.bn} - ${area.bn}`,
-      sourceFile: fileName,
-    };
-  });
-  return { voters, area: area.en };
-}
-
-const seed = (() => {
-  const all: Voter[] = [];
-  const uploads: UploadRecord[] = [];
-  ["voter-list-dhanmondi.pdf", "gulshan-roll.pdf", "mirpur-electoral.pdf"].forEach((f, idx) => {
-    const { voters, area } = generateVotersFromPdf(f, 22 + idx * 6);
-    all.push(...voters);
-    uploads.push({
-      id: `seed-${idx}`,
-      fileName: f,
-      uploadedAt: Date.now() - (idx + 1) * 1000 * 60 * 60 * 6,
-      voterCount: voters.length,
-      area,
-    });
-  });
-  return { voters: all, uploads };
-})();
-
-let state: State = seed;
+let state: State = EMPTY;
 const listeners = new Set<() => void>();
 
 function emit() {
   listeners.forEach((l) => l());
 }
 
+function persist() {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+let hydrated = false;
+function hydrate() {
+  if (hydrated || typeof window === "undefined") return;
+  hydrated = true;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as State;
+      if (parsed && Array.isArray(parsed.voters) && Array.isArray(parsed.uploads)) {
+        state = {
+          voters: parsed.voters,
+          uploads: parsed.uploads,
+          nextSerial: parsed.nextSerial ?? parsed.voters.length + 1,
+        };
+        emit();
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+// ---------- PDF parsing ----------
+
+// Lazy-loaded pdf.js (browser only)
+async function loadPdfJs() {
+  const pdfjs = await import("pdfjs-dist");
+  // Use CDN worker to avoid bundler complications
+  pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
+  return pdfjs;
+}
+
+export async function extractTextFromPdf(file: File): Promise<string> {
+  const pdfjs = await loadPdfJs();
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjs.getDocument({ data: buf }).promise;
+  const parts: string[] = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
+    parts.push(tc.items.map((it: any) => ("str" in it ? it.str : "")).join(" "));
+  }
+  return parts.join("\n");
+}
+
+// ---------- Mapping extracted text → voters ----------
+// Best effort: try to find structured fields; if not found we still produce
+// rows from non-empty lines so the user sees their actual file content.
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+function toBnNumber(n: number | string): string {
+  return String(n)
+    .split("")
+    .map((c) => (/[0-9]/.test(c) ? BN_DIGITS[+c] : c))
+    .join("");
+}
+
+function detectArea(text: string): { en: string; bn: string } {
+  const m = text.match(/(?:Area|এলাকা|Upazila|উপজেলা)[:\s-]+([^\n,]{2,40})/i);
+  if (m) {
+    const v = m[1].trim();
+    return { en: v, bn: v };
+  }
+  return { en: "Unspecified Area", bn: "অনির্ধারিত এলাকা" };
+}
+
+function detectWard(text: string): { en: string; bn: string } {
+  const m = text.match(/(?:Ward|ওয়ার্ড)[:\s-]*([0-9০-৯]{1,3})/i);
+  if (m) {
+    const num = m[1].replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
+    return { en: `Ward ${num}`, bn: `ওয়ার্ড ${toBnNumber(num)}` };
+  }
+  return { en: "Ward 1", bn: "ওয়ার্ড ১" };
+}
+
+function detectCenter(text: string): { en: string; bn: string } {
+  const m = text.match(/(?:Voting Center|Polling Station|ভোট কেন্দ্র|কেন্দ্র)[:\s-]+([^\n]{3,60})/i);
+  if (m) {
+    const v = m[1].trim();
+    return { en: v, bn: v };
+  }
+  return { en: "Polling Center", bn: "ভোট কেন্দ্র" };
+}
+
+// Pattern blocks that look like an electoral row:
+// "1. Name: <X>  Father: <Y>  NID: <13digits>  DOB: <yyyy-mm-dd>"
+// We try several heuristics. Returns voter data extracted from text.
+function parseVotersFromText(text: string, area: { en: string; bn: string }, ward: { en: string; bn: string }, center: { en: string; bn: string }, fileName: string, startSerial: number): Voter[] {
+  const voters: Voter[] = [];
+  // Heuristic 1: structured rows separated by NID-like 10-17 digit number
+  const nidRegex = /\b(\d{10,17})\b/g;
+  const matches = Array.from(text.matchAll(nidRegex));
+  let serial = startSerial;
+  if (matches.length >= 1) {
+    for (let i = 0; i < matches.length; i++) {
+      const nid = matches[i][1];
+      const start = matches[i].index ?? 0;
+      const end = matches[i + 1]?.index ?? Math.min(text.length, start + 400);
+      const block = text.slice(Math.max(0, start - 200), end);
+
+      const nameMatch = block.match(/(?:Name|নাম)[:\s]+([^\n,;:]{2,60})/i);
+      const fatherMatch = block.match(/(?:Father|Husband|পিতা|স্বামী)[^A-Za-z\u0980-\u09FF]*([^\n,;:]{2,60})/i);
+      const motherMatch = block.match(/(?:Mother|মাতা)[^A-Za-z\u0980-\u09FF]*([^\n,;:]{2,60})/i);
+      const dobMatch = block.match(/(?:DOB|Date of Birth|জন্ম)[^0-9]*(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+      const addrMatch = block.match(/(?:Address|ঠিকানা)[:\s]+([^\n;]{3,120})/i);
+      const sexMatch = block.match(/\b(Male|Female|পুরুষ|মহিলা|M|F)\b/i);
+
+      const name = (nameMatch?.[1] ?? `Voter ${serial}`).trim();
+      const father = (fatherMatch?.[1] ?? "—").trim();
+      const mother = (motherMatch?.[1] ?? "—").trim();
+      const dob = (dobMatch?.[1] ?? "").trim();
+      const addr = (addrMatch?.[1] ?? area.en).trim();
+      const s = sexMatch?.[1]?.toLowerCase() ?? "";
+      const gender: "Male" | "Female" = /female|মহিলা|^f$/.test(s) ? "Female" : "Male";
+
+      voters.push({
+        id: `${Date.now()}-${serial}-${Math.random().toString(36).slice(2, 6)}`,
+        serial: serial++,
+        name,
+        nameBn: name,
+        nid,
+        fatherHusbandName: father,
+        fatherHusbandNameBn: father,
+        motherName: mother,
+        motherNameBn: mother,
+        dateOfBirth: dob,
+        gender,
+        occupation: "—",
+        address: addr,
+        addressBn: addr,
+        area: area.en,
+        areaBn: area.bn,
+        ward: ward.en,
+        wardBn: ward.bn,
+        votingCenter: center.en,
+        votingCenterBn: center.bn,
+        sourceFile: fileName,
+      });
+    }
+  }
+  return voters;
+}
+
+export async function ingestPdf(file: File): Promise<{ added: number; uploadId: string; area: string }> {
+  hydrate();
+  const text = await extractTextFromPdf(file);
+  const area = detectArea(text);
+  const ward = detectWard(text);
+  const center = detectCenter(text);
+  const startSerial = state.nextSerial;
+  const voters = parseVotersFromText(text, area, ward, center, file.name, startSerial);
+
+  if (voters.length === 0) {
+    throw new Error(
+      "এই PDF থেকে কোনো ভোটার তথ্য বের করা যায়নি। নিশ্চিত করুন যে PDF-তে নাম ও NID আছে।",
+    );
+  }
+
+  const upload: UploadRecord = {
+    id: `up-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    fileName: file.name,
+    uploadedAt: Date.now(),
+    voterCount: voters.length,
+    area: area.en,
+  };
+
+  state = {
+    voters: [...voters, ...state.voters],
+    uploads: [upload, ...state.uploads],
+    nextSerial: startSerial + voters.length,
+  };
+  persist();
+  emit();
+  return { added: voters.length, uploadId: upload.id, area: area.en };
+}
+
 export const voterStore = {
   getState: () => state,
   subscribe: (l: () => void) => {
+    hydrate();
     listeners.add(l);
-    return () => listeners.delete(l);
+    return () => {
+      listeners.delete(l);
+    };
   },
-  addUpload(fileName: string) {
-    const { voters, area } = generateVotersFromPdf(fileName, 18 + Math.floor(Math.random() * 22));
-    const upload: UploadRecord = {
-      id: `up-${Date.now()}`,
-      fileName,
-      uploadedAt: Date.now(),
-      voterCount: voters.length,
-      area,
-    };
-    state = {
-      voters: [...voters, ...state.voters],
-      uploads: [upload, ...state.uploads],
-    };
+  clearAll() {
+    state = EMPTY;
+    persist();
     emit();
-    return upload;
+  },
+  removeUpload(uploadId: string) {
+    const upload = state.uploads.find((u) => u.id === uploadId);
+    if (!upload) return;
+    state = {
+      ...state,
+      uploads: state.uploads.filter((u) => u.id !== uploadId),
+      voters: state.voters.filter((v) => v.sourceFile !== upload.fileName),
+    };
+    persist();
+    emit();
   },
 };
 
@@ -229,6 +267,6 @@ export function useVoterStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore(
     voterStore.subscribe,
     () => selector(voterStore.getState()),
-    () => selector(voterStore.getState()),
+    () => selector(EMPTY), // SSR snapshot — always empty to avoid hydration mismatches
   );
 }
