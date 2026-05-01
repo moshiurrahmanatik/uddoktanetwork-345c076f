@@ -46,10 +46,53 @@ const PAGE_SIZE = 15;
 function VotersPage() {
   const { q: initialQ } = Route.useSearch();
   const voters = useVoterStore((s) => s.voters);
+  const uploads = useVoterStore((s) => s.uploads);
   const [query, setQuery] = useState(initialQ ?? "");
   const [areaFilter, setAreaFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Voter | null>(null);
+
+  const [dragOver, setDragOver] = useState(false);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const processFile = useCallback(async (file: File) => {
+    if (!file.name.toLowerCase().endsWith(".pdf")) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setJobs((prev) => [{ id, name: file.name, progress: 5, stage: "uploading" }, ...prev]);
+    let p = 5;
+    const interval = setInterval(() => {
+      p = Math.min(90, p + 3 + Math.random() * 5);
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === id && j.stage !== "done" && j.stage !== "error"
+            ? { ...j, progress: p, stage: p > 25 ? "extracting" : "uploading" }
+            : j,
+        ),
+      );
+    }, 180);
+    try {
+      const res = await ingestPdf(file);
+      clearInterval(interval);
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === id ? { ...j, progress: 100, stage: "done", voterCount: res.added } : j,
+        ),
+      );
+    } catch (err: unknown) {
+      clearInterval(interval);
+      const msg = err instanceof Error ? err.message : "PDF পার্স করা যায়নি";
+      setJobs((prev) =>
+        prev.map((j) => (j.id === id ? { ...j, progress: 100, stage: "error", error: msg } : j)),
+      );
+    }
+  }, []);
+
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    Array.from(e.dataTransfer.files).forEach(processFile);
+  };
 
   const areas = useMemo(() => Array.from(new Set(voters.map((v) => v.area))).sort(), [voters]);
 
