@@ -143,70 +143,161 @@ function VotersPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার ডাটাবেস</h1>
-          <p className="text-sm text-muted-foreground">
-            {filtered.length.toLocaleString("bn-BD")} / {voters.length.toLocaleString("bn-BD")} জন ভোটার
-          </p>
-        </div>
-        <button
-          onClick={exportToExcel}
-          disabled={filtered.length === 0}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
+      <div>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary"
         >
-          <Download className="h-4 w-4" />
-          এক্সেল এক্সপোর্ট
-        </button>
+          <ArrowLeft className="h-3.5 w-3.5" /> হোম
+        </Link>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার তালিকা সার্চ</h1>
+            <p className="text-sm text-muted-foreground">
+              {filtered.length.toLocaleString("bn-BD")} / {voters.length.toLocaleString("bn-BD")} জন ভোটার
+            </p>
+          </div>
+          <button
+            onClick={exportToExcel}
+            disabled={filtered.length === 0}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            এক্সেল এক্সপোর্ট
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              resetPage();
-            }}
-            placeholder="নাম, NID, ঠিকানা দিয়ে খুঁজুন…"
-            className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-          />
+      {/* PDF Upload zone */}
+      <section
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={onDrop}
+        onClick={() => inputRef.current?.click()}
+        className={`relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-all sm:p-8 ${
+          dragOver
+            ? "scale-[1.005] border-primary bg-primary/10"
+            : "border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10"
+        }`}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/pdf"
+          multiple
+          className="hidden"
+          onChange={(e) => Array.from(e.target.files ?? []).forEach(processFile)}
+        />
+        <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary sm:h-12 sm:w-12">
+          <Upload className="h-5 w-5 sm:h-6 sm:w-6" />
         </div>
-        <div className="relative">
-          <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <select
-            value={areaFilter}
-            onChange={(e) => {
-              setAreaFilter(e.target.value);
-              resetPage();
-            }}
-            className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-auto"
-          >
-            <option value="all">সব এলাকা</option>
-            {areas.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+        <h3 className="text-sm font-bold sm:text-base">PDF টেনে আনুন বা ক্লিক করুন</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">শুধুমাত্র PDF ফাইল</p>
+      </section>
+
+      {jobs.length > 0 && (
+        <section className="space-y-2">
+          {jobs.map((j) => (
+            <div key={j.id} className="rounded-xl border border-border bg-card p-3 shadow-card">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    j.stage === "done"
+                      ? "bg-success/10 text-success"
+                      : j.stage === "error"
+                      ? "bg-destructive/10 text-destructive"
+                      : "bg-primary/10 text-primary"
+                  }`}
+                >
+                  {j.stage === "done" ? (
+                    <CheckCircle2 className="h-4 w-4" />
+                  ) : j.stage === "error" ? (
+                    <AlertCircle className="h-4 w-4" />
+                  ) : (
+                    <FileText className="h-4 w-4" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{j.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {j.stage === "uploading" && "ফাইল পড়া হচ্ছে…"}
+                    {j.stage === "extracting" && (
+                      <span className="text-primary">ভোটার তথ্য বের করা হচ্ছে…</span>
+                    )}
+                    {j.stage === "done" && (
+                      <span className="text-success">{j.voterCount} জন ভোটার পাওয়া গেছে</span>
+                    )}
+                    {j.stage === "error" && <span className="text-destructive">{j.error}</span>}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setJobs((prev) => prev.filter((x) => x.id !== j.id))}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
+                  aria-label="বন্ধ করুন"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    j.stage === "done"
+                      ? "bg-success"
+                      : j.stage === "error"
+                      ? "bg-destructive/70"
+                      : j.stage === "extracting"
+                      ? "shimmer"
+                      : "bg-primary"
+                  }`}
+                  style={{ width: `${j.progress}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {voters.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                resetPage();
+              }}
+              placeholder="নাম, NID, ঠিকানা দিয়ে খুঁজুন…"
+              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+          <div className="relative">
+            <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <select
+              value={areaFilter}
+              onChange={(e) => {
+                setAreaFilter(e.target.value);
+                resetPage();
+              }}
+              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-auto"
+            >
+              <option value="all">সব এলাকা</option>
+              {areas.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      </div>
+      )}
 
       {voters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-8 text-center sm:p-10">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <FileUp className="h-5 w-5 text-primary" />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            এখনো কোনো ভোটার নেই। শুরু করতে একটি PDF আপলোড করুন।
-          </p>
-          <Link
-            to="/"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            <FileUp className="h-4 w-4" /> PDF আপলোড করুন
-          </Link>
+        <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-6 text-center text-sm text-muted-foreground">
+          এখনো কোনো ভোটার নেই। উপরের জোনে একটি PDF আপলোড করুন।
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
