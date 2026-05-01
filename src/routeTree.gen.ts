@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VotersRouteImport } from './routes/voters'
 import { Route as UploadRouteImport } from './routes/upload'
+import { Route as BirthRouteImport } from './routes/birth'
 import { Route as IndexRouteImport } from './routes/index'
 
 const VotersRoute = VotersRouteImport.update({
@@ -23,6 +24,11 @@ const UploadRoute = UploadRouteImport.update({
   path: '/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BirthRoute = BirthRouteImport.update({
+  id: '/birth',
+  path: '/birth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -31,30 +37,34 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/birth': typeof BirthRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/birth': typeof BirthRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/birth': typeof BirthRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/upload' | '/voters'
+  fullPaths: '/' | '/birth' | '/upload' | '/voters'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/upload' | '/voters'
-  id: '__root__' | '/' | '/upload' | '/voters'
+  to: '/' | '/birth' | '/upload' | '/voters'
+  id: '__root__' | '/' | '/birth' | '/upload' | '/voters'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BirthRoute: typeof BirthRoute
   UploadRoute: typeof UploadRoute
   VotersRoute: typeof VotersRoute
 }
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UploadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/birth': {
+      id: '/birth'
+      path: '/birth'
+      fullPath: '/birth'
+      preLoaderRoute: typeof BirthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BirthRoute: BirthRoute,
   UploadRoute: UploadRoute,
   VotersRoute: VotersRoute,
 }
