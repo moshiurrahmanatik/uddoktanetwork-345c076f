@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Search,
   MapPin,
@@ -14,11 +14,23 @@ import {
   Users,
   Briefcase,
   FileText,
-  FileUp,
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  ArrowLeft,
 } from "lucide-react";
-import { useVoterStore, type Voter } from "@/lib/voter-store";
+import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { z } from "zod";
 import * as XLSX from "xlsx";
+
+type Job = {
+  id: string;
+  name: string;
+  progress: number;
+  stage: "uploading" | "extracting" | "done" | "error";
+  voterCount?: number;
+  error?: string;
+};
 
 const searchSchema = z.object({
   q: z.string().optional().catch(""),
