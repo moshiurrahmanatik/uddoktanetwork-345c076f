@@ -256,18 +256,25 @@ function parseVotersFromText(
   return voters;
 }
 
+// Detect gender from filename hints (e.g. "_male_", "_female_", "পুরুষ", "মহিলা")
+function detectGenderFromName(fileName: string, text: string): "Male" | "Female" {
+  const hay = `${fileName} ${text.slice(0, 600)}`.toLowerCase();
+  if (/female|মহিলা|নারী/.test(hay)) return "Female";
+  if (/male|পুরুষ/.test(hay)) return "Male";
+  return "Male";
+}
+
 export async function ingestPdf(file: File): Promise<{ added: number; uploadId: string; area: string }> {
   hydrate();
   const text = await extractTextFromPdf(file);
-  const area = detectArea(text);
-  const ward = detectWard(text);
-  const center = detectCenter(text);
+  const header = detectHeader(text);
+  const gender = detectGenderFromName(file.name, text);
   const startSerial = state.nextSerial;
-  const voters = parseVotersFromText(text, area, ward, center, file.name, startSerial);
+  const voters = parseVotersFromText(text, header, file.name, startSerial, gender);
 
   if (voters.length === 0) {
     throw new Error(
-      "এই PDF থেকে কোনো ভোটার তথ্য বের করা যায়নি। নিশ্চিত করুন যে PDF-তে নাম ও NID আছে।",
+      "এই PDF থেকে কোনো ভোটার তথ্য বের করা যায়নি। নিশ্চিত করুন যে PDF-তে নাম ও ভোটার নং আছে।",
     );
   }
 
@@ -276,7 +283,7 @@ export async function ingestPdf(file: File): Promise<{ added: number; uploadId: 
     fileName: file.name,
     uploadedAt: Date.now(),
     voterCount: voters.length,
-    area: area.en,
+    area: header.area.en,
   };
 
   state = {
@@ -286,7 +293,7 @@ export async function ingestPdf(file: File): Promise<{ added: number; uploadId: 
   };
   persist();
   emit();
-  return { added: voters.length, uploadId: upload.id, area: area.en };
+  return { added: voters.length, uploadId: upload.id, area: header.area.en };
 }
 
 export const voterStore = {
