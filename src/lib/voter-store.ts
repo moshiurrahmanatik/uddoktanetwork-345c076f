@@ -116,105 +116,165 @@ function toBnNumber(n: number | string): string {
     .map((c) => (/[0-9]/.test(c) ? BN_DIGITS[+c] : c))
     .join("");
 }
-
-function detectArea(text: string): { en: string; bn: string } {
-  const m = text.match(/(?:Area|এলাকা|Upazila|উপজেলা)[:\s-]+([^\n,]{2,40})/i);
-  if (m) {
-    const v = m[1].trim();
-    return { en: v, bn: v };
-  }
-  return { en: "Unspecified Area", bn: "অনির্ধারিত এলাকা" };
+function bnToEn(s: string): string {
+  return s.replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
 }
 
-function detectWard(text: string): { en: string; bn: string } {
-  const m = text.match(/(?:Ward|ওয়ার্ড)[:\s-]*([0-9০-৯]{1,3})/i);
-  if (m) {
-    const num = m[1].replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
-    return { en: `Ward ${num}`, bn: `ওয়ার্ড ${toBnNumber(num)}` };
-  }
-  return { en: "Ward 1", bn: "ওয়ার্ড ১" };
+// Strip common markdown / HTML noise that pdf parsers or doc parsers may inject.
+function cleanText(s: string): string {
+  return s
+    .replace(/\*\*/g, "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/?(?:td|tr|table|img)[^>]*>/gi, "\n")
+    .replace(/<img[^>]*>/gi, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{2,}/g, "\n");
 }
 
-function detectCenter(text: string): { en: string; bn: string } {
-  const m = text.match(/(?:Voting Center|Polling Station|ভোট কেন্দ্র|কেন্দ্র)[:\s-]+([^\n]{3,60})/i);
-  if (m) {
-    const v = m[1].trim();
-    return { en: v, bn: v };
-  }
-  return { en: "Polling Center", bn: "ভোট কেন্দ্র" };
+// Detect document-level header info (জেলা / উপজেলা / ইউনিয়ন / ভোটার এলাকা / ওয়ার্ড)
+function detectHeader(text: string): {
+  area: { en: string; bn: string };
+  ward: { en: string; bn: string };
+  center: { en: string; bn: string };
+  district: string;
+  upazila: string;
+  union: string;
+} {
+  const grab = (re: RegExp) => {
+    const m = text.match(re);
+    return m ? m[1].trim().replace(/[।:|]+$/, "").trim() : "";
+  };
+  const district = grab(/জেলা\s*[:：]?\s*([^\n,।]{2,40})/);
+  const upazila = grab(/উপজেলা(?:\s*\/\s*থানা)?\s*[:：]?\s*([^\n,।]{2,40})/);
+  const union = grab(/(?:ইউনিয়ন(?:\/\s*[^\s:：]+)*|ইউনিয়ন)\s*[:：]?\s*([^\n,।]{2,40})/);
+  const voterArea = grab(/ভোটার\s*এলাকা(?:র\s*নাম)?\s*[:：]?\s*([^\n,।]{2,80})/);
+  const wardRaw = grab(/ওয়ার্ড\s*নম্বর[^:：\n]*[:：]?\s*([০-৯0-9]{1,3})/);
+
+  const areaName = voterArea || union || upazila || "অনির্ধারিত এলাকা";
+  const wardNum = wardRaw ? bnToEn(wardRaw) : "";
+
+  return {
+    area: { en: areaName, bn: areaName },
+    ward: {
+      en: wardNum ? `Ward ${wardNum}` : "Ward",
+      bn: wardNum ? `ওয়ার্ড ${toBnNumber(wardNum)}` : "ওয়ার্ড",
+    },
+    center: { en: union || areaName, bn: union || areaName },
+    district,
+    upazila,
+    union,
+  };
 }
 
-// Pattern blocks that look like an electoral row:
-// "1. Name: <X>  Father: <Y>  NID: <13digits>  DOB: <yyyy-mm-dd>"
-// We try several heuristics. Returns voter data extracted from text.
-function parseVotersFromText(text: string, area: { en: string; bn: string }, ward: { en: string; bn: string }, center: { en: string; bn: string }, fileName: string, startSerial: number): Voter[] {
+// Parse a single voter block (already trimmed) into fields.
+function parseBlock(block: string): {
+  name: string;
+  nid: string;
+  father: string;
+  mother: string;
+  occupation: string;
+  dob: string;
+  address: string;
+} | null {
+  const get = (re: RegExp) => {
+    const m = block.match(re);
+    return m ? m[1].trim().replace(/\s+/g, " ") : "";
+  };
+  const name = get(/নাম\s*[:：]\s*([^\n]+)/);
+  const nid = get(/ভোটার\s*(?:নং|নম্বর)\s*[:：]\s*([০-৯0-9]{6,20})/);
+  const father = get(/(?:পিতা|স্বামী)\s*[:：]\s*([^\n]+)/);
+  const mother = get(/মাতা\s*[:：]\s*([^\n]+)/);
+  const occupation = get(/পেশা\s*[:：]\s*([^,\n]+)/);
+  const dob = get(/জন্ম\s*তারিখ\s*[:：]\s*([০-৯0-9\/\-\.]{4,12})/);
+  const address = get(/ঠিকানা\s*[:：]\s*([^\n]+)/);
+
+  if (!name || !nid) return null;
+  return { name, nid, father, mother, occupation, dob, address };
+}
+
+// Split the document text into individual voter blocks.
+// Voter blocks always start with "নাম:" and the segment containing
+// নাম / ভোটার নং / পিতা / মাতা / পেশা / ঠিকানা is what we want to capture.
+function splitIntoBlocks(text: string): string[] {
+  const cleaned = cleanText(text);
+  // Anchor on "নাম:" — every voter row has it.
+  const indices: number[] = [];
+  const re = /নাম\s*[:：]/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(cleaned)) !== null) indices.push(m.index);
+  if (indices.length === 0) return [];
+  const blocks: string[] = [];
+  for (let i = 0; i < indices.length; i++) {
+    const start = Math.max(0, indices[i] - 20);
+    const end = indices[i + 1] ?? cleaned.length;
+    blocks.push(cleaned.slice(start, end));
+  }
+  return blocks;
+}
+
+function parseVotersFromText(
+  text: string,
+  header: ReturnType<typeof detectHeader>,
+  fileName: string,
+  startSerial: number,
+  defaultGender: "Male" | "Female",
+): Voter[] {
   const voters: Voter[] = [];
-  // Heuristic 1: structured rows separated by NID-like 10-17 digit number
-  const nidRegex = /\b(\d{10,17})\b/g;
-  const matches = Array.from(text.matchAll(nidRegex));
+  const blocks = splitIntoBlocks(text);
   let serial = startSerial;
-  if (matches.length >= 1) {
-    for (let i = 0; i < matches.length; i++) {
-      const nid = matches[i][1];
-      const start = matches[i].index ?? 0;
-      const end = matches[i + 1]?.index ?? Math.min(text.length, start + 400);
-      const block = text.slice(Math.max(0, start - 200), end);
+  const seen = new Set<string>();
+  for (const block of blocks) {
+    const data = parseBlock(block);
+    if (!data) continue;
+    if (seen.has(data.nid)) continue; // skip dupes within same file
+    seen.add(data.nid);
 
-      const nameMatch = block.match(/(?:Name|নাম)[:\s]+([^\n,;:]{2,60})/i);
-      const fatherMatch = block.match(/(?:Father|Husband|পিতা|স্বামী)[^A-Za-z\u0980-\u09FF]*([^\n,;:]{2,60})/i);
-      const motherMatch = block.match(/(?:Mother|মাতা)[^A-Za-z\u0980-\u09FF]*([^\n,;:]{2,60})/i);
-      const dobMatch = block.match(/(?:DOB|Date of Birth|জন্ম)[^0-9]*(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
-      const addrMatch = block.match(/(?:Address|ঠিকানা)[:\s]+([^\n;]{3,120})/i);
-      const sexMatch = block.match(/\b(Male|Female|পুরুষ|মহিলা|M|F)\b/i);
-
-      const name = (nameMatch?.[1] ?? `Voter ${serial}`).trim();
-      const father = (fatherMatch?.[1] ?? "—").trim();
-      const mother = (motherMatch?.[1] ?? "—").trim();
-      const dob = (dobMatch?.[1] ?? "").trim();
-      const addr = (addrMatch?.[1] ?? area.en).trim();
-      const s = sexMatch?.[1]?.toLowerCase() ?? "";
-      const gender: "Male" | "Female" = /female|মহিলা|^f$/.test(s) ? "Female" : "Male";
-
-      voters.push({
-        id: `${Date.now()}-${serial}-${Math.random().toString(36).slice(2, 6)}`,
-        serial: serial++,
-        name,
-        nameBn: name,
-        nid,
-        fatherHusbandName: father,
-        fatherHusbandNameBn: father,
-        motherName: mother,
-        motherNameBn: mother,
-        dateOfBirth: dob,
-        gender,
-        occupation: "—",
-        address: addr,
-        addressBn: addr,
-        area: area.en,
-        areaBn: area.bn,
-        ward: ward.en,
-        wardBn: ward.bn,
-        votingCenter: center.en,
-        votingCenterBn: center.bn,
-        sourceFile: fileName,
-      });
-    }
+    voters.push({
+      id: `${Date.now()}-${serial}-${Math.random().toString(36).slice(2, 6)}`,
+      serial: serial++,
+      name: data.name,
+      nameBn: data.name,
+      nid: data.nid,
+      fatherHusbandName: data.father || "—",
+      fatherHusbandNameBn: data.father || "—",
+      motherName: data.mother || "—",
+      motherNameBn: data.mother || "—",
+      dateOfBirth: data.dob,
+      gender: defaultGender,
+      occupation: data.occupation || "—",
+      address: data.address || header.area.bn,
+      addressBn: data.address || header.area.bn,
+      area: header.area.en,
+      areaBn: header.area.bn,
+      ward: header.ward.en,
+      wardBn: header.ward.bn,
+      votingCenter: header.center.en,
+      votingCenterBn: header.center.bn,
+      sourceFile: fileName,
+    });
   }
   return voters;
+}
+
+// Detect gender from filename hints (e.g. "_male_", "_female_", "পুরুষ", "মহিলা")
+function detectGenderFromName(fileName: string, text: string): "Male" | "Female" {
+  const hay = `${fileName} ${text.slice(0, 600)}`.toLowerCase();
+  if (/female|মহিলা|নারী/.test(hay)) return "Female";
+  if (/male|পুরুষ/.test(hay)) return "Male";
+  return "Male";
 }
 
 export async function ingestPdf(file: File): Promise<{ added: number; uploadId: string; area: string }> {
   hydrate();
   const text = await extractTextFromPdf(file);
-  const area = detectArea(text);
-  const ward = detectWard(text);
-  const center = detectCenter(text);
+  const header = detectHeader(text);
+  const gender = detectGenderFromName(file.name, text);
   const startSerial = state.nextSerial;
-  const voters = parseVotersFromText(text, area, ward, center, file.name, startSerial);
+  const voters = parseVotersFromText(text, header, file.name, startSerial, gender);
 
   if (voters.length === 0) {
     throw new Error(
-      "এই PDF থেকে কোনো ভোটার তথ্য বের করা যায়নি। নিশ্চিত করুন যে PDF-তে নাম ও NID আছে।",
+      "এই PDF থেকে কোনো ভোটার তথ্য বের করা যায়নি। নিশ্চিত করুন যে PDF-তে নাম ও ভোটার নং আছে।",
     );
   }
 
@@ -223,7 +283,7 @@ export async function ingestPdf(file: File): Promise<{ added: number; uploadId: 
     fileName: file.name,
     uploadedAt: Date.now(),
     voterCount: voters.length,
-    area: area.en,
+    area: header.area.en,
   };
 
   state = {
@@ -233,7 +293,7 @@ export async function ingestPdf(file: File): Promise<{ added: number; uploadId: 
   };
   persist();
   emit();
-  return { added: voters.length, uploadId: upload.id, area: area.en };
+  return { added: voters.length, uploadId: upload.id, area: header.area.en };
 }
 
 export const voterStore = {
