@@ -257,8 +257,15 @@ function VotersPage() {
                     {j.stage === "extracting" && (
                       <span className="text-primary">ভোটার তথ্য বের করা হচ্ছে…</span>
                     )}
+                    {j.stage === "ocr" && (
+                      <span className="text-primary">
+                        OCR চলছে… পেজ {j.ocrPage}/{j.ocrTotal}
+                      </span>
+                    )}
                     {j.stage === "done" && (
-                      <span className="text-success">{j.voterCount} জন ভোটার পাওয়া গেছে</span>
+                      <span className="text-success">
+                        {j.voterCount} জন ভোটার পাওয়া গেছে{j.usedOcr ? " (OCR)" : ""}
+                      </span>
                     )}
                     {j.stage === "error" && <span className="text-destructive">{j.error}</span>}
                   </p>
