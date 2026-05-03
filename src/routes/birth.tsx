@@ -284,9 +284,26 @@ function BirthPage() {
           <Stat label="ওয়ার্ড সংখ্যা" value={wards.length.toLocaleString("bn-BD")} />
           <Stat label="আপলোডকৃত ফাইল" value={uploads.length.toLocaleString("bn-BD")} />
         </section>
-      )}
 
-      {/* Filters + actions */}
+      {/* Saved files — clickable sections */}
+      <UploadSections
+        kind="excel"
+        uploads={uploads.map((u) => ({
+          id: u.id,
+          fileName: u.fileName,
+          uploadedAt: u.uploadedAt,
+          count: u.recordCount,
+        }))}
+        selectedFile={fileFilter}
+        onSelect={(f) => {
+          setFileFilter(f);
+          setPage(1);
+        }}
+        onRemove={(id) => birthStore.removeUpload(id)}
+        totalLabel={`${records.length.toLocaleString("bn-BD")} টি রেকর্ড`}
+        itemLabel="রেকর্ড"
+      />
+
       {records.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
