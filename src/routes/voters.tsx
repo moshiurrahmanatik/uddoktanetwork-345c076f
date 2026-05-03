@@ -54,6 +54,7 @@ function VotersPage() {
   const uploads = useVoterStore((s) => s.uploads);
   const [query, setQuery] = useState(initialQ ?? "");
   const [areaFilter, setAreaFilter] = useState<string>("all");
+  const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Voter | null>(null);
 
