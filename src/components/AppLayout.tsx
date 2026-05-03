@@ -1,5 +1,5 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
-import { FileText, MapPin, Home, BabyIcon, Users } from "lucide-react";
+import { FileText, MapPin, Home, BabyIcon, Users, Settings } from "lucide-react";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -40,6 +40,12 @@ export function AppLayout() {
                 icon={<Users className="h-3.5 w-3.5" />}
                 label="ভোটার"
                 active={path.startsWith("/voters")}
+              />
+              <NavPill
+                to="/settings"
+                icon={<Settings className="h-3.5 w-3.5" />}
+                label="সেটিংস"
+                active={path.startsWith("/settings")}
               />
             </nav>
           )}

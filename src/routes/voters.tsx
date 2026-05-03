@@ -20,6 +20,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
+import { settingsStore } from "@/lib/settings-store";
 import { z } from "zod";
 import * as XLSX from "xlsx";
 
@@ -27,9 +28,12 @@ type Job = {
   id: string;
   name: string;
   progress: number;
-  stage: "uploading" | "extracting" | "done" | "error";
+  stage: "uploading" | "extracting" | "ocr" | "done" | "error";
   voterCount?: number;
   error?: string;
+  usedOcr?: boolean;
+  ocrPage?: number;
+  ocrTotal?: number;
 };
 
 const searchSchema = z.object({
@@ -65,18 +69,44 @@ function VotersPage() {
       p = Math.min(90, p + 3 + Math.random() * 5);
       setJobs((prev) =>
         prev.map((j) =>
-          j.id === id && j.stage !== "done" && j.stage !== "error"
+          j.id === id && j.stage !== "done" && j.stage !== "error" && j.stage !== "ocr"
             ? { ...j, progress: p, stage: p > 25 ? "extracting" : "uploading" }
             : j,
         ),
       );
     }, 180);
     try {
-      const res = await ingestPdf(file);
+      const settings = settingsStore.get();
+      const res = await ingestPdf(file, {
+        ocrEnabled: settings.ocrEnabled,
+        ocrAlwaysOn: settings.ocrAlwaysOn,
+        ocrLang: settings.ocrLang,
+        lowConfidenceThreshold: settings.lowConfidenceThreshold,
+        onProgress: ({ stage, page, pages }) => {
+          if (stage === "ocr") {
+            clearInterval(interval);
+            setJobs((prev) =>
+              prev.map((j) =>
+                j.id === id
+                  ? {
+                      ...j,
+                      stage: "ocr",
+                      ocrPage: page,
+                      ocrTotal: pages,
+                      progress: Math.round((page / pages) * 100),
+                    }
+                  : j,
+              ),
+            );
+          }
+        },
+      });
       clearInterval(interval);
       setJobs((prev) =>
         prev.map((j) =>
-          j.id === id ? { ...j, progress: 100, stage: "done", voterCount: res.added } : j,
+          j.id === id
+            ? { ...j, progress: 100, stage: "done", voterCount: res.added, usedOcr: res.usedOcr }
+            : j,
         ),
       );
     } catch (err: unknown) {
@@ -227,8 +257,15 @@ function VotersPage() {
                     {j.stage === "extracting" && (
                       <span className="text-primary">ভোটার তথ্য বের করা হচ্ছে…</span>
                     )}
+                    {j.stage === "ocr" && (
+                      <span className="text-primary">
+                        OCR চলছে… পেজ {j.ocrPage}/{j.ocrTotal}
+                      </span>
+                    )}
                     {j.stage === "done" && (
-                      <span className="text-success">{j.voterCount} জন ভোটার পাওয়া গেছে</span>
+                      <span className="text-success">
+                        {j.voterCount} জন ভোটার পাওয়া গেছে{j.usedOcr ? " (OCR)" : ""}
+                      </span>
                     )}
                     {j.stage === "error" && <span className="text-destructive">{j.error}</span>}
                   </p>
