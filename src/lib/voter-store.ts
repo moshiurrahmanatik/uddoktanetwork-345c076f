@@ -311,13 +311,17 @@ function detectGenderFromName(fileName: string, text: string): "Male" | "Female"
   return "Male";
 }
 
-export async function ingestPdf(file: File): Promise<{ added: number; uploadId: string; area: string }> {
+export async function ingestPdf(
+  file: File,
+  opts: ExtractOptions = {},
+): Promise<{ added: number; uploadId: string; area: string; usedOcr: boolean }> {
   hydrate();
-  const text = await extractTextFromPdf(file);
+  const { text, usedOcr } = await extractTextFromPdf(file, opts);
   const header = detectHeader(text);
   const gender = detectGenderFromName(file.name, text);
   const startSerial = state.nextSerial;
   const voters = parseVotersFromText(text, header, file.name, startSerial, gender);
+
 
   if (voters.length === 0) {
     throw new Error(
