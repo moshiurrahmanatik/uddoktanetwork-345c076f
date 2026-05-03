@@ -488,39 +488,18 @@ function BirthPage() {
         </>
       )}
 
-      {/* Upload history */}
+      {/* Save-all-button (kept tiny) */}
       {uploads.length > 0 && (
-        <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold">আপলোড হিস্টোরি</h2>
-            <button
-              onClick={() => {
-                if (confirm("সব জন্ম নিবন্ধন ডাটা মুছবেন?")) birthStore.clearAll();
-              }}
-              className="text-xs font-medium text-destructive hover:underline"
-            >
-              সব মুছুন
-            </button>
-          </div>
-          <div className="divide-y divide-border">
-            {uploads.map((u) => (
-              <div key={u.id} className="flex items-center gap-3 py-2.5 text-sm">
-                <FileSpreadsheet className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate">{u.fileName}</span>
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                  {u.recordCount}
-                </span>
-                <button
-                  onClick={() => birthStore.removeUpload(u.id)}
-                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive"
-                  aria-label="মুছুন"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
+        <div className="flex justify-end">
+          <button
+            onClick={() => {
+              if (confirm("সব জন্ম নিবন্ধন ডাটা মুছবেন?")) birthStore.clearAll();
+            }}
+            className="text-xs font-medium text-destructive hover:underline"
+          >
+            সব ডাটা মুছুন
+          </button>
+        </div>
       )}
 
       {selected && <BirthDetailModal record={selected} onClose={() => setSelected(null)} />}
