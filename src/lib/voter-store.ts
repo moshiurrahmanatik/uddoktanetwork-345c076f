@@ -344,7 +344,7 @@ export async function ingestPdf(
   };
   persist();
   emit();
-  return { added: voters.length, uploadId: upload.id, area: header.area.en };
+  return { added: voters.length, uploadId: upload.id, area: header.area.en, usedOcr };
 }
 
 export const voterStore = {
