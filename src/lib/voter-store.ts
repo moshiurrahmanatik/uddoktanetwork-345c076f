@@ -93,18 +93,64 @@ async function loadPdfJs() {
   return pdfjs;
 }
 
-export async function extractTextFromPdf(file: File): Promise<string> {
+export type ExtractOptions = {
+  ocrEnabled?: boolean;
+  ocrAlwaysOn?: boolean;
+  ocrLang?: string;
+  lowConfidenceThreshold?: number; // avg chars/page threshold
+  onProgress?: (p: { stage: "text" | "ocr"; page: number; pages: number }) => void;
+};
+
+async function ocrPage(canvas: HTMLCanvasElement, lang: string): Promise<string> {
+  const { recognize } = await import("tesseract.js");
+  const res = await recognize(canvas, lang);
+  return res.data.text || "";
+}
+
+export async function extractTextFromPdf(
+  file: File,
+  opts: ExtractOptions = {},
+): Promise<{ text: string; usedOcr: boolean }> {
   const pdfjs = await loadPdfJs();
   const buf = await file.arrayBuffer();
   const pdf = await pdfjs.getDocument({ data: buf }).promise;
-  const parts: string[] = [];
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const tc = await page.getTextContent();
-    parts.push(tc.items.map((it: any) => ("str" in it ? it.str : "")).join(" "));
+  const pages = pdf.numPages;
+  const lang = opts.ocrLang || "ben+eng";
+  const threshold = opts.lowConfidenceThreshold ?? 80;
+
+  // 1) Try text layer first (unless caller forces OCR)
+  let textLayer = "";
+  if (!opts.ocrAlwaysOn) {
+    const parts: string[] = [];
+    for (let i = 1; i <= pages; i++) {
+      opts.onProgress?.({ stage: "text", page: i, pages });
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      parts.push(tc.items.map((it: any) => ("str" in it ? it.str : "")).join(" "));
+    }
+    textLayer = parts.join("\n");
+    const avgPerPage = textLayer.replace(/\s+/g, "").length / Math.max(1, pages);
+    if (avgPerPage >= threshold || !opts.ocrEnabled) {
+      return { text: textLayer, usedOcr: false };
+    }
   }
-  return parts.join("\n");
+
+  // 2) OCR fallback — render each page and run Tesseract.
+  const ocrParts: string[] = [];
+  for (let i = 1; i <= pages; i++) {
+    opts.onProgress?.({ stage: "ocr", page: i, pages });
+    const page = await pdf.getPage(i);
+    const viewport = page.getViewport({ scale: 2 });
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    const ctx = canvas.getContext("2d")!;
+    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+    ocrParts.push(await ocrPage(canvas, lang));
+  }
+  return { text: ocrParts.join("\n"), usedOcr: true };
 }
+
 
 // ---------- Mapping extracted text → voters ----------
 // Best effort: try to find structured fields; if not found we still produce
