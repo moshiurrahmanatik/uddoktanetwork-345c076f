@@ -20,6 +20,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
+import { UploadSections } from "@/components/UploadSections";
 import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/birth")({
@@ -57,6 +58,7 @@ function BirthPage() {
   const [query, setQuery] = useState("");
   const [wardFilter, setWardFilter] = useState("all");
   const [genderFilter, setGenderFilter] = useState("all");
+  const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<BirthRecord | null>(null);
 
@@ -68,6 +70,7 @@ function BirthPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return records.filter((r) => {
+      if (fileFilter && r.sourceFile !== fileFilter) return false;
       if (wardFilter !== "all" && r.ward !== wardFilter) return false;
       if (genderFilter !== "all" && r.gender !== genderFilter) return false;
       if (!q) return true;
@@ -84,7 +87,7 @@ function BirthPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [records, query, wardFilter, genderFilter]);
+  }, [records, query, wardFilter, genderFilter, fileFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
