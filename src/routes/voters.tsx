@@ -300,6 +300,25 @@ function VotersPage() {
         </section>
       )}
 
+      <UploadSections
+        kind="pdf"
+        uploads={uploads.map((u) => ({
+          id: u.id,
+          fileName: u.fileName,
+          uploadedAt: u.uploadedAt,
+          count: u.voterCount,
+          badge: u.area,
+        }))}
+        selectedFile={fileFilter}
+        onSelect={(f) => {
+          setFileFilter(f);
+          setPage(1);
+        }}
+        onRemove={(id) => voterStore.removeUpload(id)}
+        totalLabel={`${voters.length.toLocaleString("bn-BD")} জন ভোটার`}
+        itemLabel="ভোটার"
+      />
+
       {voters.length > 0 && (
         <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
           <div className="relative flex-1">
