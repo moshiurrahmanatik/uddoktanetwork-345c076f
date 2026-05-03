@@ -41,6 +41,12 @@ export function AppLayout() {
                 label="ভোটার"
                 active={path.startsWith("/voters")}
               />
+              <NavPill
+                to="/settings"
+                icon={<Settings className="h-3.5 w-3.5" />}
+                label="সেটিংস"
+                active={path.startsWith("/settings")}
+              />
             </nav>
           )}
         </div>
