@@ -1,5 +1,5 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
-import { FileText, MapPin, Home, BabyIcon, Users } from "lucide-react";
+import { FileText, MapPin, Home, BabyIcon, Users, Settings } from "lucide-react";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
