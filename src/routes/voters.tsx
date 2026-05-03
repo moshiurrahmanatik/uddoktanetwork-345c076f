@@ -131,6 +131,7 @@ function VotersPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return voters.filter((v) => {
+      if (fileFilter && v.sourceFile !== fileFilter) return false;
       if (areaFilter !== "all" && v.area !== areaFilter) return false;
       if (!q) return true;
       return (
@@ -145,7 +146,7 @@ function VotersPage() {
         v.dateOfBirth.includes(q)
       );
     });
-  }, [voters, query, areaFilter]);
+  }, [voters, query, areaFilter, fileFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
