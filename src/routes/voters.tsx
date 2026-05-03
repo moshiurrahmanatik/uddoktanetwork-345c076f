@@ -69,18 +69,44 @@ function VotersPage() {
       p = Math.min(90, p + 3 + Math.random() * 5);
       setJobs((prev) =>
         prev.map((j) =>
-          j.id === id && j.stage !== "done" && j.stage !== "error"
+          j.id === id && j.stage !== "done" && j.stage !== "error" && j.stage !== "ocr"
             ? { ...j, progress: p, stage: p > 25 ? "extracting" : "uploading" }
             : j,
         ),
       );
     }, 180);
     try {
-      const res = await ingestPdf(file);
+      const settings = settingsStore.get();
+      const res = await ingestPdf(file, {
+        ocrEnabled: settings.ocrEnabled,
+        ocrAlwaysOn: settings.ocrAlwaysOn,
+        ocrLang: settings.ocrLang,
+        lowConfidenceThreshold: settings.lowConfidenceThreshold,
+        onProgress: ({ stage, page, pages }) => {
+          if (stage === "ocr") {
+            clearInterval(interval);
+            setJobs((prev) =>
+              prev.map((j) =>
+                j.id === id
+                  ? {
+                      ...j,
+                      stage: "ocr",
+                      ocrPage: page,
+                      ocrTotal: pages,
+                      progress: Math.round((page / pages) * 100),
+                    }
+                  : j,
+              ),
+            );
+          }
+        },
+      });
       clearInterval(interval);
       setJobs((prev) =>
         prev.map((j) =>
-          j.id === id ? { ...j, progress: 100, stage: "done", voterCount: res.added } : j,
+          j.id === id
+            ? { ...j, progress: 100, stage: "done", voterCount: res.added, usedOcr: res.usedOcr }
+            : j,
         ),
       );
     } catch (err: unknown) {
