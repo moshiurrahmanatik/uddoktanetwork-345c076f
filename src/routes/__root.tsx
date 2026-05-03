@@ -22,8 +22,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ভোটার তালিকা সার্চ — নির্বাচন কমিশন বাংলাদেশ" },
-      { name: "description", content: "পিডিএফ আপলোড করুন এবং ভোটার খুঁজুন। ভোটার তালিকা সার্চ সিস্টেম।" },
+      { title: "জন্ম নিবন্ধন ও ভোটার তালিকা অনুসন্ধান" },
+      { name: "description", content: "Excel ফাইল আপলোড করে জন্ম নিবন্ধনের তথ্য অনুসন্ধান করুন। পিডিএফ আপলোড করুন এবং ভোটার খুঁজুন। ভোটার তালিকা সার্চ সিস্টেম।" },
+      { property: "og:title", content: "জন্ম নিবন্ধন ও ভোটার তালিকা অনুসন্ধান" },
+      { name: "twitter:title", content: "জন্ম নিবন্ধন ও ভোটার তালিকা অনুসন্ধান" },
+      { property: "og:description", content: "Excel ফাইল আপলোড করে জন্ম নিবন্ধনের তথ্য অনুসন্ধান করুন। পিডিএফ আপলোড করুন এবং ভোটার খুঁজুন। ভোটার তালিকা সার্চ সিস্টেম।" },
+      { name: "twitter:description", content: "Excel ফাইল আপলোড করে জন্ম নিবন্ধনের তথ্য অনুসন্ধান করুন। পিডিএফ আপলোড করুন এবং ভোটার খুঁজুন। ভোটার তালিকা সার্চ সিস্টেম।" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/4f1dcf72-db86-4711-8108-64ca05415fe8" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/4f1dcf72-db86-4711-8108-64ca05415fe8" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
