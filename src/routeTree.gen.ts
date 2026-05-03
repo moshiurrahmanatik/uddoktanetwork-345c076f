@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VotersRouteImport } from './routes/voters'
 import { Route as UploadRouteImport } from './routes/upload'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as BirthRouteImport } from './routes/birth'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -22,6 +23,11 @@ const VotersRoute = VotersRouteImport.update({
 const UploadRoute = UploadRouteImport.update({
   id: '/upload',
   path: '/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BirthRoute = BirthRouteImport.update({
@@ -38,12 +44,14 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/birth': typeof BirthRoute
+  '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/birth': typeof BirthRoute
+  '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/birth': typeof BirthRoute
+  '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/birth' | '/upload' | '/voters'
+  fullPaths: '/' | '/birth' | '/settings' | '/upload' | '/voters'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/birth' | '/upload' | '/voters'
-  id: '__root__' | '/' | '/birth' | '/upload' | '/voters'
+  to: '/' | '/birth' | '/settings' | '/upload' | '/voters'
+  id: '__root__' | '/' | '/birth' | '/settings' | '/upload' | '/voters'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BirthRoute: typeof BirthRoute
+  SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
   VotersRoute: typeof VotersRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/upload'
       fullPath: '/upload'
       preLoaderRoute: typeof UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/birth': {
@@ -105,9 +122,19 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BirthRoute: BirthRoute,
+  SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
   VotersRoute: VotersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
