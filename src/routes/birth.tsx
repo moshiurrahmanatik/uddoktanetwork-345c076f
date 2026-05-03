@@ -284,6 +284,7 @@ function BirthPage() {
           <Stat label="ওয়ার্ড সংখ্যা" value={wards.length.toLocaleString("bn-BD")} />
           <Stat label="আপলোডকৃত ফাইল" value={uploads.length.toLocaleString("bn-BD")} />
         </section>
+      )}
 
       {/* Saved files — clickable sections */}
       <UploadSections
