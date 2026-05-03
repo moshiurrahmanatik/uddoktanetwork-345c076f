@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
+import { UploadSections } from "@/components/UploadSections";
 import { z } from "zod";
 import * as XLSX from "xlsx";
 
