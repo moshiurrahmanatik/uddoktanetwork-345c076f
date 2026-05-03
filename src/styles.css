@@ -151,6 +151,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv11", "ss01";
   }
 }

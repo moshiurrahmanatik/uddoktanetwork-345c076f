@@ -20,6 +20,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
+import { UploadSections } from "@/components/UploadSections";
 import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/birth")({
@@ -57,6 +58,7 @@ function BirthPage() {
   const [query, setQuery] = useState("");
   const [wardFilter, setWardFilter] = useState("all");
   const [genderFilter, setGenderFilter] = useState("all");
+  const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<BirthRecord | null>(null);
 
@@ -68,6 +70,7 @@ function BirthPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return records.filter((r) => {
+      if (fileFilter && r.sourceFile !== fileFilter) return false;
       if (wardFilter !== "all" && r.ward !== wardFilter) return false;
       if (genderFilter !== "all" && r.gender !== genderFilter) return false;
       if (!q) return true;
@@ -84,7 +87,7 @@ function BirthPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [records, query, wardFilter, genderFilter]);
+  }, [records, query, wardFilter, genderFilter, fileFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -283,7 +286,25 @@ function BirthPage() {
         </section>
       )}
 
-      {/* Filters + actions */}
+      {/* Saved files — clickable sections */}
+      <UploadSections
+        kind="excel"
+        uploads={uploads.map((u) => ({
+          id: u.id,
+          fileName: u.fileName,
+          uploadedAt: u.uploadedAt,
+          count: u.recordCount,
+        }))}
+        selectedFile={fileFilter}
+        onSelect={(f) => {
+          setFileFilter(f);
+          setPage(1);
+        }}
+        onRemove={(id) => birthStore.removeUpload(id)}
+        totalLabel={`${records.length.toLocaleString("bn-BD")} টি রেকর্ড`}
+        itemLabel="রেকর্ড"
+      />
+
       {records.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -485,39 +506,18 @@ function BirthPage() {
         </>
       )}
 
-      {/* Upload history */}
+      {/* Save-all-button (kept tiny) */}
       {uploads.length > 0 && (
-        <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold">আপলোড হিস্টোরি</h2>
-            <button
-              onClick={() => {
-                if (confirm("সব জন্ম নিবন্ধন ডাটা মুছবেন?")) birthStore.clearAll();
-              }}
-              className="text-xs font-medium text-destructive hover:underline"
-            >
-              সব মুছুন
-            </button>
-          </div>
-          <div className="divide-y divide-border">
-            {uploads.map((u) => (
-              <div key={u.id} className="flex items-center gap-3 py-2.5 text-sm">
-                <FileSpreadsheet className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate">{u.fileName}</span>
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                  {u.recordCount}
-                </span>
-                <button
-                  onClick={() => birthStore.removeUpload(u.id)}
-                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive"
-                  aria-label="মুছুন"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
+        <div className="flex justify-end">
+          <button
+            onClick={() => {
+              if (confirm("সব জন্ম নিবন্ধন ডাটা মুছবেন?")) birthStore.clearAll();
+            }}
+            className="text-xs font-medium text-destructive hover:underline"
+          >
+            সব ডাটা মুছুন
+          </button>
+        </div>
       )}
 
       {selected && <BirthDetailModal record={selected} onClose={() => setSelected(null)} />}

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
+import { UploadSections } from "@/components/UploadSections";
 import { z } from "zod";
 import * as XLSX from "xlsx";
 
@@ -53,6 +54,7 @@ function VotersPage() {
   const uploads = useVoterStore((s) => s.uploads);
   const [query, setQuery] = useState(initialQ ?? "");
   const [areaFilter, setAreaFilter] = useState<string>("all");
+  const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Voter | null>(null);
 
@@ -129,6 +131,7 @@ function VotersPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return voters.filter((v) => {
+      if (fileFilter && v.sourceFile !== fileFilter) return false;
       if (areaFilter !== "all" && v.area !== areaFilter) return false;
       if (!q) return true;
       return (
@@ -143,7 +146,7 @@ function VotersPage() {
         v.dateOfBirth.includes(q)
       );
     });
-  }, [voters, query, areaFilter]);
+  }, [voters, query, areaFilter, fileFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -296,6 +299,25 @@ function VotersPage() {
           ))}
         </section>
       )}
+
+      <UploadSections
+        kind="pdf"
+        uploads={uploads.map((u) => ({
+          id: u.id,
+          fileName: u.fileName,
+          uploadedAt: u.uploadedAt,
+          count: u.voterCount,
+          badge: u.area,
+        }))}
+        selectedFile={fileFilter}
+        onSelect={(f) => {
+          setFileFilter(f);
+          setPage(1);
+        }}
+        onRemove={(id) => voterStore.removeUpload(id)}
+        totalLabel={`${voters.length.toLocaleString("bn-BD")} জন ভোটার`}
+        itemLabel="ভোটার"
+      />
 
       {voters.length > 0 && (
         <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">

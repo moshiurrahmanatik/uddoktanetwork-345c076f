@@ -25,7 +25,10 @@ export const Route = createRootRoute({
       { title: "ভোটার তালিকা সার্চ — নির্বাচন কমিশন বাংলাদেশ" },
       { name: "description", content: "পিডিএফ আপলোড করুন এবং ভোটার খুঁজুন। ভোটার তালিকা সার্চ সিস্টেম।" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: "https://banglawebfonts.pages.dev/css/bornomala.css" },
+    ],
   }),
   shellComponent: RootShell,
   component: () => <AppLayout />,
