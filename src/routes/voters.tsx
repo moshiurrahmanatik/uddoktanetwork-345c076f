@@ -28,9 +28,12 @@ type Job = {
   id: string;
   name: string;
   progress: number;
-  stage: "uploading" | "extracting" | "done" | "error";
+  stage: "uploading" | "extracting" | "ocr" | "done" | "error";
   voterCount?: number;
   error?: string;
+  usedOcr?: boolean;
+  ocrPage?: number;
+  ocrTotal?: number;
 };
 
 const searchSchema = z.object({
