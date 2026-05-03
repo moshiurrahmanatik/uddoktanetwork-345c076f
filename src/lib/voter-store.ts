@@ -87,8 +87,9 @@ function hydrate() {
 // Lazy-loaded pdf.js (browser only)
 async function loadPdfJs() {
   const pdfjs = await import("pdfjs-dist");
-  // Use CDN worker to avoid bundler complications
-  pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
+  // Use bundled worker (Vite ?url) so it works offline and matches the version
+  const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
+  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   return pdfjs;
 }
 
