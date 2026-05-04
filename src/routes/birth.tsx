@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
+import { RequireAuth } from "@/components/RequireAuth";
 import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/birth")({
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/birth")({
       },
     ],
   }),
-  component: BirthPage,
+  component: () => <RequireAuth><BirthPage /></RequireAuth>,
 });
 
 type Job = {
