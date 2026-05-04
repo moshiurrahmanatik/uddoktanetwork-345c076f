@@ -14,7 +14,166 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      birth_records: {
+        Row: {
+          address: string | null
+          brn: string | null
+          certificate_date: string | null
+          created_at: string
+          date_of_birth: string | null
+          father_name: string | null
+          gender: string | null
+          id: string
+          mother_name: string | null
+          name: string | null
+          registration_date: string | null
+          serial: number | null
+          sheet_name: string | null
+          source_file: string | null
+          upload_id: string
+          user_id: string
+          ward: string | null
+        }
+        Insert: {
+          address?: string | null
+          brn?: string | null
+          certificate_date?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          father_name?: string | null
+          gender?: string | null
+          id?: string
+          mother_name?: string | null
+          name?: string | null
+          registration_date?: string | null
+          serial?: number | null
+          sheet_name?: string | null
+          source_file?: string | null
+          upload_id: string
+          user_id: string
+          ward?: string | null
+        }
+        Update: {
+          address?: string | null
+          brn?: string | null
+          certificate_date?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          father_name?: string | null
+          gender?: string | null
+          id?: string
+          mother_name?: string | null
+          name?: string | null
+          registration_date?: string | null
+          serial?: number | null
+          sheet_name?: string | null
+          source_file?: string | null
+          upload_id?: string
+          user_id?: string
+          ward?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "birth_records_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      uploads: {
+        Row: {
+          area: string | null
+          file_name: string
+          id: string
+          kind: string
+          record_count: number
+          uploaded_at: string
+          user_id: string
+        }
+        Insert: {
+          area?: string | null
+          file_name: string
+          id?: string
+          kind: string
+          record_count?: number
+          uploaded_at?: string
+          user_id: string
+        }
+        Update: {
+          area?: string | null
+          file_name?: string
+          id?: string
+          kind?: string
+          record_count?: number
+          uploaded_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      voter_records: {
+        Row: {
+          address: string | null
+          area: string | null
+          created_at: string
+          date_of_birth: string | null
+          father_name: string | null
+          id: string
+          mother_name: string | null
+          name: string | null
+          nid: string | null
+          occupation: string | null
+          page_number: number | null
+          serial: string | null
+          source_file: string | null
+          upload_id: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          area?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          father_name?: string | null
+          id?: string
+          mother_name?: string | null
+          name?: string | null
+          nid?: string | null
+          occupation?: string | null
+          page_number?: number | null
+          serial?: string | null
+          source_file?: string | null
+          upload_id: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          area?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          father_name?: string | null
+          id?: string
+          mother_name?: string | null
+          name?: string | null
+          nid?: string | null
+          occupation?: string | null
+          page_number?: number | null
+          serial?: string | null
+          source_file?: string | null
+          upload_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voter_records_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
