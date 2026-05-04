@@ -22,6 +22,7 @@ import {
 import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";
+import { RequireAuth } from "@/components/RequireAuth";
 import { z } from "zod";
 import * as XLSX from "xlsx";
 
@@ -43,7 +44,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/voters")({
   validateSearch: searchSchema,
-  component: VotersPage,
+  component: () => <RequireAuth><VotersPage /></RequireAuth>,
 });
 
 const PAGE_SIZE = 15;

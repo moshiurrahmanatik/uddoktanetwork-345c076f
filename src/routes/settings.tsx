@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ScanText } from "lucide-react";
 import { settingsStore, useSettings } from "@/lib/settings-store";
+import { RequireAuth } from "@/components/RequireAuth";
 
 export const Route = createFileRoute("/settings")({
-  component: SettingsPage,
+  component: () => <RequireAuth><SettingsPage /></RequireAuth>,
 });
 
 function SettingsPage() {

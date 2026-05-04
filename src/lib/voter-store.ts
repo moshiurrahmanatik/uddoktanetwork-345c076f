@@ -1,6 +1,8 @@
-// Voter store with real PDF text extraction (pdfjs-dist) and localStorage persistence.
-// SSR-safe: state is hydrated from localStorage only on the client.
+// Voter store — Lovable Cloud backed.
+// Public API (`useVoterStore`, `voterStore`, `ingestPdf`, `extractTextFromPdf`)
+// preserved; internally persists to Supabase per-user.
 import { useSyncExternalStore } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export type Voter = {
   id: string;
@@ -38,56 +40,91 @@ type State = {
   voters: Voter[];
   uploads: UploadRecord[];
   nextSerial: number;
+  loading: boolean;
 };
 
-const STORAGE_KEY = "voteriq:state:v2";
-
-const EMPTY: State = { voters: [], uploads: [], nextSerial: 1 };
-
+const EMPTY: State = { voters: [], uploads: [], nextSerial: 1, loading: false };
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 
-function emit() {
-  listeners.forEach((l) => l());
-}
+let loadedForUser: string | null = null;
+let loadingPromise: Promise<void> | null = null;
 
-function persist() {
+async function loadFromCloud(force = false): Promise<void> {
   if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    /* ignore quota errors */
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    state = EMPTY;
+    loadedForUser = null;
+    emit();
+    return;
   }
+  if (!force && loadedForUser === user.id) return;
+  state = { ...state, loading: true };
+  emit();
+
+  const [{ data: ups }, { data: recs }] = await Promise.all([
+    supabase.from("uploads").select("*").eq("kind", "voter").order("uploaded_at", { ascending: false }),
+    supabase.from("voter_records").select("*").order("created_at", { ascending: true }),
+  ]);
+
+  const uploads: UploadRecord[] = (ups ?? []).map((u: any) => ({
+    id: u.id,
+    fileName: u.file_name,
+    uploadedAt: new Date(u.uploaded_at).getTime(),
+    voterCount: u.record_count,
+    area: u.area ?? "",
+  }));
+  const voters: Voter[] = (recs ?? []).map((r: any, i: number) => ({
+    id: r.id,
+    serial: Number(r.serial) || i + 1,
+    name: r.name ?? "",
+    nameBn: r.name ?? "",
+    nid: r.nid ?? "",
+    fatherHusbandName: r.father_name ?? "",
+    fatherHusbandNameBn: r.father_name ?? "",
+    motherName: r.mother_name ?? "",
+    motherNameBn: r.mother_name ?? "",
+    dateOfBirth: r.date_of_birth ?? "",
+    gender: "Male",
+    occupation: r.occupation ?? "",
+    address: r.address ?? "",
+    addressBn: r.address ?? "",
+    area: r.area ?? "",
+    areaBn: r.area ?? "",
+    ward: "",
+    wardBn: "",
+    votingCenter: "",
+    votingCenterBn: "",
+    sourceFile: r.source_file ?? "",
+  }));
+  state = {
+    voters,
+    uploads,
+    nextSerial: voters.length + 1,
+    loading: false,
+  };
+  loadedForUser = user.id;
+  emit();
 }
 
-let hydrated = false;
-function hydrate() {
-  if (hydrated || typeof window === "undefined") return;
-  hydrated = true;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as State;
-      if (parsed && Array.isArray(parsed.voters) && Array.isArray(parsed.uploads)) {
-        state = {
-          voters: parsed.voters,
-          uploads: parsed.uploads,
-          nextSerial: parsed.nextSerial ?? parsed.voters.length + 1,
-        };
-        emit();
-      }
-    }
-  } catch {
-    /* ignore */
-  }
+function ensureLoaded() {
+  if (typeof window === "undefined") return;
+  if (!loadingPromise) loadingPromise = loadFromCloud().finally(() => { loadingPromise = null; });
 }
 
-// ---------- PDF parsing ----------
+if (typeof window !== "undefined") {
+  supabase.auth.onAuthStateChange(() => {
+    loadedForUser = null;
+    loadFromCloud(true);
+  });
+}
 
-// Lazy-loaded pdf.js (browser only)
+// ---------- PDF parsing (unchanged) ----------
+
 async function loadPdfJs() {
   const pdfjs = await import("pdfjs-dist");
-  // Use bundled worker (Vite ?url) so it works offline and matches the version
   const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   return pdfjs;
@@ -97,7 +134,7 @@ export type ExtractOptions = {
   ocrEnabled?: boolean;
   ocrAlwaysOn?: boolean;
   ocrLang?: string;
-  lowConfidenceThreshold?: number; // avg chars/page threshold
+  lowConfidenceThreshold?: number;
   onProgress?: (p: { stage: "text" | "ocr"; page: number; pages: number }) => void;
 };
 
@@ -118,7 +155,6 @@ export async function extractTextFromPdf(
   const lang = opts.ocrLang || "ben+eng";
   const threshold = opts.lowConfidenceThreshold ?? 80;
 
-  // 1) Try text layer first (unless caller forces OCR)
   let textLayer = "";
   if (!opts.ocrAlwaysOn) {
     const parts: string[] = [];
@@ -135,7 +171,6 @@ export async function extractTextFromPdf(
     }
   }
 
-  // 2) OCR fallback — render each page and run Tesseract.
   const ocrParts: string[] = [];
   for (let i = 1; i <= pages; i++) {
     opts.onProgress?.({ stage: "ocr", page: i, pages });
@@ -151,23 +186,13 @@ export async function extractTextFromPdf(
   return { text: ocrParts.join("\n"), usedOcr: true };
 }
 
-
-// ---------- Mapping extracted text → voters ----------
-// Best effort: try to find structured fields; if not found we still produce
-// rows from non-empty lines so the user sees their actual file content.
-
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 function toBnNumber(n: number | string): string {
-  return String(n)
-    .split("")
-    .map((c) => (/[0-9]/.test(c) ? BN_DIGITS[+c] : c))
-    .join("");
+  return String(n).split("").map((c) => (/[0-9]/.test(c) ? BN_DIGITS[+c] : c)).join("");
 }
 function bnToEn(s: string): string {
   return s.replace(/[০-৯]/g, (c) => String(BN_DIGITS.indexOf(c)));
 }
-
-// Strip common markdown / HTML noise that pdf parsers or doc parsers may inject.
 function cleanText(s: string): string {
   return s
     .replace(/\*\*/g, "")
@@ -178,15 +203,7 @@ function cleanText(s: string): string {
     .replace(/\n{2,}/g, "\n");
 }
 
-// Detect document-level header info (জেলা / উপজেলা / ইউনিয়ন / ভোটার এলাকা / ওয়ার্ড)
-function detectHeader(text: string): {
-  area: { en: string; bn: string };
-  ward: { en: string; bn: string };
-  center: { en: string; bn: string };
-  district: string;
-  upazila: string;
-  union: string;
-} {
+function detectHeader(text: string) {
   const grab = (re: RegExp) => {
     const m = text.match(re);
     return m ? m[1].trim().replace(/[।:|]+$/, "").trim() : "";
@@ -196,10 +213,8 @@ function detectHeader(text: string): {
   const union = grab(/(?:ইউনিয়ন(?:\/\s*[^\s:：]+)*|ইউনিয়ন)\s*[:：]?\s*([^\n,।]{2,40})/);
   const voterArea = grab(/ভোটার\s*এলাকা(?:র\s*নাম)?\s*[:：]?\s*([^\n,।]{2,80})/);
   const wardRaw = grab(/ওয়ার্ড\s*নম্বর[^:：\n]*[:：]?\s*([০-৯0-9]{1,3})/);
-
   const areaName = voterArea || union || upazila || "অনির্ধারিত এলাকা";
   const wardNum = wardRaw ? bnToEn(wardRaw) : "";
-
   return {
     area: { en: areaName, bn: areaName },
     ward: {
@@ -207,22 +222,11 @@ function detectHeader(text: string): {
       bn: wardNum ? `ওয়ার্ড ${toBnNumber(wardNum)}` : "ওয়ার্ড",
     },
     center: { en: union || areaName, bn: union || areaName },
-    district,
-    upazila,
-    union,
+    district, upazila, union,
   };
 }
 
-// Parse a single voter block (already trimmed) into fields.
-function parseBlock(block: string): {
-  name: string;
-  nid: string;
-  father: string;
-  mother: string;
-  occupation: string;
-  dob: string;
-  address: string;
-} | null {
+function parseBlock(block: string) {
   const get = (re: RegExp) => {
     const m = block.match(re);
     return m ? m[1].trim().replace(/\s+/g, " ") : "";
@@ -234,17 +238,12 @@ function parseBlock(block: string): {
   const occupation = get(/পেশা\s*[:：]\s*([^,\n]+)/);
   const dob = get(/জন্ম\s*তারিখ\s*[:：]\s*([০-৯0-9\/\-\.]{4,12})/);
   const address = get(/ঠিকানা\s*[:：]\s*([^\n]+)/);
-
   if (!name || !nid) return null;
   return { name, nid, father, mother, occupation, dob, address };
 }
 
-// Split the document text into individual voter blocks.
-// Voter blocks always start with "নাম:" and the segment containing
-// নাম / ভোটার নং / পিতা / মাতা / পেশা / ঠিকানা is what we want to capture.
 function splitIntoBlocks(text: string): string[] {
   const cleaned = cleanText(text);
-  // Anchor on "নাম:" — every voter row has it.
   const indices: number[] = [];
   const re = /নাম\s*[:：]/g;
   let m: RegExpExecArray | null;
@@ -259,125 +258,101 @@ function splitIntoBlocks(text: string): string[] {
   return blocks;
 }
 
-function parseVotersFromText(
-  text: string,
-  header: ReturnType<typeof detectHeader>,
-  fileName: string,
-  startSerial: number,
-  defaultGender: "Male" | "Female",
-): Voter[] {
-  const voters: Voter[] = [];
-  const blocks = splitIntoBlocks(text);
-  let serial = startSerial;
-  const seen = new Set<string>();
-  for (const block of blocks) {
-    const data = parseBlock(block);
-    if (!data) continue;
-    if (seen.has(data.nid)) continue; // skip dupes within same file
-    seen.add(data.nid);
-
-    voters.push({
-      id: `${Date.now()}-${serial}-${Math.random().toString(36).slice(2, 6)}`,
-      serial: serial++,
-      name: data.name,
-      nameBn: data.name,
-      nid: data.nid,
-      fatherHusbandName: data.father || "—",
-      fatherHusbandNameBn: data.father || "—",
-      motherName: data.mother || "—",
-      motherNameBn: data.mother || "—",
-      dateOfBirth: data.dob,
-      gender: defaultGender,
-      occupation: data.occupation || "—",
-      address: data.address || header.area.bn,
-      addressBn: data.address || header.area.bn,
-      area: header.area.en,
-      areaBn: header.area.bn,
-      ward: header.ward.en,
-      wardBn: header.ward.bn,
-      votingCenter: header.center.en,
-      votingCenterBn: header.center.bn,
-      sourceFile: fileName,
-    });
-  }
-  return voters;
-}
-
-// Detect gender from filename hints (e.g. "_male_", "_female_", "পুরুষ", "মহিলা")
-function detectGenderFromName(fileName: string, text: string): "Male" | "Female" {
-  const hay = `${fileName} ${text.slice(0, 600)}`.toLowerCase();
-  if (/female|মহিলা|নারী/.test(hay)) return "Female";
-  if (/male|পুরুষ/.test(hay)) return "Male";
-  return "Male";
-}
-
 export async function ingestPdf(
   file: File,
   opts: ExtractOptions = {},
 ): Promise<{ added: number; uploadId: string; area: string; usedOcr: boolean }> {
-  hydrate();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন। দয়া করে আগে লগইন করুন।");
+
   const { text, usedOcr } = await extractTextFromPdf(file, opts);
   const header = detectHeader(text);
-  const gender = detectGenderFromName(file.name, text);
-  const startSerial = state.nextSerial;
-  const voters = parseVotersFromText(text, header, file.name, startSerial, gender);
+  const blocks = splitIntoBlocks(text);
+  const seen = new Set<string>();
+  const parsed: Array<{
+    nid: string; name: string; father: string; mother: string;
+    occupation: string; dob: string; address: string;
+  }> = [];
+  for (const b of blocks) {
+    const d = parseBlock(b);
+    if (!d) continue;
+    if (seen.has(d.nid)) continue;
+    seen.add(d.nid);
+    parsed.push(d);
+  }
 
-
-  if (voters.length === 0) {
+  if (parsed.length === 0) {
     throw new Error(
       "এই PDF থেকে কোনো ভোটার তথ্য বের করা যায়নি। নিশ্চিত করুন যে PDF-তে নাম ও ভোটার নং আছে।",
     );
   }
 
-  const upload: UploadRecord = {
-    id: `up-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    fileName: file.name,
-    uploadedAt: Date.now(),
-    voterCount: voters.length,
-    area: header.area.en,
-  };
+  const { data: up, error: upErr } = await supabase
+    .from("uploads")
+    .insert({
+      user_id: user.id,
+      kind: "voter",
+      file_name: file.name,
+      record_count: parsed.length,
+      area: header.area.bn,
+    })
+    .select()
+    .single();
+  if (upErr || !up) throw new Error(upErr?.message ?? "আপলোড সেভ করা যায়নি");
 
-  state = {
-    voters: [...voters, ...state.voters],
-    uploads: [upload, ...state.uploads],
-    nextSerial: startSerial + voters.length,
-  };
-  persist();
-  emit();
-  return { added: voters.length, uploadId: upload.id, area: header.area.en, usedOcr };
+  const startSerial = state.nextSerial;
+  const rows = parsed.map((p, idx) => ({
+    user_id: user.id,
+    upload_id: up.id,
+    serial: String(startSerial + idx),
+    nid: p.nid,
+    name: p.name,
+    father_name: p.father || "",
+    mother_name: p.mother || "",
+    occupation: p.occupation || "",
+    date_of_birth: p.dob || "",
+    address: p.address || header.area.bn,
+    area: header.area.bn,
+    source_file: file.name,
+  }));
+  const CHUNK = 500;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const slice = rows.slice(i, i + CHUNK);
+    const { error } = await supabase.from("voter_records").insert(slice);
+    if (error) throw new Error(error.message);
+  }
+
+  await loadFromCloud(true);
+  return { added: parsed.length, uploadId: up.id, area: header.area.en, usedOcr };
 }
 
 export const voterStore = {
-  getState: () => state,
+  getState: () => {
+    ensureLoaded();
+    return state;
+  },
   subscribe: (l: () => void) => {
-    hydrate();
+    ensureLoaded();
     listeners.add(l);
-    return () => {
-      listeners.delete(l);
-    };
+    return () => { listeners.delete(l); };
   },
-  clearAll() {
-    state = EMPTY;
-    persist();
-    emit();
+  async clearAll() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    await supabase.from("uploads").delete().eq("user_id", user.id).eq("kind", "voter");
+    await loadFromCloud(true);
   },
-  removeUpload(uploadId: string) {
-    const upload = state.uploads.find((u) => u.id === uploadId);
-    if (!upload) return;
-    state = {
-      ...state,
-      uploads: state.uploads.filter((u) => u.id !== uploadId),
-      voters: state.voters.filter((v) => v.sourceFile !== upload.fileName),
-    };
-    persist();
-    emit();
+  async removeUpload(uploadId: string) {
+    await supabase.from("uploads").delete().eq("id", uploadId);
+    await loadFromCloud(true);
   },
+  reload: () => loadFromCloud(true),
 };
 
 export function useVoterStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore(
     voterStore.subscribe,
     () => selector(voterStore.getState()),
-    () => selector(EMPTY), // SSR snapshot — always empty to avoid hydration mismatches
+    () => selector(EMPTY),
   );
 }
