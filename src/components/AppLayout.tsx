@@ -1,9 +1,11 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
-import { FileText, MapPin, Home, BabyIcon, Users, Settings } from "lucide-react";
+import { FileText, MapPin, Home, BabyIcon, Users, Settings, LogIn, LogOut } from "lucide-react";
+import { useAuth, signOut } from "@/hooks/use-auth";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const isHome = path === "/";
+  const { user } = useAuth();
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -26,29 +28,27 @@ export function AppLayout() {
             বাংলাদেশ
           </div>
 
-          {!isHome && (
-            <nav className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <NavPill to="/" icon={<Home className="h-3.5 w-3.5" />} label="হোম" active={path === "/"} />
-              <NavPill
-                to="/birth"
-                icon={<BabyIcon className="h-3.5 w-3.5" />}
-                label="জন্ম নিবন্ধন"
-                active={path.startsWith("/birth")}
-              />
-              <NavPill
-                to="/voters"
-                icon={<Users className="h-3.5 w-3.5" />}
-                label="ভোটার"
-                active={path.startsWith("/voters")}
-              />
-              <NavPill
-                to="/settings"
-                icon={<Settings className="h-3.5 w-3.5" />}
-                label="সেটিংস"
-                active={path.startsWith("/settings")}
-              />
-            </nav>
-          )}
+          <nav className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {!isHome && (
+              <>
+                <NavPill to="/" icon={<Home className="h-3.5 w-3.5" />} label="হোম" active={path === "/"} />
+                <NavPill to="/birth" icon={<BabyIcon className="h-3.5 w-3.5" />} label="জন্ম নিবন্ধন" active={path.startsWith("/birth")} />
+                <NavPill to="/voters" icon={<Users className="h-3.5 w-3.5" />} label="ভোটার" active={path.startsWith("/voters")} />
+                <NavPill to="/settings" icon={<Settings className="h-3.5 w-3.5" />} label="সেটিংস" active={path.startsWith("/settings")} />
+              </>
+            )}
+            {user ? (
+              <button
+                onClick={() => signOut()}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition-all hover:bg-white/25"
+                title={user.email ?? ""}
+              >
+                <LogOut className="h-3.5 w-3.5" /> লগআউট
+              </button>
+            ) : (
+              <NavPill to="/auth" icon={<LogIn className="h-3.5 w-3.5" />} label="লগইন" active={path.startsWith("/auth")} />
+            )}
+          </nav>
         </div>
       </header>
 
