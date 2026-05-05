@@ -22,6 +22,7 @@ import {
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
 import { RequireAuth } from "@/components/RequireAuth";
+import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/birth")({
@@ -57,6 +58,13 @@ function BirthPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
+  const [advName, setAdvName] = useState("");
+  const [advFather, setAdvFather] = useState("");
+  const [advMother, setAdvMother] = useState("");
+  const [advDob, setAdvDob] = useState("");
+  const [advAddress, setAdvAddress] = useState("");
+  const [advBrn, setAdvBrn] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [wardFilter, setWardFilter] = useState("all");
   const [genderFilter, setGenderFilter] = useState("all");
   const [fileFilter, setFileFilter] = useState<string | null>(null);
@@ -68,27 +76,71 @@ function BirthPage() {
     [records],
   );
 
+  const hasAdvanced = !!(advName || advFather || advMother || advDob || advAddress || advBrn);
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return records.filter((r) => {
-      if (fileFilter && r.sourceFile !== fileFilter) return false;
-      if (wardFilter !== "all" && r.ward !== wardFilter) return false;
-      if (genderFilter !== "all" && r.gender !== genderFilter) return false;
-      if (!q) return true;
-      const haystack = [
-        r.name,
-        r.brn,
-        r.fatherName,
-        r.motherName,
-        r.address,
-        r.ward,
-        r.dateOfBirth,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [records, query, wardFilter, genderFilter, fileFilter]);
+    const q = query.trim();
+    return records
+      .filter((r) => {
+        if (fileFilter && r.sourceFile !== fileFilter) return false;
+        if (wardFilter !== "all" && r.ward !== wardFilter) return false;
+        if (genderFilter !== "all" && r.gender !== genderFilter) return false;
+        return true;
+      })
+      .map((r) => {
+        let score = 0;
+        if (hasAdvanced) {
+          if (advName) {
+            const s = scoreName(advName, r.name);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advFather) {
+            const s = scoreName(advFather, r.fatherName);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advMother) {
+            const s = scoreName(advMother, r.motherName);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advDob) {
+            const s = scoreDob(advDob, r.dateOfBirth);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advAddress) {
+            const s = scoreField(advAddress, r.address);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advBrn) {
+            const nq = normalizeText(advBrn).replace(/\D/g, "");
+            const nc = normalizeText(r.brn).replace(/\D/g, "");
+            if (!nc.includes(nq)) return null;
+            score += 40;
+          }
+        }
+        if (q) {
+          // simple-search: fuzzy across name + token containment elsewhere
+          const nameScore = scoreName(q, r.name);
+          const otherHit =
+            scoreField(q, r.fatherName) +
+            scoreField(q, r.motherName) +
+            scoreField(q, r.address);
+          const brnHit = normalizeText(r.brn).includes(normalizeText(q)) ? 30 : 0;
+          const total = nameScore + otherHit + brnHit;
+          if (total === 0) return null;
+          score += total;
+        }
+        return { r, score };
+      })
+      .filter((x): x is { r: BirthRecord; score: number } => x !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.r);
+  }, [records, query, wardFilter, genderFilter, fileFilter, advName, advFather, advMother, advDob, advAddress, advBrn, hasAdvanced]);
+
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -365,7 +417,52 @@ function BirthPage() {
               <option value="FEMALE">মহিলা</option>
               <option value="OTHER">অন্যান্য</option>
             </select>
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((v) => !v)}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors sm:w-auto ${
+                showAdvanced || hasAdvanced
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-input bg-background hover:bg-accent"
+              }`}
+            >
+              <Filter className="h-4 w-4" />
+              অ্যাডভান্সড সার্চ
+              {hasAdvanced && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">●</span>}
+            </button>
           </div>
+
+          {showAdvanced && (
+            <div className="rounded-xl border border-border bg-card p-3 shadow-card sm:p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-semibold">একাধিক ফিল্ড দিয়ে খুঁজুন (আংশিক মিলেও দেখাবে)</p>
+                {hasAdvanced && (
+                  <button
+                    onClick={() => {
+                      setAdvName(""); setAdvFather(""); setAdvMother("");
+                      setAdvDob(""); setAdvAddress(""); setAdvBrn("");
+                      setPage(1);
+                    }}
+                    className="text-xs font-medium text-destructive hover:underline"
+                  >
+                    সাফ করুন
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <AdvField label="নাম" value={advName} onChange={(v) => { setAdvName(v); setPage(1); }} placeholder="যেমন: রহিম" />
+                <AdvField label="পিতার নাম" value={advFather} onChange={(v) => { setAdvFather(v); setPage(1); }} placeholder="পিতার নাম" />
+                <AdvField label="মাতার নাম" value={advMother} onChange={(v) => { setAdvMother(v); setPage(1); }} placeholder="মাতার নাম" />
+                <AdvField label="জন্ম তারিখ" value={advDob} onChange={(v) => { setAdvDob(v); setPage(1); }} placeholder="YYYY-MM-DD বা অংশ" />
+                <AdvField label="ঠিকানা" value={advAddress} onChange={(v) => { setAdvAddress(v); setPage(1); }} placeholder="গ্রাম/ওয়ার্ড" />
+                <AdvField label="জন্ম নিবন্ধন নম্বর" value={advBrn} onChange={(v) => { setAdvBrn(v); setPage(1); }} placeholder="BRN বা অংশ" />
+              </div>
+              <p className="mt-3 text-[11px] text-muted-foreground">
+                একাধিক ফিল্ড দিলে সবকটির আংশিক মিল আছে এমন রেকর্ড দেখানো হবে। মোঃ / মোসাম্মৎ / মিয়া / আহম্মদ / ইসলাম ইত্যাদি উপাধি স্বয়ংক্রিয়ভাবে উপেক্ষা করা হয়।
+              </p>
+            </div>
+          )}
+
 
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             {/* Mobile cards */}
@@ -532,6 +629,22 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-2xl font-bold text-primary">{value}</p>
     </div>
+  );
+}
+
+function AdvField({
+  label, value, onChange, placeholder,
+}: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+      />
+    </label>
   );
 }
 
