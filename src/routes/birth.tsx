@@ -553,14 +553,28 @@ function BirthPage() {
                       </td>
                     </tr>
                   )}
-                  {pageItems.map((r, idx) => (
+                  {pageItems.map((r, idx) => {
+                    const tier = isSearching ? tierById.get(r.id) : "none";
+                    const rowCls =
+                      tier === "exact"
+                        ? "bg-success/10 hover:bg-success/15 border-l-4 border-success"
+                        : tier === "partial"
+                        ? "bg-warning/10 hover:bg-warning/15 border-l-4 border-warning"
+                        : `hover:bg-accent/30 ${idx % 2 === 0 ? "bg-background/40" : ""}`;
+                    return (
                     <tr
                       key={r.id}
-                      className={`border-b border-border/50 hover:bg-accent/30 ${
-                        idx % 2 === 0 ? "bg-background/40" : ""
-                      }`}
+                      className={`border-b border-border/50 ${rowCls}`}
                     >
-                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{r.serial}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                        {r.serial}
+                        {tier === "exact" && (
+                          <span className="ml-1 rounded-full bg-success/20 px-1.5 py-0.5 text-[10px] font-semibold text-success">হুবহু</span>
+                        )}
+                        {tier === "partial" && (
+                          <span className="ml-1 rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-warning">আংশিক</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <button
                           onClick={() => setSelected(r)}
@@ -581,7 +595,8 @@ function BirthPage() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
