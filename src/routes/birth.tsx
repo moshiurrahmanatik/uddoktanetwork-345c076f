@@ -58,6 +58,13 @@ function BirthPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
+  const [advName, setAdvName] = useState("");
+  const [advFather, setAdvFather] = useState("");
+  const [advMother, setAdvMother] = useState("");
+  const [advDob, setAdvDob] = useState("");
+  const [advAddress, setAdvAddress] = useState("");
+  const [advBrn, setAdvBrn] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [wardFilter, setWardFilter] = useState("all");
   const [genderFilter, setGenderFilter] = useState("all");
   const [fileFilter, setFileFilter] = useState<string | null>(null);
@@ -69,27 +76,71 @@ function BirthPage() {
     [records],
   );
 
+  const hasAdvanced = !!(advName || advFather || advMother || advDob || advAddress || advBrn);
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return records.filter((r) => {
-      if (fileFilter && r.sourceFile !== fileFilter) return false;
-      if (wardFilter !== "all" && r.ward !== wardFilter) return false;
-      if (genderFilter !== "all" && r.gender !== genderFilter) return false;
-      if (!q) return true;
-      const haystack = [
-        r.name,
-        r.brn,
-        r.fatherName,
-        r.motherName,
-        r.address,
-        r.ward,
-        r.dateOfBirth,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [records, query, wardFilter, genderFilter, fileFilter]);
+    const q = query.trim();
+    return records
+      .filter((r) => {
+        if (fileFilter && r.sourceFile !== fileFilter) return false;
+        if (wardFilter !== "all" && r.ward !== wardFilter) return false;
+        if (genderFilter !== "all" && r.gender !== genderFilter) return false;
+        return true;
+      })
+      .map((r) => {
+        let score = 0;
+        if (hasAdvanced) {
+          if (advName) {
+            const s = scoreName(advName, r.name);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advFather) {
+            const s = scoreName(advFather, r.fatherName);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advMother) {
+            const s = scoreName(advMother, r.motherName);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advDob) {
+            const s = scoreDob(advDob, r.dateOfBirth);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advAddress) {
+            const s = scoreField(advAddress, r.address);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (advBrn) {
+            const nq = normalizeText(advBrn).replace(/\D/g, "");
+            const nc = normalizeText(r.brn).replace(/\D/g, "");
+            if (!nc.includes(nq)) return null;
+            score += 40;
+          }
+        }
+        if (q) {
+          // simple-search: fuzzy across name + token containment elsewhere
+          const nameScore = scoreName(q, r.name);
+          const otherHit =
+            scoreField(q, r.fatherName) +
+            scoreField(q, r.motherName) +
+            scoreField(q, r.address);
+          const brnHit = normalizeText(r.brn).includes(normalizeText(q)) ? 30 : 0;
+          const total = nameScore + otherHit + brnHit;
+          if (total === 0) return null;
+          score += total;
+        }
+        return { r, score };
+      })
+      .filter((x): x is { r: BirthRecord; score: number } => x !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.r);
+  }, [records, query, wardFilter, genderFilter, fileFilter, advName, advFather, advMother, advDob, advAddress, advBrn, hasAdvanced]);
+
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
