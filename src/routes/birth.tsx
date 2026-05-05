@@ -78,7 +78,9 @@ function BirthPage() {
 
   const hasAdvanced = !!(advName || advFather || advMother || advDob || advAddress || advBrn);
 
-  const filtered = useMemo(() => {
+  type Scored = { r: BirthRecord; score: number; tier: "exact" | "partial" | "none" };
+
+  const scored = useMemo<Scored[]>(() => {
     const q = query.trim();
     return records
       .filter((r) => {
@@ -87,43 +89,44 @@ function BirthPage() {
         if (genderFilter !== "all" && r.gender !== genderFilter) return false;
         return true;
       })
-      .map((r) => {
+      .map<Scored | null>((r) => {
         let score = 0;
+        const tiers: number[] = []; // 2=exact-ish, 1=partial
+        const classify = (s: number, max: number) => (s >= max * 0.85 ? 2 : 1);
         if (hasAdvanced) {
           if (advName) {
             const s = scoreName(advName, r.name);
             if (s === 0) return null;
-            score += s;
+            score += s; tiers.push(classify(s, 100));
           }
           if (advFather) {
             const s = scoreName(advFather, r.fatherName);
             if (s === 0) return null;
-            score += s;
+            score += s; tiers.push(classify(s, 100));
           }
           if (advMother) {
             const s = scoreName(advMother, r.motherName);
             if (s === 0) return null;
-            score += s;
+            score += s; tiers.push(classify(s, 100));
           }
           if (advDob) {
             const s = scoreDob(advDob, r.dateOfBirth);
             if (s === 0) return null;
-            score += s;
+            score += s; tiers.push(s >= 50 ? 2 : 1);
           }
           if (advAddress) {
             const s = scoreField(advAddress, r.address);
             if (s === 0) return null;
-            score += s;
+            score += s; tiers.push(s >= 60 ? 2 : 1);
           }
           if (advBrn) {
             const nq = normalizeText(advBrn).replace(/\D/g, "");
             const nc = normalizeText(r.brn).replace(/\D/g, "");
             if (!nc.includes(nq)) return null;
-            score += 40;
+            score += 40; tiers.push(nc === nq ? 2 : 1);
           }
         }
         if (q) {
-          // simple-search: fuzzy across name + token containment elsewhere
           const nameScore = scoreName(q, r.name);
           const otherHit =
             scoreField(q, r.fatherName) +
@@ -133,13 +136,23 @@ function BirthPage() {
           const total = nameScore + otherHit + brnHit;
           if (total === 0) return null;
           score += total;
+          tiers.push(nameScore >= 85 || brnHit > 0 ? 2 : 1);
         }
-        return { r, score };
+        let tier: Scored["tier"] = "none";
+        if (tiers.length > 0) tier = tiers.every((t) => t === 2) ? "exact" : "partial";
+        return { r, score, tier };
       })
-      .filter((x): x is { r: BirthRecord; score: number } => x !== null)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.r);
+      .filter((x): x is Scored => x !== null)
+      .sort((a, b) => b.score - a.score);
   }, [records, query, wardFilter, genderFilter, fileFilter, advName, advFather, advMother, advDob, advAddress, advBrn, hasAdvanced]);
+
+  const filtered = useMemo(() => scored.map((x) => x.r), [scored]);
+  const tierById = useMemo(() => {
+    const m = new Map<string, "exact" | "partial" | "none">();
+    for (const s of scored) m.set(s.r.id, s.tier);
+    return m;
+  }, [scored]);
+  const isSearching = hasAdvanced || !!query.trim();
 
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -472,11 +485,19 @@ function BirthPage() {
                   কোনো রেকর্ড পাওয়া যায়নি।
                 </div>
               ) : (
-                pageItems.map((r) => (
+                pageItems.map((r) => {
+                  const tier = isSearching ? tierById.get(r.id) : "none";
+                  const cardCls =
+                    tier === "exact"
+                      ? "border-l-4 border-success bg-success/10 hover:bg-success/15"
+                      : tier === "partial"
+                      ? "border-l-4 border-warning bg-warning/10 hover:bg-warning/15"
+                      : "hover:bg-accent/40";
+                  return (
                   <button
                     key={r.id}
                     onClick={() => setSelected(r)}
-                    className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent/40"
+                    className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${cardCls}`}
                   >
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
                       {r.serial}
@@ -495,11 +516,18 @@ function BirthPage() {
                             <Hash className="h-3 w-3" /> ওয়ার্ড {r.ward}
                           </span>
                         )}
+                        {tier === "exact" && (
+                          <span className="rounded-full bg-success/20 px-1.5 py-0.5 text-[10px] font-semibold text-success">হুবহু মিল</span>
+                        )}
+                        {tier === "partial" && (
+                          <span className="rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-warning">আংশিক মিল</span>
+                        )}
                       </div>
                     </div>
                     <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-muted-foreground" />
                   </button>
-                ))
+                  );
+                })
               )}
             </div>
 
@@ -525,14 +553,28 @@ function BirthPage() {
                       </td>
                     </tr>
                   )}
-                  {pageItems.map((r, idx) => (
+                  {pageItems.map((r, idx) => {
+                    const tier = isSearching ? tierById.get(r.id) : "none";
+                    const rowCls =
+                      tier === "exact"
+                        ? "bg-success/10 hover:bg-success/15 border-l-4 border-success"
+                        : tier === "partial"
+                        ? "bg-warning/10 hover:bg-warning/15 border-l-4 border-warning"
+                        : `hover:bg-accent/30 ${idx % 2 === 0 ? "bg-background/40" : ""}`;
+                    return (
                     <tr
                       key={r.id}
-                      className={`border-b border-border/50 hover:bg-accent/30 ${
-                        idx % 2 === 0 ? "bg-background/40" : ""
-                      }`}
+                      className={`border-b border-border/50 ${rowCls}`}
                     >
-                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{r.serial}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                        {r.serial}
+                        {tier === "exact" && (
+                          <span className="ml-1 rounded-full bg-success/20 px-1.5 py-0.5 text-[10px] font-semibold text-success">হুবহু</span>
+                        )}
+                        {tier === "partial" && (
+                          <span className="ml-1 rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-warning">আংশিক</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <button
                           onClick={() => setSelected(r)}
@@ -553,7 +595,8 @@ function BirthPage() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

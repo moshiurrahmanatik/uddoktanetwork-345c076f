@@ -61,9 +61,28 @@ async function loadFromCloud(force = false): Promise<void> {
   state = { ...state, loading: true };
   emit();
 
-  const [{ data: ups }, { data: recs }] = await Promise.all([
+  // Fetch ALL birth_records via pagination (Supabase caps each request at 1000).
+  async function fetchAllBirthRecords() {
+    const PAGE = 1000;
+    let from = 0;
+    const all: any[] = [];
+    while (true) {
+      const { data, error } = await supabase
+        .from("birth_records")
+        .select("*")
+        .order("serial", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) throw new Error(error.message);
+      const batch = data ?? [];
+      all.push(...batch);
+      if (batch.length < PAGE) break;
+      from += PAGE;
+    }
+    return all;
+  }
+  const [{ data: ups }, recs] = await Promise.all([
     supabase.from("uploads").select("*").eq("kind", "birth").order("uploaded_at", { ascending: false }),
-    supabase.from("birth_records").select("*").order("serial", { ascending: true }),
+    fetchAllBirthRecords(),
   ]);
 
   const uploads: BirthUploadRecord[] = (ups ?? []).map((u: any) => ({

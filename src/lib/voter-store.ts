@@ -64,9 +64,27 @@ async function loadFromCloud(force = false): Promise<void> {
   state = { ...state, loading: true };
   emit();
 
-  const [{ data: ups }, { data: recs }] = await Promise.all([
+  async function fetchAllVoters() {
+    const PAGE = 1000;
+    let from = 0;
+    const all: any[] = [];
+    while (true) {
+      const { data, error } = await supabase
+        .from("voter_records")
+        .select("*")
+        .order("created_at", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) throw new Error(error.message);
+      const batch = data ?? [];
+      all.push(...batch);
+      if (batch.length < PAGE) break;
+      from += PAGE;
+    }
+    return all;
+  }
+  const [{ data: ups }, recs] = await Promise.all([
     supabase.from("uploads").select("*").eq("kind", "voter").order("uploaded_at", { ascending: false }),
-    supabase.from("voter_records").select("*").order("created_at", { ascending: true }),
+    fetchAllVoters(),
   ]);
 
   const uploads: UploadRecord[] = (ups ?? []).map((u: any) => ({
