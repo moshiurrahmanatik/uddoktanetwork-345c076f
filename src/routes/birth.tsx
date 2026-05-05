@@ -417,7 +417,52 @@ function BirthPage() {
               <option value="FEMALE">মহিলা</option>
               <option value="OTHER">অন্যান্য</option>
             </select>
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((v) => !v)}
+              className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors sm:w-auto ${
+                showAdvanced || hasAdvanced
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-input bg-background hover:bg-accent"
+              }`}
+            >
+              <Filter className="h-4 w-4" />
+              অ্যাডভান্সড সার্চ
+              {hasAdvanced && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">●</span>}
+            </button>
           </div>
+
+          {showAdvanced && (
+            <div className="rounded-xl border border-border bg-card p-3 shadow-card sm:p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-semibold">একাধিক ফিল্ড দিয়ে খুঁজুন (আংশিক মিলেও দেখাবে)</p>
+                {hasAdvanced && (
+                  <button
+                    onClick={() => {
+                      setAdvName(""); setAdvFather(""); setAdvMother("");
+                      setAdvDob(""); setAdvAddress(""); setAdvBrn("");
+                      setPage(1);
+                    }}
+                    className="text-xs font-medium text-destructive hover:underline"
+                  >
+                    সাফ করুন
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <AdvField label="নাম" value={advName} onChange={(v) => { setAdvName(v); setPage(1); }} placeholder="যেমন: রহিম" />
+                <AdvField label="পিতার নাম" value={advFather} onChange={(v) => { setAdvFather(v); setPage(1); }} placeholder="পিতার নাম" />
+                <AdvField label="মাতার নাম" value={advMother} onChange={(v) => { setAdvMother(v); setPage(1); }} placeholder="মাতার নাম" />
+                <AdvField label="জন্ম তারিখ" value={advDob} onChange={(v) => { setAdvDob(v); setPage(1); }} placeholder="YYYY-MM-DD বা অংশ" />
+                <AdvField label="ঠিকানা" value={advAddress} onChange={(v) => { setAdvAddress(v); setPage(1); }} placeholder="গ্রাম/ওয়ার্ড" />
+                <AdvField label="জন্ম নিবন্ধন নম্বর" value={advBrn} onChange={(v) => { setAdvBrn(v); setPage(1); }} placeholder="BRN বা অংশ" />
+              </div>
+              <p className="mt-3 text-[11px] text-muted-foreground">
+                একাধিক ফিল্ড দিলে সবকটির আংশিক মিল আছে এমন রেকর্ড দেখানো হবে। মোঃ / মোসাম্মৎ / মিয়া / আহম্মদ / ইসলাম ইত্যাদি উপাধি স্বয়ংক্রিয়ভাবে উপেক্ষা করা হয়।
+              </p>
+            </div>
+          )}
+
 
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             {/* Mobile cards */}
