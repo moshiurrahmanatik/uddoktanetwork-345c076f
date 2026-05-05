@@ -485,11 +485,19 @@ function BirthPage() {
                   কোনো রেকর্ড পাওয়া যায়নি।
                 </div>
               ) : (
-                pageItems.map((r) => (
+                pageItems.map((r) => {
+                  const tier = isSearching ? tierById.get(r.id) : "none";
+                  const cardCls =
+                    tier === "exact"
+                      ? "border-l-4 border-success bg-success/10 hover:bg-success/15"
+                      : tier === "partial"
+                      ? "border-l-4 border-warning bg-warning/10 hover:bg-warning/15"
+                      : "hover:bg-accent/40";
+                  return (
                   <button
                     key={r.id}
                     onClick={() => setSelected(r)}
-                    className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent/40"
+                    className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${cardCls}`}
                   >
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
                       {r.serial}
@@ -508,11 +516,18 @@ function BirthPage() {
                             <Hash className="h-3 w-3" /> ওয়ার্ড {r.ward}
                           </span>
                         )}
+                        {tier === "exact" && (
+                          <span className="rounded-full bg-success/20 px-1.5 py-0.5 text-[10px] font-semibold text-success">হুবহু মিল</span>
+                        )}
+                        {tier === "partial" && (
+                          <span className="rounded-full bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-warning">আংশিক মিল</span>
+                        )}
                       </div>
                     </div>
                     <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-muted-foreground" />
                   </button>
-                ))
+                  );
+                })
               )}
             </div>
 
