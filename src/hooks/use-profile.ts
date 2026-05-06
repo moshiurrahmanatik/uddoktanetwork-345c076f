@@ -1,0 +1,50 @@
+import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+
+export type AccountStatus = "pending" | "approved" | "rejected" | "banned";
+
+export type Profile = {
+  id: string;
+  user_id: string;
+  email: string | null;
+  full_name: string | null;
+  phone: string | null;
+  payment_method: string | null;
+  payment_reference: string | null;
+  payment_screenshot_url: string | null;
+  status: AccountStatus;
+  notes: string | null;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+};
+
+export function useProfile() {
+  const { user, loading: authLoading } = useAuth();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    if (!user) {
+      setProfile(null);
+      setIsAdmin(false);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const [{ data: prof }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", user.id),
+    ]);
+    setProfile((prof as Profile) ?? null);
+    setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    if (!authLoading) refresh();
+  }, [authLoading, refresh]);
+
+  return { profile, isAdmin, loading: loading || authLoading, refresh, user };
+}
