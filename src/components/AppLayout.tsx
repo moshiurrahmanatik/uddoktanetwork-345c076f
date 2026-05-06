@@ -7,6 +7,7 @@ export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const isHome = path === "/";
   const { user } = useAuth();
+  const { isAdmin } = useProfile();
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -36,6 +37,7 @@ export function AppLayout() {
                 <NavPill to="/birth" icon={<BabyIcon className="h-3.5 w-3.5" />} label="জন্ম নিবন্ধন" active={path.startsWith("/birth")} />
                 <NavPill to="/voters" icon={<Users className="h-3.5 w-3.5" />} label="ভোটার" active={path.startsWith("/voters")} />
                 <NavPill to="/settings" icon={<Settings className="h-3.5 w-3.5" />} label="সেটিংস" active={path.startsWith("/settings")} />
+                {isAdmin && <NavPill to="/admin" icon={<ShieldCheck className="h-3.5 w-3.5" />} label="এডমিন" active={path.startsWith("/admin")} />}
               </>
             )}
             {user ? (
