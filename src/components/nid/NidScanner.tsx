@@ -254,3 +254,25 @@ export function NidScanner({
     </div>
   );
 }
+
+function ReviewField({ label, value, onChange, className = "", textarea }: { label: string; value?: string; onChange: (v: string) => void; className?: string; textarea?: boolean }) {
+  return (
+    <div className={className}>
+      <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
+      {textarea ? (
+        <textarea
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          rows={2}
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+        />
+      ) : (
+        <input
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+        />
+      )}
+    </div>
+  );
+}
