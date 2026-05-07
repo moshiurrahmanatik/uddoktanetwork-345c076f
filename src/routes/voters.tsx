@@ -370,7 +370,9 @@ function VotersPage() {
         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
           {/* Mobile cards */}
           <div className="divide-y divide-border md:hidden">
-            {pageItems.length === 0 ? (
+            {showSkeleton ? (
+              <SearchSkeletonCards rows={6} />
+            ) : pageItems.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted-foreground">
                 কোনো ভোটার পাওয়া যায়নি।
               </div>
@@ -379,7 +381,7 @@ function VotersPage() {
                 <button
                   key={v.id}
                   onClick={() => setSelected(v)}
-                  className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent/40"
+                  className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent/40 animate-fade-in"
                 >
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
                     {v.serial}
