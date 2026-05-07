@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { LogIn, UserPlus, Mail, Lock, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
