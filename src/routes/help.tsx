@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Upload, Search, FileSpreadsheet, FileText, Keyboard, ShieldCheck, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn } from "lucide-react";
+import { FeedbackSection } from "@/components/FeedbackForm";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -154,7 +155,10 @@ function HelpPage() {
         </div>
       </section>
 
-      {/* Need help */}
+      {/* Feedback */}
+      <FeedbackSection />
+
+
       <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 text-center sm:p-6">
         <h2 className="text-base font-semibold">আরও সাহায্য দরকার?</h2>
         <p className="mt-1 text-sm text-muted-foreground">সেটিংস থেকে OCR কনফিগার করুন বা অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
