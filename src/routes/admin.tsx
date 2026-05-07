@@ -217,7 +217,24 @@ function AdminPage() {
           <Stat icon={<Database className="h-4 w-4" />} label="মোট রেকর্ড" value={stats.records} accent="from-purple-500/20 to-purple-500/5 text-purple-300" />
         </div>
 
-        {/* Filters */}
+        {/* Quick links */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Link
+            to="/admin/feedback"
+            className="group flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition-all hover:border-amber-400/40 hover:bg-slate-800/60"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
+              <MessageSquare className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <div className="text-sm font-semibold text-white">ফিডব্যাক ম্যানেজমেন্ট</div>
+              <div className="text-xs text-slate-400">ইউজার রিপোর্ট ও মতামত পর্যালোচনা করুন</div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-amber-400" />
+          </Link>
+        </div>
+
+
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div className="relative sm:col-span-2">
