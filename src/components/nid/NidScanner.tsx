@@ -27,10 +27,12 @@ export function NidScanner({
   onResult,
   saveToDb = true,
   source = "scanner",
+  requireReview = true,
 }: {
   onResult?: (r: NidScanResult) => void;
   saveToDb?: boolean;
   source?: string;
+  requireReview?: boolean;
 }) {
   const [front, setFront] = useState<{ file: File; url: string } | null>(null);
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
@@ -39,6 +41,8 @@ export function NidScanner({
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Side>("front");
+  const [review, setReview] = useState<NidScanResult | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const accept = async (file: File, side: Side) => {
     const url = await fileToDataUrl(file);
