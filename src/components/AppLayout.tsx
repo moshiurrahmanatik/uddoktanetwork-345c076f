@@ -3,21 +3,26 @@ import { FileText } from "lucide-react";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
+import { CommandPalette } from "@/components/CommandPalette";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserMenu } from "@/components/UserMenu";
+import { BottomNav } from "@/components/BottomNav";
+import { Button } from "@/components/ui/button";
+import { Search } from "lucide-react";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const isAdminRoute = path.startsWith("/admin");
 
-  // Super admin route uses its own full-screen dark layout
-  if (isAdminRoute) return (<><RouteLoader /><Outlet /></>);
+  if (isAdminRoute) return (<><RouteLoader /><CommandPalette /><Outlet /></>);
 
-  // Auth & reset-password are full-screen — no chrome
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
 
   return (
     <SidebarProvider>
       <RouteLoader />
+      <CommandPalette />
       <AppSidebar />
       <div className="flex min-h-screen w-full flex-1 flex-col bg-background">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur-md sm:px-4">
@@ -26,19 +31,39 @@ export function AppLayout() {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <FileText className="h-4 w-4" />
             </div>
-            <span className="text-sm font-bold sm:text-base">তথ্য ব্যবস্থাপনা সিস্টেম</span>
+            <span className="hidden text-sm font-bold sm:inline sm:text-base">তথ্য ব্যবস্থাপনা সিস্টেম</span>
           </Link>
+
+          <div className="ml-auto flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden h-9 gap-2 px-3 text-xs text-muted-foreground sm:flex"
+              onClick={() => {
+                const ev = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true });
+                window.dispatchEvent(ev);
+              }}
+            >
+              <Search className="h-3.5 w-3.5" />
+              খুঁজুন...
+              <kbd className="ml-2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">⌘K</kbd>
+            </Button>
+            <ThemeToggle />
+            <UserMenu />
+          </div>
         </header>
 
-        <main className="flex-1">
+        <main className="flex-1 pb-20 md:pb-0">
           <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
             <Outlet />
           </div>
         </main>
 
-        <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
+        <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
           <p>তথ্য ব্যবস্থাপনা সিস্টেম</p>
         </footer>
+
+        <BottomNav />
       </div>
     </SidebarProvider>
   );
