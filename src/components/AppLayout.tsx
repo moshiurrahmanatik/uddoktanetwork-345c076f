@@ -31,7 +31,7 @@ export function AppLayout() {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <FileText className="h-4 w-4" />
             </div>
-            <span className="hidden text-sm font-bold sm:inline sm:text-base">তথ্য ব্যবস্থাপনা সিস্টেম</span>
+            <span className="hidden text-sm font-bold sm:inline sm:text-base">ইউডিসি ব্যবস্থাপনা</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
@@ -60,7 +60,7 @@ export function AppLayout() {
         </main>
 
         <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
-          <p>তথ্য ব্যবস্থাপনা সিস্টেম</p>
+          <p>ইউডিসি ব্যবস্থাপনা</p>
         </footer>
 
         <BottomNav />

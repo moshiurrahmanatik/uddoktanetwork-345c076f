@@ -28,7 +28,7 @@ import * as XLSX from "xlsx";
 export const Route = createFileRoute("/birth")({
   head: () => ({
     meta: [
-      { title: "জন্ম নিবন্ধন সার্চ — তথ্য ব্যবস্থাপনা সিস্টেম" },
+      { title: "জন্ম নিবন্ধন সার্চ — ইউডিসি ব্যবস্থাপনা" },
       {
         name: "description",
         content: "Excel ফাইল আপলোড করে জন্ম নিবন্ধন সনদের তথ্য অনুসন্ধান, ফিল্টার ও এক্সপোর্ট করুন।",

@@ -7,7 +7,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/profile")({
-  head: () => ({ meta: [{ title: "প্রোফাইল এডিট — তথ্য ব্যবস্থাপনা সিস্টেম" }] }),
+  head: () => ({ meta: [{ title: "প্রোফাইল এডিট — ইউডিসি ব্যবস্থাপনা" }] }),
   component: () => (
     <RequireAuth>
       <ProfileEditPage />
