@@ -109,7 +109,7 @@ function VgfPage() {
       </div>
 
       {/* List */}
-      <div className="rounded-2xl border border-border bg-card shadow-card">
+      <div className="card-premium overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-bold">কর্মসূচির তালিকা</h2>
           <div className="flex gap-2">
