@@ -85,18 +85,10 @@ function DashboardPage() {
 
 function Card({ to, icon, title, desc }: { to: string; icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <Link
-      to={to}
-      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant"
-    >
-      <div className="absolute right-0 top-0 h-24 w-24 -translate-y-8 translate-x-8 rounded-full bg-primary/10 blur-2xl transition-all group-hover:bg-primary/20" />
-      <div className="relative">
-        <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          {icon}
-        </div>
-        <div className="text-lg font-bold">{title}</div>
-        <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
-      </div>
+    <Link to={to} className="card-premium group block p-5">
+      <div className="icon-tile mb-3 h-12 w-12">{icon}</div>
+      <div className="text-lg font-bold">{title}</div>
+      <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
     </Link>
   );
 }
