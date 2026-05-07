@@ -73,6 +73,9 @@ export function CommandPalette() {
           <CommandItem onSelect={go("/upload")}>
             <Upload /> আপলোড
           </CommandItem>
+          <CommandItem onSelect={go("/help")}>
+            <HelpCircle /> সহায়তা গাইড
+          </CommandItem>
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="অ্যাকাউন্ট">
