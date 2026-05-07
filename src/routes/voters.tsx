@@ -131,25 +131,30 @@ function VotersPage() {
 
   const areas = useMemo(() => Array.from(new Set(voters.map((v) => v.area))).sort(), [voters]);
 
+  const { debounced: debouncedQuery, pending: queryPending } = useDebouncedValue(query, 250);
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
+    const qRaw = debouncedQuery.trim();
     return voters.filter((v) => {
       if (fileFilter && v.sourceFile !== fileFilter) return false;
       if (areaFilter !== "all" && v.area !== areaFilter) return false;
       if (!q) return true;
       return (
         v.name.toLowerCase().includes(q) ||
-        v.nameBn.includes(query.trim()) ||
+        v.nameBn.includes(qRaw) ||
         v.nid.includes(q) ||
         v.fatherHusbandName.toLowerCase().includes(q) ||
-        v.fatherHusbandNameBn.includes(query.trim()) ||
+        v.fatherHusbandNameBn.includes(qRaw) ||
         v.address.toLowerCase().includes(q) ||
-        v.addressBn.includes(query.trim()) ||
+        v.addressBn.includes(qRaw) ||
         v.area.toLowerCase().includes(q) ||
         v.dateOfBirth.includes(q)
       );
     });
-  }, [voters, query, areaFilter, fileFilter]);
+  }, [voters, debouncedQuery, areaFilter, fileFilter]);
+
+  const showSkeleton = queryPending && query.trim().length > 0;
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
