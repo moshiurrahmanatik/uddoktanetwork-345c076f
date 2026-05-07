@@ -68,7 +68,26 @@ export function NidScanner({
     if (f) await accept(f, side);
   };
 
-  const reset = () => { setFront(null); setBack(null); };
+  const reset = () => { setFront(null); setBack(null); setReview(null); };
+
+  const persistAndEmit = async (d: NidScanResult, raw: any) => {
+    if (saveToDb) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from("nid_scans").insert({
+          user_id: user.id,
+          name: d.name || null,
+          parent_name: d.parent_name || null,
+          date_of_birth: d.date_of_birth || null,
+          nid: d.nid || null,
+          address: d.address || null,
+          raw: raw ?? d,
+          source,
+        });
+      }
+    }
+    onResult?.(d);
+  };
 
   const scan = async () => {
     if (!front && !back) {
@@ -83,30 +102,70 @@ export function NidScanner({
       if (data?.error) throw new Error(data.error);
       const d = (data.data || {}) as NidScanResult;
 
-      if (saveToDb) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase.from("nid_scans").insert({
-            user_id: user.id,
-            name: d.name || null,
-            parent_name: d.parent_name || null,
-            date_of_birth: d.date_of_birth || null,
-            nid: d.nid || null,
-            address: d.address || null,
-            raw: data.data,
-            source,
-          });
-        }
+      toast.success("তথ্য পাওয়া গেছে — রিভিউ করুন");
+      if (requireReview) {
+        setReview({ ...d, raw: data.data });
+      } else {
+        await persistAndEmit(d, data.data);
       }
-
-      toast.success("তথ্য পাওয়া গেছে");
-      onResult?.(d);
     } catch (e: any) {
       toast.error(e.message || "OCR ব্যর্থ");
     } finally {
       setScanning(false);
     }
   };
+
+  const confirmReview = async () => {
+    if (!review) return;
+    setSaving(true);
+    try {
+      const { raw, ...clean } = review;
+      await persistAndEmit(clean, raw);
+      setReview(null);
+      setFront(null);
+      setBack(null);
+    } catch (e: any) {
+      toast.error(e.message || "সংরক্ষণ ব্যর্থ");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (review) {
+    const set = (k: keyof NidScanResult, v: string) => setReview((p) => p ? { ...p, [k]: v } : p);
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Pencil className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold">তথ্য রিভিউ ও সম্পাদনা</h3>
+          </div>
+          <button onClick={() => setReview(null)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" /> পুনরায় স্ক্যান
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground">প্রতিটি ফিল্ড যাচাই করে প্রয়োজনে সম্পাদনা করুন, তারপর সংরক্ষণ করুন।</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ReviewField label="নাম" value={review.name} onChange={(v) => set("name", v)} />
+          <ReviewField label="পিতা/স্বামীর নাম" value={review.parent_name} onChange={(v) => set("parent_name", v)} />
+          <ReviewField label="জন্ম তারিখ" value={review.date_of_birth} onChange={(v) => set("date_of_birth", v)} />
+          <ReviewField label="এনআইডি নম্বর" value={review.nid} onChange={(v) => set("nid", v)} />
+          <ReviewField label="ঠিকানা" value={review.address} onChange={(v) => set("address", v)} className="sm:col-span-2" textarea />
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border pt-3">
+          <button onClick={() => setReview(null)} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted/50">বাতিল</button>
+          <button
+            onClick={confirmReview}
+            disabled={saving}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+            {saving ? "সংরক্ষণ..." : "নিশ্চিত করুন"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const Slot = ({ side, label, data }: { side: Side; label: string; data: { url: string } | null }) => (
     <div
