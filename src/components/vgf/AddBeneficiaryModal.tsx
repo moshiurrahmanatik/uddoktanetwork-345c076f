@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
-import { Camera, Loader2, ScanLine, Pencil, X, ArrowLeft, Upload as UploadIcon, Save } from "lucide-react";
+import { useState } from "react";
+import { Loader2, ScanLine, Pencil, X, ArrowLeft, Save } from "lucide-react";
+import { NidScanner } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { WARDS, bnToEn, type VgfProgram, type VgfBeneficiary } from "@/lib/vgf";
