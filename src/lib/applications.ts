@@ -1,0 +1,93 @@
+export type AppStatus =
+  | "new"
+  | "docs_collected"
+  | "submitted_online"
+  | "verifying"
+  | "approved"
+  | "delivered";
+
+export const STATUS_FLOW: AppStatus[] = [
+  "new",
+  "docs_collected",
+  "submitted_online",
+  "verifying",
+  "approved",
+  "delivered",
+];
+
+export const STATUS_LABEL: Record<AppStatus, string> = {
+  new: "নতুন",
+  docs_collected: "কাগজ সংগ্রহ",
+  submitted_online: "অনলাইনে জমা",
+  verifying: "যাচাই চলছে",
+  approved: "অনুমোদিত",
+  delivered: "ডেলিভারি",
+};
+
+export const STATUS_TONE: Record<AppStatus, string> = {
+  new: "bg-muted text-foreground",
+  docs_collected: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+  submitted_online: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+  verifying: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  approved: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  delivered: "bg-primary/15 text-primary",
+};
+
+export const APP_TYPES = [
+  { value: "birth_new", label: "জন্মনিবন্ধন (নতুন)" },
+  { value: "birth_correction", label: "জন্মনিবন্ধন (সংশোধন)" },
+  { value: "nid_new", label: "NID (নতুন)" },
+  { value: "nid_correction", label: "NID (সংশোধন)" },
+  { value: "nid_reissue", label: "NID (রিইস্যু)" },
+  { value: "warish", label: "ওয়ারিশ সনদ" },
+  { value: "character", label: "চারিত্রিক সনদ" },
+  { value: "citizenship", label: "নাগরিকত্ব সনদ" },
+  { value: "trade_license", label: "ট্রেড লাইসেন্স" },
+  { value: "passport", label: "পাসপোর্ট" },
+  { value: "other", label: "অন্যান্য (কাস্টম)" },
+];
+
+export const APP_TYPE_LABEL: Record<string, string> = Object.fromEntries(
+  APP_TYPES.map((t) => [t.value, t.label]),
+);
+
+export type Application = {
+  id: string;
+  user_id: string;
+  app_type: string;
+  custom_type: string | null;
+  applicant_name: string;
+  applicant_phone: string | null;
+  applicant_nid: string | null;
+  status: AppStatus;
+  customer_fee: number;
+  govt_fee: number;
+  paid: boolean;
+  tracking_no: string | null;
+  expected_date: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LedgerEntry = {
+  id: string;
+  user_id: string;
+  entry_date: string;
+  kind: "service" | "expense";
+  label: string;
+  quantity: number;
+  customer_fee: number;
+  govt_fee: number;
+  expense_amount: number;
+  customer_name: string | null;
+  customer_phone: string | null;
+  paid: boolean;
+  due_amount: number;
+  application_id: string | null;
+  notes: string | null;
+  created_at: string;
+};
+
+export const bn = (n: number) => n.toLocaleString("bn-BD");
+export const bnTk = (n: number) => `৳${bn(Math.round(n))}`;
