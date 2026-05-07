@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FileText, Plus, Search, Filter, Users, CheckCircle2, FileEdit, Eye, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageSpinner } from "@/components/RouteLoader";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import {
@@ -136,7 +137,7 @@ function VgfPage() {
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">লোড হচ্ছে...</div>
+          <PageSpinner />
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center">
             <FileText className="mx-auto h-10 w-10 text-muted-foreground/60" />

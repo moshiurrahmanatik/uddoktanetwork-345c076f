@@ -87,18 +87,37 @@ function Dot({ delay }: { delay: string }) {
 }
 
 /** Full-page centered loader for use in suspense / first paint. */
-export function PageSpinner({ label = "লোড হচ্ছে…" }: { label?: string }) {
+export function PageSpinner({ label = "লোড হচ্ছে" }: { label?: string }) {
   return (
-    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 animate-fade-in">
-      <div className="relative h-14 w-14">
+    <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-6 animate-fade-in">
+      <div className="relative h-24 w-24">
+        {/* Glow */}
+        <div className="absolute inset-0 rounded-full bg-primary/20 blur-2xl animate-pulse" />
+        {/* Outer ring */}
         <div className="absolute inset-0 rounded-full border-4 border-primary/15" />
-        <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary border-r-primary/60" />
-        <div
-          className="absolute inset-2 animate-spin rounded-full border-2 border-transparent border-b-primary/50"
-          style={{ animationDirection: "reverse", animationDuration: "1.4s" }}
-        />
+        {/* Spinning gradient ring */}
+        <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary border-r-primary/70"
+             style={{ animationDuration: "1.1s" }} />
+        {/* Reverse inner ring */}
+        <div className="absolute inset-3 animate-spin rounded-full border-[3px] border-transparent border-b-primary/60 border-l-primary/40"
+             style={{ animationDirection: "reverse", animationDuration: "1.6s" }} />
+        {/* Center pulsing dot */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="relative flex h-4 w-4">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70 opacity-75" />
+            <span className="relative inline-flex h-4 w-4 rounded-full bg-primary shadow-glow" />
+          </span>
+        </div>
       </div>
-      <p className="text-sm text-muted-foreground">{label}</p>
+      <div className="flex items-center gap-1 text-base font-semibold text-foreground sm:text-lg">
+        <span>{label}</span>
+        <span className="inline-flex gap-1 ml-1">
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" style={{ animationDelay: "0ms", animationDuration: "1s" }} />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" style={{ animationDelay: "150ms", animationDuration: "1s" }} />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" style={{ animationDelay: "300ms", animationDuration: "1s" }} />
+        </span>
+      </div>
     </div>
   );
 }
+
