@@ -1,5 +1,6 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
+import udcLogo from "@/assets/udc-logo.png";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -28,9 +29,7 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur-md sm:px-4">
           <SidebarTrigger className="h-9 w-9" />
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <FileText className="h-4 w-4" />
-            </div>
+            <img src={udcLogo} alt="UDC Management" className="h-8 w-8 object-contain" width={32} height={32} />
             <span className="hidden text-sm font-bold sm:inline sm:text-base">ইউডিসি ব্যবস্থাপনা</span>
           </Link>
 
