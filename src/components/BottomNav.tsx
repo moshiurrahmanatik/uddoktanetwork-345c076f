@@ -1,0 +1,48 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Home, BabyIcon, Users, LayoutDashboard, Settings } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+
+export function BottomNav() {
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const { user } = useAuth();
+
+  const items = [
+    { to: "/", label: "হোম", icon: Home, exact: true },
+    { to: "/birth", label: "জন্ম", icon: BabyIcon },
+    { to: "/voters", label: "ভোটার", icon: Users },
+    user
+      ? { to: "/dashboard", label: "ড্যাশ", icon: LayoutDashboard }
+      : { to: "/settings", label: "সেটিংস", icon: Settings },
+    { to: "/settings", label: "মোর", icon: Settings },
+  ];
+
+  const isActive = (p: string, exact = false) =>
+    exact ? path === p : path === p || path.startsWith(p + "/");
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/85 backdrop-blur-lg md:hidden">
+      <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)] pt-1">
+        {items.map((item, i) => {
+          const active = isActive(item.to, "exact" in item ? item.exact : false);
+          return (
+            <Link
+              key={`${item.to}-${i}`}
+              to={item.to}
+              className={cn(
+                "relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-2 text-[10px] font-medium transition-colors",
+                active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {active && (
+                <span className="absolute -top-px left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary" />
+              )}
+              <item.icon className={cn("h-5 w-5 transition-transform", active && "scale-110")} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
