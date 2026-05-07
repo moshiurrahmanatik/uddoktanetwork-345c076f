@@ -47,9 +47,18 @@
 
   --shadow-elegant: 0 10px 30px -10px color-mix(in oklab, var(--primary) 25%, transparent);
   --shadow-card: 0 1px 3px oklch(0 0 0 / 0.04), 0 4px 16px oklch(0 0 0 / 0.04);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent),
+                 0 20px 60px -20px color-mix(in oklab, var(--primary) 35%, transparent);
 
   --gradient-primary: linear-gradient(135deg, oklch(0.5 0.16 150), oklch(0.42 0.16 150));
   --gradient-hero: linear-gradient(135deg, #2da55a 0%, #1a7a3f 100%);
+  --gradient-mesh: radial-gradient(at 20% 0%, color-mix(in oklab, var(--primary) 25%, transparent) 0px, transparent 50%),
+                   radial-gradient(at 80% 0%, color-mix(in oklab, var(--primary-glow) 18%, transparent) 0px, transparent 50%),
+                   radial-gradient(at 50% 100%, color-mix(in oklab, var(--primary) 14%, transparent) 0px, transparent 60%);
+  --gradient-shine: linear-gradient(135deg,
+                   color-mix(in oklab, var(--primary) 90%, white 10%) 0%,
+                   color-mix(in oklab, var(--primary) 70%, black 5%) 60%,
+                   color-mix(in oklab, var(--primary-glow) 80%, transparent) 100%);
 }
 
 :root {
