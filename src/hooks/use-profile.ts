@@ -10,6 +10,7 @@ export type Profile = {
   email: string | null;
   full_name: string | null;
   phone: string | null;
+  address: string | null;
   payment_method: string | null;
   payment_reference: string | null;
   payment_screenshot_url: string | null;

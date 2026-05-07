@@ -49,9 +49,17 @@ function DashboardPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
-          <UserCircle2 className="h-4 w-4" /> প্রোফাইল ম্যানেজমেন্ট
-        </h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <UserCircle2 className="h-4 w-4" /> প্রোফাইল ম্যানেজমেন্ট
+          </h2>
+          <Link
+            to="/profile"
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary/60 hover:text-primary"
+          >
+            প্রোফাইল এডিট
+          </Link>
+        </div>
         <ApplyForm profile={profile} onSubmitted={refresh} />
       </section>
 
