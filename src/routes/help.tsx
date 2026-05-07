@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Upload, Search, FileSpreadsheet, FileText, Keyboard, ShieldCheck, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn } from "lucide-react";
 import { FeedbackSection } from "@/components/FeedbackForm";
+import { DownloadManualButton } from "@/components/DownloadManualButton";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -62,19 +63,23 @@ const faqs = [
 
 function HelpPage() {
   return (
-    <div className="space-y-8 animate-fade-in">
+    <>
+      <div id="manual-screen" className="space-y-8 animate-fade-in">
       <div>
         <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
           <ArrowLeft className="h-3.5 w-3.5" /> হোম
         </Link>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <BookOpen className="h-6 w-6" />
+        <div className="mt-2 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <BookOpen className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">সহায়তা গাইড</h1>
+              <p className="text-sm text-muted-foreground">কিভাবে এই ওয়েবসাইট ব্যবহার করবেন</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">সহায়তা গাইড</h1>
-            <p className="text-sm text-muted-foreground">কিভাবে এই ওয়েবসাইট ব্যবহার করবেন</p>
-          </div>
+          <DownloadManualButton />
         </div>
       </div>
 
@@ -171,9 +176,113 @@ function HelpPage() {
           </Link>
         </div>
       </section>
+      </div>
+
+      {/* Printable PDF manual — hidden on screen, shown only when printing */}
+      <PrintableManual />
+    </>
+  );
+}
+
+function PrintableManual() {
+  return (
+    <div id="manual-print" className="text-black" style={{ fontFamily: '"Bornomala", system-ui, sans-serif', lineHeight: 1.6 }}>
+      <div style={{ textAlign: "center", borderBottom: "2px solid #1a7a3f", paddingBottom: "16px", marginBottom: "24px" }}>
+        <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#1a7a3f", margin: 0 }}>তথ্য ব্যবস্থাপনা সিস্টেম</h1>
+        <p style={{ fontSize: "16px", margin: "8px 0 0", color: "#444" }}>ব্যবহারিক গাইড / User Manual</p>
+        <p style={{ fontSize: "11px", margin: "4px 0 0", color: "#888" }}>{new Date().toLocaleDateString("bn-BD")}</p>
+      </div>
+
+      <h2 style={h2Style}>১. পরিচিতি</h2>
+      <p style={pStyle}>
+        এই সিস্টেমটি জন্ম নিবন্ধন (Excel) এবং ভোটার তালিকা (PDF) আপলোড করে দ্রুত অনুসন্ধান, ফিল্টার ও এক্সপোর্ট করার জন্য তৈরি।
+        নিচে ধাপে ধাপে ব্যবহারের নির্দেশনা দেওয়া হলো।
+      </p>
+
+      <h2 style={h2Style}>২. দ্রুত শুরু করুন</h2>
+      <ol style={{ paddingLeft: "20px", margin: 0 }}>
+        {steps.map((s) => (
+          <li key={s.title} style={{ marginBottom: "10px" }}>
+            <strong>{s.title}:</strong> {s.desc}
+          </li>
+        ))}
+      </ol>
+
+      <h2 style={h2Style}>৩. মূল ফিচারসমূহ</h2>
+      {features.map((f) => (
+        <div key={f.title} style={{ marginBottom: "16px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 6px" }}>{f.title}</h3>
+          <ul style={{ paddingLeft: "20px", margin: 0 }}>
+            {f.points.map((p) => <li key={p} style={{ marginBottom: "4px" }}>{p}</li>)}
+          </ul>
+        </div>
+      ))}
+
+      <div className="print-page-break" />
+
+      <h2 style={h2Style}>৪. কীবোর্ড শর্টকাট</h2>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "8px" }}>
+        <thead>
+          <tr style={{ background: "#f0f7f1" }}>
+            <th style={tdStyle}>কী</th>
+            <th style={tdStyle}>কাজ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shortcuts.map((s) => (
+            <tr key={s.label}>
+              <td style={tdStyle}><strong>{s.keys.join(" + ")}</strong></td>
+              <td style={tdStyle}>{s.label}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p style={{ ...pStyle, fontSize: "11px", color: "#666" }}>
+        নোট: G + অন্য কী চাপার জন্য G চাপার পর ০.৮ সেকেন্ডের মধ্যে দ্বিতীয় কী চাপুন।
+      </p>
+
+      <h2 style={h2Style}>৫. সাধারণ প্রশ্নোত্তর (FAQ)</h2>
+      {faqs.map((f, i) => (
+        <div key={i} style={{ marginBottom: "12px" }}>
+          <p style={{ ...pStyle, fontWeight: 600, marginBottom: "4px" }}>প্র: {f.q}</p>
+          <p style={{ ...pStyle, color: "#444", margin: 0 }}>উ: {f.a}</p>
+        </div>
+      ))}
+
+      <h2 style={h2Style}>৬. সহায়তা ও যোগাযোগ</h2>
+      <p style={pStyle}>
+        কোনো সমস্যা বা পরামর্শ থাকলে ওয়েবসাইটের <strong>সহায়তা</strong> পেজ থেকে ফিডব্যাক ফর্ম পূরণ করুন।
+        OCR বা অন্যান্য কনফিগারেশন <strong>সেটিংস</strong> পেজ থেকে পরিবর্তন করা যাবে।
+      </p>
+
+      <div style={{ marginTop: "32px", paddingTop: "12px", borderTop: "1px solid #ccc", textAlign: "center", fontSize: "10px", color: "#888" }}>
+        © তথ্য ব্যবস্থাপনা সিস্টেম — User Manual
+      </div>
     </div>
   );
 }
+
+const h2Style: React.CSSProperties = {
+  fontSize: "18px",
+  fontWeight: 700,
+  color: "#1a7a3f",
+  borderBottom: "1px solid #d4e6dc",
+  paddingBottom: "4px",
+  marginTop: "20px",
+  marginBottom: "10px",
+};
+
+const pStyle: React.CSSProperties = {
+  fontSize: "13px",
+  margin: "0 0 8px",
+};
+
+const tdStyle: React.CSSProperties = {
+  border: "1px solid #ccc",
+  padding: "6px 10px",
+  fontSize: "12px",
+  textAlign: "left",
+};
 
 export function ShortcutGrid() {
   return (

@@ -249,3 +249,45 @@ button, a, input, textarea, select {
   html { scroll-behavior: auto; }
 }
 
+/* ===== Print mode for PDF manual ===== */
+@media print {
+  body.printing-manual [data-sidebar],
+  body.printing-manual header,
+  body.printing-manual footer,
+  body.printing-manual nav,
+  body.printing-manual [data-no-print],
+  body.printing-manual aside {
+    display: none !important;
+  }
+  body.printing-manual {
+    background: white !important;
+    color: black !important;
+  }
+  body.printing-manual main {
+    padding: 0 !important;
+  }
+  body.printing-manual .page-transition {
+    animation: none !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  body.printing-manual #manual-print {
+    display: block !important;
+  }
+  body.printing-manual #manual-screen {
+    display: none !important;
+  }
+  body.printing-manual a {
+    color: black !important;
+    text-decoration: none !important;
+  }
+  body.printing-manual .print-page-break {
+    page-break-before: always;
+  }
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+}
+#manual-print { display: none; }
+
