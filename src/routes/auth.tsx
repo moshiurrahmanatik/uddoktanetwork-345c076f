@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LogIn, UserPlus, Mail, Lock, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,15 +18,26 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const redirectingRef = useRef(false);
 
   const routeByRole = async (uid: string) => {
-    const { data } = await supabase
+    if (redirectingRef.current) return;
+
+    redirectingRef.current = true;
+
+    const { data, error } = await supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", uid);
+
+    if (error) {
+      redirectingRef.current = false;
+      throw error;
+    }
+
     const isAdmin = !!data?.some((r) => r.role === "admin");
     toast.success(isAdmin ? "লগইন সফল — এডমিন প্যানেলে নিয়ে যাচ্ছি…" : "লগইন সফল!");
-    navigate({ to: isAdmin ? "/admin" : "/" });
+    await navigate({ to: isAdmin ? "/admin" : "/", replace: true });
   };
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -36,7 +47,12 @@ function AuthPage() {
   const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) routeByRole(user.id);
+    if (!loading && user) {
+      void routeByRole(user.id).catch((err) => {
+        redirectingRef.current = false;
+        setError(err?.message ?? "লগইনের পর রিডাইরেক্ট করা যায়নি");
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, loading]);
 
@@ -56,9 +72,14 @@ function AuthPage() {
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (data.user) await routeByRole(data.user.id);
+
+        const userId = data.user?.id ?? (await supabase.auth.getUser()).data.user?.id;
+        if (!userId) throw new Error("লগইন সফল হলেও ইউজার তথ্য পাওয়া যায়নি");
+
+        await routeByRole(userId);
       }
     } catch (err: any) {
+      redirectingRef.current = false;
       setError(err?.message ?? "কিছু ভুল হয়েছে");
     } finally {
       setBusy(false);
@@ -82,7 +103,7 @@ function AuthPage() {
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
-              type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+              type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
               placeholder="ইমেইল"
               className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
@@ -90,7 +111,7 @@ function AuthPage() {
           <div className="relative">
             <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
-              type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
+              type="password" required minLength={6} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
               placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
               className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
