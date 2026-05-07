@@ -116,6 +116,25 @@ function HomePage() {
         </div>
       </Link>
 
+      {/* NID OCR Scanner */}
+      <Link
+        to="/nid-scan"
+        className="group relative block overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-success/5 to-success/15 p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-success/60 hover:shadow-elegant sm:p-6"
+      >
+        <div className="relative flex items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success text-white sm:h-14 sm:w-14">
+            <ScanLine className="h-6 w-6 sm:h-7 sm:w-7" />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold sm:text-xl">NID OCR স্ক্যানার</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+              এনআইডি কার্ডের ছবি থেকে অটোমেটিক তথ্য বের করুন
+            </p>
+          </div>
+          <ArrowRight className="h-5 w-5 text-success transition-transform group-hover:translate-x-1" />
+        </div>
+      </Link>
+
       <Link
         to="/help"
         className="group flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-elegant"
