@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VotersRouteImport } from './routes/voters'
+import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -20,11 +21,17 @@ import { Route as BirthRouteImport } from './routes/birth'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as VgfNewRouteImport } from './routes/vgf.new'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 
 const VotersRoute = VotersRouteImport.update({
   id: '/voters',
   path: '/voters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VgfRoute = VgfRouteImport.update({
+  id: '/vgf',
+  path: '/vgf',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UploadRoute = UploadRouteImport.update({
@@ -77,6 +84,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VgfNewRoute = VgfNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => VgfRoute,
+} as any)
 const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
@@ -94,8 +106,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
+  '/vgf': typeof VgfRouteWithChildren
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/vgf/new': typeof VgfNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -108,8 +122,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
+  '/vgf': typeof VgfRouteWithChildren
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/vgf/new': typeof VgfNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,8 +139,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
+  '/vgf': typeof VgfRouteWithChildren
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/vgf/new': typeof VgfNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,8 +157,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/settings'
     | '/upload'
+    | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/vgf/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -153,8 +173,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/settings'
     | '/upload'
+    | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/vgf/new'
   id:
     | '__root__'
     | '/'
@@ -167,8 +189,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/settings'
     | '/upload'
+    | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/vgf/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -182,6 +206,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
+  VgfRoute: typeof VgfRouteWithChildren
   VotersRoute: typeof VotersRoute
 }
 
@@ -192,6 +217,13 @@ declare module '@tanstack/react-router' {
       path: '/voters'
       fullPath: '/voters'
       preLoaderRoute: typeof VotersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vgf': {
+      id: '/vgf'
+      path: '/vgf'
+      fullPath: '/vgf'
+      preLoaderRoute: typeof VgfRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/upload': {
@@ -264,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vgf/new': {
+      id: '/vgf/new'
+      path: '/new'
+      fullPath: '/vgf/new'
+      preLoaderRoute: typeof VgfNewRouteImport
+      parentRoute: typeof VgfRoute
+    }
     '/admin/feedback': {
       id: '/admin/feedback'
       path: '/feedback'
@@ -284,6 +323,16 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface VgfRouteChildren {
+  VgfNewRoute: typeof VgfNewRoute
+}
+
+const VgfRouteChildren: VgfRouteChildren = {
+  VgfNewRoute: VgfNewRoute,
+}
+
+const VgfRouteWithChildren = VgfRoute._addFileChildren(VgfRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -295,8 +344,18 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
+  VgfRoute: VgfRouteWithChildren,
   VotersRoute: VotersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
