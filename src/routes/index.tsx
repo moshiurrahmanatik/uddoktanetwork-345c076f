@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 
@@ -95,6 +95,22 @@ function HomePage() {
           </div>
         </Link>
       </div>
+
+      <Link
+        to="/help"
+        className="group flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-elegant"
+      >
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <BookOpen className="h-5 w-5" />
+        </div>
+        <div className="flex-1">
+          <div className="flex items-center gap-1.5 text-sm font-semibold">
+            প্রথমবার ব্যবহার করছেন? <Sparkles className="h-3.5 w-3.5 text-primary" />
+          </div>
+          <div className="text-xs text-muted-foreground">সহায়তা গাইড দেখুন — ধাপে ধাপে কিভাবে ব্যবহার করবেন</div>
+        </div>
+        <ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1" />
+      </Link>
     </div>
   );
 }

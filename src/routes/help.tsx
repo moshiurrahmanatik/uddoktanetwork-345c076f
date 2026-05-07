@@ -1,0 +1,192 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, BookOpen, Upload, Search, FileSpreadsheet, FileText, Keyboard, ShieldCheck, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn } from "lucide-react";
+
+export const Route = createFileRoute("/help")({
+  head: () => ({
+    meta: [
+      { title: "সহায়তা — কিভাবে ব্যবহার করবেন | তথ্য ব্যবস্থাপনা সিস্টেম" },
+      { name: "description", content: "ধাপে ধাপে গাইড: জন্ম নিবন্ধন ও ভোটার তালিকা আপলোড, অনুসন্ধান, ফিল্টার, এক্সপোর্ট ও কীবোর্ড শর্টকাট।" },
+    ],
+  }),
+  component: HelpPage,
+});
+
+const steps = [
+  { icon: LogIn, title: "১. লগইন করুন", desc: "ফোন/ইমেইল ও পাসওয়ার্ড দিয়ে অ্যাকাউন্টে প্রবেশ করুন। নতুন হলে সাইনআপ করুন।" },
+  { icon: Upload, title: "২. ফাইল আপলোড করুন", desc: "জন্ম নিবন্ধনের জন্য Excel (.xlsx/.xls) এবং ভোটার তালিকার জন্য PDF আপলোড করুন।" },
+  { icon: Search, title: "৩. অনুসন্ধান করুন", desc: "নাম, NID, জন্ম নিবন্ধন নম্বর বা পিতা/মাতার নাম দিয়ে সরাসরি খুঁজুন।" },
+  { icon: Sparkles, title: "৪. ফিল্টার ও এক্সপোর্ট", desc: "ফলাফল ফিল্টার করুন এবং প্রয়োজনে এক্সপোর্ট/প্রিন্ট করুন।" },
+];
+
+const features = [
+  {
+    icon: BabyIcon,
+    title: "জন্ম নিবন্ধন সার্চ",
+    to: "/birth",
+    points: [
+      "Excel ফাইল আপলোড — একাধিক ফাইল সাপোর্ট",
+      "নাম, পিতা/মাতা, জন্ম নিবন্ধন নম্বর দিয়ে অনুসন্ধান",
+      "ফাজি ম্যাচিং — বানান ভুল হলেও খুঁজে পাবে",
+    ],
+  },
+  {
+    icon: Users,
+    title: "ভোটার তালিকা সার্চ",
+    to: "/voters",
+    points: [
+      "PDF ভোটার তালিকা আপলোড করুন",
+      "OCR সাপোর্ট — স্ক্যান করা PDF থেকেও পড়তে পারে",
+      "NID, নাম, পিতা/স্বামীর নাম দিয়ে খুঁজুন",
+    ],
+  },
+];
+
+const shortcuts: { keys: string[]; label: string }[] = [
+  { keys: ["Ctrl", "K"], label: "কমান্ড প্যালেট খুলুন" },
+  { keys: ["⌘", "K"], label: "কমান্ড প্যালেট (Mac)" },
+  { keys: ["G", "H"], label: "হোম পেজে যান" },
+  { keys: ["G", "B"], label: "জন্ম নিবন্ধন পেজ" },
+  { keys: ["G", "V"], label: "ভোটার তালিকা পেজ" },
+  { keys: ["G", "D"], label: "ড্যাশবোর্ড" },
+  { keys: ["G", "S"], label: "সেটিংস" },
+  { keys: ["Esc"], label: "ডায়ালগ/মেনু বন্ধ করুন" },
+];
+
+const faqs = [
+  { q: "OCR কখন প্রয়োজন হয়?", a: "যদি আপনার PDF স্ক্যান করা ছবি হয় (টেক্সট লেয়ার না থাকে), তখন সেটিংস থেকে OCR চালু করলে ছবি থেকে লেখা পড়া যাবে।" },
+  { q: "একসাথে কতগুলো ফাইল আপলোড করা যাবে?", a: "একাধিক ফাইল আপলোড সাপোর্ট আছে। বড় ফাইলের ক্ষেত্রে প্রসেসিং কিছুটা সময় নিতে পারে।" },
+  { q: "আমার ডেটা কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
+  { q: "বানান ভুল হলেও কি খুঁজে পাবে?", a: "হ্যাঁ — ফাজি ম্যাচিং চালু আছে। তবে যত নির্ভুল লিখবেন, ফলাফল তত ভালো হবে।" },
+];
+
+function HelpPage() {
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <div>
+        <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
+          <ArrowLeft className="h-3.5 w-3.5" /> হোম
+        </Link>
+        <div className="mt-2 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <BookOpen className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">সহায়তা গাইড</h1>
+            <p className="text-sm text-muted-foreground">কিভাবে এই ওয়েবসাইট ব্যবহার করবেন</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick start */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <Sparkles className="h-5 w-5 text-primary" /> দ্রুত শুরু করুন
+        </h2>
+        <ol className="grid gap-3 stagger sm:grid-cols-2">
+          {steps.map((s) => (
+            <li key={s.title} className="flex items-start gap-3 rounded-xl border border-border/60 bg-background/50 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <s.icon className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold">{s.title}</div>
+                <div className="mt-0.5 text-xs text-muted-foreground">{s.desc}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Features */}
+      <section className="grid gap-4 md:grid-cols-2">
+        {features.map((f) => (
+          <Link
+            key={f.title}
+            to={f.to}
+            className="group rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant"
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <f.icon className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-semibold">{f.title}</h3>
+            </div>
+            <ul className="space-y-1.5 text-sm text-muted-foreground">
+              {f.points.map((p) => (
+                <li key={p} className="flex gap-2">
+                  <span className="text-primary">•</span> {p}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+              এখনই ব্যবহার করুন <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
+        ))}
+      </section>
+
+      {/* Shortcuts */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <Keyboard className="h-5 w-5 text-primary" /> কীবোর্ড শর্টকাট
+        </h2>
+        <ShortcutGrid />
+        <p className="mt-3 text-xs text-muted-foreground">
+          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">G</kbd> চাপার পর ০.৮ সেকেন্ডের মধ্যে দ্বিতীয় কী চাপুন।
+        </p>
+      </section>
+
+      {/* FAQ */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <HelpCircle className="h-5 w-5 text-primary" /> সাধারণ প্রশ্ন
+        </h2>
+        <div className="divide-y divide-border">
+          {faqs.map((f, i) => (
+            <details key={i} className="group py-3">
+              <summary className="flex cursor-pointer items-center justify-between text-sm font-medium">
+                {f.q}
+                <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Need help */}
+      <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 text-center sm:p-6">
+        <h2 className="text-base font-semibold">আরও সাহায্য দরকার?</h2>
+        <p className="mt-1 text-sm text-muted-foreground">সেটিংস থেকে OCR কনফিগার করুন বা অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <Link to="/settings" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
+            <SettingsIcon className="h-4 w-4" /> সেটিংসে যান
+          </Link>
+          <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-accent">
+            হোমে ফিরে যান
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function ShortcutGrid() {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {shortcuts.map((s) => (
+        <div key={s.label} className="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
+          <span className="text-sm">{s.label}</span>
+          <span className="flex items-center gap-1">
+            {s.keys.map((k, i) => (
+              <span key={i} className="flex items-center gap-1">
+                {i > 0 && <span className="text-xs text-muted-foreground">+</span>}
+                <kbd className="rounded border border-border bg-muted px-2 py-0.5 font-mono text-[11px]">{k}</kbd>
+              </span>
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}

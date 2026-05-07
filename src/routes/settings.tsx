@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ScanText } from "lucide-react";
+import { ArrowLeft, ScanText, Keyboard, BookOpen } from "lucide-react";
+import { ShortcutGrid } from "@/routes/help";
 import { settingsStore, useSettings } from "@/lib/settings-store";
 import { RequireAuth } from "@/components/RequireAuth";
 
@@ -86,6 +87,40 @@ function SettingsPage() {
           </div>
         </div>
       </section>
+
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Keyboard className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold">কীবোর্ড শর্টকাট</h2>
+              <p className="text-xs text-muted-foreground">দ্রুত নেভিগেট করুন কীবোর্ড দিয়ে</p>
+            </div>
+          </div>
+        </div>
+        <ShortcutGrid />
+        <p className="mt-3 text-xs text-muted-foreground">
+          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">G</kbd> চাপার পর ০.৮ সেকেন্ডের মধ্যে দ্বিতীয় কী চাপুন।
+        </p>
+      </section>
+
+      <Link
+        to="/help"
+        className="flex items-center justify-between rounded-2xl border border-primary/30 bg-primary/5 p-5 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-elegant"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <BookOpen className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-sm font-semibold">সম্পূর্ণ ব্যবহারিক গাইড দেখুন</div>
+            <div className="text-xs text-muted-foreground">কিভাবে ওয়েবসাইট ব্যবহার করবেন — ধাপে ধাপে</div>
+          </div>
+        </div>
+        <span className="text-xs font-semibold text-primary">দেখুন →</span>
+      </Link>
     </div>
   );
 }

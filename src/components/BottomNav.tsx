@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, LayoutDashboard, Settings } from "lucide-react";
+import { Home, BabyIcon, Users, LayoutDashboard, Settings, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -13,7 +13,7 @@ export function BottomNav() {
     { to: "/voters", label: "ভোটার", icon: Users },
     user
       ? { to: "/dashboard", label: "ড্যাশ", icon: LayoutDashboard }
-      : { to: "/settings", label: "সেটিংস", icon: Settings },
+      : { to: "/help", label: "সহায়তা", icon: HelpCircle },
     { to: "/settings", label: "মোর", icon: Settings },
   ];
 

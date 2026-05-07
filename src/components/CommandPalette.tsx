@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -72,6 +72,9 @@ export function CommandPalette() {
           </CommandItem>
           <CommandItem onSelect={go("/upload")}>
             <Upload /> আপলোড
+          </CommandItem>
+          <CommandItem onSelect={go("/help")}>
+            <HelpCircle /> সহায়তা গাইড
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
