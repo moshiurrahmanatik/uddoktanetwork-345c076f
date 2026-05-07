@@ -14,6 +14,10 @@ export function AppLayout() {
   // Super admin route uses its own full-screen dark layout
   if (isAdminRoute) return (<><RouteLoader /><Outlet /></>);
 
+  // Auth & reset-password are full-screen — no header/footer
+  const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
+  if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <RouteLoader />
