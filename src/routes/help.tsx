@@ -155,7 +155,10 @@ function HelpPage() {
         </div>
       </section>
 
-      {/* Need help */}
+      {/* Feedback */}
+      <FeedbackSection />
+
+
       <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 text-center sm:p-6">
         <h2 className="text-base font-semibold">আরও সাহায্য দরকার?</h2>
         <p className="mt-1 text-sm text-muted-foreground">সেটিংস থেকে OCR কনফিগার করুন বা অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
