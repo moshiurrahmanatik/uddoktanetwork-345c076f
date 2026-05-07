@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, Upload, Search, FileSpreadsheet, FileText, Keyboard, ShieldCheck, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn } from "lucide-react";
 import { FeedbackSection } from "@/components/FeedbackForm";
+import { DownloadManualButton } from "@/components/DownloadManualButton";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
