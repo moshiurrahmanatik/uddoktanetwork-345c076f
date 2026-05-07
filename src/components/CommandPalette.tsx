@@ -1,0 +1,112 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload } from "lucide-react";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@/components/ui/command";
+import { useTheme } from "@/hooks/use-theme";
+import { useAuth, signOut } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
+
+export function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const { toggle: toggleTheme, theme } = useTheme();
+  const { user } = useAuth();
+  const { isAdmin } = useProfile();
+
+  useEffect(() => {
+    let lastG = 0;
+    const handler = (e: KeyboardEvent) => {
+      // Ctrl/Cmd+K opens palette
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+        return;
+      }
+      // Skip shortcuts when typing
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+
+      // G + X sequence shortcuts
+      if (e.key.toLowerCase() === "g") {
+        lastG = Date.now();
+        return;
+      }
+      if (Date.now() - lastG < 800) {
+        const k = e.key.toLowerCase();
+        if (k === "b") { e.preventDefault(); navigate({ to: "/birth" }); lastG = 0; }
+        else if (k === "v") { e.preventDefault(); navigate({ to: "/voters" }); lastG = 0; }
+        else if (k === "h") { e.preventDefault(); navigate({ to: "/" }); lastG = 0; }
+        else if (k === "s") { e.preventDefault(); navigate({ to: "/settings" }); lastG = 0; }
+        else if (k === "d") { e.preventDefault(); navigate({ to: "/dashboard" }); lastG = 0; }
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [navigate]);
+
+  const go = (to: string) => () => { setOpen(false); navigate({ to }); };
+
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandInput placeholder="পেজ, সেটিংস, কমান্ড খুঁজুন..." />
+      <CommandList>
+        <CommandEmpty>কিছু পাওয়া যায়নি।</CommandEmpty>
+        <CommandGroup heading="নেভিগেশন">
+          <CommandItem onSelect={go("/")}>
+            <Home /> হোম <CommandShortcut>G H</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/birth")}>
+            <BabyIcon /> জন্ম নিবন্ধন <CommandShortcut>G B</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/voters")}>
+            <Users /> ভোটার তালিকা <CommandShortcut>G V</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/upload")}>
+            <Upload /> আপলোড
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="অ্যাকাউন্ট">
+          {user && !isAdmin && (
+            <CommandItem onSelect={go("/dashboard")}>
+              <LayoutDashboard /> ড্যাশবোর্ড <CommandShortcut>G D</CommandShortcut>
+            </CommandItem>
+          )}
+          {isAdmin && (
+            <CommandItem onSelect={go("/admin")}>
+              <ShieldCheck /> সুপার এডমিন
+            </CommandItem>
+          )}
+          <CommandItem onSelect={go("/settings")}>
+            <Settings /> সেটিংস <CommandShortcut>G S</CommandShortcut>
+          </CommandItem>
+          {user ? (
+            <CommandItem onSelect={() => { setOpen(false); signOut(); }}>
+              <LogOut /> লগআউট
+            </CommandItem>
+          ) : (
+            <CommandItem onSelect={go("/auth")}>
+              <LogIn /> লগইন
+            </CommandItem>
+          )}
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="থিম">
+          <CommandItem onSelect={() => { toggleTheme(); setOpen(false); }}>
+            {theme === "dark" ? <Sun /> : <Moon />}
+            {theme === "dark" ? "লাইট মোড" : "ডার্ক মোড"} এ স্যুইচ
+          </CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </CommandDialog>
+  );
+}
