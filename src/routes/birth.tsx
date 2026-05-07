@@ -566,14 +566,16 @@ function BirthPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {pageItems.length === 0 && (
+                  {showSkeleton ? (
+                    <SearchSkeletonRows rows={8} cols={7} />
+                  ) : pageItems.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                         কোনো রেকর্ড পাওয়া যায়নি।
                       </td>
                     </tr>
-                  )}
-                  {pageItems.map((r, idx) => {
+                  ) : null}
+                  {!showSkeleton && pageItems.map((r, idx) => {
                     const tier = isSearching ? tierById.get(r.id) : "none";
                     const rowCls =
                       tier === "exact"
