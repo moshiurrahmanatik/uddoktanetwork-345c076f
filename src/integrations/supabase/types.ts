@@ -127,6 +127,45 @@ export type Database = {
         }
         Relationships: []
       }
+      nid_scans: {
+        Row: {
+          address: string | null
+          created_at: string
+          date_of_birth: string | null
+          id: string
+          name: string | null
+          nid: string | null
+          parent_name: string | null
+          raw: Json | null
+          source: string | null
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          id?: string
+          name?: string | null
+          nid?: string | null
+          parent_name?: string | null
+          raw?: Json | null
+          source?: string | null
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          id?: string
+          name?: string | null
+          nid?: string | null
+          parent_name?: string | null
+          raw?: Json | null
+          source?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null

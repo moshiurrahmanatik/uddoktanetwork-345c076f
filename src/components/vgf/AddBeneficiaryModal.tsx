@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
-import { Camera, Loader2, ScanLine, Pencil, X, ArrowLeft, Upload as UploadIcon, Save } from "lucide-react";
+import { useState } from "react";
+import { Loader2, ScanLine, Pencil, X, ArrowLeft, Save } from "lucide-react";
+import { NidScanner } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { WARDS, bnToEn, type VgfProgram, type VgfBeneficiary } from "@/lib/vgf";
@@ -52,38 +53,9 @@ export function AddBeneficiaryModal({
         }
       : empty,
   );
-  const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const isEditing = !!editing;
-
-  const runOcr = async (files: FileList | null) => {
-    if (!files?.length) return;
-    setScanning(true);
-    try {
-      const arr = Array.from(files).slice(0, 2);
-      const images = await Promise.all(arr.map(fileToDataUrl));
-      const { data, error } = await supabase.functions.invoke("nid-ocr", { body: { images } });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      const d = data.data;
-      setForm((p) => ({
-        ...p,
-        name: d.name || p.name,
-        parent_name: d.parent_name || p.parent_name,
-        date_of_birth: d.date_of_birth || p.date_of_birth,
-        nid: d.nid || p.nid,
-        village: d.address?.split(",")[0]?.trim() || p.village,
-      }));
-      setMode("manual");
-      toast.success("তথ্য পাওয়া গেছে — যাচাই করে সংরক্ষণ করুন");
-    } catch (e: any) {
-      toast.error(e.message || "OCR ব্যর্থ");
-    } finally {
-      setScanning(false);
-    }
-  };
 
   const save = async () => {
     if (!form.name.trim() || !form.ward) { toast.error("নাম এবং ওয়ার্ড আবশ্যক"); return; }
@@ -176,31 +148,28 @@ export function AddBeneficiaryModal({
           {mode === "ocr" && (
             <div className="space-y-4">
               <button onClick={() => setMode("select")} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-                <X className="h-4 w-4" /> ফিরে যান
+                <ArrowLeft className="h-4 w-4" /> ফিরে যান
               </button>
-              <div className="rounded-2xl border-2 border-dashed border-success/40 bg-success/5 p-6 text-center sm:p-8">
-                <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-success text-white">
-                  <Camera className="h-8 w-8" />
+              <div className="rounded-2xl border border-success/30 bg-success/5 p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <ScanLine className="h-5 w-5 text-success" />
+                  <div className="text-sm font-semibold">এনআইডি কার্ডের ছবি যোগ করুন</div>
                 </div>
-                <div className="font-semibold">এনআইডি কার্ডের ছবি তুলুন</div>
-                <p className="mt-1 text-xs text-muted-foreground">এনআইডি কার্ডের সামনের পাশ বা উভয় পাশের ছবি তুলুন</p>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  capture="environment"
-                  className="hidden"
-                  onChange={(e) => runOcr(e.target.files)}
+                <NidScanner
+                  saveToDb={false}
+                  source="vgf-modal"
+                  onResult={(d) => {
+                    setForm((p) => ({
+                      ...p,
+                      name: d.name || p.name,
+                      parent_name: d.parent_name || p.parent_name,
+                      date_of_birth: d.date_of_birth || p.date_of_birth,
+                      nid: d.nid || p.nid,
+                      village: d.address?.split(",")[0]?.trim() || p.village,
+                    }));
+                    setMode("manual");
+                  }}
                 />
-                <button
-                  onClick={() => fileRef.current?.click()}
-                  disabled={scanning}
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-90 disabled:opacity-60"
-                >
-                  {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadIcon className="h-4 w-4" />}
-                  {scanning ? "পড়া হচ্ছে..." : "ছবি নির্বাচন করুন"}
-                </button>
               </div>
               <button onClick={() => setMode("manual")} className="block w-full text-center text-sm text-primary hover:underline">
                 ম্যানুয়ালি লিখতে চান?

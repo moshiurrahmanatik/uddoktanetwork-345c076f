@@ -15,6 +15,7 @@ import { Route as UploadRouteImport } from './routes/upload'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BirthRouteImport } from './routes/birth'
@@ -53,6 +54,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NidScanRoute = NidScanRouteImport.update({
+  id: '/nid-scan',
+  path: '/nid-scan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
+  '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
+  '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
+  '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/dashboard'
     | '/help'
+    | '/nid-scan'
     | '/profile'
     | '/reset-password'
     | '/settings'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/dashboard'
     | '/help'
+    | '/nid-scan'
     | '/profile'
     | '/reset-password'
     | '/settings'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/dashboard'
     | '/help'
+    | '/nid-scan'
     | '/profile'
     | '/reset-password'
     | '/settings'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   BirthRoute: typeof BirthRoute
   DashboardRoute: typeof DashboardRoute
   HelpRoute: typeof HelpRoute
+  NidScanRoute: typeof NidScanRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
@@ -264,6 +277,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nid-scan': {
+      id: '/nid-scan'
+      path: '/nid-scan'
+      fullPath: '/nid-scan'
+      preLoaderRoute: typeof NidScanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   BirthRoute: BirthRoute,
   DashboardRoute: DashboardRoute,
   HelpRoute: HelpRoute,
+  NidScanRoute: NidScanRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
