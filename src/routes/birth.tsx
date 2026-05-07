@@ -22,6 +22,8 @@ import {
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
 import { RequireAuth } from "@/components/RequireAuth";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import * as XLSX from "xlsx";
 
@@ -78,10 +80,22 @@ function BirthPage() {
 
   const hasAdvanced = !!(advName || advFather || advMother || advDob || advAddress || advBrn);
 
+  // Debounce all search inputs together so heavy fuzzy scoring runs after typing settles
+  const { debounced: dQuery, pending: p1 } = useDebouncedValue(query, 280);
+  const { debounced: dAdvName, pending: p2 } = useDebouncedValue(advName, 280);
+  const { debounced: dAdvFather, pending: p3 } = useDebouncedValue(advFather, 280);
+  const { debounced: dAdvMother, pending: p4 } = useDebouncedValue(advMother, 280);
+  const { debounced: dAdvDob, pending: p5 } = useDebouncedValue(advDob, 280);
+  const { debounced: dAdvAddress, pending: p6 } = useDebouncedValue(advAddress, 280);
+  const { debounced: dAdvBrn, pending: p7 } = useDebouncedValue(advBrn, 280);
+  const searchPending = p1 || p2 || p3 || p4 || p5 || p6 || p7;
+
   type Scored = { r: BirthRecord; score: number; tier: "exact" | "partial" | "none" };
 
+  const dHasAdvanced = !!(dAdvName || dAdvFather || dAdvMother || dAdvDob || dAdvAddress || dAdvBrn);
+
   const scored = useMemo<Scored[]>(() => {
-    const q = query.trim();
+    const q = dQuery.trim();
     return records
       .filter((r) => {
         if (fileFilter && r.sourceFile !== fileFilter) return false;
@@ -93,34 +107,34 @@ function BirthPage() {
         let score = 0;
         const tiers: number[] = []; // 2=exact-ish, 1=partial
         const classify = (s: number, max: number) => (s >= max * 0.85 ? 2 : 1);
-        if (hasAdvanced) {
-          if (advName) {
-            const s = scoreName(advName, r.name);
+        if (dHasAdvanced) {
+          if (dAdvName) {
+            const s = scoreName(dAdvName, r.name);
             if (s === 0) return null;
             score += s; tiers.push(classify(s, 100));
           }
-          if (advFather) {
-            const s = scoreName(advFather, r.fatherName);
+          if (dAdvFather) {
+            const s = scoreName(dAdvFather, r.fatherName);
             if (s === 0) return null;
             score += s; tiers.push(classify(s, 100));
           }
-          if (advMother) {
-            const s = scoreName(advMother, r.motherName);
+          if (dAdvMother) {
+            const s = scoreName(dAdvMother, r.motherName);
             if (s === 0) return null;
             score += s; tiers.push(classify(s, 100));
           }
-          if (advDob) {
-            const s = scoreDob(advDob, r.dateOfBirth);
+          if (dAdvDob) {
+            const s = scoreDob(dAdvDob, r.dateOfBirth);
             if (s === 0) return null;
             score += s; tiers.push(s >= 50 ? 2 : 1);
           }
-          if (advAddress) {
-            const s = scoreField(advAddress, r.address);
+          if (dAdvAddress) {
+            const s = scoreField(dAdvAddress, r.address);
             if (s === 0) return null;
             score += s; tiers.push(s >= 60 ? 2 : 1);
           }
-          if (advBrn) {
-            const nq = normalizeText(advBrn).replace(/\D/g, "");
+          if (dAdvBrn) {
+            const nq = normalizeText(dAdvBrn).replace(/\D/g, "");
             const nc = normalizeText(r.brn).replace(/\D/g, "");
             if (!nc.includes(nq)) return null;
             score += 40; tiers.push(nc === nq ? 2 : 1);
@@ -144,7 +158,7 @@ function BirthPage() {
       })
       .filter((x): x is Scored => x !== null)
       .sort((a, b) => b.score - a.score);
-  }, [records, query, wardFilter, genderFilter, fileFilter, advName, advFather, advMother, advDob, advAddress, advBrn, hasAdvanced]);
+  }, [records, dQuery, wardFilter, genderFilter, fileFilter, dAdvName, dAdvFather, dAdvMother, dAdvDob, dAdvAddress, dAdvBrn, dHasAdvanced]);
 
   const filtered = useMemo(() => scored.map((x) => x.r), [scored]);
   const tierById = useMemo(() => {
@@ -153,6 +167,7 @@ function BirthPage() {
     return m;
   }, [scored]);
   const isSearching = hasAdvanced || !!query.trim();
+  const showSkeleton = searchPending && isSearching;
 
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -396,8 +411,11 @@ function BirthPage() {
                   setPage(1);
                 }}
                 placeholder="নাম, BRN, পিতা/মাতার নাম দিয়ে খুঁজুন…"
-                className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-9 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
+              {showSkeleton && (
+                <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+              )}
             </div>
             <div className="relative">
               <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -480,7 +498,9 @@ function BirthPage() {
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             {/* Mobile cards */}
             <div className="divide-y divide-border md:hidden">
-              {pageItems.length === 0 ? (
+              {showSkeleton ? (
+                <SearchSkeletonCards rows={6} />
+              ) : pageItems.length === 0 ? (
                 <div className="p-8 text-center text-sm text-muted-foreground">
                   কোনো রেকর্ড পাওয়া যায়নি।
                 </div>
@@ -497,7 +517,7 @@ function BirthPage() {
                   <button
                     key={r.id}
                     onClick={() => setSelected(r)}
-                    className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${cardCls}`}
+                    className={`flex w-full items-start gap-3 p-3 text-left transition-colors animate-fade-in ${cardCls}`}
                   >
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
                       {r.serial}
@@ -546,14 +566,16 @@ function BirthPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {pageItems.length === 0 && (
+                  {showSkeleton ? (
+                    <SearchSkeletonRows rows={8} cols={7} />
+                  ) : pageItems.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                         কোনো রেকর্ড পাওয়া যায়নি।
                       </td>
                     </tr>
-                  )}
-                  {pageItems.map((r, idx) => {
+                  ) : null}
+                  {!showSkeleton && pageItems.map((r, idx) => {
                     const tier = isSearching ? tierById.get(r.id) : "none";
                     const rowCls =
                       tier === "exact"

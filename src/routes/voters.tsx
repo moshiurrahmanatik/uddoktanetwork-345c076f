@@ -23,6 +23,8 @@ import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-st
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";
 import { RequireAuth } from "@/components/RequireAuth";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { z } from "zod";
 import * as XLSX from "xlsx";
 
@@ -129,25 +131,30 @@ function VotersPage() {
 
   const areas = useMemo(() => Array.from(new Set(voters.map((v) => v.area))).sort(), [voters]);
 
+  const { debounced: debouncedQuery, pending: queryPending } = useDebouncedValue(query, 250);
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
+    const qRaw = debouncedQuery.trim();
     return voters.filter((v) => {
       if (fileFilter && v.sourceFile !== fileFilter) return false;
       if (areaFilter !== "all" && v.area !== areaFilter) return false;
       if (!q) return true;
       return (
         v.name.toLowerCase().includes(q) ||
-        v.nameBn.includes(query.trim()) ||
+        v.nameBn.includes(qRaw) ||
         v.nid.includes(q) ||
         v.fatherHusbandName.toLowerCase().includes(q) ||
-        v.fatherHusbandNameBn.includes(query.trim()) ||
+        v.fatherHusbandNameBn.includes(qRaw) ||
         v.address.toLowerCase().includes(q) ||
-        v.addressBn.includes(query.trim()) ||
+        v.addressBn.includes(qRaw) ||
         v.area.toLowerCase().includes(q) ||
         v.dateOfBirth.includes(q)
       );
     });
-  }, [voters, query, areaFilter, fileFilter]);
+  }, [voters, debouncedQuery, areaFilter, fileFilter]);
+
+  const showSkeleton = queryPending && query.trim().length > 0;
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -331,8 +338,11 @@ function VotersPage() {
                 resetPage();
               }}
               placeholder="নাম, NID, ঠিকানা দিয়ে খুঁজুন…"
-              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-9 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
+            {showSkeleton && (
+              <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+            )}
           </div>
           <div className="relative">
             <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -363,7 +373,9 @@ function VotersPage() {
         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
           {/* Mobile cards */}
           <div className="divide-y divide-border md:hidden">
-            {pageItems.length === 0 ? (
+            {showSkeleton ? (
+              <SearchSkeletonCards rows={6} />
+            ) : pageItems.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted-foreground">
                 কোনো ভোটার পাওয়া যায়নি।
               </div>
@@ -372,7 +384,7 @@ function VotersPage() {
                 <button
                   key={v.id}
                   onClick={() => setSelected(v)}
-                  className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent/40"
+                  className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent/40 animate-fade-in"
                 >
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
                     {v.serial}
@@ -415,14 +427,16 @@ function VotersPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageItems.length === 0 && (
+                {showSkeleton ? (
+                  <SearchSkeletonRows rows={8} cols={7} />
+                ) : pageItems.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                       কোনো ভোটার পাওয়া যায়নি।
                     </td>
                   </tr>
-                )}
-                {pageItems.map((v, idx) => (
+                ) : null}
+                {!showSkeleton && pageItems.map((v, idx) => (
                   <tr
                     key={v.id}
                     className={`border-b border-border/50 transition-colors hover:bg-accent/30 ${
