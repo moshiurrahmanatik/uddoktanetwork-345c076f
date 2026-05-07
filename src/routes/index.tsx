@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 
@@ -95,6 +95,26 @@ function HomePage() {
           </div>
         </Link>
       </div>
+
+      {/* VGF কর্মসূচি */}
+      <Link
+        to="/vgf"
+        className="group relative block overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-primary/10 p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant sm:p-6"
+      >
+        <div className="absolute right-0 top-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-primary/15 blur-2xl transition-all group-hover:bg-primary/25" />
+        <div className="relative flex items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:h-14 sm:w-14">
+            <HandHeart className="h-6 w-6 sm:h-7 sm:w-7" />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold sm:text-xl">ভি.জি.এফ (VGF) কর্মসূচি</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+              ত্রাণ বিতরণ কর্মসূচি — সুবিধাভোগী তালিকা, NID OCR, এক্সপোর্ট
+            </p>
+          </div>
+          <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
+        </div>
+      </Link>
 
       <Link
         to="/help"
