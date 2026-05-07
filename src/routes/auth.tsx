@@ -36,8 +36,8 @@ function AuthPage() {
     }
 
     const isAdmin = !!data?.some((r) => r.role === "admin");
-    toast.success(isAdmin ? "লগইন সফল — এডমিন প্যানেলে নিয়ে যাচ্ছি…" : "লগইন সফল!");
-    await navigate({ to: isAdmin ? "/admin" : "/", replace: true });
+    toast.success(isAdmin ? "লগইন সফল — সুপার এডমিন প্যানেলে নিয়ে যাচ্ছি…" : "লগইন সফল — ড্যাশবোর্ডে নিয়ে যাচ্ছি…");
+    await navigate({ to: isAdmin ? "/admin" : "/dashboard", replace: true });
   };
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
