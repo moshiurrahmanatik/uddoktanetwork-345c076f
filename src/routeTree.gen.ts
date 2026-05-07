@@ -16,10 +16,12 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
+import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BirthRouteImport } from './routes/birth'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
@@ -61,6 +63,11 @@ const NidScanRoute = NidScanRouteImport.update({
   path: '/nid-scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LedgerRoute = LedgerRouteImport.update({
+  id: '/ledger',
+  path: '/ledger',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
@@ -79,6 +86,11 @@ const BirthRoute = BirthRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -110,10 +122,12 @@ const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
+  '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -128,10 +142,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
+  '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -147,10 +163,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
+  '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -167,10 +185,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/applications'
     | '/auth'
     | '/birth'
     | '/dashboard'
     | '/help'
+    | '/ledger'
     | '/nid-scan'
     | '/profile'
     | '/reset-password'
@@ -185,10 +205,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/applications'
     | '/auth'
     | '/birth'
     | '/dashboard'
     | '/help'
+    | '/ledger'
     | '/nid-scan'
     | '/profile'
     | '/reset-password'
@@ -203,10 +225,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/applications'
     | '/auth'
     | '/birth'
     | '/dashboard'
     | '/help'
+    | '/ledger'
     | '/nid-scan'
     | '/profile'
     | '/reset-password'
@@ -222,10 +246,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
   BirthRoute: typeof BirthRoute
   DashboardRoute: typeof DashboardRoute
   HelpRoute: typeof HelpRoute
+  LedgerRoute: typeof LedgerRoute
   NidScanRoute: typeof NidScanRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -288,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NidScanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ledger': {
+      id: '/ledger'
+      path: '/ledger'
+      fullPath: '/ledger'
+      preLoaderRoute: typeof LedgerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/help': {
       id: '/help'
       path: '/help'
@@ -314,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -367,10 +407,12 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,
   BirthRoute: BirthRoute,
   DashboardRoute: DashboardRoute,
   HelpRoute: HelpRoute,
+  LedgerRoute: LedgerRoute,
   NidScanRoute: NidScanRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,

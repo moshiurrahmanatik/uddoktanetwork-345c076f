@@ -1,0 +1,360 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList,
+} from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { RequireAuth } from "@/components/RequireAuth";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
+import {
+  APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL, STATUS_TONE,
+  bn, bnTk, type AppStatus, type Application,
+} from "@/lib/applications";
+
+export const Route = createFileRoute("/applications")({
+  head: () => ({
+    meta: [
+      { title: "আবেদন ট্র্যাকিং — UDC Management" },
+      { name: "description", content: "জন্মনিবন্ধন, NID, সনদ ইত্যাদি সব আবেদনের অবস্থা এক জায়গায় ট্র্যাক করুন।" },
+    ],
+  }),
+  component: () => <RequireAuth><AppsPage /></RequireAuth>,
+});
+
+function AppsPage() {
+  const { user } = useAuth();
+  const [apps, setApps] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Application | null>(null);
+  const [filter, setFilter] = useState<"all" | AppStatus>("all");
+  const [query, setQuery] = useState("");
+
+  const load = async () => {
+    if (!user) return;
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("applications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    setApps((data ?? []) as Application[]);
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, [user]);
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: apps.length };
+    for (const s of STATUS_FLOW) c[s] = 0;
+    for (const a of apps) c[a.status] = (c[a.status] ?? 0) + 1;
+    return c;
+  }, [apps]);
+
+  const filtered = useMemo(() => {
+    return apps.filter((a) => {
+      if (filter !== "all" && a.status !== filter) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        const hay = [a.applicant_name, a.applicant_phone, a.applicant_nid, a.tracking_no, a.custom_type].filter(Boolean).join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [apps, filter, query]);
+
+  const advanceStatus = async (a: Application) => {
+    const idx = STATUS_FLOW.indexOf(a.status);
+    if (idx < 0 || idx >= STATUS_FLOW.length - 1) return;
+    const next = STATUS_FLOW[idx + 1];
+    const { error } = await supabase.from("applications").update({ status: next }).eq("id", a.id);
+    if (error) return toast.error(error.message);
+    setApps((p) => p.map((x) => x.id === a.id ? { ...x, status: next } : x));
+    toast.success(`${STATUS_LABEL[next]} করা হয়েছে`);
+  };
+
+  const remove = async (a: Application) => {
+    if (!confirm("আবেদনটি ও সংশ্লিষ্ট হিসাব এন্ট্রি মুছে ফেলবেন?")) return;
+    const { error: e1 } = await supabase.from("ledger_entries").delete().eq("application_id", a.id);
+    if (e1) return toast.error(e1.message);
+    const { error } = await supabase.from("applications").delete().eq("id", a.id);
+    if (error) return toast.error(error.message);
+    setApps((p) => p.filter((x) => x.id !== a.id));
+    toast.success("মুছে ফেলা হয়েছে");
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
+              <ClipboardList className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold sm:text-3xl">আবেদন ট্র্যাকিং</h1>
+              <p className="mt-0.5 text-sm opacity-90">সব ধরনের আবেদনের অবস্থা এক জায়গায়</p>
+            </div>
+          </div>
+          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
+            <DialogTrigger asChild>
+              <Button variant="secondary" className="gap-1 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                <Plus className="h-4 w-4" /> নতুন আবেদন
+              </Button>
+            </DialogTrigger>
+            <AppDialog editing={editing} onClose={() => { setOpen(false); setEditing(null); }} onSaved={load} />
+          </Dialog>
+        </div>
+      </section>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterChip label={`সব (${bn(counts.all)})`} active={filter === "all"} onClick={() => setFilter("all")} />
+        {STATUS_FLOW.map((s) => (
+          <FilterChip key={s} label={`${STATUS_LABEL[s]} (${bn(counts[s] ?? 0)})`} active={filter === s} onClick={() => setFilter(s)} tone={STATUS_TONE[s]} />
+        ))}
+      </div>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="নাম, মোবাইল, NID, ট্র্যাকিং নং..." className="pl-9" />
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border/70 p-10 text-center">
+          <FileSearch className="mx-auto h-10 w-10 text-muted-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">
+            {apps.length === 0 ? "এখনো কোনো আবেদন যোগ করা হয়নি" : "এই ফিল্টারে কোনো আবেদন নেই"}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((a) => (
+            <AppCard key={a.id} app={a}
+              onAdvance={() => advanceStatus(a)}
+              onEdit={() => { setEditing(a); setOpen(true); }}
+              onDelete={() => remove(a)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FilterChip({ label, active, onClick, tone }: { label: string; active: boolean; onClick: () => void; tone?: string }) {
+  return (
+    <button onClick={onClick}
+      className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
+        active ? (tone || "bg-primary text-primary-foreground") + " shadow-card" : "border border-border bg-muted/40 hover:bg-muted"
+      }`}>
+      {label}
+    </button>
+  );
+}
+
+function AppCard({ app, onAdvance, onEdit, onDelete }: {
+  app: Application; onAdvance: () => void; onEdit: () => void; onDelete: () => void;
+}) {
+  const idx = STATUS_FLOW.indexOf(app.status);
+  const progress = ((idx + 1) / STATUS_FLOW.length) * 100;
+  const isLast = idx === STATUS_FLOW.length - 1;
+  const typeLabel = app.app_type === "other" ? (app.custom_type || "অন্যান্য") : APP_TYPE_LABEL[app.app_type] ?? app.app_type;
+
+  return (
+    <div className="card-premium p-4 sm:p-5 animate-fade-in">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_TONE[app.status]}`}>
+              {STATUS_LABEL[app.status]}
+            </span>
+            <span className="text-xs text-muted-foreground">{typeLabel}</span>
+            {!app.paid && (
+              <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                বকেয়া {bnTk(Number(app.customer_fee))}
+              </span>
+            )}
+          </div>
+          <div className="mt-1.5 truncate text-base font-bold sm:text-lg">{app.applicant_name}</div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+            {app.applicant_phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{app.applicant_phone}</span>}
+            {app.applicant_nid && <span>NID: {app.applicant_nid}</span>}
+            {app.tracking_no && <span>ট্র্যাকিং: {app.tracking_no}</span>}
+            {app.expected_date && <span>প্রত্যাশিত: {app.expected_date}</span>}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-sm font-bold">{bnTk(Number(app.customer_fee))}</div>
+          {Number(app.govt_fee) > 0 && <div className="text-[10px] text-muted-foreground">সরকারি {bnTk(Number(app.govt_fee))}</div>}
+        </div>
+      </div>
+
+      {/* Progress */}
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+          <span>ধাপ {bn(idx + 1)} / {bn(STATUS_FLOW.length)}</span>
+          <span>{bn(Math.round(progress))}%</span>
+        </div>
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {!isLast && (
+          <Button size="sm" onClick={onAdvance} className="h-8 gap-1">
+            <ChevronRight className="h-3.5 w-3.5" /> পরের ধাপ: {STATUS_LABEL[STATUS_FLOW[idx + 1]]}
+          </Button>
+        )}
+        <Button size="sm" variant="outline" onClick={onEdit} className="h-8">এডিট</Button>
+        <Button size="sm" variant="outline" onClick={onDelete} className="h-8 gap-1 text-destructive hover:text-destructive">
+          <Trash2 className="h-3.5 w-3.5" /> মুছুন
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AppDialog({ editing, onClose, onSaved }: {
+  editing: Application | null; onClose: () => void; onSaved: () => void;
+}) {
+  const { user } = useAuth();
+  const [appType, setAppType] = useState(editing?.app_type ?? "birth_new");
+  const [customType, setCustomType] = useState(editing?.custom_type ?? "");
+  const [name, setName] = useState(editing?.applicant_name ?? "");
+  const [phone, setPhone] = useState(editing?.applicant_phone ?? "");
+  const [nid, setNid] = useState(editing?.applicant_nid ?? "");
+  const [status, setStatus] = useState<AppStatus>(editing?.status ?? "new");
+  const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
+  const [govt, setGovt] = useState(Number(editing?.govt_fee ?? 0));
+  const [paid, setPaid] = useState(editing?.paid ?? true);
+  const [tracking, setTracking] = useState(editing?.tracking_no ?? "");
+  const [expected, setExpected] = useState(editing?.expected_date ?? "");
+  const [notes, setNotes] = useState(editing?.notes ?? "");
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (!user) return;
+    if (!name.trim()) return toast.error("আবেদনকারীর নাম দিন");
+    if (appType === "other" && !customType.trim()) return toast.error("কাস্টম ধরন লিখুন");
+    setSaving(true);
+    const payload = {
+      user_id: user.id,
+      app_type: appType,
+      custom_type: appType === "other" ? customType.trim() : null,
+      applicant_name: name.trim(),
+      applicant_phone: phone.trim() || null,
+      applicant_nid: nid.trim() || null,
+      status,
+      customer_fee: customer,
+      govt_fee: govt,
+      paid,
+      tracking_no: tracking.trim() || null,
+      expected_date: expected || null,
+      notes: notes.trim() || null,
+    };
+    const { error } = editing
+      ? await supabase.from("applications").update(payload).eq("id", editing.id)
+      : await supabase.from("applications").insert(payload);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(editing ? "আপডেট হয়েছে" : "আবেদন যোগ হয়েছে");
+    onSaved(); onClose();
+  };
+
+  return (
+    <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle>{editing ? "আবেদন এডিট" : "নতুন আবেদন"}</DialogTitle>
+      </DialogHeader>
+      <div className="space-y-3">
+        <div>
+          <Label>ধরন *</Label>
+          <Select value={appType} onValueChange={setAppType}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {APP_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        {appType === "other" && (
+          <div>
+            <Label>কাস্টম ধরন *</Label>
+            <Input value={customType} onChange={(e) => setCustomType(e.target.value)} placeholder="যেমন: ভূমি আবেদন" />
+          </div>
+        )}
+        <div>
+          <Label>আবেদনকারীর নাম *</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label>মোবাইল</Label>
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div>
+            <Label>NID</Label>
+            <Input value={nid} onChange={(e) => setNid(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <Label>স্ট্যাটাস</Label>
+          <Select value={status} onValueChange={(v) => setStatus(v as AppStatus)}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {STATUS_FLOW.map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label>গ্রাহক ফি</Label>
+            <Input type="number" min={0} value={customer} onChange={(e) => setCustomer(Number(e.target.value) || 0)} />
+          </div>
+          <div>
+            <Label>সরকারি ফি</Label>
+            <Input type="number" min={0} value={govt} onChange={(e) => setGovt(Number(e.target.value) || 0)} />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label>ট্র্যাকিং নং</Label>
+            <Input value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="ঐচ্ছিক" />
+          </div>
+          <div>
+            <Label>প্রত্যাশিত তারিখ</Label>
+            <Input type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <Label>মন্তব্য</Label>
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক" />
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 p-3">
+          <div>
+            <div className="text-sm font-semibold">পরিশোধিত</div>
+            <div className="text-[11px] text-muted-foreground">ফি অটো হিসাবে যোগ হবে</div>
+          </div>
+          <Switch checked={paid} onCheckedChange={setPaid} />
+        </div>
+      </div>
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose}>বাতিল</Button>
+        <Button onClick={save} disabled={saving} className="gap-1">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} সংরক্ষণ
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+}

@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      applications: {
+        Row: {
+          app_type: string
+          applicant_name: string
+          applicant_nid: string | null
+          applicant_phone: string | null
+          created_at: string
+          custom_type: string | null
+          customer_fee: number
+          expected_date: string | null
+          govt_fee: number
+          id: string
+          notes: string | null
+          paid: boolean
+          status: string
+          tracking_no: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          app_type: string
+          applicant_name: string
+          applicant_nid?: string | null
+          applicant_phone?: string | null
+          created_at?: string
+          custom_type?: string | null
+          customer_fee?: number
+          expected_date?: string | null
+          govt_fee?: number
+          id?: string
+          notes?: string | null
+          paid?: boolean
+          status?: string
+          tracking_no?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          app_type?: string
+          applicant_name?: string
+          applicant_nid?: string | null
+          applicant_phone?: string | null
+          created_at?: string
+          custom_type?: string | null
+          customer_fee?: number
+          expected_date?: string | null
+          govt_fee?: number
+          id?: string
+          notes?: string | null
+          paid?: boolean
+          status?: string
+          tracking_no?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       birth_records: {
         Row: {
           address: string | null
@@ -124,6 +181,66 @@ export type Database = {
           updated_at?: string
           user_agent?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      ledger_entries: {
+        Row: {
+          application_id: string | null
+          created_at: string
+          customer_fee: number
+          customer_name: string | null
+          customer_phone: string | null
+          due_amount: number
+          entry_date: string
+          expense_amount: number
+          govt_fee: number
+          id: string
+          kind: string
+          label: string
+          notes: string | null
+          paid: boolean
+          quantity: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          application_id?: string | null
+          created_at?: string
+          customer_fee?: number
+          customer_name?: string | null
+          customer_phone?: string | null
+          due_amount?: number
+          entry_date?: string
+          expense_amount?: number
+          govt_fee?: number
+          id?: string
+          kind: string
+          label: string
+          notes?: string | null
+          paid?: boolean
+          quantity?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          application_id?: string | null
+          created_at?: string
+          customer_fee?: number
+          customer_name?: string | null
+          customer_phone?: string | null
+          due_amount?: number
+          entry_date?: string
+          expense_amount?: number
+          govt_fee?: number
+          id?: string
+          kind?: string
+          label?: string
+          notes?: string | null
+          paid?: boolean
+          quantity?: number
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

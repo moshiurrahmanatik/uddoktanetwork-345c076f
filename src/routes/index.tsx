@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 
@@ -102,6 +102,33 @@ function HomePage() {
             </div>
             <div className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
               শুরু করুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-base font-bold sm:text-lg">উদ্যোক্তার দৈনন্দিন কাজ</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Link to="/ledger" className="card-premium group block p-6 sm:p-7">
+            <div className="icon-tile mb-4 h-14 w-14"><Wallet className="h-7 w-7" /></div>
+            <h3 className="text-xl font-bold sm:text-2xl">দৈনিক হিসাব</h3>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              সেবা, ফি, খরচ ও বকেয়া এক জায়গায় — দিনশেষে নিট আয় দেখুন
+            </p>
+            <div className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              খুলুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
+
+          <Link to="/applications" className="card-premium group block p-6 sm:p-7">
+            <div className="icon-tile mb-4 h-14 w-14"><ClipboardList className="h-7 w-7" /></div>
+            <h3 className="text-xl font-bold sm:text-2xl">আবেদন ট্র্যাকিং</h3>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              জন্মনিবন্ধন, NID, সনদ — সব আবেদনের ৬ ধাপের অগ্রগতি দেখুন
+            </p>
+            <div className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              খুলুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
           </Link>
         </div>
