@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { STATUS_LABELS, type ProgramStatus } from "@/lib/vgf";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/vgf/new")({
+export const Route = createFileRoute("/vgf_/new")({
   head: () => ({ meta: [{ title: "নতুন ভি.জি.এফ কর্মসূচি তৈরি করুন" }] }),
   component: () => <RequireAuth><NewVgf /></RequireAuth>,
 });
