@@ -63,19 +63,23 @@ const faqs = [
 
 function HelpPage() {
   return (
-    <div className="space-y-8 animate-fade-in">
+    <>
+      <div id="manual-screen" className="space-y-8 animate-fade-in">
       <div>
         <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
           <ArrowLeft className="h-3.5 w-3.5" /> হোম
         </Link>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <BookOpen className="h-6 w-6" />
+        <div className="mt-2 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <BookOpen className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">সহায়তা গাইড</h1>
+              <p className="text-sm text-muted-foreground">কিভাবে এই ওয়েবসাইট ব্যবহার করবেন</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">সহায়তা গাইড</h1>
-            <p className="text-sm text-muted-foreground">কিভাবে এই ওয়েবসাইট ব্যবহার করবেন</p>
-          </div>
+          <DownloadManualButton />
         </div>
       </div>
 
