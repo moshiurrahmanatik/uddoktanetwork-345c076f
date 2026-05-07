@@ -4,6 +4,7 @@ import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
+  MessageSquare,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
