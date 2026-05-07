@@ -17,6 +17,15 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+
+  const routeByRole = async (uid: string) => {
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid);
+    const isAdmin = !!data?.some((r) => r.role === "admin");
+    navigate({ to: isAdmin ? "/admin" : "/" });
+  };
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,8 +34,9 @@ function AuthPage() {
   const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/" });
-  }, [user, loading, navigate]);
+    if (!loading && user) routeByRole(user.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, loading]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,9 +52,9 @@ function AuthPage() {
         setInfo("অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন।");
         setMode("login");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/" });
+        if (data.user) await routeByRole(data.user.id);
       }
     } catch (err: any) {
       setError(err?.message ?? "কিছু ভুল হয়েছে");
