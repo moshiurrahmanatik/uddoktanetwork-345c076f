@@ -1,1 +1,4 @@
 project_id = "vpvgjwdwfzqomqijykrc"
+
+[functions.nid-ocr]
+verify_jwt = false
