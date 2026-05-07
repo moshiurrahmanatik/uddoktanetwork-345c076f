@@ -1,8 +1,5 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
-import {
-  FileText, MapPin, Home, BabyIcon, Users, Settings, LogIn, LogOut,
-  ShieldCheck, LayoutDashboard, Fingerprint,
-} from "lucide-react";
+import { FileText, MapPin, Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { RouteLoader } from "@/components/RouteLoader";
@@ -14,111 +11,69 @@ export function AppLayout() {
   const { user } = useAuth();
   const { isAdmin } = useProfile();
 
+  // Super admin route uses its own full-screen dark layout
   if (isAdminRoute) return (<><RouteLoader /><Outlet /></>);
 
+  // Auth & reset-password are full-screen — no header/footer
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#0a0a0f] text-white">
-      {/* Animated mesh background — same vibe as login */}
-      <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute -top-40 left-1/2 h-[55rem] w-[55rem] -translate-x-1/2 rounded-full opacity-30 blur-[120px]"
-          style={{ background: "radial-gradient(circle, #2da55a 0%, transparent 70%)" }} />
-        <div className="absolute -bottom-40 -left-40 h-[40rem] w-[40rem] rounded-full opacity-25 blur-[100px]"
-          style={{ background: "radial-gradient(circle, #6366f1 0%, transparent 70%)" }} />
-        <div className="absolute -bottom-20 -right-20 h-[35rem] w-[35rem] rounded-full opacity-20 blur-[100px]"
-          style={{ background: "radial-gradient(circle, #ec4899 0%, transparent 70%)" }} />
-        <div className="absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px)",
-            backgroundSize: "44px 44px",
-            maskImage: "radial-gradient(ellipse at top, black 35%, transparent 80%)",
-          }} />
-      </div>
-
+    <div className="flex min-h-screen flex-col bg-background">
       <RouteLoader />
-
-      {/* Glass top nav */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/30 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="group flex items-center gap-2.5">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 opacity-60 blur-md transition group-hover:opacity-90" />
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 shadow-lg">
-                <Fingerprint className="h-4.5 w-4.5 text-white" />
-              </div>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-sm font-bold tracking-tight">তথ্য ব্যবস্থাপনা</div>
-              <div className="-mt-0.5 inline-flex items-center gap-1 text-[10px] text-white/50">
-                <MapPin className="h-2.5 w-2.5" /> বাংলাদেশ
-              </div>
-            </div>
+      <header
+        className="relative text-white"
+        style={{ background: "linear-gradient(135deg, #2da55a 0%, #1a7a3f 100%)" }}
+      >
+        <div className="mx-auto w-full max-w-5xl px-4 py-7 text-center sm:py-10">
+          <Link to="/" className="inline-flex items-center justify-center gap-2.5 sm:gap-3">
+            <FileText className="h-7 w-7 sm:h-9 sm:w-9" />
+            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">
+              তথ্য ব্যবস্থাপনা সিস্টেম
+            </h1>
           </Link>
+          <p className="mt-1.5 text-sm opacity-90 sm:text-base">
+            জন্ম নিবন্ধন ও ভোটার তালিকা অনুসন্ধান
+          </p>
+          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs backdrop-blur sm:text-sm">
+            <MapPin className="h-3.5 w-3.5" />
+            বাংলাদেশ
+          </div>
 
-          <nav className="flex flex-wrap items-center justify-end gap-1.5">
+          <nav className="mt-4 flex flex-wrap items-center justify-center gap-2">
             {!isHome && (
               <>
                 <NavPill to="/" icon={<Home className="h-3.5 w-3.5" />} label="হোম" active={path === "/"} />
-                <NavPill to="/birth" icon={<BabyIcon className="h-3.5 w-3.5" />} label="জন্ম" active={path.startsWith("/birth")} />
+                <NavPill to="/birth" icon={<BabyIcon className="h-3.5 w-3.5" />} label="জন্ম নিবন্ধন" active={path.startsWith("/birth")} />
                 <NavPill to="/voters" icon={<Users className="h-3.5 w-3.5" />} label="ভোটার" active={path.startsWith("/voters")} />
-                {user && !isAdmin && (
-                  <NavPill to="/dashboard" icon={<LayoutDashboard className="h-3.5 w-3.5" />} label="ড্যাশবোর্ড" active={path.startsWith("/dashboard")} />
-                )}
-                {isAdmin && (
-                  <NavPill to="/admin" icon={<ShieldCheck className="h-3.5 w-3.5" />} label="এডমিন" active={path.startsWith("/admin")} />
-                )}
                 <NavPill to="/settings" icon={<Settings className="h-3.5 w-3.5" />} label="সেটিংস" active={path.startsWith("/settings")} />
+                {user && !isAdmin && <NavPill to="/dashboard" icon={<LayoutDashboard className="h-3.5 w-3.5" />} label="ড্যাশবোর্ড" active={path.startsWith("/dashboard")} />}
+                {isAdmin && <NavPill to="/admin" icon={<ShieldCheck className="h-3.5 w-3.5" />} label="সুপার এডমিন" active={path.startsWith("/admin")} />}
               </>
             )}
             {user ? (
               <button
                 onClick={() => signOut()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition-all hover:bg-white/25"
                 title={user.email ?? ""}
               >
                 <LogOut className="h-3.5 w-3.5" /> লগআউট
               </button>
             ) : (
-              <Link
-                to="/auth"
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:shadow-emerald-500/50"
-              >
-                <LogIn className="h-3.5 w-3.5" /> লগইন
-              </Link>
+              <NavPill to="/auth" icon={<LogIn className="h-3.5 w-3.5" />} label="লগইন" active={path.startsWith("/auth")} />
             )}
           </nav>
         </div>
-
-        {/* Optional hero strip on home */}
-        {isHome && (
-          <div className="border-t border-white/5 bg-black/20">
-            <div className="mx-auto w-full max-w-6xl px-4 py-6 text-center sm:py-8">
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                <span className="bg-gradient-to-r from-emerald-300 via-white to-indigo-300 bg-clip-text text-transparent">
-                  তথ্য ব্যবস্থাপনা সিস্টেম
-                </span>
-              </h1>
-              <p className="mt-1 text-xs text-white/60 sm:text-sm">
-                জন্ম নিবন্ধন ও ভোটার তালিকা অনুসন্ধান
-              </p>
-            </div>
-          </div>
-        )}
       </header>
 
-      <main className="relative z-10 flex-1">
-        <div key={path} className="page-transition mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="flex-1">
+        <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
           <Outlet />
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-white/10 bg-black/30 py-6 text-center text-xs text-white/40 backdrop-blur-md">
-        <div className="inline-flex items-center gap-2">
-          <FileText className="h-3 w-3" /> © তথ্য ব্যবস্থাপনা সিস্টেম
-        </div>
+      <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
+        <p>তথ্য ব্যবস্থাপনা সিস্টেম</p>
       </footer>
     </div>
   );
@@ -129,12 +84,11 @@ function NavPill({ to, icon, label, active }: { to: string; icon: React.ReactNod
     <Link
       to={to}
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
-        active
-          ? "bg-white/15 text-white shadow-inner ring-1 ring-white/20"
-          : "text-white/60 hover:bg-white/10 hover:text-white"
+        active ? "bg-white text-primary shadow" : "bg-white/15 text-white hover:bg-white/25"
       }`}
     >
       {icon} {label}
     </Link>
   );
 }
+

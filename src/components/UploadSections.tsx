@@ -1,3 +1,6 @@
+// Reusable per-file section grid: shows each saved upload as a card.
+// Clicking a card filters records to that file. Persistence is handled by the
+// underlying stores (already localStorage-backed).
 import { FileSpreadsheet, FileText, Folder, X, Check } from "lucide-react";
 
 export type UploadCard = {
@@ -5,7 +8,7 @@ export type UploadCard = {
   fileName: string;
   uploadedAt: number;
   count: number;
-  badge?: string;
+  badge?: string; // optional extra label (e.g. area)
 };
 
 export function UploadSections({
@@ -22,7 +25,7 @@ export function UploadSections({
   onSelect: (fileName: string | null) => void;
   onRemove: (id: string) => void;
   totalLabel: string;
-  itemLabel: string;
+  itemLabel: string; // "রেকর্ড" / "ভোটার"
   kind: "excel" | "pdf";
 }) {
   if (uploads.length === 0) return null;
@@ -31,13 +34,13 @@ export function UploadSections({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-white/60">
-          <Folder className="h-3.5 w-3.5 text-emerald-400" /> সেভ করা ফাইল
+        <h2 className="inline-flex items-center gap-2 text-base font-semibold">
+          <Folder className="h-4 w-4 text-primary" /> সেভ করা ফাইল
         </h2>
         {selectedFile && (
           <button
             onClick={() => onSelect(null)}
-            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 transition hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-full border border-input bg-background px-3 py-1 text-xs font-medium hover:bg-accent"
           >
             <X className="h-3 w-3" /> ফিল্টার মুছুন
           </button>
@@ -47,24 +50,20 @@ export function UploadSections({
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         <button
           onClick={() => onSelect(null)}
-          className={`flex items-center gap-3 rounded-xl border p-3 text-left backdrop-blur-xl transition-all ${
+          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
             selectedFile === null
-              ? "border-emerald-400/40 bg-emerald-400/10 shadow-lg shadow-emerald-500/10"
-              : "border-white/10 bg-white/[0.04] hover:border-white/20 hover:bg-white/[0.07]"
+              ? "border-primary bg-primary/10 shadow-card"
+              : "border-border bg-card hover:border-primary/60 hover:bg-accent/40"
           }`}
         >
-          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-            selectedFile === null
-              ? "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow"
-              : "bg-white/10 text-white/80"
-          }`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
             <Folder className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">সব ফাইল</p>
-            <p className="truncate text-xs text-white/50">{totalLabel}</p>
+            <p className="truncate text-sm font-semibold">সব ফাইল</p>
+            <p className="truncate text-xs text-muted-foreground">{totalLabel}</p>
           </div>
-          {selectedFile === null && <Check className="h-4 w-4 text-emerald-400" />}
+          {selectedFile === null && <Check className="h-4 w-4 text-primary" />}
         </button>
 
         {uploads.map((u) => {
@@ -72,10 +71,10 @@ export function UploadSections({
           return (
             <div
               key={u.id}
-              className={`group relative flex items-center gap-3 rounded-xl border p-3 backdrop-blur-xl transition-all ${
+              className={`group relative flex items-center gap-3 rounded-xl border p-3 transition-all ${
                 active
-                  ? "border-emerald-400/40 bg-emerald-400/10 shadow-lg shadow-emerald-500/10"
-                  : "border-white/10 bg-white/[0.04] hover:border-white/20 hover:bg-white/[0.07]"
+                  ? "border-primary bg-primary/10 shadow-card"
+                  : "border-border bg-card hover:border-primary/60 hover:bg-accent/40"
               }`}
             >
               <button
@@ -84,31 +83,29 @@ export function UploadSections({
               >
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                    active
-                      ? "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow"
-                      : "bg-white/10 text-white/80"
+                    active ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
                   }`}
                 >
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">{u.fileName}</p>
-                  <p className="truncate text-xs text-white/55">
+                  <p className="truncate text-sm font-semibold">{u.fileName}</p>
+                  <p className="truncate text-xs text-muted-foreground">
                     {u.count.toLocaleString("bn-BD")} টি {itemLabel}
                     {u.badge ? ` · ${u.badge}` : ""}
                   </p>
-                  <p className="text-[10px] text-white/35">
+                  <p className="text-[10px] text-muted-foreground/80">
                     {new Date(u.uploadedAt).toLocaleString("bn-BD")}
                   </p>
                 </div>
-                {active && <Check className="h-4 w-4 text-emerald-400" />}
+                {active && <Check className="h-4 w-4 text-primary" />}
               </button>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   if (confirm(`"${u.fileName}" এর সব ডাটা মুছবেন?`)) onRemove(u.id);
                 }}
-                className="rounded p-1.5 text-white/40 opacity-0 transition hover:bg-rose-500/20 hover:text-rose-300 group-hover:opacity-100"
+                className="rounded p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
                 aria-label="মুছুন"
               >
                 <X className="h-4 w-4" />
