@@ -25,6 +25,7 @@ function AuthPage() {
       .select("role")
       .eq("user_id", uid);
     const isAdmin = !!data?.some((r) => r.role === "admin");
+    toast.success(isAdmin ? "লগইন সফল — এডমিন প্যানেলে নিয়ে যাচ্ছি…" : "লগইন সফল!");
     navigate({ to: isAdmin ? "/admin" : "/" });
   };
   const [mode, setMode] = useState<"login" | "signup">("login");
