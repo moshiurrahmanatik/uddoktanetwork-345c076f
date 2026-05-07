@@ -53,38 +53,9 @@ export function AddBeneficiaryModal({
         }
       : empty,
   );
-  const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const isEditing = !!editing;
-
-  const runOcr = async (files: FileList | null) => {
-    if (!files?.length) return;
-    setScanning(true);
-    try {
-      const arr = Array.from(files).slice(0, 2);
-      const images = await Promise.all(arr.map(fileToDataUrl));
-      const { data, error } = await supabase.functions.invoke("nid-ocr", { body: { images } });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      const d = data.data;
-      setForm((p) => ({
-        ...p,
-        name: d.name || p.name,
-        parent_name: d.parent_name || p.parent_name,
-        date_of_birth: d.date_of_birth || p.date_of_birth,
-        nid: d.nid || p.nid,
-        village: d.address?.split(",")[0]?.trim() || p.village,
-      }));
-      setMode("manual");
-      toast.success("তথ্য পাওয়া গেছে — যাচাই করে সংরক্ষণ করুন");
-    } catch (e: any) {
-      toast.error(e.message || "OCR ব্যর্থ");
-    } finally {
-      setScanning(false);
-    }
-  };
 
   const save = async () => {
     if (!form.name.trim() || !form.ward) { toast.error("নাম এবং ওয়ার্ড আবশ্যক"); return; }
