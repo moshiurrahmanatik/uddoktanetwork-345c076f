@@ -517,7 +517,7 @@ function BirthPage() {
                   <button
                     key={r.id}
                     onClick={() => setSelected(r)}
-                    className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${cardCls}`}
+                    className={`flex w-full items-start gap-3 p-3 text-left transition-colors animate-fade-in ${cardCls}`}
                   >
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
                       {r.serial}
