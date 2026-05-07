@@ -1,13 +1,17 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
-import { FileText, MapPin, Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck } from "lucide-react";
+import { FileText, MapPin, Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const isHome = path === "/";
+  const isAdminRoute = path.startsWith("/admin");
   const { user } = useAuth();
   const { isAdmin } = useProfile();
+
+  // Super admin route uses its own full-screen dark layout
+  if (isAdminRoute) return <Outlet />;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
