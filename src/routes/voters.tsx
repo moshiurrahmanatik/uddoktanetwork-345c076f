@@ -424,14 +424,16 @@ function VotersPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageItems.length === 0 && (
+                {showSkeleton ? (
+                  <SearchSkeletonRows rows={8} cols={7} />
+                ) : pageItems.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
                       কোনো ভোটার পাওয়া যায়নি।
                     </td>
                   </tr>
-                )}
-                {pageItems.map((v, idx) => (
+                ) : null}
+                {!showSkeleton && pageItems.map((v, idx) => (
                   <tr
                     key={v.id}
                     className={`border-b border-border/50 transition-colors hover:bg-accent/30 ${
