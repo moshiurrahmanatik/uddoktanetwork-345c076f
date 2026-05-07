@@ -12,7 +12,7 @@ import { AddBeneficiaryModal } from "@/components/vgf/AddBeneficiaryModal";
 import { WardLimitsModal, WardSummary } from "@/components/vgf/WardLimitsModal";
 import { exportToExcel, exportToPdf } from "@/lib/vgf-export";
 
-export const Route = createFileRoute("/vgf/$programId")({
+export const Route = createFileRoute("/vgf_/$programId")({
   head: () => ({ meta: [{ title: "কর্মসূচির বিস্তারিত — VGF" }] }),
   component: () => <RequireAuth><Detail /></RequireAuth>,
 });

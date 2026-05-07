@@ -23,18 +23,25 @@ function NewVgf() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !name.trim()) return;
+    if (!user) { toast.error("লগইন প্রয়োজন"); return; }
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2) { toast.error("কর্মসূচির নাম কমপক্ষে ২ অক্ষর দিন"); return; }
+    if (trimmedName.length > 120) { toast.error("কর্মসূচির নাম ১২০ অক্ষরের মধ্যে রাখুন"); return; }
+    const trimmedYear = year.trim();
+    if (trimmedYear && !/^[\d০-৯]{4}\s*[-–]\s*[\d০-৯]{4}$/.test(trimmedYear)) {
+      toast.error("অর্থবছর সঠিক ফরম্যাটে দিন (যেমন: ২০২৫-২০২৬)"); return;
+    }
     setSaving(true);
     const { data, error } = await supabase.from("vgf_programs").insert({
       user_id: user.id,
-      name: name.trim(),
-      fiscal_year: year.trim() || null,
+      name: trimmedName,
+      fiscal_year: trimmedYear || null,
       status,
       description: description.trim() || null,
     }).select().single();
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("কর্মসূচি তৈরি হয়েছে");
+    toast.success(`"${trimmedName}" সফলভাবে তৈরি হয়েছে`);
     navigate({ to: "/vgf/$programId", params: { programId: data.id } });
   };
 
