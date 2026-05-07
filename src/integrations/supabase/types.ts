@@ -235,6 +235,101 @@ export type Database = {
         }
         Relationships: []
       }
+      vgf_beneficiaries: {
+        Row: {
+          created_at: string
+          date_of_birth: string | null
+          distributed: boolean
+          distributed_at: string | null
+          id: string
+          name: string
+          nid: string | null
+          parent_name: string | null
+          program_id: string
+          token_no: number
+          updated_at: string
+          user_id: string
+          village: string | null
+          ward: string
+        }
+        Insert: {
+          created_at?: string
+          date_of_birth?: string | null
+          distributed?: boolean
+          distributed_at?: string | null
+          id?: string
+          name: string
+          nid?: string | null
+          parent_name?: string | null
+          program_id: string
+          token_no: number
+          updated_at?: string
+          user_id: string
+          village?: string | null
+          ward: string
+        }
+        Update: {
+          created_at?: string
+          date_of_birth?: string | null
+          distributed?: boolean
+          distributed_at?: string | null
+          id?: string
+          name?: string
+          nid?: string | null
+          parent_name?: string | null
+          program_id?: string
+          token_no?: number
+          updated_at?: string
+          user_id?: string
+          village?: string | null
+          ward?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vgf_beneficiaries_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "vgf_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vgf_programs: {
+        Row: {
+          created_at: string
+          description: string | null
+          fiscal_year: string | null
+          id: string
+          name: string
+          status: string
+          updated_at: string
+          user_id: string
+          ward_limits: Json
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          fiscal_year?: string | null
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          ward_limits?: Json
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          fiscal_year?: string | null
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          ward_limits?: Json
+        }
+        Relationships: []
+      }
       voter_records: {
         Row: {
           address: string | null
