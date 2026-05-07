@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as VotersRouteImport } from './routes/voters'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BirthRouteImport } from './routes/birth'
@@ -32,6 +33,11 @@ const UploadRoute = UploadRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/birth': typeof BirthRoute
   '/dashboard': typeof DashboardRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/voters': typeof VotersRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/dashboard'
     | '/profile'
+    | '/reset-password'
     | '/settings'
     | '/upload'
     | '/voters'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/dashboard'
     | '/profile'
+    | '/reset-password'
     | '/settings'
     | '/upload'
     | '/voters'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/dashboard'
     | '/profile'
+    | '/reset-password'
     | '/settings'
     | '/upload'
     | '/voters'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   BirthRoute: typeof BirthRoute
   DashboardRoute: typeof DashboardRoute
   ProfileRoute: typeof ProfileRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
   VotersRoute: typeof VotersRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   BirthRoute: BirthRoute,
   DashboardRoute: DashboardRoute,
   ProfileRoute: ProfileRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
   VotersRoute: VotersRoute,
@@ -229,3 +250,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
