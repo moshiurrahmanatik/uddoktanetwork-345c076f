@@ -6,7 +6,7 @@ import { DownloadManualButton } from "@/components/DownloadManualButton";
 export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
-      { title: "সহায়তা — কিভাবে ব্যবহার করবেন | তথ্য ব্যবস্থাপনা সিস্টেম" },
+      { title: "সহায়তা — কিভাবে ব্যবহার করবেন | ইউডিসি ব্যবস্থাপনা" },
       { name: "description", content: "ধাপে ধাপে গাইড: জন্ম নিবন্ধন ও ভোটার তালিকা আপলোড, অনুসন্ধান, ফিল্টার, এক্সপোর্ট ও কীবোর্ড শর্টকাট।" },
     ],
   }),
@@ -188,7 +188,7 @@ function PrintableManual() {
   return (
     <div id="manual-print" className="text-black" style={{ fontFamily: '"Bornomala", system-ui, sans-serif', lineHeight: 1.6 }}>
       <div style={{ textAlign: "center", borderBottom: "2px solid #1a7a3f", paddingBottom: "16px", marginBottom: "24px" }}>
-        <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#1a7a3f", margin: 0 }}>তথ্য ব্যবস্থাপনা সিস্টেম</h1>
+        <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#1a7a3f", margin: 0 }}>ইউডিসি ব্যবস্থাপনা</h1>
         <p style={{ fontSize: "16px", margin: "8px 0 0", color: "#444" }}>ব্যবহারিক গাইড / User Manual</p>
         <p style={{ fontSize: "11px", margin: "4px 0 0", color: "#888" }}>{new Date().toLocaleDateString("bn-BD")}</p>
       </div>
@@ -256,7 +256,7 @@ function PrintableManual() {
       </p>
 
       <div style={{ marginTop: "32px", paddingTop: "12px", borderTop: "1px solid #ccc", textAlign: "center", fontSize: "10px", color: "#888" }}>
-        © তথ্য ব্যবস্থাপনা সিস্টেম — User Manual
+        © ইউডিসি ব্যবস্থাপনা — User Manual
       </div>
     </div>
   );
