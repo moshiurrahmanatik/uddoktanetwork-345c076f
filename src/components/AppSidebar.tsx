@@ -1,0 +1,122 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin } from "lucide-react";
+import { useAuth, signOut } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+export function AppSidebar() {
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const { user } = useAuth();
+  const { isAdmin } = useProfile();
+  const { state, setOpenMobile, isMobile } = useSidebar();
+  const collapsed = state === "collapsed";
+
+  const isActive = (p: string, exact = false) =>
+    exact ? path === p : path === p || path.startsWith(p + "/");
+
+  const close = () => isMobile && setOpenMobile(false);
+
+  const mainItems = [
+    { to: "/", label: "হোম", icon: Home, exact: true },
+    { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
+    { to: "/voters", label: "ভোটার তালিকা", icon: Users },
+  ];
+
+  const accountItems = [
+    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
+    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
+    { to: "/settings", label: "সেটিংস", icon: Settings },
+  ];
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-sidebar-border">
+        <Link to="/" onClick={close} className="flex items-center gap-2 px-2 py-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <FileText className="h-5 w-5" />
+          </div>
+          {!collapsed && (
+            <div className="flex flex-col overflow-hidden">
+              <span className="truncate text-sm font-bold leading-tight">তথ্য ব্যবস্থাপনা</span>
+              <span className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                <MapPin className="h-3 w-3" /> বাংলাদেশ
+              </span>
+            </div>
+          )}
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>মূল মেনু</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {mainItems.map((item) => (
+                <SidebarMenuItem key={item.to}>
+                  <SidebarMenuButton asChild isActive={isActive(item.to, item.exact)} tooltip={item.label}>
+                    <Link to={item.to} onClick={close}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>অ্যাকাউন্ট</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {accountItems.map((item) => (
+                <SidebarMenuItem key={item.to}>
+                  <SidebarMenuButton asChild isActive={isActive(item.to)} tooltip={item.label}>
+                    <Link to={item.to} onClick={close}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border">
+        <SidebarMenu>
+          {user ? (
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => { close(); signOut(); }} tooltip="লগআউট">
+                <LogOut className="h-4 w-4" />
+                <span className="truncate">{user.email ?? "লগআউট"}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ) : (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={isActive("/auth")} tooltip="লগইন">
+                <Link to="/auth" onClick={close}>
+                  <LogIn className="h-4 w-4" />
+                  <span>লগইন</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
