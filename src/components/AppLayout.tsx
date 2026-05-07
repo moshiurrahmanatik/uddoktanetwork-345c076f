@@ -2,6 +2,7 @@ import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { FileText, MapPin, Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { RouteLoader } from "@/components/RouteLoader";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -11,10 +12,11 @@ export function AppLayout() {
   const { isAdmin } = useProfile();
 
   // Super admin route uses its own full-screen dark layout
-  if (isAdminRoute) return <Outlet />;
+  if (isAdminRoute) return (<><RouteLoader /><Outlet /></>);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <RouteLoader />
       <header
         className="relative text-white"
         style={{ background: "linear-gradient(135deg, #2da55a 0%, #1a7a3f 100%)" }}
@@ -61,7 +63,7 @@ export function AppLayout() {
       </header>
 
       <main className="flex-1">
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
+        <div key={path} className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-10 animate-fade-in">
           <Outlet />
         </div>
       </main>
