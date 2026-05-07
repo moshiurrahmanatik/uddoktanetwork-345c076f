@@ -80,6 +80,16 @@ function BirthPage() {
 
   const hasAdvanced = !!(advName || advFather || advMother || advDob || advAddress || advBrn);
 
+  // Debounce all search inputs together so heavy fuzzy scoring runs after typing settles
+  const { debounced: dQuery, pending: p1 } = useDebouncedValue(query, 280);
+  const { debounced: dAdvName, pending: p2 } = useDebouncedValue(advName, 280);
+  const { debounced: dAdvFather, pending: p3 } = useDebouncedValue(advFather, 280);
+  const { debounced: dAdvMother, pending: p4 } = useDebouncedValue(advMother, 280);
+  const { debounced: dAdvDob, pending: p5 } = useDebouncedValue(advDob, 280);
+  const { debounced: dAdvAddress, pending: p6 } = useDebouncedValue(advAddress, 280);
+  const { debounced: dAdvBrn, pending: p7 } = useDebouncedValue(advBrn, 280);
+  const searchPending = p1 || p2 || p3 || p4 || p5 || p6 || p7;
+
   type Scored = { r: BirthRecord; score: number; tier: "exact" | "partial" | "none" };
 
   const scored = useMemo<Scored[]>(() => {
