@@ -20,20 +20,20 @@ function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+      <div className="hero-mesh relative rounded-3xl p-6 shadow-glow sm:p-8">
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 text-primary-foreground backdrop-blur">
             <LayoutDashboard className="h-6 w-6" />
           </div>
           <div>
             <h1 className="text-2xl font-bold">স্বাগতম, {profile?.full_name || profile?.email || "ইউজার"}!</h1>
-            <p className="text-sm text-muted-foreground">আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
+            <p className="text-sm opacity-90">আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
           </div>
         </div>
         {isAdmin && (
           <Link
             to="/admin"
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-card hover:opacity-90"
+            className="relative z-10 mt-4 inline-flex items-center gap-2 rounded-xl bg-primary-foreground/15 px-3 py-2 text-xs font-semibold text-primary-foreground backdrop-blur hover:bg-primary-foreground/25"
           >
             <ShieldCheck className="h-4 w-4" /> সুপার এডমিন প্যানেলে যান
           </Link>
