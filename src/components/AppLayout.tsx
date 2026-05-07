@@ -41,7 +41,8 @@ export function AppLayout() {
                 <NavPill to="/birth" icon={<BabyIcon className="h-3.5 w-3.5" />} label="জন্ম নিবন্ধন" active={path.startsWith("/birth")} />
                 <NavPill to="/voters" icon={<Users className="h-3.5 w-3.5" />} label="ভোটার" active={path.startsWith("/voters")} />
                 <NavPill to="/settings" icon={<Settings className="h-3.5 w-3.5" />} label="সেটিংস" active={path.startsWith("/settings")} />
-                {isAdmin && <NavPill to="/admin" icon={<ShieldCheck className="h-3.5 w-3.5" />} label="এডমিন" active={path.startsWith("/admin")} />}
+                {user && !isAdmin && <NavPill to="/dashboard" icon={<LayoutDashboard className="h-3.5 w-3.5" />} label="ড্যাশবোর্ড" active={path.startsWith("/dashboard")} />}
+                {isAdmin && <NavPill to="/admin" icon={<ShieldCheck className="h-3.5 w-3.5" />} label="সুপার এডমিন" active={path.startsWith("/admin")} />}
               </>
             )}
             {user ? (
