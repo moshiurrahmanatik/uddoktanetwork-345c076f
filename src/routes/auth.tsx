@@ -52,9 +52,9 @@ function AuthPage() {
         setInfo("অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন।");
         setMode("login");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/" });
+        if (data.user) await routeByRole(data.user.id);
       }
     } catch (err: any) {
       setError(err?.message ?? "কিছু ভুল হয়েছে");
