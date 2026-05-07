@@ -498,7 +498,9 @@ function BirthPage() {
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             {/* Mobile cards */}
             <div className="divide-y divide-border md:hidden">
-              {pageItems.length === 0 ? (
+              {showSkeleton ? (
+                <SearchSkeletonCards rows={6} />
+              ) : pageItems.length === 0 ? (
                 <div className="p-8 text-center text-sm text-muted-foreground">
                   কোনো রেকর্ড পাওয়া যায়নি।
                 </div>
