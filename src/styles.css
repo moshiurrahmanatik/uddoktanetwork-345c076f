@@ -47,9 +47,18 @@
 
   --shadow-elegant: 0 10px 30px -10px color-mix(in oklab, var(--primary) 25%, transparent);
   --shadow-card: 0 1px 3px oklch(0 0 0 / 0.04), 0 4px 16px oklch(0 0 0 / 0.04);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent),
+                 0 20px 60px -20px color-mix(in oklab, var(--primary) 35%, transparent);
 
   --gradient-primary: linear-gradient(135deg, oklch(0.5 0.16 150), oklch(0.42 0.16 150));
   --gradient-hero: linear-gradient(135deg, #2da55a 0%, #1a7a3f 100%);
+  --gradient-mesh: radial-gradient(at 20% 0%, color-mix(in oklab, var(--primary) 25%, transparent) 0px, transparent 50%),
+                   radial-gradient(at 80% 0%, color-mix(in oklab, var(--primary-glow) 18%, transparent) 0px, transparent 50%),
+                   radial-gradient(at 50% 100%, color-mix(in oklab, var(--primary) 14%, transparent) 0px, transparent 60%);
+  --gradient-shine: linear-gradient(135deg,
+                   color-mix(in oklab, var(--primary) 90%, white 10%) 0%,
+                   color-mix(in oklab, var(--primary) 70%, black 5%) 60%,
+                   color-mix(in oklab, var(--primary-glow) 80%, transparent) 100%);
 }
 
 :root {
@@ -291,3 +300,108 @@ button, a, input, textarea, select {
 }
 #manual-print { display: none; }
 
+
+/* ===== Premium UI utilities ===== */
+.glass {
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+.dark .glass {
+  background: color-mix(in oklab, var(--card) 55%, transparent);
+}
+.glass-strong {
+  background: color-mix(in oklab, var(--card) 85%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+}
+.bg-mesh { background-image: var(--gradient-mesh); }
+.bg-shine { background-image: var(--gradient-shine); }
+.shadow-glow { box-shadow: var(--shadow-glow); }
+.shadow-elegant { box-shadow: var(--shadow-elegant); }
+.shadow-card { box-shadow: var(--shadow-card); }
+
+.card-premium {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 100%, transparent), color-mix(in oklab, var(--card) 92%, transparent)),
+    radial-gradient(140% 80% at 0% 0%, color-mix(in oklab, var(--primary) 8%, transparent) 0%, transparent 60%);
+  box-shadow: var(--shadow-card);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, border-color .25s ease;
+}
+.card-premium:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--primary) 50%, transparent);
+  box-shadow: var(--shadow-elegant);
+}
+.card-premium::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--primary) 30%, transparent), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none; opacity: 0;
+  transition: opacity .25s ease;
+}
+.card-premium:hover::before { opacity: 1; }
+
+.icon-tile {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 1rem;
+  background: linear-gradient(135deg,
+    color-mix(in oklab, var(--primary) 16%, transparent),
+    color-mix(in oklab, var(--primary-glow) 10%, transparent));
+  color: var(--primary);
+  border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 30%, transparent);
+}
+
+.btn-shine {
+  background: var(--gradient-shine);
+  color: var(--primary-foreground);
+  position: relative; overflow: hidden;
+}
+.btn-shine::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(120deg, transparent 30%, color-mix(in oklab, white 35%, transparent) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform .8s ease;
+}
+.btn-shine:hover::after { transform: translateX(100%); }
+
+.hero-mesh {
+  position: relative;
+  background: var(--gradient-shine);
+  color: var(--primary-foreground);
+  overflow: hidden;
+}
+.hero-mesh::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 80% at 90% 0%, color-mix(in oklab, white 18%, transparent), transparent 60%),
+    radial-gradient(50% 80% at 0% 100%, color-mix(in oklab, var(--primary-glow) 35%, transparent), transparent 60%);
+  pointer-events: none;
+}
+
+.stat-tile {
+  position: relative; overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background: color-mix(in oklab, var(--card) 100%, transparent);
+  padding: 1rem;
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease;
+}
+.stat-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-elegant); }
+.stat-tile::after {
+  content: ""; position: absolute; right: -30px; top: -30px;
+  width: 110px; height: 110px; border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  filter: blur(20px);
+}

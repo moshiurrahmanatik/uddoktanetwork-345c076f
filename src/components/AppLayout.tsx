@@ -26,7 +26,7 @@ export function AppLayout() {
       <CommandPalette />
       <AppSidebar />
       <div className="flex min-h-screen w-full flex-1 flex-col bg-background">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-3 backdrop-blur-md sm:px-4">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 glass px-3 sm:px-4">
           <SidebarTrigger className="h-9 w-9" />
           <Link to="/" className="flex items-center gap-2">
             <img src={udcLogo} alt="UDC Management" className="h-8 w-8 object-contain" width={32} height={32} />

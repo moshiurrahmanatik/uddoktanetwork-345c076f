@@ -20,20 +20,20 @@ function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+      <div className="hero-mesh relative rounded-3xl p-6 shadow-glow sm:p-8">
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 text-primary-foreground backdrop-blur">
             <LayoutDashboard className="h-6 w-6" />
           </div>
           <div>
             <h1 className="text-2xl font-bold">স্বাগতম, {profile?.full_name || profile?.email || "ইউজার"}!</h1>
-            <p className="text-sm text-muted-foreground">আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
+            <p className="text-sm opacity-90">আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
           </div>
         </div>
         {isAdmin && (
           <Link
             to="/admin"
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-card hover:opacity-90"
+            className="relative z-10 mt-4 inline-flex items-center gap-2 rounded-xl bg-primary-foreground/15 px-3 py-2 text-xs font-semibold text-primary-foreground backdrop-blur hover:bg-primary-foreground/25"
           >
             <ShieldCheck className="h-4 w-4" /> সুপার এডমিন প্যানেলে যান
           </Link>
@@ -64,14 +64,9 @@ function DashboardPage() {
       </section>
 
       <section>
-        <Link
-          to="/settings"
-          className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-card hover:border-primary/60"
-        >
+        <Link to="/settings" className="card-premium flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground">
-              <Settings className="h-5 w-5" />
-            </div>
+            <div className="icon-tile h-10 w-10"><Settings className="h-5 w-5" /></div>
             <div>
               <div className="font-semibold">সেটিংস</div>
               <p className="text-xs text-muted-foreground">OCR ও অন্যান্য কনফিগারেশন</p>
@@ -85,18 +80,10 @@ function DashboardPage() {
 
 function Card({ to, icon, title, desc }: { to: string; icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <Link
-      to={to}
-      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant"
-    >
-      <div className="absolute right-0 top-0 h-24 w-24 -translate-y-8 translate-x-8 rounded-full bg-primary/10 blur-2xl transition-all group-hover:bg-primary/20" />
-      <div className="relative">
-        <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          {icon}
-        </div>
-        <div className="text-lg font-bold">{title}</div>
-        <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
-      </div>
+    <Link to={to} className="card-premium group block p-5">
+      <div className="icon-tile mb-3 h-12 w-12">{icon}</div>
+      <div className="text-lg font-bold">{title}</div>
+      <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
     </Link>
   );
 }

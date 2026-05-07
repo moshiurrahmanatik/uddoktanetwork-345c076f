@@ -24,30 +24,49 @@ function HomePage() {
   const voterFiles = useVoterStore((s) => s.uploads.length);
 
   return (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">কোন সেবাটি ব্যবহার করবেন?</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          নিচ থেকে একটি সেকশন নির্বাচন করুন
-        </p>
+    <div className="space-y-8">
+      {/* Hero */}
+      <section className="hero-mesh relative rounded-3xl px-6 py-10 shadow-glow sm:px-10 sm:py-14">
+        <div className="relative z-10 max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" /> ইউডিসি ব্যবস্থাপনা
+          </span>
+          <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            একটি প্ল্যাটফর্মে সকল নাগরিক সেবা
+          </h1>
+          <p className="mt-2 text-sm opacity-90 sm:text-base">
+            জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Link to="/birth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant">
+              শুরু করুন <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/help" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-4 py-2.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+              <BookOpen className="h-4 w-4" /> সহায়তা গাইড
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <MiniStat label="জন্ম রেকর্ড" value={birthCount} icon={<BabyIcon className="h-4 w-4" />} />
+        <MiniStat label="জন্ম ফাইল" value={birthFiles} icon={<FileSpreadsheet className="h-4 w-4" />} />
+        <MiniStat label="ভোটার" value={voterCount} icon={<Users className="h-4 w-4" />} />
+        <MiniStat label="ভোটার ফাইল" value={voterFiles} icon={<FileText className="h-4 w-4" />} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {/* জন্ম নিবন্ধন */}
-        <Link
-          to="/birth"
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant sm:p-8"
-        >
-          <div className="absolute right-0 top-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-primary/10 blur-2xl transition-all group-hover:bg-primary/20" />
-          <div className="relative">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <BabyIcon className="h-7 w-7" />
-            </div>
+      <div>
+        <h2 className="mb-3 text-base font-bold sm:text-lg">প্রধান সেবাসমূহ</h2>
+        <div className="grid grid-cols-1 gap-4 stagger md:grid-cols-2">
+          {/* জন্ম নিবন্ধন */}
+          <Link to="/birth" className="card-premium group block p-6 sm:p-7">
+            <div className="icon-tile mb-4 h-14 w-14"><BabyIcon className="h-7 w-7" /></div>
             <h2 className="text-xl font-bold sm:text-2xl">জন্ম নিবন্ধন সার্চ</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
               Excel ফাইল আপলোড করে জন্ম নিবন্ধনের তথ্য অনুসন্ধান করুন
             </p>
-            <div className="mt-4 flex items-center gap-2 text-xs">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-medium text-primary">
                 <FileSpreadsheet className="h-3 w-3" /> .xlsx / .xls
               </span>
@@ -61,24 +80,16 @@ function HomePage() {
             <div className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
               শুরু করুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
-          </div>
-        </Link>
+          </Link>
 
-        {/* ভোটার */}
-        <Link
-          to="/voters"
-          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant sm:p-8"
-        >
-          <div className="absolute right-0 top-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-primary/10 blur-2xl transition-all group-hover:bg-primary/20" />
-          <div className="relative">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Users className="h-7 w-7" />
-            </div>
+          {/* ভোটার */}
+          <Link to="/voters" className="card-premium group block p-6 sm:p-7">
+            <div className="icon-tile mb-4 h-14 w-14"><Users className="h-7 w-7" /></div>
             <h2 className="text-xl font-bold sm:text-2xl">ভোটার তালিকা সার্চ</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
               PDF ভোটার তালিকা আপলোড করে NID ও নাম দিয়ে খুঁজুন
             </p>
-            <div className="mt-4 flex items-center gap-2 text-xs">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-medium text-primary">
                 <FileText className="h-3 w-3" /> .pdf
               </span>
@@ -92,48 +103,33 @@ function HomePage() {
             <div className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
               শুরু করুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </div>
-          </div>
-        </Link>
+          </Link>
+        </div>
       </div>
 
-      {/* VGF কর্মসূচি */}
-      <Link
-        to="/vgf"
-        className="group relative block overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-primary/10 p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-elegant sm:p-6"
-      >
-        <div className="absolute right-0 top-0 h-32 w-32 -translate-y-12 translate-x-12 rounded-full bg-primary/15 blur-2xl transition-all group-hover:bg-primary/25" />
-        <div className="relative flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:h-14 sm:w-14">
-            <HandHeart className="h-6 w-6 sm:h-7 sm:w-7" />
-          </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Link to="/vgf" className="card-premium group flex items-center gap-4 p-5 sm:p-6">
+          <div className="icon-tile h-12 w-12 sm:h-14 sm:w-14"><HandHeart className="h-6 w-6 sm:h-7 sm:w-7" /></div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold sm:text-xl">ভি.জি.এফ (VGF) কর্মসূচি</h2>
+            <h2 className="text-lg font-bold sm:text-xl">ভি.জি.এফ কর্মসূচি</h2>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              ত্রাণ বিতরণ কর্মসূচি — সুবিধাভোগী তালিকা, NID OCR, এক্সপোর্ট
+              ত্রাণ বিতরণ ও সুবিধাভোগী ব্যবস্থাপনা
             </p>
           </div>
           <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
-        </div>
-      </Link>
+        </Link>
 
-      {/* NID OCR Scanner */}
-      <Link
-        to="/nid-scan"
-        className="group relative block overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-success/5 to-success/15 p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-success/60 hover:shadow-elegant sm:p-6"
-      >
-        <div className="relative flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success text-white sm:h-14 sm:w-14">
-            <ScanLine className="h-6 w-6 sm:h-7 sm:w-7" />
-          </div>
+        <Link to="/nid-scan" className="card-premium group flex items-center gap-4 p-5 sm:p-6">
+          <div className="icon-tile h-12 w-12 sm:h-14 sm:w-14"><ScanLine className="h-6 w-6 sm:h-7 sm:w-7" /></div>
           <div className="flex-1">
             <h2 className="text-lg font-bold sm:text-xl">NID OCR স্ক্যানার</h2>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              এনআইডি কার্ডের ছবি থেকে অটোমেটিক তথ্য বের করুন
+              ছবি থেকে অটোমেটিক NID তথ্য
             </p>
           </div>
-          <ArrowRight className="h-5 w-5 text-success transition-transform group-hover:translate-x-1" />
-        </div>
-      </Link>
+          <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
 
       <Link
         to="/help"
@@ -150,6 +146,20 @@ function HomePage() {
         </div>
         <ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1" />
       </Link>
+    </div>
+  );
+}
+
+function MiniStat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
+  return (
+    <div className="stat-tile">
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-[11px] text-muted-foreground">{label}</div>
+          <div className="mt-0.5 font-mono text-xl font-bold sm:text-2xl">{value.toLocaleString("bn-BD")}</div>
+        </div>
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">{icon}</div>
+      </div>
     </div>
   );
 }
