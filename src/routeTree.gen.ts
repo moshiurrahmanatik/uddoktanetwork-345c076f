@@ -22,6 +22,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as VgfNewRouteImport } from './routes/vgf.new'
+import { Route as VgfProgramIdRouteImport } from './routes/vgf.$programId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 
 const VotersRoute = VotersRouteImport.update({
@@ -89,6 +90,11 @@ const VgfNewRoute = VgfNewRouteImport.update({
   path: '/new',
   getParentRoute: () => VgfRoute,
 } as any)
+const VgfProgramIdRoute = VgfProgramIdRouteImport.update({
+  id: '/$programId',
+  path: '/$programId',
+  getParentRoute: () => VgfRoute,
+} as any)
 const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/vgf': typeof VgfRouteWithChildren
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/vgf': typeof VgfRouteWithChildren
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
 }
 export interface FileRoutesById {
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/vgf': typeof VgfRouteWithChildren
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/vgf/$programId'
     | '/vgf/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/vgf/$programId'
     | '/vgf/new'
   id:
     | '__root__'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/vgf/$programId'
     | '/vgf/new'
   fileRoutesById: FileRoutesById
 }
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VgfNewRouteImport
       parentRoute: typeof VgfRoute
     }
+    '/vgf/$programId': {
+      id: '/vgf/$programId'
+      path: '/$programId'
+      fullPath: '/vgf/$programId'
+      preLoaderRoute: typeof VgfProgramIdRouteImport
+      parentRoute: typeof VgfRoute
+    }
     '/admin/feedback': {
       id: '/admin/feedback'
       path: '/feedback'
@@ -324,10 +343,12 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface VgfRouteChildren {
+  VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
 }
 
 const VgfRouteChildren: VgfRouteChildren = {
+  VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
 }
 
