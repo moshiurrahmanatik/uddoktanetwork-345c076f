@@ -6,7 +6,7 @@ import { useVoterStore } from "@/lib/voter-store";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ইউডিসি ব্যবস্থাপনা — জন্ম নিবন্ধন ও ভোটার সার্চ" },
+      { title: "ইউডিসি ব্যবস্থাপনা — UDC Management" },
       {
         name: "description",
         content:
