@@ -254,8 +254,8 @@ function StatCard({ label, value, icon, tone }: { label: string; value: number; 
     destructive: "bg-destructive/10 text-destructive",
   };
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-      <div className="flex items-center justify-between">
+    <div className="stat-tile">
+      <div className="relative z-10 flex items-center justify-between">
         <div>
           <div className="text-xs text-muted-foreground">{label}</div>
           <div className="mt-1 font-mono text-2xl font-bold">{toBn(value)}</div>
