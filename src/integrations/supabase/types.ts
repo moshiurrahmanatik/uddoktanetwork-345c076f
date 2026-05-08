@@ -92,6 +92,42 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          diff: Json | null
+          id: string
+          owner_id: string
+          record_id: string | null
+          summary: string | null
+          table_name: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          diff?: Json | null
+          id?: string
+          owner_id: string
+          record_id?: string | null
+          summary?: string | null
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          diff?: Json | null
+          id?: string
+          owner_id?: string
+          record_id?: string | null
+          summary?: string | null
+          table_name?: string
+        }
+        Relationships: []
+      }
       birth_records: {
         Row: {
           address: string | null
@@ -394,6 +430,39 @@ export type Database = {
         }
         Relationships: []
       }
+      udc_staff: {
+        Row: {
+          can_delete: boolean
+          can_edit_payments: boolean
+          created_at: string
+          id: string
+          owner_id: string
+          role: Database["public"]["Enums"]["staff_role"]
+          staff_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          can_delete?: boolean
+          can_edit_payments?: boolean
+          created_at?: string
+          id?: string
+          owner_id: string
+          role?: Database["public"]["Enums"]["staff_role"]
+          staff_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          can_delete?: boolean
+          can_edit_payments?: boolean
+          created_at?: string
+          id?: string
+          owner_id?: string
+          role?: Database["public"]["Enums"]["staff_role"]
+          staff_user_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       upload_sessions: {
         Row: {
           created_at: string
@@ -646,6 +715,17 @@ export type Database = {
       admin_get_overview: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
+      find_user_for_staff: {
+        Args: { p_query: string }
+        Returns: {
+          email: string
+          full_name: string
+          phone: string
+          user_id: string
+        }[]
+      }
+      get_data_owner: { Args: { _user_id: string }; Returns: string }
+      get_my_role: { Args: never; Returns: string }
       get_receipt: { Args: { p_id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -655,10 +735,16 @@ export type Database = {
         Returns: boolean
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
+      is_staff_of: {
+        Args: { _owner_id: string; _user_id: string }
+        Returns: boolean
+      }
+      staff_can_delete: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       account_status: "pending" | "approved" | "rejected" | "banned"
       app_role: "admin" | "user"
+      staff_role: "owner" | "assistant"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -788,6 +874,7 @@ export const Constants = {
     Enums: {
       account_status: ["pending", "approved", "rejected", "banned"],
       app_role: ["admin", "user"],
+      staff_role: ["owner", "assistant"],
     },
   },
 } as const

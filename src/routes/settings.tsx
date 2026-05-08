@@ -4,6 +4,8 @@ import { ShortcutGrid } from "@/routes/help";
 import { settingsStore, useSettings } from "@/lib/settings-store";
 import { RequireAuth } from "@/components/RequireAuth";
 import { OrgInfoSection } from "@/components/settings/OrgInfoSection";
+import { StaffSection } from "@/components/settings/StaffSection";
+import { AuditLogSection } from "@/components/settings/AuditLogSection";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -32,6 +34,12 @@ function SettingsPage() {
 
       {/* প্রতিষ্ঠানের তথ্য — প্রিন্টে ব্যবহৃত */}
       <OrgInfoSection />
+
+      {/* কর্মচারী ব্যবস্থাপনা — শুধু মালিক */}
+      <StaffSection />
+
+      {/* অডিট লগ — সবাই দেখতে পারে */}
+      <AuditLogSection />
 
       {/* উদ্যোক্তার তথ্য — প্রোফাইলে */}
       <Link
