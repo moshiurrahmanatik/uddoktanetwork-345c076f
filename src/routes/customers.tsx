@@ -355,6 +355,35 @@ function NewCustomerDialog({
               NID / জন্মনিবন্ধন স্ক্যান করে দ্রুত পূরণ
             </Button>
 
+            {dupShow && (
+              <div className="rounded-xl border-2 border-warning/60 bg-warning/10 p-3 space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0 text-sm">
+                    <div className="font-semibold text-warning-foreground">
+                      ডুপ্লিকেট সম্ভাবনা — একই {duplicate?.nid && nid && (duplicate.nid.replace(/\D/g,"") === nid.replace(/\D/g,"")) ? "NID/জন্ম নিবন্ধন" : "তথ্য"} আগে থেকেই আছে
+                    </div>
+                    <div className="mt-1.5 rounded-lg bg-background border p-2">
+                      <div className="font-medium truncate">{dupShow.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {dupShow.phone && <>📞 {dupShow.phone}</>}
+                        {dupShow.phone && dupShow.nid && " • "}
+                        {dupShow.nid && <>🆔 {dupShow.nid}</>}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button size="sm" onClick={() => onPickExisting(dupShow)} className="gap-1">
+                    <ArrowRight className="h-3.5 w-3.5" /> এই গ্রাহক ব্যবহার করুন
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => { setDuplicate(null); save(true); }} disabled={saving}>
+                    {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} তবুও নতুন তৈরি করুন
+                  </Button>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-3">
               <div>
                 <Label>নাম *</Label>
@@ -377,7 +406,7 @@ function NewCustomerDialog({
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>বাতিল</Button>
-              <Button onClick={save} disabled={saving} className="gap-1">
+              <Button onClick={() => save(false)} disabled={saving || !!liveDuplicate} className="gap-1">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} যোগ করুন
               </Button>
             </DialogFooter>
