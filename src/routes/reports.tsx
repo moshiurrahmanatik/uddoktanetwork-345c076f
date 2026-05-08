@@ -368,11 +368,24 @@ function ReportsPage() {
             <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
             <div className="mt-1 text-[11px] text-muted-foreground">{bn(summary.services)} টি সেবা প্রদান</div>
           </div>
-          <Button onClick={() => setShowMonthPicker(true)} className="gap-2">
-            <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট (PDF)
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setShowMonthPicker(true)} className="gap-2" variant="outline">
+              <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট
+            </Button>
+            <Button onClick={generateAnnualTaxStatement} className="gap-2">
+              <FileText className="h-4 w-4" /> বার্ষিক ট্যাক্স স্টেটমেন্ট ({reportYear.toLocaleString("bn-BD", { useGrouping: false })})
+            </Button>
+          </div>
         </div>
       </div>
+
+      {yoyData && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <YoyTile label="আজ vs গতকাল" current={yoyData.today} previous={yoyData.yesterday} />
+          <YoyTile label="এই মাস vs গত মাস" current={yoyData.thisMonth} previous={yoyData.lastMonth} />
+          <YoyTile label="এই বছর vs গত বছর (YTD)" current={yoyData.thisYearMTD} previous={yoyData.lastYearSamePeriod} />
+        </div>
+      )}
 
       {showMonthPicker && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setShowMonthPicker(false)}>
