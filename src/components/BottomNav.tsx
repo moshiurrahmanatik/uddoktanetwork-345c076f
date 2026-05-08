@@ -1,20 +1,16 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Wallet, ClipboardList, LayoutDashboard, Settings, HelpCircle } from "lucide-react";
+import { Home, Wallet, ClipboardList, BabyIcon, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/hooks/use-auth";
 
 export function BottomNav() {
   const path = useRouterState({ select: (r) => r.location.pathname });
-  const { user } = useAuth();
 
   const items = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/ledger", label: "হিসাব", icon: Wallet },
     { to: "/applications", label: "আবেদন", icon: ClipboardList },
-    user
-      ? { to: "/dashboard", label: "ড্যাশ", icon: LayoutDashboard }
-      : { to: "/help", label: "সহায়তা", icon: HelpCircle },
-    { to: "/settings", label: "মোর", icon: Settings },
+    { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
+    { to: "/nid-scan", label: "আইডি কার্ড", icon: ScanLine },
   ];
 
   const isActive = (p: string, exact = false) =>
