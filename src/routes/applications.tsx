@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList,
+  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -15,7 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import {
   APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL, STATUS_TONE,
-  bn, bnTk, type AppStatus, type Application,
+  bn, bnTk, deliveryAlert, ALERT_TONE, alertLabel,
+  type AppStatus, type Application, type DeliveryAlert,
 } from "@/lib/applications";
 
 export const Route = createFileRoute("/applications")({
@@ -35,6 +36,7 @@ function AppsPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Application | null>(null);
   const [filter, setFilter] = useState<"all" | AppStatus>("all");
+  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">("all");
   const [query, setQuery] = useState("");
 
   const load = async () => {
@@ -59,9 +61,24 @@ function AppsPage() {
     return c;
   }, [apps]);
 
+  const alertCounts = useMemo(() => {
+    const c = { overdue: 0, today: 0, soon: 0 };
+    for (const a of apps) {
+      const lvl = deliveryAlert(a.expected_date, a.status);
+      if (lvl === "overdue") c.overdue++;
+      else if (lvl === "today") c.today++;
+      else if (lvl === "soon") c.soon++;
+    }
+    return c;
+  }, [apps]);
+
   const filtered = useMemo(() => {
     return apps.filter((a) => {
       if (filter !== "all" && a.status !== filter) return false;
+      if (alertFilter !== "all") {
+        const lvl = deliveryAlert(a.expected_date, a.status);
+        if (lvl !== alertFilter) return false;
+      }
       if (query) {
         const q = query.toLowerCase();
         const hay = [a.applicant_name, a.applicant_phone, a.applicant_nid, a.tracking_no, a.custom_type].filter(Boolean).join(" ").toLowerCase();
@@ -69,7 +86,7 @@ function AppsPage() {
       }
       return true;
     });
-  }, [apps, filter, query]);
+  }, [apps, filter, alertFilter, query]);
 
   const advanceStatus = async (a: Application) => {
     const idx = STATUS_FLOW.indexOf(a.status);
@@ -114,6 +131,30 @@ function AppsPage() {
           </Dialog>
         </div>
       </section>
+
+      {/* Alert tiles */}
+      {(alertCounts.overdue + alertCounts.today + alertCounts.soon) > 0 && (
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <AlertTile
+            label="বিলম্বিত" count={alertCounts.overdue}
+            icon={<AlertTriangle className="h-4 w-4" />} tone="rose"
+            active={alertFilter === "overdue"}
+            onClick={() => setAlertFilter(alertFilter === "overdue" ? "all" : "overdue")}
+          />
+          <AlertTile
+            label="আজ ডেলিভারি" count={alertCounts.today}
+            icon={<Clock className="h-4 w-4" />} tone="amber"
+            active={alertFilter === "today"}
+            onClick={() => setAlertFilter(alertFilter === "today" ? "all" : "today")}
+          />
+          <AlertTile
+            label="শীঘ্রই (৩ দিন)" count={alertCounts.soon}
+            icon={<CalendarClock className="h-4 w-4" />} tone="blue"
+            active={alertFilter === "soon"}
+            onClick={() => setAlertFilter(alertFilter === "soon" ? "all" : "soon")}
+          />
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
@@ -163,6 +204,26 @@ function FilterChip({ label, active, onClick, tone }: { label: string; active: b
   );
 }
 
+function AlertTile({ label, count, icon, tone, active, onClick }: {
+  label: string; count: number; icon: React.ReactNode;
+  tone: "rose" | "amber" | "blue"; active: boolean; onClick: () => void;
+}) {
+  const map: Record<string, string> = {
+    rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/15",
+    amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15",
+    blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 hover:bg-blue-500/15",
+  };
+  const dim = count === 0 ? "opacity-50" : "";
+  const ring = active ? "ring-2 ring-offset-2 ring-offset-background" : "";
+  return (
+    <button onClick={onClick} disabled={count === 0}
+      className={`relative flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-all ${map[tone]} ${dim} ${ring} disabled:cursor-not-allowed`}>
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold">{icon}{label}</div>
+      <div className="font-mono text-2xl font-bold">{bn(count)}</div>
+    </button>
+  );
+}
+
 function AppCard({ app, onAdvance, onEdit, onDelete }: {
   app: Application; onAdvance: () => void; onEdit: () => void; onDelete: () => void;
 }) {
@@ -170,9 +231,13 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
   const progress = ((idx + 1) / STATUS_FLOW.length) * 100;
   const isLast = idx === STATUS_FLOW.length - 1;
   const typeLabel = app.app_type === "other" ? (app.custom_type || "অন্যান্য") : APP_TYPE_LABEL[app.app_type] ?? app.app_type;
+  const alert = deliveryAlert(app.expected_date, app.status);
+  const alertBorder = alert === "overdue" ? "ring-1 ring-rose-500/40"
+    : alert === "today" ? "ring-1 ring-amber-500/40"
+    : alert === "soon" ? "ring-1 ring-blue-500/40" : "";
 
   return (
-    <div className="card-premium p-4 sm:p-5 animate-fade-in">
+    <div className={`card-premium p-4 sm:p-5 animate-fade-in ${alertBorder}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -180,6 +245,12 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
               {STATUS_LABEL[app.status]}
             </span>
             <span className="text-xs text-muted-foreground">{typeLabel}</span>
+            {alert && alert !== "later" && (
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${ALERT_TONE[alert]}`}>
+                {alert === "overdue" ? <AlertTriangle className="h-3 w-3" /> : alert === "today" ? <Clock className="h-3 w-3" /> : <CalendarClock className="h-3 w-3" />}
+                {alertLabel(alert, app.expected_date!)}
+              </span>
+            )}
             {!app.paid && (
               <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
                 বকেয়া {bnTk(Number(app.customer_fee))}

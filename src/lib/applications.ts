@@ -91,3 +91,33 @@ export type LedgerEntry = {
 
 export const bn = (n: number) => n.toLocaleString("bn-BD");
 export const bnTk = (n: number) => `৳${bn(Math.round(n))}`;
+
+export type DeliveryAlert = "overdue" | "today" | "soon" | "later" | null;
+
+export function deliveryAlert(expected: string | null, status: AppStatus): DeliveryAlert {
+  if (!expected || status === "delivered") return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const target = new Date(expected); target.setHours(0, 0, 0, 0);
+  const diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+  if (diff < 0) return "overdue";
+  if (diff === 0) return "today";
+  if (diff <= 3) return "soon";
+  return "later";
+}
+
+export const ALERT_TONE: Record<Exclude<DeliveryAlert, null>, string> = {
+  overdue: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
+  today: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
+  soon: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
+  later: "bg-muted text-muted-foreground border-border",
+};
+
+export function alertLabel(a: Exclude<DeliveryAlert, null>, expected: string): string {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const target = new Date(expected); target.setHours(0, 0, 0, 0);
+  const diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+  if (a === "overdue") return `${bn(Math.abs(diff))} দিন বিলম্ব`;
+  if (a === "today") return "আজ ডেলিভারি";
+  if (a === "soon") return `${bn(diff)} দিনে ডেলিভারি`;
+  return new Date(expected).toLocaleDateString("bn-BD");
+}
