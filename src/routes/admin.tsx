@@ -4,8 +4,10 @@ import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
-  MessageSquare,
+  MessageSquare, ExternalLink, LayoutDashboard, FolderTree,
 } from "lucide-react";
+import { AdminOverview } from "@/components/admin/AdminOverview";
+import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { signOut } from "@/hooks/use-auth";
