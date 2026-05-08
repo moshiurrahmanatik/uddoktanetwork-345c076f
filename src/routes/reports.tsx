@@ -237,13 +237,40 @@ function ReportsPage() {
       </div>
 
       <div className="card-premium p-4 sm:p-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs text-muted-foreground">নিট আয় ({range === "week" ? "৭ দিন" : range === "month" ? "৩০ দিন" : "১ বছর"})</div>
             <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
             <div className="mt-1 text-[11px] text-muted-foreground">{bn(summary.services)} টি সেবা প্রদান</div>
           </div>
+          <Button onClick={generateMonthlyReport} className="gap-2">
+            <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট (PDF)
+          </Button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <InsightTile
+          icon={<Star className="h-4 w-4" />}
+          tone="emerald"
+          label="সেরা সেবা"
+          primary={insights.top?.name ?? "—"}
+          secondary={insights.top ? `${bn(insights.top.count)} বার · ${bnTk(insights.top.income)}` : "এই সময়ে সেবা নেই"}
+        />
+        <InsightTile
+          icon={<Activity className="h-4 w-4" />}
+          tone="indigo"
+          label="ব্যস্ত দিন"
+          primary={insights.busiest ? new Date(insights.busiest.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long" }) : "—"}
+          secondary={insights.busiest ? `${bn(insights.busiest.count)} টি সেবা · ${bnTk(insights.busiest.income)}` : "এই সময়ে সেবা নেই"}
+        />
+        <InsightTile
+          icon={<TrendingUp className="h-4 w-4" />}
+          tone="amber"
+          label="মাসিক টার্নওভার (৩০ দিন)"
+          primary={bnTk(insights.monthlyTurnover)}
+          secondary="গ্রাহক ফি — সব সেবা"
+        />
       </div>
 
       {loading ? (
