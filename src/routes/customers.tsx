@@ -223,6 +223,7 @@ function NewCustomerDialog({
   const [nid, setNid] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -230,8 +231,19 @@ function NewCustomerDialog({
       setPhone("");
       setNid("");
       setNotes("");
+      setScanOpen(false);
     }
   }, [open, prefillName]);
+
+  const applyScan = (r: NidScanResult) => {
+    if (r.name) setName(r.name);
+    if (r.nid) setNid(r.nid);
+    const extra = [r.parent_name && `পিতা/স্বামী: ${r.parent_name}`, r.date_of_birth && `জন্ম: ${r.date_of_birth}`, r.address && `ঠিকানা: ${r.address}`]
+      .filter(Boolean).join(" • ");
+    if (extra) setNotes((prev) => prev ? `${prev}\n${extra}` : extra);
+    setScanOpen(false);
+    toast.success("তথ্য পূরণ হয়েছে — যাচাই করে সংরক্ষণ করুন");
+  };
 
   const save = async () => {
     if (!user) return;
@@ -256,36 +268,68 @@ function NewCustomerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>নতুন গ্রাহক</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3">
-          <div>
-            <Label>নাম *</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <Label>মোবাইল</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+
+        {scanOpen ? (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              NID কার্ড অথবা জন্মনিবন্ধন সনদের ছবি যোগ করুন — তথ্য স্বয়ংক্রিয়ভাবে পূরণ হবে।
+            </p>
+            <NidScanner
+              onResult={applyScan}
+              saveToDb={false}
+              source="customer-new"
+              requireReview={true}
+            />
+            <div className="flex justify-end">
+              <Button variant="ghost" size="sm" onClick={() => setScanOpen(false)}>
+                ম্যানুয়াল ফর্মে ফিরে যান
+              </Button>
             </div>
-            <div>
-              <Label>NID</Label>
-              <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+          </div>
+        ) : (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setScanOpen(true)}
+              className="w-full gap-2 border-dashed"
+            >
+              <ScanLine className="h-4 w-4 text-success" />
+              NID / জন্মনিবন্ধন স্ক্যান করে দ্রুত পূরণ
+            </Button>
+
+            <div className="space-y-3">
+              <div>
+                <Label>নাম *</Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label>মোবাইল</Label>
+                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+                </div>
+                <div>
+                  <Label>NID / জন্ম নিবন্ধন</Label>
+                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+                </div>
+              </div>
+              <div>
+                <Label>মন্তব্য</Label>
+                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক" />
+              </div>
             </div>
-          </div>
-          <div>
-            <Label>মন্তব্য</Label>
-            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক" />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>বাতিল</Button>
-          <Button onClick={save} disabled={saving} className="gap-1">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} যোগ করুন
-          </Button>
-        </DialogFooter>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>বাতিল</Button>
+              <Button onClick={save} disabled={saving} className="gap-1">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} যোগ করুন
+              </Button>
+            </DialogFooter>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );
