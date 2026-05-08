@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { Smartphone, RefreshCw, CheckCircle2, Loader2, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Props = {
   purpose: string;
@@ -22,6 +23,7 @@ type SessionRow = {
 };
 
 export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফোন থেকে আপলোড", compact }: Props) {
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
@@ -89,6 +91,8 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
     onCleared?.();
     toast.success("ছবি মুছে ফেলা হয়েছে — নতুন ছবি আপলোড করুন");
   };
+
+  if (isMobile) return null;
 
   return (
     <>
