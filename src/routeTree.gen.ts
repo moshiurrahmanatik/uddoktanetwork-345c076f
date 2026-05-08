@@ -30,6 +30,7 @@ import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
+import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
 
 const VotersRoute = VotersRouteImport.update({
   id: '/voters',
@@ -136,6 +137,11 @@ const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => AdminRoute,
 } as any)
+const MUploadTokenRoute = MUploadTokenRouteImport.update({
+  id: '/m/upload/$token',
+  path: '/m/upload/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -159,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
+  '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
+  '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
+  '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/customer/$customerId'
     | '/vgf/$programId'
     | '/vgf/new'
+    | '/m/upload/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/customer/$customerId'
     | '/vgf/$programId'
     | '/vgf/new'
+    | '/m/upload/$token'
   id:
     | '__root__'
     | '/'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/customer/$customerId'
     | '/vgf_/$programId'
     | '/vgf_/new'
+    | '/m/upload/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
+  MUploadTokenRoute: typeof MUploadTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -451,6 +464,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/m/upload/$token': {
+      id: '/m/upload/$token'
+      path: '/m/upload/$token'
+      fullPath: '/m/upload/$token'
+      preLoaderRoute: typeof MUploadTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -485,6 +505,7 @@ const rootRouteChildren: RootRouteChildren = {
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
+  MUploadTokenRoute: MUploadTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
