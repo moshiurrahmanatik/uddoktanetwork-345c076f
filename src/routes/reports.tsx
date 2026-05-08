@@ -49,6 +49,10 @@ function ReportsPage() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [dueAll, setDueAll] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const now0 = new Date();
+  const [reportYear, setReportYear] = useState<number>(now0.getFullYear());
+  const [reportMonth, setReportMonth] = useState<number>(now0.getMonth() + 1); // 1-12
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
 
   useEffect(() => {
     if (!user) return;
