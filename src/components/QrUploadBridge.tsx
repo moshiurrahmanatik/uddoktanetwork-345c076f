@@ -24,7 +24,6 @@ type SessionRow = {
 
 export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফোন থেকে আপলোড", compact }: Props) {
   const isMobile = useIsMobile();
-  if (isMobile) return null;
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
