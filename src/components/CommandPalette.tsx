@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -14,13 +14,34 @@ import {
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { supabase } from "@/integrations/supabase/client";
+import { normalizeText } from "@/lib/fuzzy-match";
+
+type CustomerHit = { id: string; name: string; phone: string | null; nid: string | null };
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [customers, setCustomers] = useState<CustomerHit[]>([]);
   const navigate = useNavigate();
   const { toggle: toggleTheme, theme } = useTheme();
   const { user } = useAuth();
   const { isAdmin } = useProfile();
+
+  // Load customer list when palette opens
+  useEffect(() => {
+    if (!open || !user) return;
+    (async () => {
+      const { data } = await supabase
+        .from("customers")
+        .select("id,name,phone,nid")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      setCustomers((data ?? []) as CustomerHit[]);
+    })();
+  }, [open, user]);
+
 
   useEffect(() => {
     let lastG = 0;
@@ -55,12 +76,54 @@ export function CommandPalette() {
 
   const go = (to: string) => () => { setOpen(false); navigate({ to }); };
 
+  // Filter customers by name/phone/NID
+  const q = normalizeText(query);
+  const qDigits = query.replace(/\D/g, "");
+  const customerHits = (q || qDigits) ? customers.filter((c) => {
+    if (qDigits) {
+      if ((c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+    }
+    if (q && normalizeText(c.name).includes(q)) return true;
+    return false;
+  }).slice(0, 8) : [];
+
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="পেজ, সেটিংস, কমান্ড খুঁজুন..." />
+      <CommandInput
+        placeholder="গ্রাহক, পেজ, সেটিংস খুঁজুন..."
+        value={query}
+        onValueChange={setQuery}
+      />
       <CommandList>
         <CommandEmpty>কিছু পাওয়া যায়নি।</CommandEmpty>
+        {customerHits.length > 0 && (
+          <>
+            <CommandGroup heading="গ্রাহক">
+              {customerHits.map((c) => (
+                <CommandItem
+                  key={c.id}
+                  value={`customer-${c.id} ${c.name} ${c.phone ?? ""} ${c.nid ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/customer/$customerId", params: { customerId: c.id } }); }}
+                >
+                  <UserIcon />
+                  <span className="flex-1 truncate">{c.name}</span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {c.phone || c.nid || ""}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
         <CommandGroup heading="নেভিগেশন">
+          <CommandItem onSelect={go("/")}>
+            <Home /> হোম <CommandShortcut>G H</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/customers")}>
+            <UserIcon /> গ্রাহক CRM
+          </CommandItem>
           <CommandItem onSelect={go("/")}>
             <Home /> হোম <CommandShortcut>G H</CommandShortcut>
           </CommandItem>

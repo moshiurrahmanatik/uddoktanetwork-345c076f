@@ -19,7 +19,22 @@ import {
   type AppStatus, type Application, type DeliveryAlert,
 } from "@/lib/applications";
 
+type AppsSearch = {
+  new?: string;
+  name?: string;
+  phone?: string;
+  nid?: string;
+  alert?: "overdue" | "today" | "soon";
+};
+
 export const Route = createFileRoute("/applications")({
+  validateSearch: (s: Record<string, unknown>): AppsSearch => ({
+    new: typeof s.new === "string" ? s.new : undefined,
+    name: typeof s.name === "string" ? s.name : undefined,
+    phone: typeof s.phone === "string" ? s.phone : undefined,
+    nid: typeof s.nid === "string" ? s.nid : undefined,
+    alert: s.alert === "overdue" || s.alert === "today" || s.alert === "soon" ? s.alert : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "আবেদন ট্র্যাকিং — UDC Management" },
@@ -31,13 +46,31 @@ export const Route = createFileRoute("/applications")({
 
 function AppsPage() {
   const { user } = useAuth();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Application | null>(null);
+  const [prefill, setPrefill] = useState<{ name?: string; phone?: string; nid?: string } | null>(null);
   const [filter, setFilter] = useState<"all" | AppStatus>("all");
-  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">("all");
+  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">(search.alert ?? "all");
   const [query, setQuery] = useState("");
+
+  // Auto-open dialog with prefill from search params
+  useEffect(() => {
+    if (search.new === "1") {
+      setEditing(null);
+      setPrefill({ name: search.name, phone: search.phone, nid: search.nid });
+      setOpen(true);
+      // clear search params after consuming
+      navigate({ search: {}, replace: true });
+    }
+    if (search.alert) {
+      setAlertFilter(search.alert);
+    }
+  }, [search.new, search.alert]);
+
 
   const load = async () => {
     if (!user) return;
@@ -121,13 +154,13 @@ function AppsPage() {
               <p className="mt-0.5 text-sm opacity-90">সব ধরনের আবেদনের অবস্থা এক জায়গায়</p>
             </div>
           </div>
-          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
+          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditing(null); setPrefill(null); } }}>
             <DialogTrigger asChild>
               <Button variant="secondary" className="gap-1 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
                 <Plus className="h-4 w-4" /> নতুন আবেদন
               </Button>
             </DialogTrigger>
-            <AppDialog editing={editing} onClose={() => { setOpen(false); setEditing(null); }} onSaved={load} />
+            <AppDialog editing={editing} prefill={prefill} onClose={() => { setOpen(false); setEditing(null); setPrefill(null); }} onSaved={load} />
           </Dialog>
         </div>
       </section>
@@ -297,15 +330,18 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
   );
 }
 
-function AppDialog({ editing, onClose, onSaved }: {
-  editing: Application | null; onClose: () => void; onSaved: () => void;
+function AppDialog({ editing, prefill, onClose, onSaved }: {
+  editing: Application | null;
+  prefill?: { name?: string; phone?: string; nid?: string } | null;
+  onClose: () => void;
+  onSaved: () => void;
 }) {
   const { user } = useAuth();
   const [appType, setAppType] = useState(editing?.app_type ?? "birth_new");
   const [customType, setCustomType] = useState(editing?.custom_type ?? "");
-  const [name, setName] = useState(editing?.applicant_name ?? "");
-  const [phone, setPhone] = useState(editing?.applicant_phone ?? "");
-  const [nid, setNid] = useState(editing?.applicant_nid ?? "");
+  const [name, setName] = useState(editing?.applicant_name ?? prefill?.name ?? "");
+  const [phone, setPhone] = useState(editing?.applicant_phone ?? prefill?.phone ?? "");
+  const [nid, setNid] = useState(editing?.applicant_nid ?? prefill?.nid ?? "");
   const [status, setStatus] = useState<AppStatus>(editing?.status ?? "new");
   const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
   const [govt, setGovt] = useState(Number(editing?.govt_fee ?? 0));

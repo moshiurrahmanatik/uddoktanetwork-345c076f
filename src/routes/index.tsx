@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
+import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -55,6 +56,8 @@ function HomePage() {
         <MiniStat label="ভোটার" value={voterCount} icon={<Users className="h-4 w-4" />} />
         <MiniStat label="ভোটার ফাইল" value={voterFiles} icon={<FileText className="h-4 w-4" />} />
       </div>
+
+      <HomeDeliveryAlerts />
 
       <div>
         <h2 className="mb-3 text-base font-bold sm:text-lg">প্রধান সেবাসমূহ</h2>

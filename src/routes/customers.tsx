@@ -1,17 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, Phone, User, ClipboardList, Plus, Users, ChevronRight } from "lucide-react";
+import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import {
-  APP_TYPE_LABEL, STATUS_LABEL, STATUS_TONE, bn, bnTk,
-  type Application,
-} from "@/lib/applications";
+import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
 
 export const Route = createFileRoute("/customers")({
@@ -24,88 +23,85 @@ export const Route = createFileRoute("/customers")({
   component: () => <RequireAuth><CustomersPage /></RequireAuth>,
 });
 
-type Customer = {
-  key: string;
+type CustomerRow = {
+  id: string;
   name: string;
   phone: string | null;
   nid: string | null;
+  notes: string | null;
+};
+
+type Aggregate = {
   count: number;
   totalFee: number;
   totalDue: number;
   lastDate: string;
-  apps: Application[];
 };
 
 function CustomersPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [openNew, setOpenNew] = useState(false);
 
-  useEffect(() => {
+  const load = async () => {
     if (!user) return;
-    (async () => {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from("applications")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-      if (error) toast.error(error.message);
-      setApps((data ?? []) as Application[]);
-      setLoading(false);
-    })();
-  }, [user]);
+    setLoading(true);
+    const [{ data: cd, error: ce }, { data: ad }] = await Promise.all([
+      supabase.from("customers").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("applications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+    ]);
+    if (ce) toast.error(ce.message);
+    setCustomers((cd ?? []) as CustomerRow[]);
+    setApps((ad ?? []) as Application[]);
+    setLoading(false);
+  };
 
-  const customers: Customer[] = useMemo(() => {
-    const map = new Map<string, Customer>();
-    for (const a of apps) {
-      const phoneKey = (a.applicant_phone || "").replace(/\D/g, "");
-      const key = phoneKey || `name:${normalizeText(a.applicant_name)}`;
-      if (!key) continue;
-      const due = a.paid ? 0 : Number(a.customer_fee || 0);
-      const c = map.get(key);
-      if (c) {
-        c.count++;
-        c.totalFee += Number(a.customer_fee || 0);
-        c.totalDue += due;
-        c.apps.push(a);
-        if (a.created_at > c.lastDate) c.lastDate = a.created_at;
-        if (!c.nid && a.applicant_nid) c.nid = a.applicant_nid;
-        if (!c.phone && a.applicant_phone) c.phone = a.applicant_phone;
-      } else {
-        map.set(key, {
-          key,
-          name: a.applicant_name,
-          phone: a.applicant_phone,
-          nid: a.applicant_nid,
-          count: 1,
-          totalFee: Number(a.customer_fee || 0),
-          totalDue: due,
-          lastDate: a.created_at,
-          apps: [a],
-        });
+  useEffect(() => { load(); }, [user]);
+
+  // Aggregate apps per customer (by phone or NID match)
+  const aggregates = useMemo(() => {
+    const map = new Map<string, Aggregate>();
+    for (const c of customers) {
+      const ph = (c.phone || "").replace(/\D/g, "");
+      const nd = (c.nid || "").replace(/\D/g, "");
+      const matched = apps.filter((a) => {
+        const aph = (a.applicant_phone || "").replace(/\D/g, "");
+        const and = (a.applicant_nid || "").replace(/\D/g, "");
+        if (ph && aph && aph === ph) return true;
+        if (nd && and && and === nd) return true;
+        if (!ph && !nd) return normalizeText(a.applicant_name) === normalizeText(c.name);
+        return false;
+      });
+      let fee = 0, due = 0, last = c.id;
+      for (const a of matched) {
+        fee += Number(a.customer_fee || 0);
+        if (!a.paid) due += Number(a.customer_fee || 0);
+        if (a.created_at > last) last = a.created_at;
       }
+      map.set(c.id, { count: matched.length, totalFee: fee, totalDue: due, lastDate: last });
     }
-    return Array.from(map.values()).sort((a, b) => b.lastDate.localeCompare(a.lastDate));
-  }, [apps]);
+    return map;
+  }, [customers, apps]);
 
   const filtered = useMemo(() => {
     const q = normalizeText(query);
-    if (!q) return customers;
     const qDigits = query.replace(/\D/g, "");
+    if (!q && !qDigits) return customers;
     return customers.filter((c) => {
-      if (qDigits && (c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
-      if (qDigits && (c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
-      return normalizeText(c.name).includes(q);
+      if (qDigits) {
+        if ((c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
+        if ((c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+      }
+      if (q && normalizeText(c.name).includes(q)) return true;
+      return false;
     });
   }, [customers, query]);
 
-  const active = useMemo(
-    () => customers.find((c) => c.key === selected) || null,
-    [customers, selected],
-  );
+  const noMatch = !loading && query.trim().length > 0 && filtered.length === 0;
 
   return (
     <div className="container max-w-5xl py-6 space-y-6">
@@ -118,10 +114,8 @@ function CustomersPage() {
             নাম বা মোবাইল দিয়ে দ্রুত খুঁজুন — পূর্বের সেবা-হিস্ট্রি দেখুন।
           </p>
         </div>
-        <Button asChild size="sm">
-          <Link to="/applications">
-            <Plus className="h-4 w-4 mr-1" /> নতুন সেবা
-          </Link>
+        <Button size="sm" onClick={() => setOpenNew(true)} className="gap-1">
+          <UserPlus className="h-4 w-4" /> নতুন গ্রাহক
         </Button>
       </header>
 
@@ -142,21 +136,30 @@ function CustomersPage() {
         <Tile label="মোট সেবা" value={bn(apps.length)} />
       </div>
 
-      {active ? (
-        <CustomerDetail customer={active} onBack={() => setSelected(null)} />
-      ) : (
-        <div className="space-y-2">
-          {loading ? (
-            <p className="text-sm text-muted-foreground py-10 text-center">লোড হচ্ছে…</p>
-          ) : filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-10 text-center">
-              কোনো গ্রাহক পাওয়া যায়নি।
-            </p>
-          ) : (
-            filtered.map((c) => (
-              <button
-                key={c.key}
-                onClick={() => setSelected(c.key)}
+      {noMatch && (
+        <div className="rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-4 text-center space-y-2">
+          <p className="text-sm">"{query}" নামে কোনো গ্রাহক নেই।</p>
+          <Button size="sm" onClick={() => setOpenNew(true)} className="gap-1">
+            <UserPlus className="h-4 w-4" /> "{query}" নামে নতুন গ্রাহক যোগ করুন
+          </Button>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {loading ? (
+          <p className="text-sm text-muted-foreground py-10 text-center">লোড হচ্ছে…</p>
+        ) : filtered.length === 0 && !noMatch ? (
+          <p className="text-sm text-muted-foreground py-10 text-center">
+            এখনো কোনো গ্রাহক যোগ করা হয়নি। "নতুন গ্রাহক" বাটন থেকে শুরু করুন।
+          </p>
+        ) : (
+          filtered.map((c) => {
+            const agg = aggregates.get(c.id) ?? { count: 0, totalFee: 0, totalDue: 0, lastDate: "" };
+            return (
+              <Link
+                key={c.id}
+                to="/customer/$customerId"
+                params={{ customerId: c.id }}
                 className="w-full text-left rounded-xl border bg-card p-3 hover:bg-accent/50 transition flex items-center gap-3"
               >
                 <div className="h-10 w-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
@@ -166,21 +169,32 @@ function CustomersPage() {
                   <div className="font-medium truncate">{c.name}</div>
                   <div className="text-xs text-muted-foreground flex items-center gap-2 truncate">
                     {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>}
-                    <span>•</span>
-                    <span>{bn(c.count)} টি সেবা</span>
-                    {c.totalDue > 0 && (
+                    {c.phone && <span>•</span>}
+                    <span>{bn(agg.count)} টি সেবা</span>
+                    {agg.totalDue > 0 && (
                       <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
-                        বকেয়া {bnTk(c.totalDue)}
+                        বকেয়া {bnTk(agg.totalDue)}
                       </Badge>
                     )}
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </button>
-            ))
-          )}
-        </div>
-      )}
+              </Link>
+            );
+          })
+        )}
+      </div>
+
+      <NewCustomerDialog
+        open={openNew}
+        onOpenChange={setOpenNew}
+        prefillName={noMatch ? query : ""}
+        onCreated={(c) => {
+          setOpenNew(false);
+          load();
+          navigate({ to: "/customer/$customerId", params: { customerId: c.id } });
+        }}
+      />
     </div>
   );
 }
@@ -194,68 +208,84 @@ function Tile({ label, value }: { label: string; value: string }) {
   );
 }
 
-function CustomerDetail({ customer, onBack }: { customer: Customer; onBack: () => void }) {
-  return (
-    <div className="space-y-4">
-      <Button variant="ghost" size="sm" onClick={onBack}>← তালিকায় ফিরুন</Button>
+function NewCustomerDialog({
+  open, onOpenChange, prefillName, onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  prefillName: string;
+  onCreated: (c: CustomerRow) => void;
+}) {
+  const { user } = useAuth();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [nid, setNid] = useState("");
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
 
-      <div className="rounded-xl border bg-card p-4 space-y-2">
-        <div className="flex items-start justify-between gap-3">
+  useEffect(() => {
+    if (open) {
+      setName(prefillName);
+      setPhone("");
+      setNid("");
+      setNotes("");
+    }
+  }, [open, prefillName]);
+
+  const save = async () => {
+    if (!user) return;
+    if (!name.trim()) return toast.error("নাম দিন");
+    setSaving(true);
+    const { data, error } = await supabase
+      .from("customers")
+      .insert({
+        user_id: user.id,
+        name: name.trim(),
+        phone: phone.trim() || null,
+        nid: nid.trim() || null,
+        notes: notes.trim() || null,
+      })
+      .select()
+      .single();
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("গ্রাহক যোগ হয়েছে");
+    onCreated(data as CustomerRow);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>নতুন গ্রাহক</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
           <div>
-            <h2 className="text-lg font-bold">{customer.name}</h2>
-            <div className="text-sm text-muted-foreground space-y-0.5 mt-1">
-              {customer.phone && <div className="flex items-center gap-1"><Phone className="h-3 w-3" />{customer.phone}</div>}
-              {customer.nid && <div>NID: {customer.nid}</div>}
+            <Label>নাম *</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label>মোবাইল</Label>
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+            </div>
+            <div>
+              <Label>NID</Label>
+              <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
             </div>
           </div>
-          <Button asChild size="sm">
-            <Link to="/applications">
-              <Plus className="h-4 w-4 mr-1" /> নতুন সেবা
-            </Link>
+          <div>
+            <Label>মন্তব্য</Label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>বাতিল</Button>
+          <Button onClick={save} disabled={saving} className="gap-1">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} যোগ করুন
           </Button>
-        </div>
-        <div className="grid grid-cols-3 gap-2 pt-2">
-          <Tile label="মোট সেবা" value={bn(customer.count)} />
-          <Tile label="মোট ফি" value={bnTk(customer.totalFee)} />
-          <Tile label="বকেয়া" value={bnTk(customer.totalDue)} />
-        </div>
-      </div>
-
-      <div>
-        <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5">
-          <ClipboardList className="h-4 w-4" /> সেবা হিস্ট্রি
-        </h3>
-        <div className="space-y-2">
-          {customer.apps.map((a) => (
-            <div key={a.id} className="rounded-lg border bg-card p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-medium truncate">
-                    {a.custom_type || APP_TYPE_LABEL[a.app_type] || a.app_type}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {new Date(a.created_at).toLocaleDateString("bn-BD")}
-                    {a.tracking_no ? ` • ট্র্যাকিং: ${a.tracking_no}` : ""}
-                  </div>
-                </div>
-                <span className={`rounded px-2 py-0.5 text-[11px] ${STATUS_TONE[a.status]}`}>
-                  {STATUS_LABEL[a.status]}
-                </span>
-              </div>
-              <div className="flex items-center justify-between mt-2 text-xs">
-                <span className="text-muted-foreground">
-                  ফি {bnTk(a.customer_fee)} • সরকারি {bnTk(a.govt_fee)}
-                </span>
-                {!a.paid && a.customer_fee > 0 && (
-                  <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
-                    বকেয়া {bnTk(a.customer_fee)}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
