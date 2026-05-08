@@ -10,7 +10,7 @@ export function BottomNav() {
     { to: "/ledger", label: "হিসাব", icon: Wallet },
     { to: "/applications", label: "আবেদন", icon: ClipboardList },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
-    { to: "/nid-scan", label: "এনআইডি কার্ড", icon: ScanLine },
+    { to: "/voters", label: "এনআইডি কার্ড", icon: ScanLine },
   ];
 
   const isActive = (p: string, exact = false) =>
