@@ -404,6 +404,7 @@ function AdminPage() {
             </div>
           )}
         </div>
+        )}
 
         {/* Screenshot preview */}
         {preview && (
