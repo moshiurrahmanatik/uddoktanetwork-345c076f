@@ -46,13 +46,31 @@ export const Route = createFileRoute("/applications")({
 
 function AppsPage() {
   const { user } = useAuth();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Application | null>(null);
+  const [prefill, setPrefill] = useState<{ name?: string; phone?: string; nid?: string } | null>(null);
   const [filter, setFilter] = useState<"all" | AppStatus>("all");
-  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">("all");
+  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">(search.alert ?? "all");
   const [query, setQuery] = useState("");
+
+  // Auto-open dialog with prefill from search params
+  useEffect(() => {
+    if (search.new === "1") {
+      setEditing(null);
+      setPrefill({ name: search.name, phone: search.phone, nid: search.nid });
+      setOpen(true);
+      // clear search params after consuming
+      navigate({ search: {}, replace: true });
+    }
+    if (search.alert) {
+      setAlertFilter(search.alert);
+    }
+  }, [search.new, search.alert]);
+
 
   const load = async () => {
     if (!user) return;
