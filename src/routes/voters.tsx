@@ -30,6 +30,7 @@ import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkel
 import { z } from "zod";
 import * as XLSX from "xlsx";
 import { buildOrgExcelHeaderRows } from "@/lib/org-store";
+import { exportListPdf } from "@/lib/list-pdf";
 
 type Job = {
   id: string;
