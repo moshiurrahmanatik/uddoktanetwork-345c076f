@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { WARDS, STATUS_LABELS, STATUS_TONE, toBn, type VgfProgram, type VgfBeneficiary, type ProgramStatus } from "@/lib/vgf";
 import { AddBeneficiaryModal } from "@/components/vgf/AddBeneficiaryModal";
 import { WardLimitsModal, WardSummary } from "@/components/vgf/WardLimitsModal";
-import { exportToExcel, exportToPdf } from "@/lib/vgf-export";
+import { exportToExcel, exportToPdf, exportMasterRoleExcel, exportMasterRolePdf, exportTokensPdf } from "@/lib/vgf-export";
 
 export const Route = createFileRoute("/vgf_/$programId")({
   head: () => ({ meta: [{ title: "কর্মসূচির বিস্তারিত — VGF" }] }),
