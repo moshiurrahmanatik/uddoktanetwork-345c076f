@@ -147,13 +147,20 @@ function Detail() {
         </div>
       </div>
 
-      {/* Total card */}
-      <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-card">
-        <div>
-          <div className="text-xs text-muted-foreground">মোট সুবিধাভোগী</div>
-          <div className="font-mono text-3xl font-bold">{toBn(items.length)}</div>
+      {/* Distribution stats */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center shadow-card">
+          <div className="text-[11px] text-muted-foreground">মোট</div>
+          <div className="font-mono text-2xl font-bold">{toBn(items.length)}</div>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Users className="h-6 w-6" /></div>
+        <div className="rounded-2xl border border-success/30 bg-success/5 p-3 text-center shadow-card">
+          <div className="text-[11px] text-muted-foreground">বিতরণকৃত</div>
+          <div className="font-mono text-2xl font-bold text-success">{toBn(distributedCount)}</div>
+        </div>
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-center shadow-card">
+          <div className="text-[11px] text-muted-foreground">বাকি</div>
+          <div className="font-mono text-2xl font-bold text-destructive">{toBn(items.length - distributedCount)}</div>
+        </div>
       </div>
 
       <WardSummary counts={wardCounts} limits={program.ward_limits || {}} />
