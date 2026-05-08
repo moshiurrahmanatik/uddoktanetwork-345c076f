@@ -80,7 +80,9 @@ export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary
     "প্রাপ্ত পরিমাণ": "",
     "স্বাক্ষর/টিপসই": "",
   }));
-  const ws = XLSX.utils.json_to_sheet(rows);
+  const header = buildOrgExcelHeaderRows(`${program.name} — মাস্টার রোল`);
+  const ws = XLSX.utils.aoa_to_sheet(header);
+  XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 22 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "মাস্টার রোল");
