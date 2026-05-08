@@ -191,7 +191,25 @@ function VotersPage() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Voters");
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `voters-export-${stamp}.xlsx`);
+  };
+
+  const exportToPdfList = () => {
+    exportListPdf({
+      title: "ভোটার তালিকা",
+      subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
+      orientation: "landscape",
+      columns: [
+        { key: "serial", label: "ক্রমিক", width: "6%" },
+        { key: "name", label: "নাম", width: "18%" },
+        { key: "nid", label: "NID", width: "14%" },
+        { key: "fatherHusbandName", label: "পিতা/স্বামী", width: "16%" },
+        { key: "motherName", label: "মাতা", width: "14%" },
+        { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
+        { key: "gender", label: "লিঙ্গ", width: "6%" },
+        { key: "address", label: "ঠিকানা", width: "16%" },
+      ],
+      rows: filtered,
+    });
   };
 
   return (
