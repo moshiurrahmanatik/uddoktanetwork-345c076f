@@ -4,7 +4,7 @@ import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
-  renderOrgPrintHeader, renderOrgPrintFooter, buildOrgExcelHeaderRows,
+  renderOrgPrintHeader, renderOrgPrintFooter, buildOrgExcelHeaderRows, datedFileName,
 } from "@/lib/org-store";
 
 // QR payload format — JSON with program + beneficiary id + token
@@ -12,9 +12,8 @@ export function buildQrPayload(program: VgfProgram, b: VgfBeneficiary) {
   return JSON.stringify({ p: program.id, b: b.id, t: b.token_no });
 }
 
-function safeName(program: VgfProgram, suffix: string) {
-  const safe = program.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60) || "vgf";
-  return `${safe}_${suffix}`;
+function exportFileName(program: VgfProgram, suffix: string, ext: "xlsx" | "pdf") {
+  return datedFileName(`${program.name}_${suffix}`, ext);
 }
 
 // ============== তালিকা (List) ==============
@@ -36,7 +35,7 @@ export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "সুবিধাভোগী");
-  XLSX.writeFile(wb, `${safeName(program, "তালিকা")}.xlsx`);
+  XLSX.writeFile(wb, exportFileName(program, "তালিকা", "xlsx"));
 }
 
 export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
@@ -86,7 +85,7 @@ export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 22 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "মাস্টার রোল");
-  XLSX.writeFile(wb, `${safeName(program, "মাস্টার_রোল")}.xlsx`);
+  XLSX.writeFile(wb, exportFileName(program, "মাস্টার_রোল", "xlsx"));
 }
 
 export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]) {
@@ -194,9 +193,10 @@ function openPrintWindow(bodyHtml: string, opts: PrintOpts) {
   const orgFooter = opts.showFooterSigs !== false
     ? renderOrgPrintFooter(undefined, { signatureCount: opts.signatureCount })
     : "";
+  const docTitle = datedFileName(opts.title, "pdf").replace(/\.pdf$/, "");
   w.document.write(`<!doctype html><html lang="bn"><head>
     <meta charset="utf-8"/>
-    <title>${esc(opts.title)}</title>
+    <title>${esc(docTitle)}</title>
     <style>
       ${NIKOSH_FONT_CSS}
       @page { size: A4 ${opts.orientation}; margin: ${margin}; }
@@ -204,10 +204,13 @@ function openPrintWindow(bodyHtml: string, opts: PrintOpts) {
       body { font-family: ${PRINT_FONT_FAMILY}; color: #111; margin: 0; padding: 4mm; }
       h1 { margin: 0 0 4px; font-size: 18px; text-align: center; }
       .meta { font-size: 12px; color: #555; margin-bottom: 10px; text-align: center; }
-      table { width: 100%; border-collapse: collapse; font-size: 11px; }
-      th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: middle; ${opts.rowHeight ? `height:${opts.rowHeight}px;` : ""} }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+      thead { display: table-header-group; }
+      tr, td, th { page-break-inside: avoid; break-inside: avoid; }
+      th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: middle; word-wrap: break-word; overflow-wrap: anywhere; ${opts.rowHeight ? `height:${opts.rowHeight}px;` : ""} }
       th { background: #e8f3ee; font-weight: 700; }
       ${ORG_PRINT_CSS}
+      .sig-row { page-break-inside: avoid; }
       @media print { .noprint { display:none; } }
       ${opts.extraCss ?? ""}
     </style>

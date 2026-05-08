@@ -25,6 +25,7 @@ import { Route as BirthRouteImport } from './routes/birth'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
@@ -113,6 +114,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutDeveloperRoute = AboutDeveloperRouteImport.update({
+  id: '/about-developer',
+  path: '/about-developer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -151,6 +157,7 @@ const MUploadTokenRoute = MUploadTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about-developer': typeof AboutDeveloperRoute
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about-developer': typeof AboutDeveloperRoute
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
@@ -202,6 +210,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about-developer': typeof AboutDeveloperRoute
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about-developer'
     | '/admin'
     | '/applications'
     | '/auth'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about-developer'
     | '/admin'
     | '/applications'
     | '/auth'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about-developer'
     | '/admin'
     | '/applications'
     | '/auth'
@@ -305,6 +317,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutDeveloperRoute: typeof AboutDeveloperRoute
   AdminRoute: typeof AdminRouteWithChildren
   ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
@@ -442,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about-developer': {
+      id: '/about-developer'
+      path: '/about-developer'
+      fullPath: '/about-developer'
+      preLoaderRoute: typeof AboutDeveloperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -506,6 +526,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutDeveloperRoute: AboutDeveloperRoute,
   AdminRoute: AdminRouteWithChildren,
   ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,

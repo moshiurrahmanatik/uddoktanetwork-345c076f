@@ -152,6 +152,14 @@ function escHtml(s: string) {
 }
 function escAttr(s: string) { return escHtml(s); }
 
+/** Standard dated filename for exports — `{slug}_{YYYY-MM-DD}.{ext}` */
+export function datedFileName(title: string, ext: "xlsx" | "pdf" | "csv" = "xlsx"): string {
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const slug = String(title).replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "export";
+  return `${slug}_${stamp}.${ext}`;
+}
+
 /** Build Excel header rows (AOA) to prepend before data — includes org name, address line, contact. */
 export function buildOrgExcelHeaderRows(title?: string, org: OrgInfo = orgStore.get()): string[][] {
   const rows: string[][] = [];

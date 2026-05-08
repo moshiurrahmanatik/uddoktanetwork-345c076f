@@ -29,8 +29,9 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { z } from "zod";
 import * as XLSX from "xlsx";
-import { buildOrgExcelHeaderRows } from "@/lib/org-store";
+import { buildOrgExcelHeaderRows, datedFileName } from "@/lib/org-store";
 import { exportListPdf } from "@/lib/list-pdf";
+import { ColumnPickerModal, type PickerColumn } from "@/components/ColumnPickerModal";
 
 type Job = {
   id: string;
@@ -172,44 +173,45 @@ function VotersPage() {
 
   const resetPage = () => setPage(1);
 
-  const exportToExcel = () => {
-    const rows = filtered.map((v) => ({
-      Serial: v.serial,
-      Name: v.name,
-      NID: v.nid,
-      "Father/Husband": v.fatherHusbandName,
-      Mother: v.motherName,
-      "Date of Birth": v.dateOfBirth,
-      Gender: v.gender,
-      Address: v.address,
-      Area: v.area,
-      "Source File": v.sourceFile,
-    }));
-    const header = buildOrgExcelHeaderRows("ভোটার তালিকা");
-    const ws = XLSX.utils.aoa_to_sheet(header);
-    XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Voters");
-    const stamp = new Date().toISOString().slice(0, 10);
-  };
+  const [showPicker, setShowPicker] = useState(false);
 
-  const exportToPdfList = () => {
-    exportListPdf({
-      title: "ভোটার তালিকা",
-      subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
-      orientation: "landscape",
-      columns: [
-        { key: "serial", label: "ক্রমিক", width: "6%" },
-        { key: "name", label: "নাম", width: "18%" },
-        { key: "nid", label: "NID", width: "14%" },
-        { key: "fatherHusbandName", label: "পিতা/স্বামী", width: "16%" },
-        { key: "motherName", label: "মাতা", width: "14%" },
-        { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
-        { key: "gender", label: "লিঙ্গ", width: "6%" },
-        { key: "address", label: "ঠিকানা", width: "16%" },
-      ],
-      rows: filtered,
-    });
+  const exportColumns: (PickerColumn & { width?: string; render?: (v: Voter) => string })[] = [
+    { key: "serial", label: "ক্রমিক", width: "6%" },
+    { key: "name", label: "নাম", width: "18%" },
+    { key: "nid", label: "NID", width: "14%" },
+    { key: "fatherHusbandName", label: "পিতা/স্বামী", width: "16%" },
+    { key: "motherName", label: "মাতা", width: "14%" },
+    { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
+    { key: "gender", label: "লিঙ্গ", width: "6%" },
+    { key: "address", label: "ঠিকানা", width: "16%" },
+    { key: "area", label: "এলাকা", width: "10%" },
+    { key: "sourceFile", label: "সোর্স ফাইল", width: "12%" },
+  ];
+
+  const doExport = (keys: string[], format: "pdf" | "excel") => {
+    const cols = exportColumns.filter((c) => keys.includes(c.key));
+    if (format === "excel") {
+      const rows = filtered.map((v) => {
+        const row: Record<string, unknown> = {};
+        cols.forEach((c) => { row[c.label] = (v as unknown as Record<string, unknown>)[c.key] ?? ""; });
+        return row;
+      });
+      const header = buildOrgExcelHeaderRows("ভোটার তালিকা");
+      const ws = XLSX.utils.aoa_to_sheet(header);
+      XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Voters");
+      XLSX.writeFile(wb, datedFileName("ভোটার_তালিকা", "xlsx"));
+    } else {
+      exportListPdf({
+        title: "ভোটার তালিকা",
+        subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
+        orientation: "landscape",
+        columns: cols,
+        rows: filtered,
+      });
+    }
+    setShowPicker(false);
   };
 
   return (
@@ -230,23 +232,24 @@ function VotersPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={exportToPdfList}
-              disabled={filtered.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold shadow-card transition-all hover:bg-muted disabled:opacity-50"
-            >
-              <Printer className="h-4 w-4" /> PDF এক্সপোর্ট
-            </button>
-            <button
-              onClick={exportToExcel}
+              onClick={() => setShowPicker(true)}
               disabled={filtered.length === 0}
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
-              এক্সেল এক্সপোর্ট
+              <Download className="h-4 w-4" /> এক্সপোর্ট (কলাম সিলেক্ট)
             </button>
           </div>
         </div>
       </div>
+
+      {showPicker && (
+        <ColumnPickerModal
+          title="ভোটার তালিকা এক্সপোর্ট"
+          columns={exportColumns.map((c) => ({ key: c.key, label: c.label }))}
+          onClose={() => setShowPicker(false)}
+          onConfirm={doExport}
+        />
+      )}
 
       {/* PDF Upload zone */}
       <section

@@ -49,6 +49,10 @@ function ReportsPage() {
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [dueAll, setDueAll] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const now0 = new Date();
+  const [reportYear, setReportYear] = useState<number>(now0.getFullYear());
+  const [reportMonth, setReportMonth] = useState<number>(now0.getMonth() + 1); // 1-12
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -146,11 +150,21 @@ function ReportsPage() {
     return { top, busiest, monthlyTurnover };
   }, [breakdown, entries]);
 
-  const generateMonthlyReport = () => {
-    const now = new Date();
-    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const monthName = now.toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
-    const monthEntries = entries.filter((e) => e.entry_date.startsWith(ym));
+  const generateMonthlyReport = async () => {
+    if (!user) return;
+    const y = reportYear, m = reportMonth;
+    const start = `${y}-${String(m).padStart(2, "0")}-01`;
+    const endDate = new Date(y, m, 0); // last day of month
+    const end = `${y}-${String(m).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
+    const monthName = new Date(y, m - 1, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+
+    const { data, error } = await supabase
+      .from("ledger_entries").select("*")
+      .eq("user_id", user.id)
+      .gte("entry_date", start).lte("entry_date", end);
+    if (error) { toast.error(error.message); return; }
+    const monthEntries = (data ?? []) as LedgerEntry[];
+
     const svcMap = new Map<string, { name: string; count: number; customer: number; govt: number }>();
     let income = 0, govt = 0, expense = 0, services = 0;
     for (const e of monthEntries) {
@@ -164,13 +178,7 @@ function ReportsPage() {
       } else expense += Number(e.expense_amount);
     }
     const rows = [...svcMap.values()].sort((a, b) => b.count - a.count);
-    const totalRow = {
-      name: "মোট",
-      count: services,
-      customer: income,
-      govt,
-      net: income - govt,
-    };
+    const totalRow = { name: "মোট", count: services, customer: income, govt, net: income - govt };
     const summaryHtml = `
       <table style="margin-bottom:10px;font-size:11px">
         <tr><td class="label" style="width:30%;background:#f7faf8;font-weight:700">প্রতিবেদনের মাস</td><td>${monthName}</td></tr>
@@ -195,6 +203,7 @@ function ReportsPage() {
       ],
       rows: [...rows.map((r) => ({ ...r, net: r.customer - r.govt })), totalRow],
     });
+    setShowMonthPicker(false);
   };
 
   const markPaid = async (id: string) => {
@@ -243,11 +252,52 @@ function ReportsPage() {
             <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
             <div className="mt-1 text-[11px] text-muted-foreground">{bn(summary.services)} টি সেবা প্রদান</div>
           </div>
-          <Button onClick={generateMonthlyReport} className="gap-2">
+          <Button onClick={() => setShowMonthPicker(true)} className="gap-2">
             <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট (PDF)
           </Button>
         </div>
       </div>
+
+      {showMonthPicker && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setShowMonthPicker(false)}>
+          <div className="w-full max-w-md rounded-t-2xl bg-card p-5 shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-primary" />
+              <div>
+                <div className="text-sm font-bold">মাস ও বছর সিলেক্ট করুন</div>
+                <div className="text-[11px] text-muted-foreground">যে মাসের রিপোর্ট তৈরি করতে চান</div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">মাস</label>
+                <select value={reportMonth} onChange={(e) => setReportMonth(Number(e.target.value))}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                    <option key={m} value={m}>{new Date(2000, m - 1, 1).toLocaleDateString("bn-BD", { month: "long" })}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">বছর</label>
+                <select value={reportYear} onChange={(e) => setReportYear(Number(e.target.value))}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
+                  {Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map((y) => (
+                    <option key={y} value={y}>{y.toLocaleString("bn-BD", { useGrouping: false })}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
+              <button onClick={() => setShowMonthPicker(false)} className="rounded-lg border border-border px-4 py-2 text-sm">বাতিল</button>
+              <Button onClick={generateMonthlyReport} className="gap-2">
+                <FileDown className="h-4 w-4" /> তৈরি করুন
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <InsightTile
