@@ -18,7 +18,9 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
+  Printer,
 } from "lucide-react";
+import { printVoter } from "@/lib/print-record";
 import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";

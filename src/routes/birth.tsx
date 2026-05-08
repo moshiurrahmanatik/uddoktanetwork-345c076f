@@ -18,7 +18,9 @@ import {
   MapPin,
   Hash,
   ArrowLeft,
+  Printer,
 } from "lucide-react";
+import { printBirthRecord } from "@/lib/print-record";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
 import { RequireAuth } from "@/components/RequireAuth";
