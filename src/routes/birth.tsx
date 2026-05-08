@@ -28,6 +28,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import * as XLSX from "xlsx";
+import { buildOrgExcelHeaderRows } from "@/lib/org-store";
 
 export const Route = createFileRoute("/birth")({
   head: () => ({
@@ -232,7 +233,9 @@ function BirthPage() {
       "সনদ প্রদান তারিখ": r.certificateDate,
       "সোর্স ফাইল": r.sourceFile,
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
+    const header = buildOrgExcelHeaderRows("জন্ম নিবন্ধন তালিকা");
+    const ws = XLSX.utils.aoa_to_sheet(header);
+    XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "BirthRecords");
     const stamp = new Date().toISOString().slice(0, 10);

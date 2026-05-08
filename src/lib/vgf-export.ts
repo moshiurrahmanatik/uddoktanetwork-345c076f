@@ -4,7 +4,7 @@ import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
-  renderOrgPrintHeader, renderOrgPrintFooter,
+  renderOrgPrintHeader, renderOrgPrintFooter, buildOrgExcelHeaderRows,
 } from "@/lib/org-store";
 
 // QR payload format — JSON with program + beneficiary id + token
@@ -30,7 +30,9 @@ export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
     "এনআইডি": b.nid ?? "",
     "বিতরণ": b.distributed ? "হ্যাঁ" : "না",
   }));
-  const ws = XLSX.utils.json_to_sheet(rows);
+  const header = buildOrgExcelHeaderRows(`${program.name} — সুবিধাভোগী তালিকা`);
+  const ws = XLSX.utils.aoa_to_sheet(header);
+  XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "সুবিধাভোগী");
@@ -78,7 +80,9 @@ export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary
     "প্রাপ্ত পরিমাণ": "",
     "স্বাক্ষর/টিপসই": "",
   }));
-  const ws = XLSX.utils.json_to_sheet(rows);
+  const header = buildOrgExcelHeaderRows(`${program.name} — মাস্টার রোল`);
+  const ws = XLSX.utils.aoa_to_sheet(header);
+  XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 22 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "মাস্টার রোল");

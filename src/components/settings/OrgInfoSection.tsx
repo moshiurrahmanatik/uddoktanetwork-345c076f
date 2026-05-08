@@ -39,7 +39,7 @@ export function OrgInfoSection() {
 
       {/* মৌলিক */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="প্রতিষ্ঠানের নাম" value={org.name} onChange={(v) => update({ name: v })} placeholder="যেমন: হাজী মুহাম্মদ মহসিন উচ্চ বিদ্যালয়" />
+        <Field label="প্রতিষ্ঠানের নাম" value={org.name} onChange={(v) => update({ name: v })} placeholder="যেমন: ৩নং অমুক ইউনিয়ন পরিষদ / অমুক পৌরসভা / অমুক সিটি কর্পোরেশন" />
         <Field label="ঠিকানা" value={org.address} onChange={(v) => update({ address: v })} />
         <Field label="ইউনিয়ন" value={org.union} onChange={(v) => update({ union: v })} />
         <Field label="উপজেলা" value={org.upazila} onChange={(v) => update({ upazila: v })} />
