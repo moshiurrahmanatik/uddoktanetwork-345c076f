@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, FileText, Pencil, MapPin, Download, Plus, Search, Filter,
-  Users, Trash2, Loader2, Check, FileSpreadsheet, FileDown,
+  Users, Trash2, Loader2, Check, FileSpreadsheet, FileDown, QrCode,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { WARDS, STATUS_LABELS, STATUS_TONE, toBn, type VgfProgram, type VgfBeneficiary, type ProgramStatus } from "@/lib/vgf";
 import { AddBeneficiaryModal } from "@/components/vgf/AddBeneficiaryModal";
 import { WardLimitsModal, WardSummary } from "@/components/vgf/WardLimitsModal";
+import { QrDistributeModal } from "@/components/vgf/QrDistributeModal";
 import { exportToExcel, exportToPdf, exportMasterRoleExcel, exportMasterRolePdf, exportTokensPdf } from "@/lib/vgf-export";
 
 export const Route = createFileRoute("/vgf_/$programId")({
