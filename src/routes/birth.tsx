@@ -233,7 +233,9 @@ function BirthPage() {
       "সনদ প্রদান তারিখ": r.certificateDate,
       "সোর্স ফাইল": r.sourceFile,
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
+    const header = buildOrgExcelHeaderRows("জন্ম নিবন্ধন তালিকা");
+    const ws = XLSX.utils.aoa_to_sheet(header);
+    XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "BirthRecords");
     const stamp = new Date().toISOString().slice(0, 10);
