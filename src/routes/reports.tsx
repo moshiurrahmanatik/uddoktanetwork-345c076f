@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, TrendingUp, Receipt, Wallet, AlertCircle, Loader2, Phone, Check, Calendar,
+  Star, Activity, FileDown,
 } from "lucide-react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -14,6 +15,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
+import { exportListPdf } from "@/lib/list-pdf";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -118,6 +120,83 @@ function ReportsPage() {
     return [...map.values()].sort((a, b) => b.count - a.count);
   }, [entries]);
 
+  // Top service, busy day, monthly turnover (last 30 days regardless of range)
+  const insights = useMemo(() => {
+    const top = breakdown[0];
+    const dayMap = new Map<string, { date: string; count: number; income: number }>();
+    const monthMap = new Map<string, { month: string; income: number }>();
+    const now = new Date();
+    const since30 = shiftDays(now, -29); since30.setHours(0, 0, 0, 0);
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const d = dayMap.get(e.entry_date) ?? { date: e.entry_date, count: 0, income: 0 };
+      d.count += e.quantity;
+      d.income += Number(e.customer_fee) * e.quantity;
+      dayMap.set(e.entry_date, d);
+      const ed = new Date(e.entry_date);
+      if (ed >= since30) {
+        const k = `${ed.getFullYear()}-${String(ed.getMonth() + 1).padStart(2, "0")}`;
+        const m = monthMap.get(k) ?? { month: k, income: 0 };
+        m.income += Number(e.customer_fee) * e.quantity;
+        monthMap.set(k, m);
+      }
+    }
+    const busiest = [...dayMap.values()].sort((a, b) => b.count - a.count)[0];
+    const monthlyTurnover = [...monthMap.values()].reduce((s, m) => s + m.income, 0);
+    return { top, busiest, monthlyTurnover };
+  }, [breakdown, entries]);
+
+  const generateMonthlyReport = () => {
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const monthName = now.toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+    const monthEntries = entries.filter((e) => e.entry_date.startsWith(ym));
+    const svcMap = new Map<string, { name: string; count: number; customer: number; govt: number }>();
+    let income = 0, govt = 0, expense = 0, services = 0;
+    for (const e of monthEntries) {
+      if (e.kind === "service") {
+        const inc = Number(e.customer_fee) * e.quantity;
+        const gv = Number(e.govt_fee) * e.quantity;
+        income += inc; govt += gv; services += e.quantity;
+        const cur = svcMap.get(e.label) ?? { name: e.label, count: 0, customer: 0, govt: 0 };
+        cur.count += e.quantity; cur.customer += inc; cur.govt += gv;
+        svcMap.set(e.label, cur);
+      } else expense += Number(e.expense_amount);
+    }
+    const rows = [...svcMap.values()].sort((a, b) => b.count - a.count);
+    const totalRow = {
+      name: "মোট",
+      count: services,
+      customer: income,
+      govt,
+      net: income - govt,
+    };
+    const summaryHtml = `
+      <table style="margin-bottom:10px;font-size:11px">
+        <tr><td class="label" style="width:30%;background:#f7faf8;font-weight:700">প্রতিবেদনের মাস</td><td>${monthName}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট সেবা</td><td>${bn(services)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট আয় (গ্রাহক ফি)</td><td>${bnTk(income)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">সরকারি ফি</td><td>${bnTk(govt)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">খরচ</td><td>${bnTk(expense)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">নিট আয়</td><td><b>${bnTk(income - govt - expense)}</b></td></tr>
+      </table>`;
+    exportListPdf({
+      title: `মাসিক প্রতিবেদন — ${monthName}`,
+      subtitle: "ইউনিয়ন পরিষদে দাখিলের জন্য সেবা ও আয়ের সারসংক্ষেপ",
+      orientation: "portrait",
+      signatureCount: 3,
+      extraTopHtml: summaryHtml,
+      columns: [
+        { key: "name", label: "সেবার নাম", width: "40%" },
+        { key: "count", label: "সংখ্যা", width: "12%", render: (r) => bn((r as typeof totalRow).count) },
+        { key: "customer", label: "গ্রাহক ফি", width: "16%", render: (r) => bnTk((r as typeof totalRow).customer) },
+        { key: "govt", label: "সরকারি ফি", width: "16%", render: (r) => bnTk((r as typeof totalRow).govt) },
+        { key: "net", label: "নিট", width: "16%", render: (r) => bnTk(((r as typeof totalRow).customer) - ((r as typeof totalRow).govt)) },
+      ],
+      rows: [...rows.map((r) => ({ ...r, net: r.customer - r.govt })), totalRow],
+    });
+  };
+
   const markPaid = async (id: string) => {
     const target = dueAll.find((e) => e.id === id); if (!target) return;
     const { error } = await supabase.from("ledger_entries").update({ paid: true, due_amount: 0 }).eq("id", id);
@@ -158,13 +237,40 @@ function ReportsPage() {
       </div>
 
       <div className="card-premium p-4 sm:p-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs text-muted-foreground">নিট আয় ({range === "week" ? "৭ দিন" : range === "month" ? "৩০ দিন" : "১ বছর"})</div>
             <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
             <div className="mt-1 text-[11px] text-muted-foreground">{bn(summary.services)} টি সেবা প্রদান</div>
           </div>
+          <Button onClick={generateMonthlyReport} className="gap-2">
+            <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট (PDF)
+          </Button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <InsightTile
+          icon={<Star className="h-4 w-4" />}
+          tone="emerald"
+          label="সেরা সেবা"
+          primary={insights.top?.name ?? "—"}
+          secondary={insights.top ? `${bn(insights.top.count)} বার · ${bnTk(insights.top.income)}` : "এই সময়ে সেবা নেই"}
+        />
+        <InsightTile
+          icon={<Activity className="h-4 w-4" />}
+          tone="indigo"
+          label="ব্যস্ত দিন"
+          primary={insights.busiest ? new Date(insights.busiest.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long" }) : "—"}
+          secondary={insights.busiest ? `${bn(insights.busiest.count)} টি সেবা · ${bnTk(insights.busiest.income)}` : "এই সময়ে সেবা নেই"}
+        />
+        <InsightTile
+          icon={<TrendingUp className="h-4 w-4" />}
+          tone="amber"
+          label="মাসিক টার্নওভার (৩০ দিন)"
+          primary={bnTk(insights.monthlyTurnover)}
+          secondary="গ্রাহক ফি — সব সেবা"
+        />
       </div>
 
       {loading ? (
@@ -300,6 +406,26 @@ function Tile({ label, value, icon, tone }: { label: string; value: string; icon
           <div className="mt-0.5 truncate font-mono text-lg font-bold sm:text-xl">{value}</div>
         </div>
         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${map[tone]}`}>{icon}</div>
+      </div>
+    </div>
+  );
+}
+
+function InsightTile({ label, primary, secondary, icon, tone }: { label: string; primary: string; secondary: string; icon: React.ReactNode; tone: "emerald" | "indigo" | "amber" }) {
+  const map: Record<string, string> = {
+    emerald: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    indigo: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    amber: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  };
+  return (
+    <div className="card-premium p-4">
+      <div className="flex items-start gap-3">
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${map[tone]}`}>{icon}</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] text-muted-foreground">{label}</div>
+          <div className="mt-0.5 truncate text-base font-bold">{primary}</div>
+          <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{secondary}</div>
+        </div>
       </div>
     </div>
   );

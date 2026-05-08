@@ -29,6 +29,7 @@ import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkel
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import * as XLSX from "xlsx";
 import { buildOrgExcelHeaderRows } from "@/lib/org-store";
+import { exportListPdf } from "@/lib/list-pdf";
 
 export const Route = createFileRoute("/birth")({
   head: () => ({
@@ -239,7 +240,26 @@ function BirthPage() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "BirthRecords");
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `birth-records-${stamp}.xlsx`);
+  };
+
+  const exportToPdfList = () => {
+    exportListPdf({
+      title: "জন্ম নিবন্ধন তালিকা",
+      subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
+      orientation: "landscape",
+      columns: [
+        { key: "serial", label: "ক্রমিক", width: "5%" },
+        { key: "brn", label: "জন্ম নিবন্ধন নং", width: "14%" },
+        { key: "name", label: "নাম", width: "16%" },
+        { key: "fatherName", label: "পিতা", width: "14%" },
+        { key: "motherName", label: "মাতা", width: "14%" },
+        { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
+        { key: "gender", label: "লিঙ্গ", width: "6%" },
+        { key: "ward", label: "ওয়ার্ড", width: "7%" },
+        { key: "address", label: "ঠিকানা", width: "14%" },
+      ],
+      rows: filtered,
+    });
   };
 
   return (
@@ -397,13 +417,22 @@ function BirthPage() {
             <p className="text-sm text-muted-foreground">
               {filtered.length.toLocaleString("bn-BD")} / {records.length.toLocaleString("bn-BD")} টি রেকর্ড
             </p>
-            <button
-              onClick={exportToExcel}
-              disabled={filtered.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" /> এক্সেল এক্সপোর্ট
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={exportToPdfList}
+                disabled={filtered.length === 0}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold shadow-card transition-all hover:bg-muted disabled:opacity-50"
+              >
+                <Printer className="h-4 w-4" /> PDF এক্সপোর্ট
+              </button>
+              <button
+                onClick={exportToExcel}
+                disabled={filtered.length === 0}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
+              >
+                <Download className="h-4 w-4" /> এক্সেল এক্সপোর্ট
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">

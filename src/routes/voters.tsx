@@ -30,6 +30,7 @@ import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkel
 import { z } from "zod";
 import * as XLSX from "xlsx";
 import { buildOrgExcelHeaderRows } from "@/lib/org-store";
+import { exportListPdf } from "@/lib/list-pdf";
 
 type Job = {
   id: string;
@@ -190,7 +191,25 @@ function VotersPage() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Voters");
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `voters-export-${stamp}.xlsx`);
+  };
+
+  const exportToPdfList = () => {
+    exportListPdf({
+      title: "ভোটার তালিকা",
+      subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
+      orientation: "landscape",
+      columns: [
+        { key: "serial", label: "ক্রমিক", width: "6%" },
+        { key: "name", label: "নাম", width: "18%" },
+        { key: "nid", label: "NID", width: "14%" },
+        { key: "fatherHusbandName", label: "পিতা/স্বামী", width: "16%" },
+        { key: "motherName", label: "মাতা", width: "14%" },
+        { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
+        { key: "gender", label: "লিঙ্গ", width: "6%" },
+        { key: "address", label: "ঠিকানা", width: "16%" },
+      ],
+      rows: filtered,
+    });
   };
 
   return (
@@ -209,14 +228,23 @@ function VotersPage() {
               {filtered.length.toLocaleString("bn-BD")} / {voters.length.toLocaleString("bn-BD")} জন ভোটার
             </p>
           </div>
-          <button
-            onClick={exportToExcel}
-            disabled={filtered.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
-          >
-            <Download className="h-4 w-4" />
-            এক্সেল এক্সপোর্ট
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={exportToPdfList}
+              disabled={filtered.length === 0}
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold shadow-card transition-all hover:bg-muted disabled:opacity-50"
+            >
+              <Printer className="h-4 w-4" /> PDF এক্সপোর্ট
+            </button>
+            <button
+              onClick={exportToExcel}
+              disabled={filtered.length === 0}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+              এক্সেল এক্সপোর্ট
+            </button>
+          </div>
         </div>
       </div>
 
