@@ -2,6 +2,12 @@ import * as XLSX from "xlsx";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 
+function safeName(program: VgfProgram, suffix: string) {
+  const safe = program.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60) || "vgf";
+  return `${safe}_${suffix}`;
+}
+
+// ============== তালিকা (List) ==============
 export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
   const rows = items.map((b, i) => ({
     "ক্রমিক": toBn(i + 1),
@@ -18,46 +24,26 @@ export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "সুবিধাভোগী");
-  const safe = program.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60) || "vgf";
-  XLSX.writeFile(wb, `${safe}.xlsx`);
+  XLSX.writeFile(wb, `${safeName(program, "তালিকা")}.xlsx`);
 }
 
 export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
-  const w = window.open("", "_blank");
-  if (!w) return;
   const rows = items.map((b, i) => `
     <tr>
       <td>${toBn(i + 1)}</td>
       <td>${toBn(b.token_no)}</td>
-      <td>${escape(b.name)}</td>
-      <td>${escape(b.parent_name ?? "")}</td>
-      <td>${escape(b.village ?? "")}</td>
-      <td>${escape(b.ward)}</td>
-      <td>${escape(b.date_of_birth ?? "")}</td>
-      <td>${escape(b.nid ?? "")}</td>
+      <td>${esc(b.name)}</td>
+      <td>${esc(b.parent_name ?? "")}</td>
+      <td>${esc(b.village ?? "")}</td>
+      <td>ওয়ার্ড - ${esc(b.ward)}</td>
+      <td>${esc(b.date_of_birth ?? "")}</td>
+      <td>${esc(b.nid ?? "")}</td>
       <td>${b.distributed ? "✓" : ""}</td>
     </tr>
   `).join("");
-
-  w.document.write(`<!doctype html><html lang="bn"><head>
-    <meta charset="utf-8"/>
-    <title>${escape(program.name)}</title>
-    <link rel="stylesheet" href="https://banglawebfonts.pages.dev/css/bornomala.css"/>
-    <style>
-      @page { size: A4; margin: 12mm; }
-      * { box-sizing: border-box; }
-      body { font-family: "Bornomala Unicode", system-ui, sans-serif; color: #111; }
-      h1 { margin: 0 0 4px; font-size: 20px; }
-      .meta { font-size: 12px; color: #555; margin-bottom: 12px; }
-      table { width: 100%; border-collapse: collapse; font-size: 12px; }
-      th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
-      th { background: #f1f5f4; }
-      tfoot td { font-weight: 600; }
-      @media print { .noprint { display:none; } }
-    </style>
-  </head><body>
-    <h1>${escape(program.name)}</h1>
-    <div class="meta">অর্থবছর: ${escape(program.fiscal_year ?? "—")} · মোট সুবিধাভোগী: ${toBn(items.length)}</div>
+  openPrintWindow(`
+    <h1>${esc(program.name)}</h1>
+    <div class="meta">অর্থবছর: ${esc(program.fiscal_year ?? "—")} · মোট সুবিধাভোগী: ${toBn(items.length)}</div>
     <table>
       <thead><tr>
         <th>ক্রমিক</th><th>টোকেন</th><th>নাম</th><th>পিতা/স্বামী</th>
@@ -65,12 +51,137 @@ export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
+  `, { title: program.name, orientation: "portrait" });
+}
+
+// ============== মাস্টার রোল (Master Role) ==============
+export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+  const rows = items.map((b, i) => ({
+    "ক্রমিক": toBn(i + 1),
+    "টোকেন নং": toBn(b.token_no),
+    "নাম": b.name,
+    "পিতা/স্বামীর নাম": b.parent_name ?? "",
+    "গ্রাম": b.village ?? "",
+    "ওয়ার্ড": `ওয়ার্ড - ${b.ward}`,
+    "এনআইডি": b.nid ?? "",
+    "মোবাইল": "",
+    "প্রাপ্ত পরিমাণ": "",
+    "স্বাক্ষর/টিপসই": "",
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 22 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "মাস্টার রোল");
+  XLSX.writeFile(wb, `${safeName(program, "মাস্টার_রোল")}.xlsx`);
+}
+
+export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]) {
+  const rows = items.map((b, i) => `
+    <tr>
+      <td>${toBn(i + 1)}</td>
+      <td>${toBn(b.token_no)}</td>
+      <td>${esc(b.name)}</td>
+      <td>${esc(b.parent_name ?? "")}</td>
+      <td>${esc(b.village ?? "")}</td>
+      <td>ওয়ার্ড - ${esc(b.ward)}</td>
+      <td>${esc(b.nid ?? "")}</td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  `).join("");
+  openPrintWindow(`
+    <h1 style="text-align:center;">${esc(program.name)} — মাস্টার রোল</h1>
+    <div class="meta" style="text-align:center;">অর্থবছর: ${esc(program.fiscal_year ?? "—")} · মোট সুবিধাভোগী: ${toBn(items.length)}</div>
+    <table>
+      <thead><tr>
+        <th style="width:5%">ক্রমিক</th>
+        <th style="width:6%">টোকেন</th>
+        <th style="width:14%">নাম</th>
+        <th style="width:14%">পিতা/স্বামী</th>
+        <th style="width:10%">গ্রাম</th>
+        <th style="width:8%">ওয়ার্ড</th>
+        <th style="width:11%">এনআইডি</th>
+        <th style="width:10%">মোবাইল</th>
+        <th style="width:8%">পরিমাণ</th>
+        <th style="width:14%">স্বাক্ষর/টিপসই</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:40px; display:flex; justify-content:space-between; font-size:12px;">
+      <div>বিতরণকারীর স্বাক্ষর<br/><br/>........................................</div>
+      <div>সচিব/চেয়ারম্যানের স্বাক্ষর<br/><br/>........................................</div>
+    </div>
+  `, { title: `${program.name} — মাস্টার রোল`, orientation: "landscape", rowHeight: 36 });
+}
+
+// ============== টোকেন (Token) ==============
+export function exportTokensPdf(program: VgfProgram, items: VgfBeneficiary[]) {
+  const tokens = items.map((b) => `
+    <div class="token">
+      <div class="t-head">
+        <div class="t-title">${esc(program.name)}</div>
+        <div class="t-year">${esc(program.fiscal_year ?? "")}</div>
+      </div>
+      <div class="t-no">টোকেন নং: <b>${toBn(b.token_no)}</b></div>
+      <div class="t-row"><span>নাম:</span> <b>${esc(b.name)}</b></div>
+      <div class="t-row"><span>পিতা/স্বামী:</span> ${esc(b.parent_name ?? "—")}</div>
+      <div class="t-row"><span>গ্রাম:</span> ${esc(b.village ?? "—")} · ওয়ার্ড - ${esc(b.ward)}</div>
+      <div class="t-row"><span>এনআইডি:</span> ${esc(b.nid ?? "—")}</div>
+      <div class="t-foot">স্বাক্ষর: ........................................</div>
+    </div>
+  `).join("");
+  openPrintWindow(`
+    <h1>${esc(program.name)} — টোকেন</h1>
+    <div class="meta">মোট টোকেন: ${toBn(items.length)}</div>
+    <div class="token-grid">${tokens}</div>
+  `, {
+    title: `${program.name} — টোকেন`,
+    orientation: "portrait",
+    extraCss: `
+      .token-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+      .token { border: 1.5px dashed #444; border-radius: 6px; padding: 8mm; page-break-inside: avoid; }
+      .t-head { display:flex; justify-content:space-between; border-bottom:1px solid #999; padding-bottom:4px; margin-bottom:6px; }
+      .t-title { font-weight:700; }
+      .t-year { font-size:11px; color:#555; }
+      .t-no { font-size:14px; margin: 6px 0; padding: 4px 6px; background: #f1f5f4; border-radius: 4px; }
+      .t-row { font-size:12px; margin: 3px 0; }
+      .t-row span { color:#555; }
+      .t-foot { margin-top: 10px; font-size: 11px; color:#444; }
+    `,
+  });
+}
+
+// ============== Helpers ==============
+type PrintOpts = { title: string; orientation: "portrait" | "landscape"; rowHeight?: number; extraCss?: string };
+function openPrintWindow(bodyHtml: string, opts: PrintOpts) {
+  const w = window.open("", "_blank");
+  if (!w) return;
+  const margin = opts.orientation === "landscape" ? "10mm" : "12mm";
+  w.document.write(`<!doctype html><html lang="bn"><head>
+    <meta charset="utf-8"/>
+    <title>${esc(opts.title)}</title>
+    <link rel="stylesheet" href="https://banglawebfonts.pages.dev/css/bornomala.css"/>
+    <style>
+      @page { size: A4 ${opts.orientation}; margin: ${margin}; }
+      * { box-sizing: border-box; }
+      body { font-family: "Bornomala Unicode", system-ui, sans-serif; color: #111; margin: 0; padding: 4mm; }
+      h1 { margin: 0 0 4px; font-size: 18px; }
+      .meta { font-size: 12px; color: #555; margin-bottom: 10px; }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: middle; ${opts.rowHeight ? `height:${opts.rowHeight}px;` : ""} }
+      th { background: #e8f3ee; font-weight: 700; }
+      @media print { .noprint { display:none; } }
+      ${opts.extraCss ?? ""}
+    </style>
+  </head><body>
+    ${bodyHtml}
     <button class="noprint" onclick="window.print()" style="margin-top:16px;padding:8px 14px;">প্রিন্ট / Save as PDF</button>
     <script>setTimeout(()=>window.print(), 500);</script>
   </body></html>`);
   w.document.close();
 }
 
-function escape(s: string) {
+function esc(s: string) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
