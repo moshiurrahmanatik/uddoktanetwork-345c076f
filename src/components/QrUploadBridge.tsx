@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { Smartphone, RefreshCw, CheckCircle2, Loader2, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Props = {
   purpose: string;
