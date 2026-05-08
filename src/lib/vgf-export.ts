@@ -4,7 +4,7 @@ import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
-  renderOrgPrintHeader, renderOrgPrintFooter, buildOrgExcelHeaderRows,
+  renderOrgPrintHeader, renderOrgPrintFooter, buildOrgExcelHeaderRows, datedFileName,
 } from "@/lib/org-store";
 
 // QR payload format — JSON with program + beneficiary id + token
@@ -12,9 +12,8 @@ export function buildQrPayload(program: VgfProgram, b: VgfBeneficiary) {
   return JSON.stringify({ p: program.id, b: b.id, t: b.token_no });
 }
 
-function safeName(program: VgfProgram, suffix: string) {
-  const safe = program.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60) || "vgf";
-  return `${safe}_${suffix}`;
+function exportFileName(program: VgfProgram, suffix: string, ext: "xlsx" | "pdf") {
+  return datedFileName(`${program.name}_${suffix}`, ext);
 }
 
 // ============== তালিকা (List) ==============
