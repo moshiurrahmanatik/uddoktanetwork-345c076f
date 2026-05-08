@@ -1,0 +1,125 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { CheckCircle2, XCircle, AlertCircle, Loader2, ShieldCheck, Calendar, Receipt, Building2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { bn, bnTk } from "@/lib/applications";
+
+export const Route = createFileRoute("/verify/$id")({
+  head: () => ({
+    meta: [
+      { title: "রসিদ যাচাই — UDC Management" },
+      { name: "description", content: "QR কোড স্ক্যান করে রসিদের সত্যতা যাচাই করুন।" },
+    ],
+  }),
+  component: VerifyPage,
+});
+
+type Receipt = {
+  id: string; date: string; service: string; quantity: number;
+  customer_fee: number; govt_fee: number; total: number;
+  paid: boolean; due_amount: number; customer_name: string | null; created_at: string;
+  org_name: string | null; org_phone: string | null; org_address: string | null;
+};
+
+function VerifyPage() {
+  const { id } = Route.useParams();
+  const [data, setData] = useState<Receipt | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      const { data, error } = await supabase.rpc("get_receipt", { p_id: id });
+      if (error) setError(error.message);
+      else if (!data) setError("রসিদ খুঁজে পাওয়া যায়নি");
+      else setData(data as Receipt);
+      setLoading(false);
+    })();
+  }, [id]);
+
+  return (
+    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center p-4">
+      {loading ? (
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin" /> যাচাই করা হচ্ছে...
+        </div>
+      ) : error || !data ? (
+        <div className="w-full rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+          <XCircle className="mx-auto h-12 w-12 text-destructive" />
+          <h1 className="mt-3 text-lg font-bold">যাচাই ব্যর্থ</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{error ?? "এই রসিদটি পাওয়া যায়নি।"}</p>
+          <Link to="/" className="mt-4 inline-block text-sm text-primary hover:underline">হোমে ফিরে যান</Link>
+        </div>
+      ) : (
+        <div className="w-full space-y-4">
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 text-center">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
+            <h1 className="mt-3 text-xl font-bold">রসিদ যাচাইকৃত</h1>
+            <p className="mt-1 text-xs text-muted-foreground">এই রসিদটি বৈধ এবং ডাটাবেসে সংরক্ষিত।</p>
+          </div>
+
+          {data.org_name && (
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Building2 className="h-3.5 w-3.5" /> প্রতিষ্ঠান
+              </div>
+              <div className="mt-1 font-bold">{data.org_name}</div>
+              {data.org_address && <div className="text-xs text-muted-foreground">{data.org_address}</div>}
+              {data.org_phone && <div className="text-xs text-muted-foreground">{data.org_phone}</div>}
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Receipt className="h-3.5 w-3.5" /> সেবার বিবরণ
+            </div>
+            <div className="mt-2 space-y-2 text-sm">
+              <Row label="রসিদ নং" value={<span className="font-mono">{data.id.slice(0, 8).toUpperCase()}</span>} />
+              <Row label="সেবা" value={<b>{data.service}</b>} />
+              <Row label="পরিমাণ" value={bn(data.quantity)} />
+              <Row label="তারিখ" value={
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {new Date(data.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}
+                </span>
+              } />
+              {data.customer_name && <Row label="গ্রাহক" value={data.customer_name} />}
+              <div className="my-2 border-t border-dashed border-border" />
+              <Row label="গ্রাহক ফি" value={<span className="font-mono">{bnTk(Number(data.customer_fee))}</span>} />
+              {Number(data.govt_fee) > 0 && (
+                <Row label="সরকারি ফি (অন্তর্ভুক্ত)" value={<span className="font-mono text-xs text-muted-foreground">{bnTk(Number(data.govt_fee))}</span>} />
+              )}
+              <div className="my-2 border-t border-dashed border-border" />
+              <div className="flex items-center justify-between">
+                <span className="text-base font-bold">মোট</span>
+                <span className="font-mono text-lg font-bold">{bnTk(Number(data.total))}</span>
+              </div>
+              <div className="text-center">
+                <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                  data.paid ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
+                }`}>
+                  {data.paid ? <><CheckCircle2 className="h-3.5 w-3.5" /> পরিশোধিত</> : <><AlertCircle className="h-3.5 w-3.5" /> বকেয়া {bnTk(Number(data.due_amount))}</>}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-muted/50 p-3 text-center text-[11px] text-muted-foreground">
+            <ShieldCheck className="mx-auto mb-1 h-4 w-4 text-primary" />
+            এই পেজটি সরাসরি আমাদের ডাটাবেস থেকে তথ্য দেখাচ্ছে — কাগজের সাথে মিল না থাকলে যোগাযোগ করুন।
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-right">{value}</span>
+    </div>
+  );
+}
