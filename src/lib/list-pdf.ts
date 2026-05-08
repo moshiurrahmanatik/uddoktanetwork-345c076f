@@ -1,7 +1,7 @@
 // Generic list-to-PDF helper that prepends the organization header and footer.
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
-  renderOrgPrintHeader, renderOrgPrintFooter,
+  renderOrgPrintHeader, renderOrgPrintFooter, datedFileName,
 } from "@/lib/org-store";
 
 type Col<T> = { key: keyof T | string; label: string; width?: string; render?: (row: T) => string };
@@ -34,9 +34,11 @@ export function exportListPdf<T>(opts: Opts<T>) {
 
   const orgHeader = renderOrgPrintHeader();
   const orgFooter = renderOrgPrintFooter(undefined, { signatureCount: opts.signatureCount ?? 2 });
+  // document.title is used as the suggested filename when "Save as PDF" is chosen.
+  const docTitle = datedFileName(opts.title, "pdf").replace(/\.pdf$/, "");
 
   w.document.write(`<!doctype html><html lang="bn"><head>
-    <meta charset="utf-8"/><title>${esc(opts.title)}</title>
+    <meta charset="utf-8"/><title>${esc(docTitle)}</title>
     <style>
       ${NIKOSH_FONT_CSS}
       @page { size: A4 ${orientation}; margin: ${margin}; }
@@ -44,10 +46,14 @@ export function exportListPdf<T>(opts: Opts<T>) {
       body{font-family:${PRINT_FONT_FAMILY};color:#111;margin:0;padding:4mm}
       h1{margin:6px 0 2px;font-size:16px;text-align:center}
       .meta{font-size:11px;color:#555;text-align:center;margin-bottom:8px}
-      table{width:100%;border-collapse:collapse;font-size:11px}
-      th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+      table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+      thead{display:table-header-group}
+      tfoot{display:table-footer-group}
+      tr,td,th{page-break-inside:avoid;break-inside:avoid}
+      th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}
       th{background:#e8f3ee;font-weight:700}
       ${ORG_PRINT_CSS}
+      .sig-row{page-break-inside:avoid}
       @media print{.noprint{display:none}}
     </style></head><body>
     ${orgHeader}
