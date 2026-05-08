@@ -341,6 +341,14 @@ function AdminPage() {
                       </td>
                       <td className="px-3 py-2.5 align-top">
                         <div className="flex flex-wrap justify-end gap-1.5">
+                          <Link
+                            to="/admin/$userId"
+                            params={{ userId: p.user_id }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+                            title="বিস্তারিত / এডিট"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </Link>
                           {p.payment_screenshot_url && (
                             <IconBtn onClick={() => viewProof(p)} title="স্ক্রিনশট"><Eye className="h-3.5 w-3.5" /></IconBtn>
                           )}
