@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -14,13 +14,34 @@ import {
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { supabase } from "@/integrations/supabase/client";
+import { normalizeText } from "@/lib/fuzzy-match";
+
+type CustomerHit = { id: string; name: string; phone: string | null; nid: string | null };
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [customers, setCustomers] = useState<CustomerHit[]>([]);
   const navigate = useNavigate();
   const { toggle: toggleTheme, theme } = useTheme();
   const { user } = useAuth();
   const { isAdmin } = useProfile();
+
+  // Load customer list when palette opens
+  useEffect(() => {
+    if (!open || !user) return;
+    (async () => {
+      const { data } = await supabase
+        .from("customers")
+        .select("id,name,phone,nid")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      setCustomers((data ?? []) as CustomerHit[]);
+    })();
+  }, [open, user]);
+
 
   useEffect(() => {
     let lastG = 0;
