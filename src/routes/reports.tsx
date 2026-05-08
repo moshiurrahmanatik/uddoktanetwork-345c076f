@@ -411,6 +411,26 @@ function Tile({ label, value, icon, tone }: { label: string; value: string; icon
   );
 }
 
+function InsightTile({ label, primary, secondary, icon, tone }: { label: string; primary: string; secondary: string; icon: React.ReactNode; tone: "emerald" | "indigo" | "amber" }) {
+  const map: Record<string, string> = {
+    emerald: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    indigo: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    amber: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  };
+  return (
+    <div className="card-premium p-4">
+      <div className="flex items-start gap-3">
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${map[tone]}`}>{icon}</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] text-muted-foreground">{label}</div>
+          <div className="mt-0.5 truncate text-base font-bold">{primary}</div>
+          <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{secondary}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Empty({ text }: { text: string }) {
   return <div className="rounded-2xl border border-dashed border-border/70 p-8 text-center text-sm text-muted-foreground">{text}</div>;
 }
