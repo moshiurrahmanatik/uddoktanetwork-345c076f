@@ -12,10 +12,12 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { useStaffContext } from "@/hooks/use-staff-context";
 
 export function UserMenu() {
   const { user } = useAuth();
   const { profile, isAdmin } = useProfile();
+  const { isAssistant } = useStaffContext();
 
   if (!user) {
     return (
