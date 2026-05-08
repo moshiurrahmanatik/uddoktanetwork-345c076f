@@ -106,6 +106,7 @@ export function NidScanner({
       toast.success("তথ্য পাওয়া গেছে — রিভিউ করুন");
       if (requireReview) {
         setReview({ ...d, raw: data.data });
+        setOriginal({ ...d });
       } else {
         await persistAndEmit(d, data.data);
       }
