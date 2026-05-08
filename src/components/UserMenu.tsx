@@ -42,7 +42,12 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <div className="flex flex-col">
-            <span className="truncate text-sm font-semibold">{profile?.full_name || "অ্যাকাউন্ট"}</span>
+            <span className="truncate text-sm font-semibold">
+              {profile?.full_name || "অ্যাকাউন্ট"}
+              {isAssistant && (
+                <span className="ml-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">সহকারী</span>
+              )}
+            </span>
             <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
           </div>
         </DropdownMenuLabel>
