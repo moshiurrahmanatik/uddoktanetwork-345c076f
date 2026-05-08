@@ -57,6 +57,8 @@ function HomePage() {
         <MiniStat label="ভোটার ফাইল" value={voterFiles} icon={<FileText className="h-4 w-4" />} />
       </div>
 
+      <HomeDeliveryAlerts />
+
       <div>
         <h2 className="mb-3 text-base font-bold sm:text-lg">প্রধান সেবাসমূহ</h2>
         <div className="grid grid-cols-1 gap-4 stagger md:grid-cols-2">
