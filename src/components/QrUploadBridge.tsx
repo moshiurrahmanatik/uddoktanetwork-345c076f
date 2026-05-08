@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Smartphone, RefreshCw, CheckCircle2, Loader2, X } from "lucide-react";
+import { Smartphone, RefreshCw, CheckCircle2, Loader2, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 type Props = {
-  purpose: string; // e.g. "nid", "payment_proof", "application", "vgf_nid"
-  /** Called when mobile uploads a file. Receives the public URL of the uploaded image. */
+  purpose: string;
   onUploaded: (fileUrl: string, filePath: string) => void;
-  /** Optional label inside the QR popover */
+  /** Optional: called when the user deletes the received image from the bridge popup. */
+  onCleared?: () => void;
   label?: string;
-  /** Render trigger button as compact icon (true) or full button (false) */
   compact?: boolean;
 };
 
@@ -22,12 +21,13 @@ type SessionRow = {
   expires_at: string;
 };
 
-export function QrUploadBridge({ purpose, onUploaded, label = "ফোন থেকে আপলোড", compact }: Props) {
+export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফোন থেকে আপলোড", compact }: Props) {
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [status, setStatus] = useState<"idle" | "waiting" | "uploaded" | "error">("idle");
   const [mobileUrl, setMobileUrl] = useState("");
+  const [preview, setPreview] = useState<{ url: string; path: string } | null>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const cleanup = async () => {
@@ -39,6 +39,7 @@ export function QrUploadBridge({ purpose, onUploaded, label = "ফোন থে�
 
   const start = async () => {
     setStatus("idle");
+    setPreview(null);
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { toast.error("লগইন করুন"); return; }
 
@@ -56,7 +57,6 @@ export function QrUploadBridge({ purpose, onUploaded, label = "ফোন থে�
     setQrDataUrl(dataUrl);
     setStatus("waiting");
 
-    // Subscribe to realtime updates
     const ch = supabase.channel(`upload-${id}`)
       .on("postgres_changes",
         { event: "UPDATE", schema: "public", table: "upload_sessions", filter: `id=eq.${id}` },
@@ -64,9 +64,9 @@ export function QrUploadBridge({ purpose, onUploaded, label = "ফোন থে�
           const row = payload.new as SessionRow;
           if (row.status === "uploaded" && row.file_url) {
             setStatus("uploaded");
+            setPreview({ url: row.file_url, path: row.file_path ?? "" });
             onUploaded(row.file_url, row.file_path ?? "");
-            toast.success("ফোন থেকে ছবি আপলোড হয়েছে");
-            setTimeout(() => { setOpen(false); }, 1200);
+            toast.success("ফোন থেকে ছবি এসেছে");
           }
         })
       .subscribe();
@@ -77,11 +77,18 @@ export function QrUploadBridge({ purpose, onUploaded, label = "ফোন থে�
     if (open && !sessionId) start();
     if (!open) {
       cleanup();
-      setSessionId(null); setQrDataUrl(""); setStatus("idle");
+      setSessionId(null); setQrDataUrl(""); setStatus("idle"); setPreview(null);
     }
     return () => { cleanup(); };
     // eslint-disable-next-line
   }, [open]);
+
+  const handleDelete = () => {
+    setPreview(null);
+    setStatus("waiting");
+    onCleared?.();
+    toast.success("ছবি মুছে ফেলা হয়েছে — নতুন ছবি আপলোড করুন");
+  };
 
   return (
     <>
@@ -107,46 +114,74 @@ export function QrUploadBridge({ purpose, onUploaded, label = "ফোন থে�
               <button onClick={() => setOpen(false)} className="rounded-md p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
 
-            <ol className="mb-3 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
-              <li>ফোনের ক্যামেরা দিয়ে নিচের QR স্ক্যান করুন</li>
-              <li>লিংকে গিয়ে ছবি তুলুন বা গ্যালারি থেকে নির্বাচন করুন</li>
-              <li>ছবি স্বয়ংক্রিয়ভাবে এখানে চলে আসবে</li>
-            </ol>
+            {!preview && (
+              <ol className="mb-3 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
+                <li>ফোনের ক্যামেরা দিয়ে নিচের QR স্ক্যান করুন</li>
+                <li>লিংকে গিয়ে ছবি তুলুন বা গ্যালারি থেকে নির্বাচন করুন</li>
+                <li>ছবি স্বয়ংক্রিয়ভাবে এখানে চলে আসবে</li>
+              </ol>
+            )}
 
             <div className="flex flex-col items-center">
-              {!qrDataUrl ? (
+              {preview ? (
+                <div className="w-full">
+                  <div className="relative mx-auto w-fit">
+                    <img src={preview.url} alt="uploaded" className="max-h-60 rounded-lg border border-success/40" />
+                    <div className="absolute -top-2 -right-2 rounded-full bg-success p-1 text-white shadow-md">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <div className="mt-2 text-center text-xs font-medium text-success">ছবি গৃহীত হয়েছে</div>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      onClick={handleDelete}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> মুছে ফেলুন
+                    </button>
+                    <button
+                      onClick={() => setOpen(false)}
+                      className="inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                    >
+                      ঠিক আছে
+                    </button>
+                  </div>
+                  <div className="mt-2 text-center text-[11px] text-muted-foreground">
+                    ভুল ছবি? ফোনে "অন্য ছবি আপলোড করুন" চাপুন — এখানেই রিপ্লেস হবে
+                  </div>
+                </div>
+              ) : !qrDataUrl ? (
                 <div className="flex h-60 w-60 items-center justify-center rounded-lg bg-muted">
                   <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
-              ) : status === "uploaded" ? (
-                <div className="flex h-60 w-60 flex-col items-center justify-center rounded-lg bg-success/10 text-success">
-                  <CheckCircle2 className="h-14 w-14" />
-                  <div className="mt-2 text-sm font-semibold">আপলোড সম্পন্ন</div>
                 </div>
               ) : (
                 <img src={qrDataUrl} alt="QR" className="h-60 w-60 rounded-lg border border-border" />
               )}
 
-              {status === "waiting" && (
+              {!preview && status === "waiting" && (
                 <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> ফোন থেকে আপলোডের অপেক্ষায়...
                 </div>
               )}
 
-              {mobileUrl && status !== "uploaded" && (
+              {!preview && mobileUrl && (
                 <div className="mt-3 w-full break-all rounded-md bg-muted p-2 text-center text-[10px] font-mono text-muted-foreground">
                   {mobileUrl}
                 </div>
               )}
 
-              <button onClick={() => { cleanup(); setSessionId(null); setQrDataUrl(""); start(); }} className="mt-3 inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
-                <RefreshCw className="h-3 w-3" /> নতুন QR
-              </button>
+              {!preview && (
+                <button onClick={() => { cleanup(); setSessionId(null); setQrDataUrl(""); start(); }} className="mt-3 inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
+                  <RefreshCw className="h-3 w-3" /> নতুন QR
+                </button>
+              )}
             </div>
 
-            <div className="mt-3 rounded-md bg-yellow-50 p-2 text-[11px] text-yellow-900 dark:bg-yellow-950 dark:text-yellow-200">
-              QR ২০ মিনিট পর্যন্ত বৈধ থাকবে। ফোন ও কম্পিউটার যেকোনো ইন্টারনেটে থাকতে পারে।
-            </div>
+            {!preview && (
+              <div className="mt-3 rounded-md bg-yellow-50 p-2 text-[11px] text-yellow-900 dark:bg-yellow-950 dark:text-yellow-200">
+                QR ২০ মিনিট পর্যন্ত বৈধ থাকবে। ফোন ও কম্পিউটার যেকোনো ইন্টারনেটে থাকতে পারে।
+              </div>
+            )}
           </div>
         </div>
       )}
