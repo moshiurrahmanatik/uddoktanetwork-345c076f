@@ -291,22 +291,46 @@ export function NidScanner({
   );
 }
 
-function ReviewField({ label, value, onChange, className = "", textarea }: { label: string; value?: string; onChange: (v: string) => void; className?: string; textarea?: boolean }) {
+type FieldStatus = "extracted" | "edited" | "missing";
+
+function ReviewField({ label, value, onChange, className = "", textarea, status }: { label: string; value?: string; onChange: (v: string) => void; className?: string; textarea?: boolean; status?: FieldStatus }) {
+  const ring =
+    status === "missing"
+      ? "border-warning/60 bg-warning/5 focus-within:border-warning"
+      : status === "edited"
+      ? "border-primary/60 bg-primary/5 focus-within:border-primary"
+      : status === "extracted"
+      ? "border-success/50 bg-success/5 focus-within:border-success"
+      : "border-border bg-background focus-within:border-primary";
+  const badge =
+    status === "missing" ? { txt: "পাওয়া যায়নি — পূরণ করুন", cls: "bg-warning/15 text-warning" }
+    : status === "edited" ? { txt: "সম্পাদিত", cls: "bg-primary/15 text-primary" }
+    : status === "extracted" ? { txt: "OCR থেকে", cls: "bg-success/15 text-success" }
+    : null;
   return (
     <div className={className}>
-      <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <label className="block text-xs font-medium text-muted-foreground">{label}</label>
+        {badge && (
+          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}>
+            {badge.txt}
+          </span>
+        )}
+      </div>
       {textarea ? (
         <textarea
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
           rows={2}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+          placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition ${ring}`}
         />
       ) : (
         <input
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+          placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition ${ring}`}
         />
       )}
     </div>
