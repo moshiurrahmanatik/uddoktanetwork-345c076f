@@ -240,7 +240,26 @@ function BirthPage() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "BirthRecords");
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `birth-records-${stamp}.xlsx`);
+  };
+
+  const exportToPdfList = () => {
+    exportListPdf({
+      title: "জন্ম নিবন্ধন তালিকা",
+      subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
+      orientation: "landscape",
+      columns: [
+        { key: "serial", label: "ক্রমিক", width: "5%" },
+        { key: "brn", label: "জন্ম নিবন্ধন নং", width: "14%" },
+        { key: "name", label: "নাম", width: "16%" },
+        { key: "fatherName", label: "পিতা", width: "14%" },
+        { key: "motherName", label: "মাতা", width: "14%" },
+        { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
+        { key: "gender", label: "লিঙ্গ", width: "6%" },
+        { key: "ward", label: "ওয়ার্ড", width: "7%" },
+        { key: "address", label: "ঠিকানা", width: "14%" },
+      ],
+      rows: filtered,
+    });
   };
 
   return (
