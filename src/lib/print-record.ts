@@ -1,9 +1,14 @@
 import type { BirthRecord } from "@/lib/birth-store";
 import type { Voter } from "@/lib/voter-store";
+import {
+  NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
+  renderOrgPrintHeader, renderOrgPrintFooter,
+} from "@/lib/org-store";
 
 const baseStyles = `
+  ${NIKOSH_FONT_CSS}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Noto Sans Bengali','Segoe UI',sans-serif;color:#111;padding:32px;line-height:1.6}
+  body{font-family:${PRINT_FONT_FAMILY};color:#111;padding:32px;line-height:1.6}
   .head{display:flex;align-items:center;gap:16px;border-bottom:3px solid #1a7a3f;padding-bottom:16px;margin-bottom:24px}
   .head-badge{width:56px;height:56px;border-radius:50%;background:#1a7a3f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
   h1{font-size:22px;color:#1a7a3f;margin-bottom:4px}
@@ -12,6 +17,7 @@ const baseStyles = `
   td{padding:10px 12px;border-bottom:1px solid #e5e5e5;font-size:14px;vertical-align:top}
   td.label{width:35%;font-weight:600;color:#555;background:#f7faf8}
   .footer{margin-top:32px;display:flex;justify-content:space-between;font-size:11px;color:#777;border-top:1px solid #e5e5e5;padding-top:12px}
+  ${ORG_PRINT_CSS}
   @media print{body{padding:16px}}
 `;
 
@@ -21,7 +27,9 @@ function openPrint(title: string, bodyHtml: string) {
     alert("প্রিন্ট উইন্ডো খুলতে পারেনি — পপআপ অনুমতি দিন।");
     return;
   }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${baseStyles}</style></head><body>${bodyHtml}<script>window.onload=()=>{setTimeout(()=>{window.print();},250)};<\/script></body></html>`);
+  const orgHeader = renderOrgPrintHeader();
+  const orgFooter = renderOrgPrintFooter(undefined, { signatureCount: 2 });
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${baseStyles}</style></head><body>${orgHeader}${bodyHtml}${orgFooter}<script>window.onload=()=>{setTimeout(()=>{window.print();},400)};<\/script></body></html>`);
   w.document.close();
 }
 
