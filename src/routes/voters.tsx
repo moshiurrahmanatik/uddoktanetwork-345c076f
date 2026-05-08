@@ -550,7 +550,7 @@ function VotersPage() {
       {uploads.length > 0 && (
         <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold">আপলোড হিস্টোরি</h2>
+            <h2 className="text-base font-semibold">আপলোড লিস্ট — ইউডিসি ব্যবস্থাপনা</h2>
             <button
               onClick={() => {
                 if (confirm("সব ভোটার ডাটা মুছবেন?")) voterStore.clearAll();
