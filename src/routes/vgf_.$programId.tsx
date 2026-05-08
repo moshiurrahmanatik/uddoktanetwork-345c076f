@@ -299,6 +299,9 @@ function Detail() {
       {showEditMeta && (
         <EditMetaModal program={program} onClose={() => setShowEditMeta(false)} onSaved={refresh} />
       )}
+      {showQr && (
+        <QrDistributeModal program={program} items={items} onClose={() => setShowQr(false)} onChanged={refresh} />
+      )}
     </div>
   );
 }
