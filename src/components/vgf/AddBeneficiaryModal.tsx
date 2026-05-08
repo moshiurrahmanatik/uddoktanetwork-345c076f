@@ -158,6 +158,7 @@ export function AddBeneficiaryModal({
                 <NidScanner
                   saveToDb={false}
                   source="vgf-modal"
+                  qrPurpose="vgf_nid"
                   onResult={(d) => {
                     setForm((p) => ({
                       ...p,
