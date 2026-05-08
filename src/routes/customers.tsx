@@ -215,12 +215,14 @@ function Tile({ label, value }: { label: string; value: string }) {
 }
 
 function NewCustomerDialog({
-  open, onOpenChange, prefillName, onCreated,
+  open, onOpenChange, prefillName, existing, onCreated, onPickExisting,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   prefillName: string;
+  existing: CustomerRow[];
   onCreated: (c: CustomerRow) => void;
+  onPickExisting: (c: CustomerRow) => void;
 }) {
   const { user } = useAuth();
   const [name, setName] = useState("");
@@ -229,6 +231,7 @@ function NewCustomerDialog({
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [duplicate, setDuplicate] = useState<CustomerRow | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -237,8 +240,36 @@ function NewCustomerDialog({
       setNid("");
       setNotes("");
       setScanOpen(false);
+      setDuplicate(null);
     }
   }, [open, prefillName]);
+
+  // Live duplicate detection on NID / phone
+  const liveDuplicate = useMemo(() => {
+    const nd = nid.replace(/\D/g, "");
+    const ph = phone.replace(/\D/g, "");
+    if (!nd && !ph) return null;
+    return existing.find((c) => {
+      const cnd = (c.nid || "").replace(/\D/g, "");
+      const cph = (c.phone || "").replace(/\D/g, "");
+      if (nd && cnd && cnd === nd) return true;
+      if (ph && cph && cph === ph) return true;
+      return false;
+    }) || null;
+  }, [nid, phone, existing]);
+
+  const findDuplicate = (data: { nid?: string; phone?: string }): CustomerRow | null => {
+    const nd = (data.nid || "").replace(/\D/g, "");
+    const ph = (data.phone || "").replace(/\D/g, "");
+    if (!nd && !ph) return null;
+    return existing.find((c) => {
+      const cnd = (c.nid || "").replace(/\D/g, "");
+      const cph = (c.phone || "").replace(/\D/g, "");
+      if (nd && cnd && cnd === nd) return true;
+      if (ph && cph && cph === ph) return true;
+      return false;
+    }) || null;
+  };
 
   const applyScan = (r: NidScanResult) => {
     if (r.name) setName(r.name);
@@ -247,7 +278,14 @@ function NewCustomerDialog({
       .filter(Boolean).join(" • ");
     if (extra) setNotes((prev) => prev ? `${prev}\n${extra}` : extra);
     setScanOpen(false);
-    toast.success("তথ্য পূরণ হয়েছে — যাচাই করে সংরক্ষণ করুন");
+
+    const dup = findDuplicate({ nid: r.nid });
+    if (dup) {
+      setDuplicate(dup);
+      toast.warning("ডুপ্লিকেট পাওয়া গেছে — নিচে যাচাই করুন");
+    } else {
+      toast.success("তথ্য পূরণ হয়েছে — যাচাই করে সংরক্ষণ করুন");
+    }
   };
 
   const save = async () => {
