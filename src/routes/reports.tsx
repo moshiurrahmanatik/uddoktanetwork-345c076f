@@ -667,3 +667,21 @@ function InsightTile({ label, primary, secondary, icon, tone }: { label: string;
 function Empty({ text }: { text: string }) {
   return <div className="rounded-2xl border border-dashed border-border/70 p-8 text-center text-sm text-muted-foreground">{text}</div>;
 }
+
+function YoyTile({ label, current, previous }: { label: string; current: number; previous: number }) {
+  const diff = current - previous;
+  const pct = previous > 0 ? (diff / previous) * 100 : current > 0 ? 100 : 0;
+  const up = diff >= 0;
+  return (
+    <div className="card-premium p-4">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="mt-1 font-mono text-lg font-bold">{bnTk(current)}</div>
+      <div className="mt-0.5 flex items-center justify-between text-[11px]">
+        <span className="text-muted-foreground">পূর্বে: {bnTk(previous)}</span>
+        <span className={up ? "font-semibold text-emerald-600 dark:text-emerald-400" : "font-semibold text-rose-600 dark:text-rose-400"}>
+          {up ? "▲" : "▼"} {bn(Math.abs(Math.round(pct)))}%
+        </span>
+      </div>
+    </div>
+  );
+}
