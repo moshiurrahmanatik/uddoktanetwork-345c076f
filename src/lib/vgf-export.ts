@@ -35,7 +35,7 @@ export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "সুবিধাভোগী");
-  XLSX.writeFile(wb, `${safeName(program, "তালিকা")}.xlsx`);
+  XLSX.writeFile(wb, exportFileName(program, "তালিকা", "xlsx"));
 }
 
 export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
@@ -85,7 +85,7 @@ export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 22 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "মাস্টার রোল");
-  XLSX.writeFile(wb, `${safeName(program, "মাস্টার_রোল")}.xlsx`);
+  XLSX.writeFile(wb, exportFileName(program, "মাস্টার_রোল", "xlsx"));
 }
 
 export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]) {
