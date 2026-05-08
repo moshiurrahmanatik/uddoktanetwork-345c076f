@@ -130,7 +130,7 @@ function CustomerEditPage() {
     );
   }
 
-  const newServiceTo = `/applications?new=1&name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}&nid=${encodeURIComponent(nid)}`;
+  
 
   return (
     <div className="container max-w-3xl py-6 space-y-6">
