@@ -269,7 +269,7 @@ function AdminPage() {
         )}
 
         {tab === "users" && (
-
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div className="relative sm:col-span-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
