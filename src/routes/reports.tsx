@@ -368,11 +368,24 @@ function ReportsPage() {
             <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
             <div className="mt-1 text-[11px] text-muted-foreground">{bn(summary.services)} টি সেবা প্রদান</div>
           </div>
-          <Button onClick={() => setShowMonthPicker(true)} className="gap-2">
-            <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট (PDF)
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setShowMonthPicker(true)} className="gap-2" variant="outline">
+              <FileDown className="h-4 w-4" /> মাসিক UP রিপোর্ট
+            </Button>
+            <Button onClick={generateAnnualTaxStatement} className="gap-2">
+              <FileText className="h-4 w-4" /> বার্ষিক ট্যাক্স স্টেটমেন্ট ({reportYear.toLocaleString("bn-BD", { useGrouping: false })})
+            </Button>
+          </div>
         </div>
       </div>
+
+      {yoyData && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <YoyTile label="আজ vs গতকাল" current={yoyData.today} previous={yoyData.yesterday} />
+          <YoyTile label="এই মাস vs গত মাস" current={yoyData.thisMonth} previous={yoyData.lastMonth} />
+          <YoyTile label="এই বছর vs গত বছর (YTD)" current={yoyData.thisYearMTD} previous={yoyData.lastYearSamePeriod} />
+        </div>
+      )}
 
       {showMonthPicker && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setShowMonthPicker(false)}>
@@ -443,9 +456,11 @@ function ReportsPage() {
         <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="trend" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="trend">প্রবণতা</TabsTrigger>
-            <TabsTrigger value="breakdown">সেবাভিত্তিক</TabsTrigger>
+            <TabsTrigger value="breakdown">সেবা</TabsTrigger>
+            <TabsTrigger value="peak">ব্যস্ত সময়</TabsTrigger>
+            <TabsTrigger value="profit">লাভজনক</TabsTrigger>
             <TabsTrigger value="due">বকেয়া ({bn(dueAll.length)})</TabsTrigger>
           </TabsList>
 
@@ -504,6 +519,58 @@ function ReportsPage() {
                   </div>
                 </div>
               </>
+            )}
+          </TabsContent>
+
+          <TabsContent value="peak" className="mt-4">
+            <div className="card-premium p-3 sm:p-5">
+              <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                <Clock className="h-4 w-4 text-primary" /> পিক আওয়ার (ঘণ্টা অনুসারে সেবা)
+              </div>
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={peakHours} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="label" tick={{ fontSize: 10 }} interval={1} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip
+                      contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
+                      formatter={(v: number, n) => [n === "count" ? bn(v) + " টি" : bnTk(v), n === "count" ? "সেবা" : "আয়"]}
+                    />
+                    <Bar dataKey="count" fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-3 text-[11px] text-muted-foreground">
+                সবচেয়ে ব্যস্ত সময়ে স্টাফ বাড়ালে সেবা গতি বাড়ে।
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="profit" className="mt-4">
+            {profitable.length === 0 ? (
+              <Empty text="এই সময়ে কোনো সেবা নেই" />
+            ) : (
+              <div className="card-premium overflow-hidden">
+                <div className="border-b border-border px-4 py-2.5 text-sm font-semibold">সবচেয়ে লাভজনক সেবা (গ্রাহক ফি − সরকারি ফি)</div>
+                <div className="divide-y divide-border">
+                  {profitable.map((s, i) => (
+                    <div key={s.name} className="flex items-center gap-3 px-4 py-3">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        {bn(i + 1)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold">{s.name}</div>
+                        <div className="text-[11px] text-muted-foreground">{bn(s.count)} বার · আয় {bnTk(s.income)}</div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-[10px] text-muted-foreground">নিট লাভ</div>
+                        <div className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">{bnTk(s.profit)}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </TabsContent>
 
@@ -599,4 +666,22 @@ function InsightTile({ label, primary, secondary, icon, tone }: { label: string;
 
 function Empty({ text }: { text: string }) {
   return <div className="rounded-2xl border border-dashed border-border/70 p-8 text-center text-sm text-muted-foreground">{text}</div>;
+}
+
+function YoyTile({ label, current, previous }: { label: string; current: number; previous: number }) {
+  const diff = current - previous;
+  const pct = previous > 0 ? (diff / previous) * 100 : current > 0 ? 100 : 0;
+  const up = diff >= 0;
+  return (
+    <div className="card-premium p-4">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="mt-1 font-mono text-lg font-bold">{bnTk(current)}</div>
+      <div className="mt-0.5 flex items-center justify-between text-[11px]">
+        <span className="text-muted-foreground">পূর্বে: {bnTk(previous)}</span>
+        <span className={up ? "font-semibold text-emerald-600 dark:text-emerald-400" : "font-semibold text-rose-600 dark:text-rose-400"}>
+          {up ? "▲" : "▼"} {bn(Math.abs(Math.round(pct)))}%
+        </span>
+      </div>
+    </div>
+  );
 }
