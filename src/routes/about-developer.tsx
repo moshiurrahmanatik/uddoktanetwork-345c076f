@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Code2, Mail, Phone, Globe, MapPin, Github, Linkedin, Facebook, ExternalLink, Heart, Sparkles } from "lucide-react";
+import { ArrowLeft, Code2, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Sparkles, Upload, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useProfile } from "@/hooks/use-profile";
+import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/about-developer")({
   head: () => ({
@@ -12,6 +16,37 @@ export const Route = createFileRoute("/about-developer")({
 });
 
 function AboutDeveloper() {
+  const { isAdmin } = useProfile();
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    getSetting<{ url: string }>("developer_photo_url").then((v) => {
+      if (v?.url) setPhotoUrl(v.url);
+    });
+  }, []);
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("শুধু ছবি আপলোড করুন");
+      return;
+    }
+    setUploading(true);
+    try {
+      const url = await uploadDeveloperPhoto(file);
+      setPhotoUrl(`${url}?t=${Date.now()}`);
+      toast.success("ছবি আপডেট হয়েছে");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "আপলোড ব্যর্থ");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -22,8 +57,36 @@ function AboutDeveloper() {
 
       <section className="hero-mesh relative overflow-hidden rounded-3xl px-5 py-8 text-primary-foreground shadow-glow sm:px-8 sm:py-10">
         <div className="relative z-10 flex flex-wrap items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
-            <Code2 className="h-8 w-8" />
+          <div className="relative">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt="মোঃ মোশিউর রহমান আতিক"
+                width={80}
+                height={80}
+                loading="lazy"
+                className="h-20 w-20 rounded-2xl border-2 border-primary-foreground/30 object-cover shadow-card"
+              />
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
+                <Code2 className="h-10 w-10" />
+              </div>
+            )}
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading}
+                  className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full bg-background text-foreground shadow-card hover:bg-muted disabled:opacity-60"
+                  aria-label="ছবি আপলোড"
+                  title="ছবি আপলোড"
+                >
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                </button>
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+              </>
+            )}
           </div>
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wide opacity-80">ডেভেলপার</div>

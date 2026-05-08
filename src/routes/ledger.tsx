@@ -35,7 +35,18 @@ const QUICK_SERVICES = [
   { label: "ফটোকপি", customer: 5, govt: 0 },
   { label: "প্রিন্ট", customer: 10, govt: 0 },
   { label: "ছবি তোলা", customer: 50, govt: 0 },
+  // নতুন সেবা মডিউল
+  { label: "পল্লী বিদ্যুৎ বিল কালেকশন", customer: 20, govt: 0 },
+  { label: "বিকাশ এজেন্ট ক্যাশ-ইন/আউট", customer: 20, govt: 0 },
+  { label: "নগদ এজেন্ট ক্যাশ-ইন/আউট", customer: 20, govt: 0 },
+  { label: "রকেট/উপায় এজেন্ট", customer: 20, govt: 0 },
+  { label: "পাসপোর্ট আবেদন সহায়তা", customer: 300, govt: 0 },
+  { label: "ই-নামজারি / ভূমি সেবা", customer: 200, govt: 1170 },
+  { label: "অনলাইন ট্রেড লাইসেন্স", customer: 250, govt: 500 },
+  { label: "বিআরটিএ / ড্রাইভিং লাইসেন্স আবেদন", customer: 200, govt: 0 },
+  { label: "টিন সার্টিফিকেট", customer: 100, govt: 0 },
 ];
+
 
 function todayISO(d = new Date()) {
   const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, "0"); const dd = String(d.getDate()).padStart(2, "0");
