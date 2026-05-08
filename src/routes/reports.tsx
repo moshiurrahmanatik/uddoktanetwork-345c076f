@@ -120,6 +120,83 @@ function ReportsPage() {
     return [...map.values()].sort((a, b) => b.count - a.count);
   }, [entries]);
 
+  // Top service, busy day, monthly turnover (last 30 days regardless of range)
+  const insights = useMemo(() => {
+    const top = breakdown[0];
+    const dayMap = new Map<string, { date: string; count: number; income: number }>();
+    const monthMap = new Map<string, { month: string; income: number }>();
+    const now = new Date();
+    const since30 = shiftDays(now, -29); since30.setHours(0, 0, 0, 0);
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const d = dayMap.get(e.entry_date) ?? { date: e.entry_date, count: 0, income: 0 };
+      d.count += e.quantity;
+      d.income += Number(e.customer_fee) * e.quantity;
+      dayMap.set(e.entry_date, d);
+      const ed = new Date(e.entry_date);
+      if (ed >= since30) {
+        const k = `${ed.getFullYear()}-${String(ed.getMonth() + 1).padStart(2, "0")}`;
+        const m = monthMap.get(k) ?? { month: k, income: 0 };
+        m.income += Number(e.customer_fee) * e.quantity;
+        monthMap.set(k, m);
+      }
+    }
+    const busiest = [...dayMap.values()].sort((a, b) => b.count - a.count)[0];
+    const monthlyTurnover = [...monthMap.values()].reduce((s, m) => s + m.income, 0);
+    return { top, busiest, monthlyTurnover };
+  }, [breakdown, entries]);
+
+  const generateMonthlyReport = () => {
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const monthName = now.toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+    const monthEntries = entries.filter((e) => e.entry_date.startsWith(ym));
+    const svcMap = new Map<string, { name: string; count: number; customer: number; govt: number }>();
+    let income = 0, govt = 0, expense = 0, services = 0;
+    for (const e of monthEntries) {
+      if (e.kind === "service") {
+        const inc = Number(e.customer_fee) * e.quantity;
+        const gv = Number(e.govt_fee) * e.quantity;
+        income += inc; govt += gv; services += e.quantity;
+        const cur = svcMap.get(e.label) ?? { name: e.label, count: 0, customer: 0, govt: 0 };
+        cur.count += e.quantity; cur.customer += inc; cur.govt += gv;
+        svcMap.set(e.label, cur);
+      } else expense += Number(e.expense_amount);
+    }
+    const rows = [...svcMap.values()].sort((a, b) => b.count - a.count);
+    const totalRow = {
+      name: "মোট",
+      count: services,
+      customer: income,
+      govt,
+      net: income - govt,
+    };
+    const summaryHtml = `
+      <table style="margin-bottom:10px;font-size:11px">
+        <tr><td class="label" style="width:30%;background:#f7faf8;font-weight:700">প্রতিবেদনের মাস</td><td>${monthName}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট সেবা</td><td>${bn(services)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট আয় (গ্রাহক ফি)</td><td>${bnTk(income)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">সরকারি ফি</td><td>${bnTk(govt)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">খরচ</td><td>${bnTk(expense)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">নিট আয়</td><td><b>${bnTk(income - govt - expense)}</b></td></tr>
+      </table>`;
+    exportListPdf({
+      title: `মাসিক প্রতিবেদন — ${monthName}`,
+      subtitle: "ইউনিয়ন পরিষদে দাখিলের জন্য সেবা ও আয়ের সারসংক্ষেপ",
+      orientation: "portrait",
+      signatureCount: 3,
+      extraTopHtml: summaryHtml,
+      columns: [
+        { key: "name", label: "সেবার নাম", width: "40%" },
+        { key: "count", label: "সংখ্যা", width: "12%", render: (r) => bn((r as typeof totalRow).count) },
+        { key: "customer", label: "গ্রাহক ফি", width: "16%", render: (r) => bnTk((r as typeof totalRow).customer) },
+        { key: "govt", label: "সরকারি ফি", width: "16%", render: (r) => bnTk((r as typeof totalRow).govt) },
+        { key: "net", label: "নিট", width: "16%", render: (r) => bnTk(((r as typeof totalRow).customer) - ((r as typeof totalRow).govt)) },
+      ],
+      rows: [...rows.map((r) => ({ ...r, net: r.customer - r.govt })), totalRow],
+    });
+  };
+
   const markPaid = async (id: string) => {
     const target = dueAll.find((e) => e.id === id); if (!target) return;
     const { error } = await supabase.from("ledger_entries").update({ paid: true, due_amount: 0 }).eq("id", id);
