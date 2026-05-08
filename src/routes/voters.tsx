@@ -201,7 +201,7 @@ function VotersPage() {
         </Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার তালিকা সার্চ</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার ডাটাবেস — ইউডিসি ব্যবস্থাপনা</h1>
             <p className="text-sm text-muted-foreground">
               {filtered.length.toLocaleString("bn-BD")} / {voters.length.toLocaleString("bn-BD")} জন ভোটার
             </p>
