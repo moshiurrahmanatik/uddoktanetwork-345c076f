@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, TrendingUp, Receipt, Wallet, AlertCircle, Loader2, Phone, Check, Calendar,
+  Star, Activity, FileDown,
 } from "lucide-react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -14,6 +15,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
+import { exportListPdf } from "@/lib/list-pdf";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
