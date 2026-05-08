@@ -3,6 +3,8 @@ import { Loader2, Send, Upload as UploadIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Profile } from "@/hooks/use-profile";
+import { QrUploadBridge } from "@/components/QrUploadBridge";
+import { toast } from "sonner";
 
 export function ApplyForm({
   profile,
