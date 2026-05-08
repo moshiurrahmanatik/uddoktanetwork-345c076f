@@ -122,7 +122,7 @@ export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]
       <div>বিতরণকারীর স্বাক্ষর<br/><br/>........................................</div>
       <div>সচিব/চেয়ারম্যানের স্বাক্ষর<br/><br/>........................................</div>
     </div>
-  `, { title: `${program.name} — মাস্টার রোল`, orientation: "landscape", rowHeight: 36 });
+  `, { title: `${program.name} — মাস্টার রোল`, orientation: "landscape", rowHeight: 36, showFooterSigs: false });
 }
 
 // ============== টোকেন (Token) ==============
