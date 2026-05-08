@@ -48,6 +48,12 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/voters")({
   validateSearch: searchSchema,
+  head: () => ({
+    meta: [
+      { title: "ভোটার ডাটাবেস — ইউডিসি ব্যবস্থাপনা" },
+      { name: "description", content: "ভোটার তালিকা PDF আপলোড, অনুসন্ধান ও এক্সপোর্ট — ইউডিসি ব্যবস্থাপনা।" },
+    ],
+  }),
   component: () => <RequireAuth><VotersPage /></RequireAuth>,
 });
 
