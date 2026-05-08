@@ -151,3 +151,17 @@ function escHtml(s: string) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 function escAttr(s: string) { return escHtml(s); }
+
+/** Build Excel header rows (AOA) to prepend before data — includes org name, address line, contact. */
+export function buildOrgExcelHeaderRows(title?: string, org: OrgInfo = orgStore.get()): string[][] {
+  const rows: string[][] = [];
+  if (org.printHeader) rows.push([org.printHeader]);
+  if (org.name) rows.push([org.name]);
+  const addr = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
+  if (addr) rows.push([addr]);
+  const contact = [org.phone, org.email, org.website].filter(Boolean).join(" · ");
+  if (contact) rows.push([contact]);
+  if (title) rows.push([title]);
+  if (rows.length) rows.push([""]); // spacer
+  return rows;
+}
