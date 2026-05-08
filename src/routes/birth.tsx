@@ -28,8 +28,9 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import * as XLSX from "xlsx";
-import { buildOrgExcelHeaderRows } from "@/lib/org-store";
+import { buildOrgExcelHeaderRows, datedFileName } from "@/lib/org-store";
 import { exportListPdf } from "@/lib/list-pdf";
+import { ColumnPickerModal, type PickerColumn } from "@/components/ColumnPickerModal";
 
 export const Route = createFileRoute("/birth")({
   head: () => ({
@@ -219,47 +220,47 @@ function BirthPage() {
     Array.from(e.dataTransfer.files).forEach(processFile);
   };
 
-  const exportToExcel = () => {
-    const rows = filtered.map((r) => ({
-      Serial: r.serial,
-      "জন্ম নিবন্ধন নম্বর": r.brn,
-      নাম: r.name,
-      "পিতার নাম": r.fatherName,
-      "মাতার নাম": r.motherName,
-      "জন্ম তারিখ": r.dateOfBirth,
-      লিঙ্গ: r.gender,
-      "ওয়ার্ড": r.ward,
-      ঠিকানা: r.address,
-      "নিবন্ধন তারিখ": r.registrationDate,
-      "সনদ প্রদান তারিখ": r.certificateDate,
-      "সোর্স ফাইল": r.sourceFile,
-    }));
-    const header = buildOrgExcelHeaderRows("জন্ম নিবন্ধন তালিকা");
-    const ws = XLSX.utils.aoa_to_sheet(header);
-    XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "BirthRecords");
-    const stamp = new Date().toISOString().slice(0, 10);
-  };
+  const [showPicker, setShowPicker] = useState(false);
 
-  const exportToPdfList = () => {
-    exportListPdf({
-      title: "জন্ম নিবন্ধন তালিকা",
-      subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
-      orientation: "landscape",
-      columns: [
-        { key: "serial", label: "ক্রমিক", width: "5%" },
-        { key: "brn", label: "জন্ম নিবন্ধন নং", width: "14%" },
-        { key: "name", label: "নাম", width: "16%" },
-        { key: "fatherName", label: "পিতা", width: "14%" },
-        { key: "motherName", label: "মাতা", width: "14%" },
-        { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
-        { key: "gender", label: "লিঙ্গ", width: "6%" },
-        { key: "ward", label: "ওয়ার্ড", width: "7%" },
-        { key: "address", label: "ঠিকানা", width: "14%" },
-      ],
-      rows: filtered,
-    });
+  const exportColumns: (PickerColumn & { width?: string })[] = [
+    { key: "serial", label: "ক্রমিক", width: "5%" },
+    { key: "brn", label: "জন্ম নিবন্ধন নং", width: "14%" },
+    { key: "name", label: "নাম", width: "16%" },
+    { key: "fatherName", label: "পিতা", width: "14%" },
+    { key: "motherName", label: "মাতা", width: "14%" },
+    { key: "dateOfBirth", label: "জন্ম তারিখ", width: "10%" },
+    { key: "gender", label: "লিঙ্গ", width: "6%" },
+    { key: "ward", label: "ওয়ার্ড", width: "7%" },
+    { key: "address", label: "ঠিকানা", width: "14%" },
+    { key: "registrationDate", label: "নিবন্ধন তারিখ", width: "12%" },
+    { key: "certificateDate", label: "সনদ তারিখ", width: "12%" },
+    { key: "sourceFile", label: "সোর্স ফাইল", width: "12%" },
+  ];
+
+  const doExport = (keys: string[], format: "pdf" | "excel") => {
+    const cols = exportColumns.filter((c) => keys.includes(c.key));
+    if (format === "excel") {
+      const rows = filtered.map((r) => {
+        const row: Record<string, unknown> = {};
+        cols.forEach((c) => { row[c.label] = (r as unknown as Record<string, unknown>)[c.key] ?? ""; });
+        return row;
+      });
+      const header = buildOrgExcelHeaderRows("জন্ম নিবন্ধন তালিকা");
+      const ws = XLSX.utils.aoa_to_sheet(header);
+      XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "BirthRecords");
+      XLSX.writeFile(wb, datedFileName("জন্ম_নিবন্ধন_তালিকা", "xlsx"));
+    } else {
+      exportListPdf({
+        title: "জন্ম নিবন্ধন তালিকা",
+        subtitle: `মোট ${filtered.length.toLocaleString("bn-BD")} জন`,
+        orientation: "landscape",
+        columns: cols,
+        rows: filtered,
+      });
+    }
+    setShowPicker(false);
   };
 
   return (
@@ -419,21 +420,23 @@ function BirthPage() {
             </p>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={exportToPdfList}
-                disabled={filtered.length === 0}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold shadow-card transition-all hover:bg-muted disabled:opacity-50"
-              >
-                <Printer className="h-4 w-4" /> PDF এক্সপোর্ট
-              </button>
-              <button
-                onClick={exportToExcel}
+                onClick={() => setShowPicker(true)}
                 disabled={filtered.length === 0}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
               >
-                <Download className="h-4 w-4" /> এক্সেল এক্সপোর্ট
+                <Download className="h-4 w-4" /> এক্সপোর্ট (কলাম সিলেক্ট)
               </button>
             </div>
           </div>
+
+          {showPicker && (
+            <ColumnPickerModal
+              title="জন্ম নিবন্ধন এক্সপোর্ট"
+              columns={exportColumns.map((c) => ({ key: c.key, label: c.label }))}
+              onClose={() => setShowPicker(false)}
+              onConfirm={doExport}
+            />
+          )}
 
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
             <div className="relative flex-1">
