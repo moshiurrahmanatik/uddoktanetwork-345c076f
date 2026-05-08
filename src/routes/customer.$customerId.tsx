@@ -1,0 +1,235 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Save, Trash2, Plus, Phone, ClipboardList, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { RequireAuth } from "@/components/RequireAuth";
+import { useAuth } from "@/hooks/use-auth";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import {
+  APP_TYPE_LABEL, STATUS_LABEL, STATUS_TONE, bn, bnTk,
+  type Application,
+} from "@/lib/applications";
+
+export const Route = createFileRoute("/customer/$customerId")({
+  head: () => ({
+    meta: [{ title: "গ্রাহক প্রোফাইল — UDC Management" }],
+  }),
+  component: () => <RequireAuth><CustomerEditPage /></RequireAuth>,
+});
+
+type Customer = {
+  id: string;
+  name: string;
+  phone: string | null;
+  nid: string | null;
+  notes: string | null;
+};
+
+function CustomerEditPage() {
+  const { customerId } = Route.useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [nid, setNid] = useState("");
+  const [notes, setNotes] = useState("");
+  const [apps, setApps] = useState<Application[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("customers")
+        .select("*")
+        .eq("id", customerId)
+        .maybeSingle();
+      if (error) toast.error(error.message);
+      if (data) {
+        const c = data as Customer;
+        setCustomer(c);
+        setName(c.name);
+        setPhone(c.phone ?? "");
+        setNid(c.nid ?? "");
+        setNotes(c.notes ?? "");
+
+        // Load related applications by phone or NID match
+        const filters: string[] = [];
+        if (c.phone) filters.push(`applicant_phone.eq.${c.phone}`);
+        if (c.nid) filters.push(`applicant_nid.eq.${c.nid}`);
+        let q = supabase.from("applications").select("*")
+          .eq("user_id", user.id).order("created_at", { ascending: false });
+        if (filters.length > 0) {
+          q = q.or(filters.join(","));
+        } else {
+          q = q.ilike("applicant_name", c.name);
+        }
+        const { data: appData } = await q;
+        setApps((appData ?? []) as Application[]);
+      }
+      setLoading(false);
+    })();
+  }, [user, customerId]);
+
+  const totals = useMemo(() => {
+    let fee = 0, due = 0;
+    for (const a of apps) {
+      fee += Number(a.customer_fee || 0);
+      if (!a.paid) due += Number(a.customer_fee || 0);
+    }
+    return { fee, due };
+  }, [apps]);
+
+  const save = async () => {
+    if (!name.trim()) return toast.error("নাম দিন");
+    setSaving(true);
+    const { error } = await supabase
+      .from("customers")
+      .update({
+        name: name.trim(),
+        phone: phone.trim() || null,
+        nid: nid.trim() || null,
+        notes: notes.trim() || null,
+      })
+      .eq("id", customerId);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("সংরক্ষণ হয়েছে");
+  };
+
+  const remove = async () => {
+    if (!confirm("গ্রাহক প্রোফাইল মুছে ফেলবেন? সেবা রেকর্ড অক্ষুণ্ণ থাকবে।")) return;
+    const { error } = await supabase.from("customers").delete().eq("id", customerId);
+    if (error) return toast.error(error.message);
+    toast.success("মুছে ফেলা হয়েছে");
+    navigate({ to: "/customers" });
+  };
+
+  if (loading) {
+    return (
+      <div className="container max-w-3xl py-10 flex justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!customer) {
+    return (
+      <div className="container max-w-3xl py-10 text-center space-y-3">
+        <p className="text-muted-foreground">গ্রাহক পাওয়া যায়নি।</p>
+        <Button asChild variant="outline"><Link to="/customers">ফিরুন</Link></Button>
+      </div>
+    );
+  }
+
+  const newServiceTo = `/applications?new=1&name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}&nid=${encodeURIComponent(nid)}`;
+
+  return (
+    <div className="container max-w-3xl py-6 space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/customers"><ArrowLeft className="h-4 w-4 mr-1" /> তালিকা</Link>
+        </Button>
+        <Button asChild size="sm">
+          <Link to={newServiceTo as never}>
+            <Plus className="h-4 w-4 mr-1" /> নতুন সেবা
+          </Link>
+        </Button>
+      </div>
+
+      <div className="rounded-xl border bg-card p-4 space-y-3">
+        <h1 className="text-lg font-bold">গ্রাহক প্রোফাইল এডিট</h1>
+        <div>
+          <Label>নাম *</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label>মোবাইল</Label>
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+          </div>
+          <div>
+            <Label>NID</Label>
+            <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+          </div>
+        </div>
+        <div>
+          <Label>মন্তব্য</Label>
+          <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+        </div>
+        <div className="flex flex-wrap gap-2 justify-between pt-1">
+          <Button onClick={save} disabled={saving} className="gap-1">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} সংরক্ষণ
+          </Button>
+          <Button variant="outline" onClick={remove} className="gap-1 text-destructive hover:text-destructive">
+            <Trash2 className="h-4 w-4" /> মুছুন
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+        <Stat label="মোট সেবা" value={bn(apps.length)} />
+        <Stat label="মোট ফি" value={bnTk(totals.fee)} />
+        <Stat label="বকেয়া" value={bnTk(totals.due)} />
+      </div>
+
+      <div>
+        <h2 className="text-sm font-semibold mb-2 flex items-center gap-1.5">
+          <ClipboardList className="h-4 w-4" /> সেবা হিস্ট্রি
+        </h2>
+        {apps.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-6 text-center border rounded-lg">
+            কোনো সেবা রেকর্ড নেই।
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {apps.map((a) => (
+              <div key={a.id} className="rounded-lg border bg-card p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">
+                      {a.custom_type || APP_TYPE_LABEL[a.app_type] || a.app_type}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(a.created_at).toLocaleDateString("bn-BD")}
+                      {a.applicant_phone ? ` • ` : ""}
+                      {a.applicant_phone && <span className="inline-flex items-center gap-0.5"><Phone className="h-3 w-3" />{a.applicant_phone}</span>}
+                    </div>
+                  </div>
+                  <span className={`rounded px-2 py-0.5 text-[11px] ${STATUS_TONE[a.status]}`}>
+                    {STATUS_LABEL[a.status]}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
+                  <span>ফি {bnTk(a.customer_fee)} • সরকারি {bnTk(a.govt_fee)}</span>
+                  {!a.paid && a.customer_fee > 0 && (
+                    <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
+                      বকেয়া {bnTk(a.customer_fee)}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border bg-card px-3 py-2">
+      <div className="text-[11px] uppercase tracking-wide">{label}</div>
+      <div className="text-base font-semibold text-foreground">{value}</div>
+    </div>
+  );
+}
