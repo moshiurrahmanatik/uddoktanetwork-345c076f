@@ -107,6 +107,9 @@ function Detail() {
             <div className="text-xs opacity-90">{program.fiscal_year || "—"}</div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button onClick={() => setShowQr(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
+              <QrCode className="h-3.5 w-3.5" /> QR বিতরণ
+            </button>
             <button onClick={() => setShowEditMeta(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-foreground/15 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-foreground/25">
               <Pencil className="h-3.5 w-3.5" /> সম্পাদনা
             </button>
