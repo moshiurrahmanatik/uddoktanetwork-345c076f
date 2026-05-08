@@ -1,6 +1,12 @@
 import * as XLSX from "xlsx";
+import QRCode from "qrcode";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
+
+// QR payload format — JSON with program + beneficiary id + token
+export function buildQrPayload(program: VgfProgram, b: VgfBeneficiary) {
+  return JSON.stringify({ p: program.id, b: b.id, t: b.token_no });
+}
 
 function safeName(program: VgfProgram, suffix: string) {
   const safe = program.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60) || "vgf";
@@ -116,18 +122,26 @@ export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]
 }
 
 // ============== টোকেন (Token) ==============
-export function exportTokensPdf(program: VgfProgram, items: VgfBeneficiary[]) {
-  const tokens = items.map((b) => `
+export async function exportTokensPdf(program: VgfProgram, items: VgfBeneficiary[]) {
+  const qrDataUrls = await Promise.all(
+    items.map((b) => QRCode.toDataURL(buildQrPayload(program, b), { margin: 0, width: 140 }))
+  );
+  const tokens = items.map((b, i) => `
     <div class="token">
       <div class="t-head">
         <div class="t-title">${esc(program.name)}</div>
         <div class="t-year">${esc(program.fiscal_year ?? "")}</div>
       </div>
-      <div class="t-no">টোকেন নং: <b>${toBn(b.token_no)}</b></div>
-      <div class="t-row"><span>নাম:</span> <b>${esc(b.name)}</b></div>
-      <div class="t-row"><span>পিতা/স্বামী:</span> ${esc(b.parent_name ?? "—")}</div>
-      <div class="t-row"><span>গ্রাম:</span> ${esc(b.village ?? "—")} · ওয়ার্ড - ${esc(b.ward)}</div>
-      <div class="t-row"><span>এনআইডি:</span> ${esc(b.nid ?? "—")}</div>
+      <div class="t-body">
+        <div class="t-info">
+          <div class="t-no">টোকেন নং: <b>${toBn(b.token_no)}</b></div>
+          <div class="t-row"><span>নাম:</span> <b>${esc(b.name)}</b></div>
+          <div class="t-row"><span>পিতা/স্বামী:</span> ${esc(b.parent_name ?? "—")}</div>
+          <div class="t-row"><span>গ্রাম:</span> ${esc(b.village ?? "—")} · ওয়ার্ড - ${esc(b.ward)}</div>
+          <div class="t-row"><span>এনআইডি:</span> ${esc(b.nid ?? "—")}</div>
+        </div>
+        <div class="t-qr"><img src="${qrDataUrls[i]}" alt="QR"/></div>
+      </div>
       <div class="t-foot">স্বাক্ষর: ........................................</div>
     </div>
   `).join("");
@@ -140,14 +154,17 @@ export function exportTokensPdf(program: VgfProgram, items: VgfBeneficiary[]) {
     orientation: "portrait",
     extraCss: `
       .token-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
-      .token { border: 1.5px dashed #444; border-radius: 6px; padding: 8mm; page-break-inside: avoid; }
+      .token { border: 1.5px dashed #444; border-radius: 6px; padding: 6mm; page-break-inside: avoid; }
       .t-head { display:flex; justify-content:space-between; border-bottom:1px solid #999; padding-bottom:4px; margin-bottom:6px; }
       .t-title { font-weight:700; }
       .t-year { font-size:11px; color:#555; }
-      .t-no { font-size:14px; margin: 6px 0; padding: 4px 6px; background: #f1f5f4; border-radius: 4px; }
+      .t-body { display:flex; gap:6mm; align-items:flex-start; }
+      .t-info { flex:1; min-width:0; }
+      .t-qr img { width: 28mm; height: 28mm; display:block; }
+      .t-no { font-size:14px; margin: 4px 0; padding: 4px 6px; background: #f1f5f4; border-radius: 4px; }
       .t-row { font-size:12px; margin: 3px 0; }
       .t-row span { color:#555; }
-      .t-foot { margin-top: 10px; font-size: 11px; color:#444; }
+      .t-foot { margin-top: 8px; font-size: 11px; color:#444; }
     `,
   });
 }

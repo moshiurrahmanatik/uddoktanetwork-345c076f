@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, FileText, Pencil, MapPin, Download, Plus, Search, Filter,
-  Users, Trash2, Loader2, Check, FileSpreadsheet, FileDown,
+  Users, Trash2, Loader2, Check, FileSpreadsheet, FileDown, QrCode,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { WARDS, STATUS_LABELS, STATUS_TONE, toBn, type VgfProgram, type VgfBeneficiary, type ProgramStatus } from "@/lib/vgf";
 import { AddBeneficiaryModal } from "@/components/vgf/AddBeneficiaryModal";
 import { WardLimitsModal, WardSummary } from "@/components/vgf/WardLimitsModal";
+import { QrDistributeModal } from "@/components/vgf/QrDistributeModal";
 import { exportToExcel, exportToPdf, exportMasterRoleExcel, exportMasterRolePdf, exportTokensPdf } from "@/lib/vgf-export";
 
 export const Route = createFileRoute("/vgf_/$programId")({
@@ -26,10 +27,12 @@ function Detail() {
 
   const [query, setQuery] = useState("");
   const [wardFilter, setWardFilter] = useState<string>("all");
+  const [distFilter, setDistFilter] = useState<"all" | "done" | "pending">("all");
   const [showAdd, setShowAdd] = useState(false);
   const [showWardLimits, setShowWardLimits] = useState(false);
   const [showEditMeta, setShowEditMeta] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [editing, setEditing] = useState<VgfBeneficiary | null>(null);
 
   const refresh = async () => {
@@ -54,6 +57,8 @@ function Detail() {
   const filtered = useMemo(() => {
     return items.filter((b) => {
       if (wardFilter !== "all" && b.ward !== wardFilter) return false;
+      if (distFilter === "done" && !b.distributed) return false;
+      if (distFilter === "pending" && b.distributed) return false;
       if (query) {
         const q = query.toLowerCase();
         if (!b.name.toLowerCase().includes(q) && !(b.nid ?? "").toLowerCase().includes(q) &&
@@ -61,7 +66,9 @@ function Detail() {
       }
       return true;
     });
-  }, [items, query, wardFilter]);
+  }, [items, query, wardFilter, distFilter]);
+
+  const distributedCount = useMemo(() => items.filter((b) => b.distributed).length, [items]);
 
   const remove = async (id: string) => {
     if (!window.confirm("সুবিধাভোগী মুছে ফেলবেন?")) return;
@@ -100,6 +107,9 @@ function Detail() {
             <div className="text-xs opacity-90">{program.fiscal_year || "—"}</div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button onClick={() => setShowQr(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
+              <QrCode className="h-3.5 w-3.5" /> QR বিতরণ
+            </button>
             <button onClick={() => setShowEditMeta(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-foreground/15 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:bg-foreground/25">
               <Pencil className="h-3.5 w-3.5" /> সম্পাদনা
             </button>
@@ -137,13 +147,20 @@ function Detail() {
         </div>
       </div>
 
-      {/* Total card */}
-      <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-card">
-        <div>
-          <div className="text-xs text-muted-foreground">মোট সুবিধাভোগী</div>
-          <div className="font-mono text-3xl font-bold">{toBn(items.length)}</div>
+      {/* Distribution stats */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center shadow-card">
+          <div className="text-[11px] text-muted-foreground">মোট</div>
+          <div className="font-mono text-2xl font-bold">{toBn(items.length)}</div>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Users className="h-6 w-6" /></div>
+        <div className="rounded-2xl border border-success/30 bg-success/5 p-3 text-center shadow-card">
+          <div className="text-[11px] text-muted-foreground">বিতরণকৃত</div>
+          <div className="font-mono text-2xl font-bold text-success">{toBn(distributedCount)}</div>
+        </div>
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-center shadow-card">
+          <div className="text-[11px] text-muted-foreground">বাকি</div>
+          <div className="font-mono text-2xl font-bold text-destructive">{toBn(items.length - distributedCount)}</div>
+        </div>
       </div>
 
       <WardSummary counts={wardCounts} limits={program.ward_limits || {}} />
@@ -170,6 +187,12 @@ function Detail() {
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
             <option value="all">সব ওয়ার্ড</option>
             {WARDS.map((w) => <option key={w} value={w}>ওয়ার্ড - {w}</option>)}
+          </select>
+          <select value={distFilter} onChange={(e) => setDistFilter(e.target.value as any)}
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
+            <option value="all">সকল অবস্থা</option>
+            <option value="done">বিতরণকৃত</option>
+            <option value="pending">অবিতরণকৃত</option>
           </select>
         </div>
 
@@ -275,6 +298,9 @@ function Detail() {
       )}
       {showEditMeta && (
         <EditMetaModal program={program} onClose={() => setShowEditMeta(false)} onSaved={refresh} />
+      )}
+      {showQr && (
+        <QrDistributeModal program={program} items={items} onClose={() => setShowQr(false)} onChanged={refresh} />
       )}
     </div>
   );
