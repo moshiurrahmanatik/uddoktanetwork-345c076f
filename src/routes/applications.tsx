@@ -204,6 +204,26 @@ function FilterChip({ label, active, onClick, tone }: { label: string; active: b
   );
 }
 
+function AlertTile({ label, count, icon, tone, active, onClick }: {
+  label: string; count: number; icon: React.ReactNode;
+  tone: "rose" | "amber" | "blue"; active: boolean; onClick: () => void;
+}) {
+  const map: Record<string, string> = {
+    rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/15",
+    amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15",
+    blue: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 hover:bg-blue-500/15",
+  };
+  const dim = count === 0 ? "opacity-50" : "";
+  const ring = active ? "ring-2 ring-offset-2 ring-offset-background" : "";
+  return (
+    <button onClick={onClick} disabled={count === 0}
+      className={`relative flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-all ${map[tone]} ${dim} ${ring} disabled:cursor-not-allowed`}>
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold">{icon}{label}</div>
+      <div className="font-mono text-2xl font-bold">{bn(count)}</div>
+    </button>
+  );
+}
+
 function AppCard({ app, onAdvance, onEdit, onDelete }: {
   app: Application; onAdvance: () => void; onEdit: () => void; onDelete: () => void;
 }) {
