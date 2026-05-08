@@ -6,7 +6,10 @@ import { ApplyForm } from "@/components/ApplyForm";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
-    meta: [{ title: "ড্যাশবোর্ড — ইউডিসি ব্যবস্থাপনা" }],
+    meta: [
+      { title: "ড্যাশবোর্ড — ইউডিসি ব্যবস্থাপনা" },
+      { name: "description", content: "ইউডিসি ব্যবস্থাপনার ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
+    ],
   }),
   component: () => (
     <RequireAuth>
