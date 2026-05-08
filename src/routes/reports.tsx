@@ -1,0 +1,310 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  BarChart3, TrendingUp, Receipt, Wallet, AlertCircle, Loader2, Phone, Check, Calendar,
+} from "lucide-react";
+import {
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
+  PieChart, Pie, Cell, Legend,
+} from "recharts";
+import { supabase } from "@/integrations/supabase/client";
+import { RequireAuth } from "@/components/RequireAuth";
+import { useAuth } from "@/hooks/use-auth";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
+
+export const Route = createFileRoute("/reports")({
+  head: () => ({
+    meta: [
+      { title: "আয়ের রিপোর্ট — UDC Management" },
+      { name: "description", content: "দিন/সপ্তাহ/মাস ভিত্তিক সেবা ও আয়ের রিপোর্ট, চার্ট এবং বকেয়ার তালিকা।" },
+    ],
+  }),
+  component: () => <RequireAuth><ReportsPage /></RequireAuth>,
+});
+
+type Range = "week" | "month" | "year";
+
+function todayISO(d = new Date()) {
+  const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, "0"); const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+}
+function shiftDays(base: Date, days: number) { const d = new Date(base); d.setDate(d.getDate() + days); return d; }
+function startOfRange(r: Range): Date {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  if (r === "week") return shiftDays(d, -6);
+  if (r === "month") return shiftDays(d, -29);
+  return shiftDays(d, -364);
+}
+
+const PIE_COLORS = ["var(--primary)", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4", "#84cc16", "#ef4444"];
+
+function ReportsPage() {
+  const { user } = useAuth();
+  const [range, setRange] = useState<Range>("week");
+  const [entries, setEntries] = useState<LedgerEntry[]>([]);
+  const [dueAll, setDueAll] = useState<LedgerEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      setLoading(true);
+      const start = todayISO(startOfRange(range));
+      const [{ data: ranged, error: e1 }, { data: due, error: e2 }] = await Promise.all([
+        supabase.from("ledger_entries").select("*").eq("user_id", user.id).gte("entry_date", start).order("entry_date", { ascending: true }),
+        supabase.from("ledger_entries").select("*").eq("user_id", user.id).eq("kind", "service").eq("paid", false).order("entry_date", { ascending: false }),
+      ]);
+      if (e1) toast.error(e1.message);
+      if (e2) toast.error(e2.message);
+      setEntries((ranged ?? []) as LedgerEntry[]);
+      setDueAll((due ?? []) as LedgerEntry[]);
+      setLoading(false);
+    })();
+  }, [user, range]);
+
+  const summary = useMemo(() => {
+    let income = 0, govt = 0, expense = 0, services = 0;
+    for (const e of entries) {
+      if (e.kind === "service") {
+        income += Number(e.customer_fee) * e.quantity;
+        govt += Number(e.govt_fee) * e.quantity;
+        services += e.quantity;
+      } else expense += Number(e.expense_amount);
+    }
+    return { income, govt, expense, services, net: income - govt - expense };
+  }, [entries]);
+
+  const dueTotal = useMemo(() => dueAll.reduce((s, e) => s + Number(e.due_amount), 0), [dueAll]);
+
+  // Time-bucketed data for chart
+  const trend = useMemo(() => {
+    const map = new Map<string, { date: string; net: number; income: number; expense: number }>();
+    const start = startOfRange(range);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    for (let d = new Date(start); d <= today; d = shiftDays(d, 1)) {
+      const key = todayISO(d);
+      map.set(key, { date: key, net: 0, income: 0, expense: 0 });
+    }
+    for (const e of entries) {
+      const row = map.get(e.entry_date); if (!row) continue;
+      if (e.kind === "service") {
+        const inc = Number(e.customer_fee) * e.quantity;
+        row.income += inc;
+        row.net += inc - Number(e.govt_fee) * e.quantity;
+      } else {
+        row.expense += Number(e.expense_amount);
+        row.net -= Number(e.expense_amount);
+      }
+    }
+    return [...map.values()].map((r) => ({
+      ...r,
+      label: new Date(r.date).toLocaleDateString("bn-BD", { day: "numeric", month: "short" }),
+    }));
+  }, [entries, range]);
+
+  // Service breakdown
+  const breakdown = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; income: number }>();
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const cur = map.get(e.label) ?? { name: e.label, count: 0, income: 0 };
+      cur.count += e.quantity;
+      cur.income += Number(e.customer_fee) * e.quantity;
+      map.set(e.label, cur);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count);
+  }, [entries]);
+
+  const markPaid = async (id: string) => {
+    const target = dueAll.find((e) => e.id === id); if (!target) return;
+    const { error } = await supabase.from("ledger_entries").update({ paid: true, due_amount: 0 }).eq("id", id);
+    if (error) return toast.error(error.message);
+    setDueAll((p) => p.filter((e) => e.id !== id));
+    toast.success("পরিশোধিত হিসেবে চিহ্নিত");
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
+              <BarChart3 className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold sm:text-3xl">আয়ের রিপোর্ট</h1>
+              <p className="mt-0.5 text-sm opacity-90">দিন/সপ্তাহ/মাস ভিত্তিক সেবা, ফি ও বকেয়ার বিশ্লেষণ</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 rounded-xl bg-primary-foreground/15 p-1 backdrop-blur">
+            {(["week", "month", "year"] as Range[]).map((r) => (
+              <button key={r} onClick={() => setRange(r)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${range === r ? "bg-primary-foreground text-primary" : "hover:bg-primary-foreground/20"}`}>
+                {r === "week" ? "৭ দিন" : r === "month" ? "৩০ দিন" : "১ বছর"}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile label="মোট আয়" value={bnTk(summary.income)} icon={<TrendingUp className="h-4 w-4" />} tone="emerald" />
+        <Tile label="সরকারি ফি" value={bnTk(summary.govt)} icon={<Receipt className="h-4 w-4" />} tone="indigo" />
+        <Tile label="খরচ" value={bnTk(summary.expense)} icon={<Wallet className="h-4 w-4" />} tone="amber" />
+        <Tile label="মোট বকেয়া" value={bnTk(dueTotal)} icon={<AlertCircle className="h-4 w-4" />} tone="rose" />
+      </div>
+
+      <div className="card-premium p-4 sm:p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-xs text-muted-foreground">নিট আয় ({range === "week" ? "৭ দিন" : range === "month" ? "৩০ দিন" : "১ বছর"})</div>
+            <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
+            <div className="mt-1 text-[11px] text-muted-foreground">{bn(summary.services)} টি সেবা প্রদান</div>
+          </div>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+      ) : (
+        <Tabs defaultValue="trend" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="trend">প্রবণতা</TabsTrigger>
+            <TabsTrigger value="breakdown">সেবাভিত্তিক</TabsTrigger>
+            <TabsTrigger value="due">বকেয়া ({bn(dueAll.length)})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="trend" className="mt-4">
+            <div className="card-premium p-3 sm:p-5">
+              <div className="mb-2 text-sm font-semibold">দৈনিক আয় / খরচ</div>
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={trend} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="label" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip
+                      contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
+                      formatter={(v: number, n) => [bnTk(v), n === "income" ? "আয়" : n === "expense" ? "খরচ" : "নিট"]}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 11 }} formatter={(v) => v === "income" ? "আয়" : v === "expense" ? "খরচ" : "নিট"} />
+                    <Bar dataKey="income" fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="expense" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="breakdown" className="mt-4 space-y-4">
+            {breakdown.length === 0 ? (
+              <Empty text="এই সময়ে কোনো সেবা নেই" />
+            ) : (
+              <>
+                <div className="card-premium p-3 sm:p-5">
+                  <div className="mb-2 text-sm font-semibold">সেবার অনুপাত</div>
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={breakdown} dataKey="count" nameKey="name" outerRadius={90} label={(e) => `${e.name}: ${bn(e.count)}`}>
+                          {breakdown.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                        </Pie>
+                        <Tooltip formatter={(v: number) => bn(v)} contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="card-premium overflow-hidden">
+                  <div className="border-b border-border px-4 py-2.5 text-sm font-semibold">সেবার বিস্তারিত</div>
+                  <div className="divide-y divide-border">
+                    {breakdown.map((s, i) => (
+                      <div key={s.name} className="flex items-center gap-3 px-4 py-3">
+                        <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                        <div className="min-w-0 flex-1 truncate text-sm">{s.name}</div>
+                        <div className="shrink-0 text-xs text-muted-foreground">{bn(s.count)} বার</div>
+                        <div className="shrink-0 font-mono text-sm font-semibold">{bnTk(s.income)}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+          </TabsContent>
+
+          <TabsContent value="due" className="mt-4 space-y-2">
+            {dueAll.length === 0 ? (
+              <Empty text="কোনো বকেয়া নেই 🎉" />
+            ) : (
+              dueAll.map((e) => (
+                <div key={e.id} className="card-premium flex items-center gap-3 p-3.5 sm:p-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                    <AlertCircle className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-semibold">{e.label}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                      {e.customer_name && <span>{e.customer_name}</span>}
+                      {e.customer_phone && (
+                        <a href={`tel:${e.customer_phone}`} className="inline-flex items-center gap-1 text-primary hover:underline">
+                          <Phone className="h-3 w-3" /> {e.customer_phone}
+                        </a>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {new Date(e.entry_date).toLocaleDateString("bn-BD")}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="font-mono text-sm font-bold text-rose-600 dark:text-rose-400">{bnTk(Number(e.due_amount))}</div>
+                  </div>
+                  <Button size="sm" variant="outline" className="shrink-0 gap-1" onClick={() => markPaid(e.id)}>
+                    <Check className="h-3.5 w-3.5" /> পরিশোধিত
+                  </Button>
+                </div>
+              ))
+            )}
+            {dueAll.length > 0 && (
+              <div className="card-premium flex items-center justify-between p-3.5 sm:p-4">
+                <div className="text-sm font-semibold">মোট বকেয়া</div>
+                <div className="font-mono text-lg font-bold text-rose-600 dark:text-rose-400">{bnTk(dueTotal)}</div>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      )}
+
+      <div className="text-center text-xs text-muted-foreground">
+        <Link to="/ledger" className="text-primary hover:underline">দৈনিক হিসাব পেজে যান</Link> · নতুন সেবা/খরচ যোগ করুন
+      </div>
+    </div>
+  );
+}
+
+function Tile({ label, value, icon, tone }: { label: string; value: string; icon: React.ReactNode; tone: "emerald" | "indigo" | "amber" | "rose" }) {
+  const map: Record<string, string> = {
+    emerald: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    indigo: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+    amber: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    rose: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  };
+  return (
+    <div className="stat-tile">
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-[11px] text-muted-foreground">{label}</div>
+          <div className="mt-0.5 truncate font-mono text-lg font-bold sm:text-xl">{value}</div>
+        </div>
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${map[tone]}`}>{icon}</div>
+      </div>
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <div className="rounded-2xl border border-dashed border-border/70 p-8 text-center text-sm text-muted-foreground">{text}</div>;
+}

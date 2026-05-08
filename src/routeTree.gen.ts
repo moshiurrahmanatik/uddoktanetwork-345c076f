@@ -14,6 +14,7 @@ import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as LedgerRouteImport } from './routes/ledger'
@@ -51,6 +52,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
+  '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
+  '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/profile': typeof ProfileRoute
+  '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/ledger'
     | '/nid-scan'
     | '/profile'
+    | '/reports'
     | '/reset-password'
     | '/settings'
     | '/upload'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/ledger'
     | '/nid-scan'
     | '/profile'
+    | '/reports'
     | '/reset-password'
     | '/settings'
     | '/upload'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/ledger'
     | '/nid-scan'
     | '/profile'
+    | '/reports'
     | '/reset-password'
     | '/settings'
     | '/upload'
@@ -254,6 +266,7 @@ export interface RootRouteChildren {
   LedgerRoute: typeof LedgerRoute
   NidScanRoute: typeof NidScanRoute
   ProfileRoute: typeof ProfileRoute
+  ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
@@ -298,6 +311,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -415,6 +435,7 @@ const rootRouteChildren: RootRouteChildren = {
   LedgerRoute: LedgerRoute,
   NidScanRoute: NidScanRoute,
   ProfileRoute: ProfileRoute,
+  ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
