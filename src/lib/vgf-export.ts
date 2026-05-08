@@ -2,6 +2,10 @@ import * as XLSX from "xlsx";
 import QRCode from "qrcode";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
+import {
+  NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
+  renderOrgPrintHeader, renderOrgPrintFooter,
+} from "@/lib/org-store";
 
 // QR payload format — JSON with program + beneficiary id + token
 export function buildQrPayload(program: VgfProgram, b: VgfBeneficiary) {
@@ -57,7 +61,7 @@ export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
-  `, { title: program.name, orientation: "portrait" });
+  `, { title: program.name, orientation: "portrait", showFooterSigs: true });
 }
 
 // ============== মাস্টার রোল (Master Role) ==============
@@ -118,7 +122,7 @@ export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]
       <div>বিতরণকারীর স্বাক্ষর<br/><br/>........................................</div>
       <div>সচিব/চেয়ারম্যানের স্বাক্ষর<br/><br/>........................................</div>
     </div>
-  `, { title: `${program.name} — মাস্টার রোল`, orientation: "landscape", rowHeight: 36 });
+  `, { title: `${program.name} — মাস্টার রোল`, orientation: "landscape", rowHeight: 36, showFooterSigs: false });
 }
 
 // ============== টোকেন (Token) ==============
@@ -170,31 +174,45 @@ export async function exportTokensPdf(program: VgfProgram, items: VgfBeneficiary
 }
 
 // ============== Helpers ==============
-type PrintOpts = { title: string; orientation: "portrait" | "landscape"; rowHeight?: number; extraCss?: string };
+type PrintOpts = {
+  title: string;
+  orientation: "portrait" | "landscape";
+  rowHeight?: number;
+  extraCss?: string;
+  showFooterSigs?: boolean;
+  signatureCount?: number;
+};
 function openPrintWindow(bodyHtml: string, opts: PrintOpts) {
   const w = window.open("", "_blank");
   if (!w) return;
   const margin = opts.orientation === "landscape" ? "10mm" : "12mm";
+  const orgHeader = renderOrgPrintHeader();
+  const orgFooter = opts.showFooterSigs !== false
+    ? renderOrgPrintFooter(undefined, { signatureCount: opts.signatureCount })
+    : "";
   w.document.write(`<!doctype html><html lang="bn"><head>
     <meta charset="utf-8"/>
     <title>${esc(opts.title)}</title>
-    <link rel="stylesheet" href="https://banglawebfonts.pages.dev/css/bornomala.css"/>
     <style>
+      ${NIKOSH_FONT_CSS}
       @page { size: A4 ${opts.orientation}; margin: ${margin}; }
       * { box-sizing: border-box; }
-      body { font-family: "Bornomala Unicode", system-ui, sans-serif; color: #111; margin: 0; padding: 4mm; }
-      h1 { margin: 0 0 4px; font-size: 18px; }
-      .meta { font-size: 12px; color: #555; margin-bottom: 10px; }
+      body { font-family: ${PRINT_FONT_FAMILY}; color: #111; margin: 0; padding: 4mm; }
+      h1 { margin: 0 0 4px; font-size: 18px; text-align: center; }
+      .meta { font-size: 12px; color: #555; margin-bottom: 10px; text-align: center; }
       table { width: 100%; border-collapse: collapse; font-size: 11px; }
       th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: middle; ${opts.rowHeight ? `height:${opts.rowHeight}px;` : ""} }
       th { background: #e8f3ee; font-weight: 700; }
+      ${ORG_PRINT_CSS}
       @media print { .noprint { display:none; } }
       ${opts.extraCss ?? ""}
     </style>
   </head><body>
+    ${orgHeader}
     ${bodyHtml}
+    ${orgFooter}
     <button class="noprint" onclick="window.print()" style="margin-top:16px;padding:8px 14px;">প্রিন্ট / Save as PDF</button>
-    <script>setTimeout(()=>window.print(), 500);</script>
+    <script>setTimeout(()=>window.print(), 800);</script>
   </body></html>`);
   w.document.close();
 }
