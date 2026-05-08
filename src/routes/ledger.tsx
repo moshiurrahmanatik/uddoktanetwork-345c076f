@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight,
+  Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight, Printer,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
+import { printReceipt } from "@/lib/receipt";
 
 export const Route = createFileRoute("/ledger")({
   head: () => ({
