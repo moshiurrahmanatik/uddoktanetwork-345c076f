@@ -20,6 +20,7 @@ import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as BirthRouteImport } from './routes/birth'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApplicationsRouteImport } from './routes/applications'
@@ -84,6 +85,11 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomersRoute = CustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BirthRoute = BirthRouteImport.update({
   id: '/birth',
   path: '/birth',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
+  '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
+  '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
+  '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/auth'
     | '/birth'
+    | '/customers'
     | '/dashboard'
     | '/help'
     | '/ledger'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/auth'
     | '/birth'
+    | '/customers'
     | '/dashboard'
     | '/help'
     | '/ledger'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/auth'
     | '/birth'
+    | '/customers'
     | '/dashboard'
     | '/help'
     | '/ledger'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
   BirthRoute: typeof BirthRoute
+  CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
   HelpRoute: typeof HelpRoute
   LedgerRoute: typeof LedgerRoute
@@ -355,6 +368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/customers': {
+      id: '/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/birth': {
       id: '/birth'
       path: '/birth'
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,
   BirthRoute: BirthRoute,
+  CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
   HelpRoute: HelpRoute,
   LedgerRoute: LedgerRoute,
