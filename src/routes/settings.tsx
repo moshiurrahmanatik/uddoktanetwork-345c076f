@@ -4,6 +4,8 @@ import { ShortcutGrid } from "@/routes/help";
 import { settingsStore, useSettings } from "@/lib/settings-store";
 import { RequireAuth } from "@/components/RequireAuth";
 import { OrgInfoSection } from "@/components/settings/OrgInfoSection";
+import { StaffSection } from "@/components/settings/StaffSection";
+import { AuditLogSection } from "@/components/settings/AuditLogSection";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
