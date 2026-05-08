@@ -61,7 +61,7 @@ export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
-  `, { title: program.name, orientation: "portrait" });
+  `, { title: program.name, orientation: "portrait", showFooterSigs: true });
 }
 
 // ============== মাস্টার রোল (Master Role) ==============
