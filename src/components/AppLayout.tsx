@@ -8,6 +8,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { BottomNav } from "@/components/BottomNav";
+import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 
