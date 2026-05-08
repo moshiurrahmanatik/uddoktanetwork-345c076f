@@ -33,10 +33,10 @@ function HomePage() {
             <Sparkles className="h-3.5 w-3.5" /> ইউডিসি ব্যবস্থাপনা
           </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-            একটি প্ল্যাটফর্মে সকল নাগরিক সেবা
+            ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
           </h1>
           <p className="mt-2 text-sm opacity-90 sm:text-base">
-            জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
+            নাগরিক সেবা সহজ ও ডিজিটাল করতে আপনার বিশ্বস্ত প্ল্যাটফর্ম।
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link to="/birth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant">
