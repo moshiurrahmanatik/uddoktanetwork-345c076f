@@ -1,6 +1,12 @@
 import * as XLSX from "xlsx";
+import QRCode from "qrcode";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
+
+// QR payload format — JSON with program + beneficiary id + token
+export function buildQrPayload(program: VgfProgram, b: VgfBeneficiary) {
+  return JSON.stringify({ p: program.id, b: b.id, t: b.token_no });
+}
 
 function safeName(program: VgfProgram, suffix: string) {
   const safe = program.name.replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 60) || "vgf";
