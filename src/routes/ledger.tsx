@@ -84,6 +84,19 @@ function LedgerPage() {
     return { income, govt, expense, due, services, net: income - govt - expense };
   }, [entries]);
 
+  const serviceBreakdown = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; income: number; govt: number }>();
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const cur = map.get(e.label) ?? { name: e.label, count: 0, income: 0, govt: 0 };
+      cur.count += e.quantity;
+      cur.income += Number(e.customer_fee) * e.quantity;
+      cur.govt += Number(e.govt_fee) * e.quantity;
+      map.set(e.label, cur);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count);
+  }, [entries]);
+
   const removeEntry = async (id: string) => {
     const prev = entries;
     setEntries((p) => p.filter((e) => e.id !== id));
@@ -180,6 +193,29 @@ function LedgerPage() {
           </div>
         </div>
       </div>
+
+      {serviceBreakdown.length > 0 && (
+        <div className="card-premium overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+            <div className="text-sm font-semibold">আজকের সেবা ব্রেকডাউন</div>
+            <div className="text-[11px] text-muted-foreground">{bn(serviceBreakdown.length)} ধরনের সেবা</div>
+          </div>
+          <div className="divide-y divide-border">
+            {serviceBreakdown.map((s) => (
+              <div key={s.name} className="flex items-center gap-3 px-4 py-2.5">
+                <div className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</div>
+                <div className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  {bn(s.count)} বার
+                </div>
+                <div className="shrink-0 text-right text-xs">
+                  <div className="font-mono font-semibold">{bnTk(s.income)}</div>
+                  {s.govt > 0 && <div className="text-[10px] text-muted-foreground">সরকারি {bnTk(s.govt)}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <Tabs defaultValue="services" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
