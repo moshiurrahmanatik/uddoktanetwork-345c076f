@@ -417,13 +417,22 @@ function BirthPage() {
             <p className="text-sm text-muted-foreground">
               {filtered.length.toLocaleString("bn-BD")} / {records.length.toLocaleString("bn-BD")} টি রেকর্ড
             </p>
-            <button
-              onClick={exportToExcel}
-              disabled={filtered.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" /> এক্সেল এক্সপোর্ট
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={exportToPdfList}
+                disabled={filtered.length === 0}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold shadow-card transition-all hover:bg-muted disabled:opacity-50"
+              >
+                <Printer className="h-4 w-4" /> PDF এক্সপোর্ট
+              </button>
+              <button
+                onClick={exportToExcel}
+                disabled={filtered.length === 0}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
+              >
+                <Download className="h-4 w-4" /> এক্সেল এক্সপোর্ট
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
