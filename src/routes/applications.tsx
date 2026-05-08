@@ -231,9 +231,13 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
   const progress = ((idx + 1) / STATUS_FLOW.length) * 100;
   const isLast = idx === STATUS_FLOW.length - 1;
   const typeLabel = app.app_type === "other" ? (app.custom_type || "অন্যান্য") : APP_TYPE_LABEL[app.app_type] ?? app.app_type;
+  const alert = deliveryAlert(app.expected_date, app.status);
+  const alertBorder = alert === "overdue" ? "ring-1 ring-rose-500/40"
+    : alert === "today" ? "ring-1 ring-amber-500/40"
+    : alert === "soon" ? "ring-1 ring-blue-500/40" : "";
 
   return (
-    <div className="card-premium p-4 sm:p-5 animate-fade-in">
+    <div className={`card-premium p-4 sm:p-5 animate-fade-in ${alertBorder}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -241,6 +245,12 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
               {STATUS_LABEL[app.status]}
             </span>
             <span className="text-xs text-muted-foreground">{typeLabel}</span>
+            {alert && alert !== "later" && (
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${ALERT_TONE[alert]}`}>
+                {alert === "overdue" ? <AlertTriangle className="h-3 w-3" /> : alert === "today" ? <Clock className="h-3 w-3" /> : <CalendarClock className="h-3 w-3" />}
+                {alertLabel(alert, app.expected_date!)}
+              </span>
+            )}
             {!app.paid && (
               <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
                 বকেয়া {bnTk(Number(app.customer_fee))}
