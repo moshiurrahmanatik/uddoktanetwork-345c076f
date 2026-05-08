@@ -9,7 +9,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SYSTEM = `You are an expert at reading Bangladeshi National ID (NID) cards (both old paper NID and Smart NID, front or back). Extract these fields from the image and return ONLY via the function call. Use the script as written on the card (Bangla or English). If a field is not visible or unsure, return empty string.`;
+const SYSTEM = `You are an expert at reading Bangladeshi identity documents — including National ID (NID) cards (both old paper NID and Smart NID, front or back) AND Birth Registration Certificates (জন্ম নিবন্ধন সনদ). Extract the requested fields from the image and return ONLY via the function call. Use the script as written on the document (Bangla or English). For a Birth Registration Certificate, put the 17-digit Birth Registration Number into the "nid" field. If a field is not visible or unsure, return empty string.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -24,7 +24,7 @@ serve(async (req) => {
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
 
     const userContent: any[] = [
-      { type: "text", text: "এই এনআইডি কার্ডের ছবি/ছবিগুলো থেকে তথ্য বের করো।" },
+      { type: "text", text: "এই পরিচয়পত্র / জন্মনিবন্ধন সনদের ছবি থেকে তথ্য বের করো।" },
       ...images.map((url) => ({ type: "image_url", image_url: { url } })),
     ];
 
@@ -49,7 +49,7 @@ serve(async (req) => {
               nid: { type: "string", description: "NID number digits only" },
               address: { type: "string" },
             },
-            required: ["name", "parent_name", "date_of_birth", "nid"],
+            required: ["name", "nid"],
             additionalProperties: false,
           },
         },
