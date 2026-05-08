@@ -57,6 +57,8 @@ function Detail() {
   const filtered = useMemo(() => {
     return items.filter((b) => {
       if (wardFilter !== "all" && b.ward !== wardFilter) return false;
+      if (distFilter === "done" && !b.distributed) return false;
+      if (distFilter === "pending" && b.distributed) return false;
       if (query) {
         const q = query.toLowerCase();
         if (!b.name.toLowerCase().includes(q) && !(b.nid ?? "").toLowerCase().includes(q) &&
@@ -64,7 +66,9 @@ function Detail() {
       }
       return true;
     });
-  }, [items, query, wardFilter]);
+  }, [items, query, wardFilter, distFilter]);
+
+  const distributedCount = useMemo(() => items.filter((b) => b.distributed).length, [items]);
 
   const remove = async (id: string) => {
     if (!window.confirm("সুবিধাভোগী মুছে ফেলবেন?")) return;
