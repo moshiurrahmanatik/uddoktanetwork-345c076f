@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock,
+  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock, Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -380,12 +380,62 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
     onSaved(); onClose();
   };
 
+  const isPrefilled = !editing && !!prefill;
+  const missing = isPrefilled
+    ? [
+        !prefill?.name?.trim() && "নাম",
+        !prefill?.phone?.trim() && "মোবাইল",
+        !prefill?.nid?.trim() && "NID",
+      ].filter(Boolean) as string[]
+    : [];
+
+  const fieldStatus = (val: string, pre?: string) => {
+    if (!isPrefilled) return "neutral";
+    if (pre && pre.trim()) return "prefilled";
+    if (val.trim()) return "filled";
+    return "missing";
+  };
+  const inputCls = (s: string) =>
+    s === "missing"
+      ? "border-warning/60 bg-warning/5"
+      : s === "prefilled"
+        ? "border-emerald-500/40 bg-emerald-500/5"
+        : "";
+  const StatusBadge = ({ s }: { s: string }) =>
+    s === "prefilled" ? (
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+        <Sparkles className="h-2.5 w-2.5" /> প্রি-ফিল
+      </span>
+    ) : s === "missing" ? (
+      <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-1.5 text-[10px] font-medium text-warning">
+        <AlertTriangle className="h-2.5 w-2.5" /> পূরণ করুন
+      </span>
+    ) : null;
+
+  const nameStatus = fieldStatus(name, prefill?.name);
+  const phoneStatus = fieldStatus(phone, prefill?.phone);
+  const nidStatus = fieldStatus(nid, prefill?.nid);
+
   return (
     <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
       <DialogHeader>
         <DialogTitle>{editing ? "আবেদন এডিট" : "নতুন আবেদন"}</DialogTitle>
       </DialogHeader>
       <div className="space-y-3">
+        {isPrefilled && (
+          <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+            <div className="flex items-center gap-1.5 font-medium text-primary">
+              <Sparkles className="h-3.5 w-3.5" /> গ্রাহক প্রোফাইল থেকে প্রি-ফিল
+            </div>
+            {missing.length > 0 ? (
+              <div className="mt-1 text-warning">
+                ⚠️ ফাঁকা ফিল্ড: {missing.join(", ")} — হাইলাইট করা ফিল্ডে পূরণ করুন।
+              </div>
+            ) : (
+              <div className="mt-1 text-muted-foreground">সব তথ্য আনা হয়েছে — প্রয়োজনে এডিট করতে পারেন।</div>
+            )}
+          </div>
+        )}
         <div>
           <Label>ধরন *</Label>
           <Select value={appType} onValueChange={setAppType}>
@@ -402,17 +452,45 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
           </div>
         )}
         <div>
-          <Label>আবেদনকারীর নাম *</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="flex items-center justify-between">
+            <Label>আবেদনকারীর নাম *</Label>
+            <StatusBadge s={nameStatus} />
+          </div>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={inputCls(nameStatus)}
+            placeholder={nameStatus === "missing" ? "গ্রাহক প্রোফাইলে নাম নেই — পূরণ করুন" : ""}
+          />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <Label>মোবাইল</Label>
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <div className="flex items-center justify-between">
+              <Label>মোবাইল</Label>
+              <StatusBadge s={phoneStatus} />
+            </div>
+            <Input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              inputMode="tel"
+              maxLength={20}
+              className={inputCls(phoneStatus)}
+              placeholder={phoneStatus === "missing" ? "প্রোফাইলে নেই" : ""}
+            />
           </div>
           <div>
-            <Label>NID</Label>
-            <Input value={nid} onChange={(e) => setNid(e.target.value)} />
+            <div className="flex items-center justify-between">
+              <Label>NID</Label>
+              <StatusBadge s={nidStatus} />
+            </div>
+            <Input
+              value={nid}
+              onChange={(e) => setNid(e.target.value)}
+              inputMode="numeric"
+              maxLength={20}
+              className={inputCls(nidStatus)}
+              placeholder={nidStatus === "missing" ? "প্রোফাইলে নেই" : ""}
+            />
           </div>
         </div>
         <div>
