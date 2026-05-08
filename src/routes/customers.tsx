@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine } from "lucide-react";
+import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight } from "lucide-react";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -190,9 +190,14 @@ function CustomersPage() {
         open={openNew}
         onOpenChange={setOpenNew}
         prefillName={noMatch ? query : ""}
+        existing={customers}
         onCreated={(c) => {
           setOpenNew(false);
           load();
+          navigate({ to: "/customer/$customerId", params: { customerId: c.id } });
+        }}
+        onPickExisting={(c) => {
+          setOpenNew(false);
           navigate({ to: "/customer/$customerId", params: { customerId: c.id } });
         }}
       />
@@ -210,12 +215,14 @@ function Tile({ label, value }: { label: string; value: string }) {
 }
 
 function NewCustomerDialog({
-  open, onOpenChange, prefillName, onCreated,
+  open, onOpenChange, prefillName, existing, onCreated, onPickExisting,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   prefillName: string;
+  existing: CustomerRow[];
   onCreated: (c: CustomerRow) => void;
+  onPickExisting: (c: CustomerRow) => void;
 }) {
   const { user } = useAuth();
   const [name, setName] = useState("");
@@ -224,6 +231,7 @@ function NewCustomerDialog({
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [duplicate, setDuplicate] = useState<CustomerRow | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -232,8 +240,36 @@ function NewCustomerDialog({
       setNid("");
       setNotes("");
       setScanOpen(false);
+      setDuplicate(null);
     }
   }, [open, prefillName]);
+
+  // Live duplicate detection on NID / phone
+  const liveDuplicate = useMemo(() => {
+    const nd = nid.replace(/\D/g, "");
+    const ph = phone.replace(/\D/g, "");
+    if (!nd && !ph) return null;
+    return existing.find((c) => {
+      const cnd = (c.nid || "").replace(/\D/g, "");
+      const cph = (c.phone || "").replace(/\D/g, "");
+      if (nd && cnd && cnd === nd) return true;
+      if (ph && cph && cph === ph) return true;
+      return false;
+    }) || null;
+  }, [nid, phone, existing]);
+
+  const findDuplicate = (data: { nid?: string; phone?: string }): CustomerRow | null => {
+    const nd = (data.nid || "").replace(/\D/g, "");
+    const ph = (data.phone || "").replace(/\D/g, "");
+    if (!nd && !ph) return null;
+    return existing.find((c) => {
+      const cnd = (c.nid || "").replace(/\D/g, "");
+      const cph = (c.phone || "").replace(/\D/g, "");
+      if (nd && cnd && cnd === nd) return true;
+      if (ph && cph && cph === ph) return true;
+      return false;
+    }) || null;
+  };
 
   const applyScan = (r: NidScanResult) => {
     if (r.name) setName(r.name);
@@ -242,12 +278,28 @@ function NewCustomerDialog({
       .filter(Boolean).join(" • ");
     if (extra) setNotes((prev) => prev ? `${prev}\n${extra}` : extra);
     setScanOpen(false);
-    toast.success("তথ্য পূরণ হয়েছে — যাচাই করে সংরক্ষণ করুন");
+
+    const dup = findDuplicate({ nid: r.nid });
+    if (dup) {
+      setDuplicate(dup);
+      toast.warning("ডুপ্লিকেট পাওয়া গেছে — নিচে যাচাই করুন");
+    } else {
+      toast.success("তথ্য পূরণ হয়েছে — যাচাই করে সংরক্ষণ করুন");
+    }
   };
 
-  const save = async () => {
+  const save = async (force = false) => {
     if (!user) return;
     if (!name.trim()) return toast.error("নাম দিন");
+
+    if (!force) {
+      const dup = findDuplicate({ nid, phone });
+      if (dup) {
+        setDuplicate(dup);
+        return;
+      }
+    }
+
     setSaving(true);
     const { data, error } = await supabase
       .from("customers")
@@ -266,6 +318,7 @@ function NewCustomerDialog({
     onCreated(data as CustomerRow);
   };
 
+  const dupShow = duplicate || liveDuplicate;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
@@ -302,6 +355,35 @@ function NewCustomerDialog({
               NID / জন্মনিবন্ধন স্ক্যান করে দ্রুত পূরণ
             </Button>
 
+            {dupShow && (
+              <div className="rounded-xl border-2 border-warning/60 bg-warning/10 p-3 space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0 text-sm">
+                    <div className="font-semibold text-warning-foreground">
+                      ডুপ্লিকেট সম্ভাবনা — একই {duplicate?.nid && nid && (duplicate.nid.replace(/\D/g,"") === nid.replace(/\D/g,"")) ? "NID/জন্ম নিবন্ধন" : "তথ্য"} আগে থেকেই আছে
+                    </div>
+                    <div className="mt-1.5 rounded-lg bg-background border p-2">
+                      <div className="font-medium truncate">{dupShow.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {dupShow.phone && <>📞 {dupShow.phone}</>}
+                        {dupShow.phone && dupShow.nid && " • "}
+                        {dupShow.nid && <>🆔 {dupShow.nid}</>}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button size="sm" onClick={() => onPickExisting(dupShow)} className="gap-1">
+                    <ArrowRight className="h-3.5 w-3.5" /> এই গ্রাহক ব্যবহার করুন
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => { setDuplicate(null); save(true); }} disabled={saving}>
+                    {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} তবুও নতুন তৈরি করুন
+                  </Button>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-3">
               <div>
                 <Label>নাম *</Label>
@@ -324,7 +406,7 @@ function NewCustomerDialog({
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>বাতিল</Button>
-              <Button onClick={save} disabled={saving} className="gap-1">
+              <Button onClick={() => save(false)} disabled={saving || !!liveDuplicate} className="gap-1">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} যোগ করুন
               </Button>
             </DialogFooter>
