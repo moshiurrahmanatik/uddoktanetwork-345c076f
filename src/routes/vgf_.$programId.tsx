@@ -27,10 +27,12 @@ function Detail() {
 
   const [query, setQuery] = useState("");
   const [wardFilter, setWardFilter] = useState<string>("all");
+  const [distFilter, setDistFilter] = useState<"all" | "done" | "pending">("all");
   const [showAdd, setShowAdd] = useState(false);
   const [showWardLimits, setShowWardLimits] = useState(false);
   const [showEditMeta, setShowEditMeta] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [editing, setEditing] = useState<VgfBeneficiary | null>(null);
 
   const refresh = async () => {
