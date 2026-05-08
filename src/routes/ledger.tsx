@@ -254,6 +254,9 @@ function LedgerPage() {
                 >
                   {e.paid ? "✓ পরিশোধিত" : `বকেয়া ${bnTk(Number(e.due_amount))}`}
                 </button>
+                <button onClick={() => printReceipt(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="রসিদ প্রিন্ট (QR সহ)">
+                  <Printer className="h-4 w-4" />
+                </button>
                 <button onClick={() => removeEntry(e.id)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
