@@ -154,13 +154,13 @@ function AppsPage() {
               <p className="mt-0.5 text-sm opacity-90">সব ধরনের আবেদনের অবস্থা এক জায়গায়</p>
             </div>
           </div>
-          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
+          <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditing(null); setPrefill(null); } }}>
             <DialogTrigger asChild>
               <Button variant="secondary" className="gap-1 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
                 <Plus className="h-4 w-4" /> নতুন আবেদন
               </Button>
             </DialogTrigger>
-            <AppDialog editing={editing} onClose={() => { setOpen(false); setEditing(null); }} onSaved={load} />
+            <AppDialog editing={editing} prefill={prefill} onClose={() => { setOpen(false); setEditing(null); setPrefill(null); }} onSaved={load} />
           </Dialog>
         </div>
       </section>
