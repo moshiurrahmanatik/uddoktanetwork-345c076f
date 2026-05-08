@@ -237,8 +237,39 @@ function AdminPage() {
           </Link>
         </div>
 
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/40 p-1.5">
+          {([
+            { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: <UsersIcon className="h-4 w-4" /> },
+            { k: "overview", label: "সিস্টেম ওভারভিউ", icon: <LayoutDashboard className="h-4 w-4" /> },
+            { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: <FolderTree className="h-4 w-4" /> },
+          ] as const).map(({ k, label, icon }) => (
+            <button
+              key={k}
+              onClick={() => setTab(k)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                tab === k ? "bg-amber-500/20 text-amber-300" : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+              }`}
+            >
+              {icon} {label}
+            </button>
+          ))}
+        </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        {tab === "overview" && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+            <AdminOverview />
+          </div>
+        )}
+
+        {tab === "content" && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+            <ContentBrowser />
+          </div>
+        )}
+
+        {tab === "users" && (
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div className="relative sm:col-span-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
