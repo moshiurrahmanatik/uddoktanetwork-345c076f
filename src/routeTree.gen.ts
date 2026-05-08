@@ -29,6 +29,7 @@ import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
+import { Route as VerifyIdRouteImport } from './routes/verify.$id'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
@@ -134,6 +135,11 @@ const VgfProgramIdRoute = VgfProgramIdRouteImport.update({
   path: '/vgf/$programId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyIdRoute = VerifyIdRouteImport.update({
+  id: '/verify/$id',
+  path: '/verify/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
   id: '/customer/$customerId',
   path: '/customer/$customerId',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
   '/m/upload/$token': typeof MUploadTokenRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
   '/m/upload/$token': typeof MUploadTokenRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin_/$userId': typeof AdminUserIdRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
   '/m/upload/$token': typeof MUploadTokenRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/admin/feedback'
     | '/admin/$userId'
     | '/customer/$customerId'
+    | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
     | '/m/upload/$token'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin/feedback'
     | '/admin/$userId'
     | '/customer/$customerId'
+    | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
     | '/m/upload/$token'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/admin/feedback'
     | '/admin_/$userId'
     | '/customer/$customerId'
+    | '/verify/$id'
     | '/vgf_/$programId'
     | '/vgf_/new'
     | '/m/upload/$token'
@@ -336,6 +348,7 @@ export interface RootRouteChildren {
   VotersRoute: typeof VotersRoute
   AdminUserIdRoute: typeof AdminUserIdRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
+  VerifyIdRoute: typeof VerifyIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
@@ -483,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VgfProgramIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify/$id': {
+      id: '/verify/$id'
+      path: '/verify/$id'
+      fullPath: '/verify/$id'
+      preLoaderRoute: typeof VerifyIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/customer/$customerId': {
       id: '/customer/$customerId'
       path: '/customer/$customerId'
@@ -545,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   VotersRoute: VotersRoute,
   AdminUserIdRoute: AdminUserIdRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
+  VerifyIdRoute: VerifyIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
   MUploadTokenRoute: MUploadTokenRoute,
@@ -552,12 +573,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
