@@ -39,7 +39,7 @@ function startOfRange(r: Range): Date {
   return shiftDays(d, -364);
 }
 
-const PIE_COLORS = ["hsl(var(--primary))", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4", "#84cc16", "#ef4444"];
+const PIE_COLORS = ["var(--primary)", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4", "#84cc16", "#ef4444"];
 
 function ReportsPage() {
   const { user } = useAuth();
@@ -183,15 +183,15 @@ function ReportsPage() {
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={trend} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                     <XAxis dataKey="label" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
                     <YAxis tick={{ fontSize: 10 }} />
                     <Tooltip
-                      contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
+                      contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                       formatter={(v: number, n) => [bnTk(v), n === "income" ? "আয়" : n === "expense" ? "খরচ" : "নিট"]}
                     />
                     <Legend wrapperStyle={{ fontSize: 11 }} formatter={(v) => v === "income" ? "আয়" : v === "expense" ? "খরচ" : "নিট"} />
-                    <Bar dataKey="income" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="income" fill="var(--primary)" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="expense" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -212,7 +212,7 @@ function ReportsPage() {
                         <Pie data={breakdown} dataKey="count" nameKey="name" outerRadius={90} label={(e) => `${e.name}: ${bn(e.count)}`}>
                           {breakdown.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                         </Pie>
-                        <Tooltip formatter={(v: number) => bn(v)} contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
+                        <Tooltip formatter={(v: number) => bn(v)} contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
