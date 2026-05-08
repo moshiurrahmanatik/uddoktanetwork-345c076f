@@ -288,9 +288,18 @@ function NewCustomerDialog({
     }
   };
 
-  const save = async () => {
+  const save = async (force = false) => {
     if (!user) return;
     if (!name.trim()) return toast.error("নাম দিন");
+
+    if (!force) {
+      const dup = findDuplicate({ nid, phone });
+      if (dup) {
+        setDuplicate(dup);
+        return;
+      }
+    }
+
     setSaving(true);
     const { data, error } = await supabase
       .from("customers")
@@ -309,6 +318,7 @@ function NewCustomerDialog({
     onCreated(data as CustomerRow);
   };
 
+  const dupShow = duplicate || liveDuplicate;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
