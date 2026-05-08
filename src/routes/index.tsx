@@ -33,8 +33,11 @@ function HomePage() {
             <Sparkles className="h-3.5 w-3.5" /> ইউডিসি ব্যবস্থাপনা
           </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-            ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
+            একটি প্ল্যাটফর্মে ইউডিসির সকল ব্যবস্থাপনা
           </h1>
+          <p className="mt-2 text-sm opacity-90 sm:text-base">
+            ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
+          </p>
           <p className="mt-2 text-sm opacity-90 sm:text-base">
             নাগরিক সেবা সহজ ও ডিজিটাল করতে আপনার বিশ্বস্ত প্ল্যাটফর্ম।
           </p>
