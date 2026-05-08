@@ -36,6 +36,7 @@ function AppsPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Application | null>(null);
   const [filter, setFilter] = useState<"all" | AppStatus>("all");
+  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">("all");
   const [query, setQuery] = useState("");
 
   const load = async () => {
@@ -60,9 +61,24 @@ function AppsPage() {
     return c;
   }, [apps]);
 
+  const alertCounts = useMemo(() => {
+    const c = { overdue: 0, today: 0, soon: 0 };
+    for (const a of apps) {
+      const lvl = deliveryAlert(a.expected_date, a.status);
+      if (lvl === "overdue") c.overdue++;
+      else if (lvl === "today") c.today++;
+      else if (lvl === "soon") c.soon++;
+    }
+    return c;
+  }, [apps]);
+
   const filtered = useMemo(() => {
     return apps.filter((a) => {
       if (filter !== "all" && a.status !== filter) return false;
+      if (alertFilter !== "all") {
+        const lvl = deliveryAlert(a.expected_date, a.status);
+        if (lvl !== alertFilter) return false;
+      }
       if (query) {
         const q = query.toLowerCase();
         const hay = [a.applicant_name, a.applicant_phone, a.applicant_nid, a.tracking_no, a.custom_type].filter(Boolean).join(" ").toLowerCase();
@@ -70,7 +86,7 @@ function AppsPage() {
       }
       return true;
     });
-  }, [apps, filter, query]);
+  }, [apps, filter, alertFilter, query]);
 
   const advanceStatus = async (a: Application) => {
     const idx = STATUS_FLOW.indexOf(a.status);
