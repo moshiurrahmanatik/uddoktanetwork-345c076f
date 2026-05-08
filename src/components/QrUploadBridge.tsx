@@ -92,6 +92,8 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
     toast.success("ছবি মুছে ফেলা হয়েছে — নতুন ছবি আপলোড করুন");
   };
 
+  if (isMobile) return null;
+
   return (
     <>
       <button
