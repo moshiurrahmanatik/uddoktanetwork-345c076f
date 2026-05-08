@@ -2,6 +2,10 @@ import * as XLSX from "xlsx";
 import QRCode from "qrcode";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
+import {
+  NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
+  renderOrgPrintHeader, renderOrgPrintFooter,
+} from "@/lib/org-store";
 
 // QR payload format — JSON with program + beneficiary id + token
 export function buildQrPayload(program: VgfProgram, b: VgfBeneficiary) {
