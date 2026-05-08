@@ -49,7 +49,7 @@ serve(async (req) => {
               nid: { type: "string", description: "NID number digits only" },
               address: { type: "string" },
             },
-            required: ["name", "parent_name", "date_of_birth", "nid"],
+            required: ["name", "nid"],
             additionalProperties: false,
           },
         },
