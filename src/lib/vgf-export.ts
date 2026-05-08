@@ -193,9 +193,10 @@ function openPrintWindow(bodyHtml: string, opts: PrintOpts) {
   const orgFooter = opts.showFooterSigs !== false
     ? renderOrgPrintFooter(undefined, { signatureCount: opts.signatureCount })
     : "";
+  const docTitle = datedFileName(opts.title, "pdf").replace(/\.pdf$/, "");
   w.document.write(`<!doctype html><html lang="bn"><head>
     <meta charset="utf-8"/>
-    <title>${esc(opts.title)}</title>
+    <title>${esc(docTitle)}</title>
     <style>
       ${NIKOSH_FONT_CSS}
       @page { size: A4 ${opts.orientation}; margin: ${margin}; }
@@ -203,10 +204,13 @@ function openPrintWindow(bodyHtml: string, opts: PrintOpts) {
       body { font-family: ${PRINT_FONT_FAMILY}; color: #111; margin: 0; padding: 4mm; }
       h1 { margin: 0 0 4px; font-size: 18px; text-align: center; }
       .meta { font-size: 12px; color: #555; margin-bottom: 10px; text-align: center; }
-      table { width: 100%; border-collapse: collapse; font-size: 11px; }
-      th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: middle; ${opts.rowHeight ? `height:${opts.rowHeight}px;` : ""} }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+      thead { display: table-header-group; }
+      tr, td, th { page-break-inside: avoid; break-inside: avoid; }
+      th, td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: middle; word-wrap: break-word; overflow-wrap: anywhere; ${opts.rowHeight ? `height:${opts.rowHeight}px;` : ""} }
       th { background: #e8f3ee; font-weight: 700; }
       ${ORG_PRINT_CSS}
+      .sig-row { page-break-inside: avoid; }
       @media print { .noprint { display:none; } }
       ${opts.extraCss ?? ""}
     </style>
