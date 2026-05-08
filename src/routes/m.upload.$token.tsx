@@ -104,8 +104,14 @@ function MobileUpload() {
           <div className="rounded-2xl border border-success/40 bg-success/5 p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-success" />
             <div className="mt-2 text-base font-bold text-success">আপলোড সম্পন্ন!</div>
-            <div className="mt-1 text-xs text-muted-foreground">কম্পিউটারে চলে গেছে। এই পেজ এখন বন্ধ করতে পারেন।</div>
+            <div className="mt-1 text-xs text-muted-foreground">কম্পিউটারে চলে গেছে।</div>
             {previewUrl && <img src={previewUrl} alt="" className="mt-3 mx-auto max-h-60 rounded-lg border border-border" />}
+            <button
+              onClick={() => { setPreviewUrl(""); setProgress(0); setErrorMsg(""); setState("ready"); }}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
+            >
+              <Camera className="h-4 w-4" /> অন্য ছবি আপলোড করুন
+            </button>
           </div>
         )}
 
