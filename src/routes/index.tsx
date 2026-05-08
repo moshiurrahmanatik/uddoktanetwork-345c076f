@@ -38,9 +38,6 @@ function HomePage() {
           <p className="mt-2 text-sm opacity-90 sm:text-base">
             ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
           </p>
-          <p className="mt-2 text-sm opacity-90 sm:text-base">
-            নাগরিক সেবা সহজ ও ডিজিটাল করতে আপনার বিশ্বস্ত প্ল্যাটফর্ম।
-          </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link to="/birth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant">
               শুরু করুন <ArrowRight className="h-4 w-4" />
