@@ -24,7 +24,7 @@ serve(async (req) => {
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
 
     const userContent: any[] = [
-      { type: "text", text: "এই এনআইডি কার্ডের ছবি/ছবিগুলো থেকে তথ্য বের করো।" },
+      { type: "text", text: "এই পরিচয়পত্র / জন্মনিবন্ধন সনদের ছবি থেকে তথ্য বের করো।" },
       ...images.map((url) => ({ type: "image_url", image_url: { url } })),
     ];
 
