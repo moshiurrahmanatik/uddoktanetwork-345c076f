@@ -277,7 +277,7 @@ export function NidScanner({
           <UploadIcon className="h-4 w-4" /> গ্যালারি
         </button>
         <QrUploadBridge
-          purpose="nid"
+          purpose={qrPurpose}
           label="ফোন থেকে"
           onUploaded={async (url) => {
             try {
