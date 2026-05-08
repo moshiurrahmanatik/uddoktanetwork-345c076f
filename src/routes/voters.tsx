@@ -232,23 +232,24 @@ function VotersPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={exportToPdfList}
-              disabled={filtered.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold shadow-card transition-all hover:bg-muted disabled:opacity-50"
-            >
-              <Printer className="h-4 w-4" /> PDF এক্সপোর্ট
-            </button>
-            <button
-              onClick={exportToExcel}
+              onClick={() => setShowPicker(true)}
               disabled={filtered.length === 0}
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90 disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
-              এক্সেল এক্সপোর্ট
+              <Download className="h-4 w-4" /> এক্সপোর্ট (কলাম সিলেক্ট)
             </button>
           </div>
         </div>
       </div>
+
+      {showPicker && (
+        <ColumnPickerModal
+          title="ভোটার তালিকা এক্সপোর্ট"
+          columns={exportColumns.map((c) => ({ key: c.key, label: c.label }))}
+          onClose={() => setShowPicker(false)}
+          onConfirm={doExport}
+        />
+      )}
 
       {/* PDF Upload zone */}
       <section
