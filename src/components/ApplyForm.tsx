@@ -98,7 +98,22 @@ export function ApplyForm({
       />
 
       <div>
-        <label className="text-sm font-medium">পেমেন্ট স্ক্রিনশট</label>
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-medium">পেমেন্ট স্ক্রিনশট</label>
+          <QrUploadBridge
+            purpose="payment_proof"
+            label="ফোন থেকে"
+            onUploaded={async (url) => {
+              try {
+                const res = await fetch(url);
+                const blob = await res.blob();
+                const f = new File([blob], `pay-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
+                setFile(f);
+                toast.success("ফোন থেকে ছবি গৃহীত হয়েছে");
+              } catch { toast.error("ছবি লোড করা যায়নি"); }
+            }}
+          />
+        </div>
         <label className="mt-1 flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input bg-background hover:border-primary">
           <UploadIcon className="h-5 w-5 text-muted-foreground" />
           <span className="text-xs text-muted-foreground">
