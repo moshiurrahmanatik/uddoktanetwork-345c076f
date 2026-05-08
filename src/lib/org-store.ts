@@ -1,0 +1,168 @@
+// Organization + officials info used in print/PDF outputs.
+// Stored in localStorage so each user customizes their own.
+import { useSyncExternalStore } from "react";
+
+export type Official = {
+  id: string;
+  name: string;
+  designation: string; // চেয়ারম্যান, সচিব, মেয়র, ইউএনও, ইত্যাদি
+  phone?: string;
+};
+
+export type OrgInfo = {
+  name: string;            // প্রতিষ্ঠানের নাম
+  address: string;
+  union: string;
+  upazila: string;
+  district: string;
+  phone: string;
+  email: string;
+  website: string;
+  logoUrl: string;         // optional
+  printHeader: string;     // top line above title in print
+  printFooter: string;     // bottom line in print
+  officials: Official[];
+};
+
+const DEFAULTS: OrgInfo = {
+  name: "",
+  address: "",
+  union: "",
+  upazila: "",
+  district: "",
+  phone: "",
+  email: "",
+  website: "",
+  logoUrl: "",
+  printHeader: "",
+  printFooter: "",
+  officials: [],
+};
+
+const KEY = "udc:org-info:v1";
+
+let state: OrgInfo = DEFAULTS;
+const listeners = new Set<() => void>();
+let hydrated = false;
+
+function hydrate() {
+  if (hydrated || typeof window === "undefined") return;
+  hydrated = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = { ...DEFAULTS, ...JSON.parse(raw) };
+  } catch { /* ignore */ }
+}
+
+function persist() {
+  if (typeof window === "undefined") return;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+}
+
+export const orgStore = {
+  get: () => { hydrate(); return state; },
+  set: (patch: Partial<OrgInfo>) => {
+    hydrate();
+    state = { ...state, ...patch };
+    persist();
+    listeners.forEach((l) => l());
+  },
+  upsertOfficial: (o: Official) => {
+    hydrate();
+    const idx = state.officials.findIndex((x) => x.id === o.id);
+    const next = [...state.officials];
+    if (idx >= 0) next[idx] = o; else next.push(o);
+    state = { ...state, officials: next };
+    persist();
+    listeners.forEach((l) => l());
+  },
+  removeOfficial: (id: string) => {
+    hydrate();
+    state = { ...state, officials: state.officials.filter((o) => o.id !== id) };
+    persist();
+    listeners.forEach((l) => l());
+  },
+  subscribe: (l: () => void) => { hydrate(); listeners.add(l); return () => listeners.delete(l); },
+};
+
+export function useOrg(): OrgInfo {
+  return useSyncExternalStore(orgStore.subscribe, () => orgStore.get(), () => DEFAULTS);
+}
+
+// ---- Print helpers (shared by all PDF/print exports) ----
+
+/**
+ * Nikosh font @font-face block. Uses public Nikosh Bangla TTF served via
+ * jsDelivr GitHub mirror — works for both screen preview and printed PDF.
+ */
+export const NIKOSH_FONT_CSS = `
+  @font-face {
+    font-family: 'Nikosh';
+    src: url('https://cdn.jsdelivr.net/gh/potasiyam/Nikosh-Fonts@main/NikoshBAN.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Nikosh';
+    src: url('https://cdn.jsdelivr.net/gh/potasiyam/Nikosh-Fonts@main/NikoshBAN.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+  }
+`;
+
+export const PRINT_FONT_FAMILY = `'Nikosh', 'SutonnyMJ', 'Bornomala Unicode', 'Noto Sans Bengali', system-ui, sans-serif`;
+
+/** HTML for the standard print header (org name + address line). */
+export function renderOrgPrintHeader(org: OrgInfo = orgStore.get()): string {
+  if (!org.name && !org.printHeader) return "";
+  const parts = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
+  return `
+    <div class="org-header">
+      ${org.logoUrl ? `<img src="${escAttr(org.logoUrl)}" alt="logo" class="org-logo"/>` : ""}
+      <div class="org-h-text">
+        ${org.printHeader ? `<div class="org-pre">${escHtml(org.printHeader)}</div>` : ""}
+        ${org.name ? `<div class="org-name">${escHtml(org.name)}</div>` : ""}
+        ${parts ? `<div class="org-sub">${escHtml(parts)}</div>` : ""}
+        ${(org.phone || org.email) ? `<div class="org-sub">${[org.phone, org.email].filter(Boolean).map(escHtml).join(" · ")}</div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+/** HTML for the standard print footer (officials signature blocks + footer text). */
+export function renderOrgPrintFooter(org: OrgInfo = orgStore.get(), opts?: { signatureCount?: number }): string {
+  const n = Math.max(0, opts?.signatureCount ?? Math.min(3, org.officials.length));
+  const sigs = org.officials.slice(0, n).map((o) => `
+    <div class="sig-block">
+      <div class="sig-line"></div>
+      <div class="sig-name">${escHtml(o.name)}</div>
+      <div class="sig-role">${escHtml(o.designation)}</div>
+    </div>
+  `).join("");
+  return `
+    ${sigs ? `<div class="sig-row">${sigs}</div>` : ""}
+    ${org.printFooter ? `<div class="org-footer">${escHtml(org.printFooter)}</div>` : ""}
+  `;
+}
+
+export const ORG_PRINT_CSS = `
+  .org-header { display:flex; align-items:center; gap:12px; border-bottom:2px solid #1a7a3f; padding-bottom:8px; margin-bottom:10px; }
+  .org-logo { width:54px; height:54px; object-fit:contain; }
+  .org-h-text { flex:1; text-align:center; }
+  .org-pre { font-size:11px; color:#555; }
+  .org-name { font-size:18px; font-weight:700; color:#0e3b22; }
+  .org-sub { font-size:11px; color:#555; }
+  .sig-row { margin-top:36px; display:flex; justify-content:space-around; gap:12px; }
+  .sig-block { text-align:center; min-width:140px; }
+  .sig-line { border-top:1px solid #333; margin-bottom:4px; padding-top:24px; }
+  .sig-name { font-weight:700; font-size:12px; }
+  .sig-role { font-size:11px; color:#555; }
+  .org-footer { margin-top:14px; padding-top:6px; border-top:1px dashed #999; text-align:center; font-size:11px; color:#666; }
+`;
+
+function escHtml(s: string) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+function escAttr(s: string) { return escHtml(s); }
