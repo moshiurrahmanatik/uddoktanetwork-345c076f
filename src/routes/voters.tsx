@@ -29,6 +29,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { z } from "zod";
 import * as XLSX from "xlsx";
+import { buildOrgExcelHeaderRows } from "@/lib/org-store";
 
 type Job = {
   id: string;
