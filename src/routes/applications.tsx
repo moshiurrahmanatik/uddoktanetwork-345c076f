@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList,
+  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -15,7 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import {
   APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL, STATUS_TONE,
-  bn, bnTk, type AppStatus, type Application,
+  bn, bnTk, deliveryAlert, ALERT_TONE, alertLabel,
+  type AppStatus, type Application, type DeliveryAlert,
 } from "@/lib/applications";
 
 export const Route = createFileRoute("/applications")({
