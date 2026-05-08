@@ -42,6 +42,7 @@ export function NidScanner({
   const galleryRef = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Side>("front");
   const [review, setReview] = useState<NidScanResult | null>(null);
+  const [original, setOriginal] = useState<NidScanResult | null>(null);
   const [saving, setSaving] = useState(false);
 
   const accept = async (file: File, side: Side) => {
