@@ -183,7 +183,9 @@ function VotersPage() {
       Area: v.area,
       "Source File": v.sourceFile,
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
+    const header = buildOrgExcelHeaderRows("ভোটার তালিকা");
+    const ws = XLSX.utils.aoa_to_sheet(header);
+    XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Voters");
     const stamp = new Date().toISOString().slice(0, 10);
