@@ -31,6 +31,9 @@ export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
     "বিতরণ": b.distributed ? "হ্যাঁ" : "না",
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
+  const header = buildOrgExcelHeaderRows(`${program.name} — সুবিধাভোগী তালিকা`);
+  if (header.length) XLSX.utils.sheet_add_aoa(ws, header, { origin: "A1" });
+  if (header.length) XLSX.utils.sheet_add_json(ws, rows, { origin: `A${header.length + 1}`, skipHeader: false });
   ws["!cols"] = [{ wch: 8 }, { wch: 10 }, { wch: 24 }, { wch: 24 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "সুবিধাভোগী");
