@@ -330,15 +330,18 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
   );
 }
 
-function AppDialog({ editing, onClose, onSaved }: {
-  editing: Application | null; onClose: () => void; onSaved: () => void;
+function AppDialog({ editing, prefill, onClose, onSaved }: {
+  editing: Application | null;
+  prefill?: { name?: string; phone?: string; nid?: string } | null;
+  onClose: () => void;
+  onSaved: () => void;
 }) {
   const { user } = useAuth();
   const [appType, setAppType] = useState(editing?.app_type ?? "birth_new");
   const [customType, setCustomType] = useState(editing?.custom_type ?? "");
-  const [name, setName] = useState(editing?.applicant_name ?? "");
-  const [phone, setPhone] = useState(editing?.applicant_phone ?? "");
-  const [nid, setNid] = useState(editing?.applicant_nid ?? "");
+  const [name, setName] = useState(editing?.applicant_name ?? prefill?.name ?? "");
+  const [phone, setPhone] = useState(editing?.applicant_phone ?? prefill?.phone ?? "");
+  const [nid, setNid] = useState(editing?.applicant_nid ?? prefill?.nid ?? "");
   const [status, setStatus] = useState<AppStatus>(editing?.status ?? "new");
   const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
   const [govt, setGovt] = useState(Number(editing?.govt_fee ?? 0));
