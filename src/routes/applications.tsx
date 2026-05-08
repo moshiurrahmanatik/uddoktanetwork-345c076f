@@ -160,7 +160,15 @@ function AppsPage() {
                 <Plus className="h-4 w-4" /> নতুন আবেদন
               </Button>
             </DialogTrigger>
-            <AppDialog editing={editing} prefill={prefill} onClose={() => { setOpen(false); setEditing(null); setPrefill(null); }} onSaved={load} />
+            {open && (
+              <AppDialog
+                key={editing?.id ?? `new:${prefill?.name ?? ""}:${prefill?.phone ?? ""}:${prefill?.nid ?? ""}`}
+                editing={editing}
+                prefill={prefill}
+                onClose={() => { setOpen(false); setEditing(null); setPrefill(null); }}
+                onSaved={load}
+              />
+            )}
           </Dialog>
         </div>
       </section>
