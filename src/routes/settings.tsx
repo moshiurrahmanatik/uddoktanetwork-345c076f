@@ -35,6 +35,12 @@ function SettingsPage() {
       {/* প্রতিষ্ঠানের তথ্য — প্রিন্টে ব্যবহৃত */}
       <OrgInfoSection />
 
+      {/* কর্মচারী ব্যবস্থাপনা — শুধু মালিক */}
+      <StaffSection />
+
+      {/* অডিট লগ — সবাই দেখতে পারে */}
+      <AuditLogSection />
+
       {/* উদ্যোক্তার তথ্য — প্রোফাইলে */}
       <Link
         to="/profile"
