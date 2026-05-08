@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { WARDS, STATUS_LABELS, STATUS_TONE, toBn, type VgfProgram, type VgfBeneficiary, type ProgramStatus } from "@/lib/vgf";
 import { AddBeneficiaryModal } from "@/components/vgf/AddBeneficiaryModal";
 import { WardLimitsModal, WardSummary } from "@/components/vgf/WardLimitsModal";
-import { exportToExcel, exportToPdf } from "@/lib/vgf-export";
+import { exportToExcel, exportToPdf, exportMasterRoleExcel, exportMasterRolePdf, exportTokensPdf } from "@/lib/vgf-export";
 
 export const Route = createFileRoute("/vgf_/$programId")({
   head: () => ({ meta: [{ title: "কর্মসূচির বিস্তারিত — VGF" }] }),
@@ -111,12 +111,24 @@ function Detail() {
                 <Download className="h-3.5 w-3.5" /> এক্সপোর্ট
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-lg">
-                  <button onClick={() => { setShowExportMenu(false); exportToExcel(program, items); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
-                    <FileSpreadsheet className="h-4 w-4 text-success" /> Excel (.xlsx)
-                  </button>
+                <div className="absolute right-0 top-full z-20 mt-1 w-64 overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-lg">
+                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground bg-muted/40">তালিকা (List)</div>
                   <button onClick={() => { setShowExportMenu(false); exportToPdf(program, items); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
-                    <FileDown className="h-4 w-4 text-destructive" /> PDF / প্রিন্ট
+                    <FileDown className="h-4 w-4 text-destructive" /> PDF ডাউনলোড
+                  </button>
+                  <button onClick={() => { setShowExportMenu(false); exportToExcel(program, items); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
+                    <FileSpreadsheet className="h-4 w-4 text-success" /> Excel ডাউনলোড
+                  </button>
+                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground bg-muted/40 border-t border-border">মাস্টার রোল (Master Role)</div>
+                  <button onClick={() => { setShowExportMenu(false); exportMasterRolePdf(program, items); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
+                    <FileDown className="h-4 w-4 text-destructive" /> PDF ডাউনলোড (Landscape)
+                  </button>
+                  <button onClick={() => { setShowExportMenu(false); exportMasterRoleExcel(program, items); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
+                    <FileSpreadsheet className="h-4 w-4 text-success" /> Excel ডাউনলোড
+                  </button>
+                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground bg-muted/40 border-t border-border">টোকেন (Token)</div>
+                  <button onClick={() => { setShowExportMenu(false); exportTokensPdf(program, items); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
+                    <FileDown className="h-4 w-4 text-destructive" /> PDF ডাউনলোড
                   </button>
                 </div>
               )}
