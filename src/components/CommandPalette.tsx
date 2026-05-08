@@ -76,12 +76,54 @@ export function CommandPalette() {
 
   const go = (to: string) => () => { setOpen(false); navigate({ to }); };
 
+  // Filter customers by name/phone/NID
+  const q = normalizeText(query);
+  const qDigits = query.replace(/\D/g, "");
+  const customerHits = (q || qDigits) ? customers.filter((c) => {
+    if (qDigits) {
+      if ((c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+    }
+    if (q && normalizeText(c.name).includes(q)) return true;
+    return false;
+  }).slice(0, 8) : [];
+
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="পেজ, সেটিংস, কমান্ড খুঁজুন..." />
+      <CommandInput
+        placeholder="গ্রাহক, পেজ, সেটিংস খুঁজুন..."
+        value={query}
+        onValueChange={setQuery}
+      />
       <CommandList>
         <CommandEmpty>কিছু পাওয়া যায়নি।</CommandEmpty>
+        {customerHits.length > 0 && (
+          <>
+            <CommandGroup heading="গ্রাহক">
+              {customerHits.map((c) => (
+                <CommandItem
+                  key={c.id}
+                  value={`customer-${c.id} ${c.name} ${c.phone ?? ""} ${c.nid ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/customer/$customerId", params: { customerId: c.id } }); }}
+                >
+                  <UserIcon />
+                  <span className="flex-1 truncate">{c.name}</span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {c.phone || c.nid || ""}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
         <CommandGroup heading="নেভিগেশন">
+          <CommandItem onSelect={go("/")}>
+            <Home /> হোম <CommandShortcut>G H</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/customers")}>
+            <UserIcon /> গ্রাহক CRM
+          </CommandItem>
           <CommandItem onSelect={go("/")}>
             <Home /> হোম <CommandShortcut>G H</CommandShortcut>
           </CommandItem>
