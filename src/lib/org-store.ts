@@ -92,25 +92,10 @@ export function useOrg(): OrgInfo {
 // ---- Print helpers (shared by all PDF/print exports) ----
 
 /**
- * Nikosh font @font-face block. Uses public Nikosh Bangla TTF served via
- * jsDelivr GitHub mirror — works for both screen preview and printed PDF.
+ * Nikosh font CSS — uses Maateen's hosted Bangla web fonts.
+ * Loads via @import to avoid CORS / preflight issues in print windows.
  */
-export const NIKOSH_FONT_CSS = `
-  @font-face {
-    font-family: 'Nikosh';
-    src: url('https://cdn.jsdelivr.net/gh/potasiyam/Nikosh-Fonts@main/NikoshBAN.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Nikosh';
-    src: url('https://cdn.jsdelivr.net/gh/potasiyam/Nikosh-Fonts@main/NikoshBAN.ttf') format('truetype');
-    font-weight: bold;
-    font-style: normal;
-    font-display: swap;
-  }
-`;
+export const NIKOSH_FONT_CSS = `@import url('https://fonts.maateen.me/nikosh/font.css');`;
 
 export const PRINT_FONT_FAMILY = `'Nikosh', 'SutonnyMJ', 'Bornomala Unicode', 'Noto Sans Bengali', system-ui, sans-serif`;
 
