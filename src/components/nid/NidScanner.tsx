@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft } from "lucide-react";
+import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft, Sparkles, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -42,6 +42,7 @@ export function NidScanner({
   const galleryRef = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Side>("front");
   const [review, setReview] = useState<NidScanResult | null>(null);
+  const [original, setOriginal] = useState<NidScanResult | null>(null);
   const [saving, setSaving] = useState(false);
 
   const accept = async (file: File, side: Side) => {
@@ -105,6 +106,7 @@ export function NidScanner({
       toast.success("তথ্য পাওয়া গেছে — রিভিউ করুন");
       if (requireReview) {
         setReview({ ...d, raw: data.data });
+        setOriginal({ ...d });
       } else {
         await persistAndEmit(d, data.data);
       }
@@ -133,6 +135,15 @@ export function NidScanner({
 
   if (review) {
     const set = (k: keyof NidScanResult, v: string) => setReview((p) => p ? { ...p, [k]: v } : p);
+    const fields: { key: keyof NidScanResult; label: string; textarea?: boolean; full?: boolean }[] = [
+      { key: "name", label: "নাম" },
+      { key: "parent_name", label: "পিতা/স্বামীর নাম" },
+      { key: "date_of_birth", label: "জন্ম তারিখ" },
+      { key: "nid", label: "এনআইডি / জন্ম নিবন্ধন নম্বর" },
+      { key: "address", label: "ঠিকানা", textarea: true, full: true },
+    ];
+    const extractedCount = fields.filter((f) => (original?.[f.key] as string)?.trim()).length;
+    const missingCount = fields.length - extractedCount;
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -140,20 +151,45 @@ export function NidScanner({
             <Pencil className="h-4 w-4 text-primary" />
             <h3 className="font-semibold">তথ্য রিভিউ ও সম্পাদনা</h3>
           </div>
-          <button onClick={() => setReview(null)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> পুনরায় স্ক্যান
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">প্রতিটি ফিল্ড যাচাই করে প্রয়োজনে সম্পাদনা করুন, তারপর সংরক্ষণ করুন।</p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <ReviewField label="নাম" value={review.name} onChange={(v) => set("name", v)} />
-          <ReviewField label="পিতা/স্বামীর নাম" value={review.parent_name} onChange={(v) => set("parent_name", v)} />
-          <ReviewField label="জন্ম তারিখ" value={review.date_of_birth} onChange={(v) => set("date_of_birth", v)} />
-          <ReviewField label="এনআইডি নম্বর" value={review.nid} onChange={(v) => set("nid", v)} />
-          <ReviewField label="ঠিকানা" value={review.address} onChange={(v) => set("address", v)} className="sm:col-span-2" textarea />
+
+        <div className="flex flex-wrap gap-2 rounded-xl border border-success/30 bg-success/5 p-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 font-medium text-success">
+            <Sparkles className="h-3.5 w-3.5" /> {extractedCount} টি ফিল্ড পাওয়া গেছে
+          </span>
+          {missingCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-1 font-medium text-warning">
+              <AlertCircle className="h-3.5 w-3.5" /> {missingCount} টি ফিল্ড পাওয়া যায়নি
+            </span>
+          )}
+          <span className="ml-auto text-muted-foreground">প্রতিটি ফিল্ড যাচাই করে সংরক্ষণ করুন</span>
         </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {fields.map((f) => {
+            const orig = (original?.[f.key] as string) || "";
+            const cur = (review[f.key] as string) || "";
+            const status: "extracted" | "edited" | "missing" =
+              !orig ? "missing" : orig !== cur ? "edited" : "extracted";
+            return (
+              <ReviewField
+                key={f.key}
+                label={f.label}
+                value={cur}
+                onChange={(v) => set(f.key, v)}
+                className={f.full ? "sm:col-span-2" : ""}
+                textarea={f.textarea}
+                status={status}
+              />
+            );
+          })}
+        </div>
+
         <div className="flex justify-end gap-2 border-t border-border pt-3">
-          <button onClick={() => setReview(null)} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted/50">বাতিল</button>
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted/50">বাতিল</button>
           <button
             onClick={confirmReview}
             disabled={saving}
@@ -255,22 +291,46 @@ export function NidScanner({
   );
 }
 
-function ReviewField({ label, value, onChange, className = "", textarea }: { label: string; value?: string; onChange: (v: string) => void; className?: string; textarea?: boolean }) {
+type FieldStatus = "extracted" | "edited" | "missing";
+
+function ReviewField({ label, value, onChange, className = "", textarea, status }: { label: string; value?: string; onChange: (v: string) => void; className?: string; textarea?: boolean; status?: FieldStatus }) {
+  const ring =
+    status === "missing"
+      ? "border-warning/60 bg-warning/5 focus-within:border-warning"
+      : status === "edited"
+      ? "border-primary/60 bg-primary/5 focus-within:border-primary"
+      : status === "extracted"
+      ? "border-success/50 bg-success/5 focus-within:border-success"
+      : "border-border bg-background focus-within:border-primary";
+  const badge =
+    status === "missing" ? { txt: "পাওয়া যায়নি — পূরণ করুন", cls: "bg-warning/15 text-warning" }
+    : status === "edited" ? { txt: "সম্পাদিত", cls: "bg-primary/15 text-primary" }
+    : status === "extracted" ? { txt: "OCR থেকে", cls: "bg-success/15 text-success" }
+    : null;
   return (
     <div className={className}>
-      <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <label className="block text-xs font-medium text-muted-foreground">{label}</label>
+        {badge && (
+          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}>
+            {badge.txt}
+          </span>
+        )}
+      </div>
       {textarea ? (
         <textarea
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
           rows={2}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+          placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition ${ring}`}
         />
       ) : (
         <input
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+          placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition ${ring}`}
         />
       )}
     </div>
