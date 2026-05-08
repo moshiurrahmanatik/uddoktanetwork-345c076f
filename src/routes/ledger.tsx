@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight,
+  Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight, Printer,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
+import { printReceipt } from "@/lib/receipt";
 
 export const Route = createFileRoute("/ledger")({
   head: () => ({
@@ -252,6 +253,9 @@ function LedgerPage() {
                   title={e.paid ? "পরিশোধিত — ক্লিক করে বকেয়া করুন" : "বকেয়া — ক্লিক করে পরিশোধিত করুন"}
                 >
                   {e.paid ? "✓ পরিশোধিত" : `বকেয়া ${bnTk(Number(e.due_amount))}`}
+                </button>
+                <button onClick={() => printReceipt(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="রসিদ প্রিন্ট (QR সহ)">
+                  <Printer className="h-4 w-4" />
                 </button>
                 <button onClick={() => removeEntry(e.id)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-4 w-4" />

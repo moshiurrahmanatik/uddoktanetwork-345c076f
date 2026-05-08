@@ -625,6 +625,7 @@ export type Database = {
       admin_get_overview: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
+      get_receipt: { Args: { p_id: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -2,11 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3, TrendingUp, Receipt, Wallet, AlertCircle, Loader2, Phone, Check, Calendar,
-  Star, Activity, FileDown,
+  Star, Activity, FileDown, Clock, FileText,
 } from "lucide-react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
-  PieChart, Pie, Cell, Legend,
+  PieChart, Pie, Cell, Legend, LineChart, Line,
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -148,7 +148,122 @@ function ReportsPage() {
     const busiest = [...dayMap.values()].sort((a, b) => b.count - a.count)[0];
     const monthlyTurnover = [...monthMap.values()].reduce((s, m) => s + m.income, 0);
     return { top, busiest, monthlyTurnover };
-  }, [breakdown, entries]);
+
+  // Peak hours: bucket by hour-of-day from created_at (service entries)
+  const peakHours = useMemo(() => {
+    const buckets = Array.from({ length: 24 }, (_, h) => ({ hour: h, count: 0, income: 0 }));
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const h = new Date(e.created_at).getHours();
+      buckets[h].count += e.quantity;
+      buckets[h].income += Number(e.customer_fee) * e.quantity;
+    }
+    return buckets.map((b) => ({ ...b, label: `${bn(b.hour)}টা` }));
+  }, [entries]);
+
+  // Service profit (customer_fee - govt_fee) — most profitable services
+  const profitable = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; profit: number; income: number }>();
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const cur = map.get(e.label) ?? { name: e.label, count: 0, profit: 0, income: 0 };
+      const inc = Number(e.customer_fee) * e.quantity;
+      const gv = Number(e.govt_fee) * e.quantity;
+      cur.count += e.quantity;
+      cur.income += inc;
+      cur.profit += inc - gv;
+      map.set(e.label, cur);
+    }
+    return [...map.values()].sort((a, b) => b.profit - a.profit);
+  }, [entries]);
+
+  // Year-over-year: compare last 30 days income vs previous 30 days, vs same period last year
+  const [yoyData, setYoyData] = useState<{ today: number; yesterday: number; thisMonth: number; lastMonth: number; thisYearMTD: number; lastYearSamePeriod: number } | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const now = new Date();
+      const today = todayISO(now);
+      const yest = todayISO(shiftDays(now, -1));
+      const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+      const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+      const lmS = todayISO(lastMonthStart), lmE = todayISO(lastMonthEnd);
+      const lyS = `${now.getFullYear() - 1}-01-01`;
+      const lyE = `${now.getFullYear() - 1}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const tyS = `${now.getFullYear()}-01-01`;
+      const { data } = await supabase.from("ledger_entries").select("entry_date,kind,customer_fee,quantity").eq("user_id", user.id).eq("kind", "service").gte("entry_date", lyS);
+      const sum = (from: string, to: string) =>
+        (data ?? []).filter((r) => r.entry_date >= from && r.entry_date <= to)
+          .reduce((s, r) => s + Number(r.customer_fee) * (r.quantity ?? 1), 0);
+      setYoyData({
+        today: sum(today, today),
+        yesterday: sum(yest, yest),
+        thisMonth: sum(monthStart, today),
+        lastMonth: sum(lmS, lmE),
+        thisYearMTD: sum(tyS, today),
+        lastYearSamePeriod: sum(lyS, lyE),
+      });
+    })();
+  }, [user, entries]);
+
+  const generateAnnualTaxStatement = async () => {
+    if (!user) return;
+    const y = reportYear;
+    const start = `${y}-01-01`, end = `${y}-12-31`;
+    const { data, error } = await supabase
+      .from("ledger_entries").select("*")
+      .eq("user_id", user.id).gte("entry_date", start).lte("entry_date", end);
+    if (error) { toast.error(error.message); return; }
+    const yearEntries = (data ?? []) as LedgerEntry[];
+    const monthly = Array.from({ length: 12 }, (_, i) => ({
+      month: new Date(y, i, 1).toLocaleDateString("bn-BD", { month: "long" }),
+      services: 0, income: 0, govt: 0, expense: 0, net: 0,
+    }));
+    let totalSvc = 0, totalInc = 0, totalGovt = 0, totalExp = 0;
+    for (const e of yearEntries) {
+      const m = new Date(e.entry_date).getMonth();
+      if (e.kind === "service") {
+        const inc = Number(e.customer_fee) * e.quantity;
+        const gv = Number(e.govt_fee) * e.quantity;
+        monthly[m].services += e.quantity;
+        monthly[m].income += inc;
+        monthly[m].govt += gv;
+        totalSvc += e.quantity; totalInc += inc; totalGovt += gv;
+      } else {
+        monthly[m].expense += Number(e.expense_amount);
+        totalExp += Number(e.expense_amount);
+      }
+    }
+    monthly.forEach((m) => { m.net = m.income - m.govt - m.expense; });
+    const grandNet = totalInc - totalGovt - totalExp;
+    const summaryHtml = `
+      <table style="margin-bottom:10px;font-size:11px">
+        <tr><td class="label" style="width:40%;background:#f7faf8;font-weight:700">প্রতিবেদনের বছর</td><td>${y.toLocaleString("bn-BD", { useGrouping: false })}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট সেবা প্রদান</td><td>${bn(totalSvc)} টি</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট আয় (গ্রাহক ফি)</td><td>${bnTk(totalInc)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট সরকারি ফি</td><td>${bnTk(totalGovt)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">মোট খরচ</td><td>${bnTk(totalExp)}</td></tr>
+        <tr><td class="label" style="background:#f7faf8;font-weight:700">নিট বার্ষিক আয়</td><td><b style="font-size:13px">${bnTk(grandNet)}</b></td></tr>
+      </table>`;
+    const totalRow = { month: "মোট", services: totalSvc, income: totalInc, govt: totalGovt, expense: totalExp, net: grandNet };
+    exportListPdf({
+      title: `বার্ষিক আয়কর/ইনকাম স্টেটমেন্ট — ${y.toLocaleString("bn-BD", { useGrouping: false })}`,
+      subtitle: "বার্ষিক আয়কর রিটার্ন দাখিলের সহায়ক প্রতিবেদন",
+      orientation: "portrait",
+      signatureCount: 2,
+      extraTopHtml: summaryHtml,
+      columns: [
+        { key: "month", label: "মাস", width: "20%" },
+        { key: "services", label: "সেবা", width: "12%", render: (r) => bn((r as typeof totalRow).services) },
+        { key: "income", label: "আয়", width: "17%", render: (r) => bnTk((r as typeof totalRow).income) },
+        { key: "govt", label: "সরকারি ফি", width: "17%", render: (r) => bnTk((r as typeof totalRow).govt) },
+        { key: "expense", label: "খরচ", width: "17%", render: (r) => bnTk((r as typeof totalRow).expense) },
+        { key: "net", label: "নিট আয়", width: "17%", render: (r) => bnTk((r as typeof totalRow).net) },
+      ],
+      rows: [...monthly, totalRow],
+    });
+  };
 
   const generateMonthlyReport = async () => {
     if (!user) return;
