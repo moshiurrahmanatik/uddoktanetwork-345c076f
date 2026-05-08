@@ -84,6 +84,19 @@ function LedgerPage() {
     return { income, govt, expense, due, services, net: income - govt - expense };
   }, [entries]);
 
+  const serviceBreakdown = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; income: number; govt: number }>();
+    for (const e of entries) {
+      if (e.kind !== "service") continue;
+      const cur = map.get(e.label) ?? { name: e.label, count: 0, income: 0, govt: 0 };
+      cur.count += e.quantity;
+      cur.income += Number(e.customer_fee) * e.quantity;
+      cur.govt += Number(e.govt_fee) * e.quantity;
+      map.set(e.label, cur);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count);
+  }, [entries]);
+
   const removeEntry = async (id: string) => {
     const prev = entries;
     setEntries((p) => p.filter((e) => e.id !== id));
