@@ -797,12 +797,20 @@ function BirthDetailModal({ record, onClose }: { record: BirthRecord; onClose: (
 
         <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-6">
           <span className="text-xs text-muted-foreground">সিরিয়াল #{record.serial}</span>
-          <button
-            onClick={onClose}
-            className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            বন্ধ করুন
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => printBirthRecord(record)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
+            >
+              <Printer className="h-4 w-4" /> প্রিন্ট
+            </button>
+            <button
+              onClick={onClose}
+              className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
         </div>
       </div>
     </div>
