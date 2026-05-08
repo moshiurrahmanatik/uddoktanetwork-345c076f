@@ -29,6 +29,7 @@ import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkel
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import * as XLSX from "xlsx";
 import { buildOrgExcelHeaderRows } from "@/lib/org-store";
+import { exportListPdf } from "@/lib/list-pdf";
 
 export const Route = createFileRoute("/birth")({
   head: () => ({
