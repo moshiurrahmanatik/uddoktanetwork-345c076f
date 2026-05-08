@@ -150,11 +150,21 @@ function ReportsPage() {
     return { top, busiest, monthlyTurnover };
   }, [breakdown, entries]);
 
-  const generateMonthlyReport = () => {
-    const now = new Date();
-    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const monthName = now.toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
-    const monthEntries = entries.filter((e) => e.entry_date.startsWith(ym));
+  const generateMonthlyReport = async () => {
+    if (!user) return;
+    const y = reportYear, m = reportMonth;
+    const start = `${y}-${String(m).padStart(2, "0")}-01`;
+    const endDate = new Date(y, m, 0); // last day of month
+    const end = `${y}-${String(m).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
+    const monthName = new Date(y, m - 1, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+
+    const { data, error } = await supabase
+      .from("ledger_entries").select("*")
+      .eq("user_id", user.id)
+      .gte("entry_date", start).lte("entry_date", end);
+    if (error) { toast.error(error.message); return; }
+    const monthEntries = (data ?? []) as LedgerEntry[];
+
     const svcMap = new Map<string, { name: string; count: number; customer: number; govt: number }>();
     let income = 0, govt = 0, expense = 0, services = 0;
     for (const e of monthEntries) {
@@ -168,13 +178,7 @@ function ReportsPage() {
       } else expense += Number(e.expense_amount);
     }
     const rows = [...svcMap.values()].sort((a, b) => b.count - a.count);
-    const totalRow = {
-      name: "মোট",
-      count: services,
-      customer: income,
-      govt,
-      net: income - govt,
-    };
+    const totalRow = { name: "মোট", count: services, customer: income, govt, net: income - govt };
     const summaryHtml = `
       <table style="margin-bottom:10px;font-size:11px">
         <tr><td class="label" style="width:30%;background:#f7faf8;font-weight:700">প্রতিবেদনের মাস</td><td>${monthName}</td></tr>
@@ -199,6 +203,7 @@ function ReportsPage() {
       ],
       rows: [...rows.map((r) => ({ ...r, net: r.customer - r.govt })), totalRow],
     });
+    setShowMonthPicker(false);
   };
 
   const markPaid = async (id: string) => {
