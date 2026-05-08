@@ -29,7 +29,7 @@ export const adminGetOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { data, error } = await admin.rpc("admin_get_overview" as never);
+    const { data, error } = await (admin as any).rpc("admin_get_overview");
     if (error) throw new Response(error.message, { status: 500 });
     return data as {
       db_size_bytes: number;
@@ -46,7 +46,7 @@ export const adminGetUserSummary = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { data: result, error } = await admin.rpc("admin_get_user_summary" as never, {
+    const { data: result, error } = await (admin as any).rpc("admin_get_user_summary", {
       _user_id: data.userId,
     });
     if (error) throw new Response(error.message, { status: 500 });
@@ -214,7 +214,7 @@ export const adminUpdateRow = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { error } = await admin.from(data.table).update(data.patch).eq("id", data.id);
+    const { error } = await (admin.from(data.table) as any).update(data.patch).eq("id", data.id);
     if (error) throw new Response(error.message, { status: 500 });
     return { ok: true };
   });
