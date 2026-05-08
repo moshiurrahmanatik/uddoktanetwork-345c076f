@@ -130,7 +130,7 @@ function CustomerEditPage() {
     );
   }
 
-  const newServiceTo = `/applications?new=1&name=${encodeURIComponent(name)}&phone=${encodeURIComponent(phone)}&nid=${encodeURIComponent(nid)}`;
+  
 
   return (
     <div className="container max-w-3xl py-6 space-y-6">
@@ -139,7 +139,15 @@ function CustomerEditPage() {
           <Link to="/customers"><ArrowLeft className="h-4 w-4 mr-1" /> তালিকা</Link>
         </Button>
         <Button asChild size="sm">
-          <Link to={newServiceTo as never}>
+          <Link
+            to="/applications"
+            search={{
+              new: "1",
+              name: name || undefined,
+              phone: phone || undefined,
+              nid: nid || undefined,
+            }}
+          >
             <Plus className="h-4 w-4 mr-1" /> নতুন সেবা
           </Link>
         </Button>
