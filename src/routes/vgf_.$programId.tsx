@@ -86,7 +86,7 @@ function Detail() {
   return (
     <div className="space-y-5">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary/80 p-5 text-primary-foreground shadow-elegant">
+      <div className="relative rounded-2xl bg-gradient-to-br from-primary to-primary/80 p-5 text-primary-foreground shadow-elegant">
         <div className="flex flex-wrap items-start gap-3">
           <Link to="/vgf" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 hover:bg-primary-foreground/25">
             <ArrowLeft className="h-5 w-5" />
