@@ -29,6 +29,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
+import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
 
@@ -132,6 +133,11 @@ const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
   path: '/customer/$customerId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUserIdRoute = AdminUserIdRouteImport.update({
+  id: '/admin_/$userId',
+  path: '/admin/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/admin/$userId': typeof AdminUserIdRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/admin/$userId': typeof AdminUserIdRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/admin_/$userId': typeof AdminUserIdRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/admin/$userId'
     | '/customer/$customerId'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/admin/$userId'
     | '/customer/$customerId'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/vgf'
     | '/voters'
     | '/admin/feedback'
+    | '/admin_/$userId'
     | '/customer/$customerId'
     | '/vgf_/$programId'
     | '/vgf_/new'
@@ -309,6 +321,7 @@ export interface RootRouteChildren {
   UploadRoute: typeof UploadRoute
   VgfRoute: typeof VgfRoute
   VotersRoute: typeof VotersRoute
+  AdminUserIdRoute: typeof AdminUserIdRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
@@ -457,6 +470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomerCustomerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/$userId': {
+      id: '/admin_/$userId'
+      path: '/admin/$userId'
+      fullPath: '/admin/$userId'
+      preLoaderRoute: typeof AdminUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/feedback': {
       id: '/admin/feedback'
       path: '/feedback'
@@ -502,6 +522,7 @@ const rootRouteChildren: RootRouteChildren = {
   UploadRoute: UploadRoute,
   VgfRoute: VgfRoute,
   VotersRoute: VotersRoute,
+  AdminUserIdRoute: AdminUserIdRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
