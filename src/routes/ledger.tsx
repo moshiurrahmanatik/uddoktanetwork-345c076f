@@ -194,6 +194,29 @@ function LedgerPage() {
         </div>
       </div>
 
+      {serviceBreakdown.length > 0 && (
+        <div className="card-premium overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+            <div className="text-sm font-semibold">আজকের সেবা ব্রেকডাউন</div>
+            <div className="text-[11px] text-muted-foreground">{bn(serviceBreakdown.length)} ধরনের সেবা</div>
+          </div>
+          <div className="divide-y divide-border">
+            {serviceBreakdown.map((s) => (
+              <div key={s.name} className="flex items-center gap-3 px-4 py-2.5">
+                <div className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</div>
+                <div className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  {bn(s.count)} বার
+                </div>
+                <div className="shrink-0 text-right text-xs">
+                  <div className="font-mono font-semibold">{bnTk(s.income)}</div>
+                  {s.govt > 0 && <div className="text-[10px] text-muted-foreground">সরকারি {bnTk(s.govt)}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <Tabs defaultValue="services" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="services">সেবা ({bn(services.length)})</TabsTrigger>
