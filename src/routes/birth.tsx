@@ -18,7 +18,9 @@ import {
   MapPin,
   Hash,
   ArrowLeft,
+  Printer,
 } from "lucide-react";
+import { printBirthRecord } from "@/lib/print-record";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -544,6 +546,17 @@ function BirthPage() {
                         )}
                       </div>
                     </div>
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => { e.stopPropagation(); printBirthRecord(r); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); printBirthRecord(r); } }}
+                      className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground hover:border-primary hover:text-primary"
+                      aria-label="প্রিন্ট"
+                      title="প্রিন্ট"
+                    >
+                      <Printer className="h-4 w-4" />
+                    </span>
                     <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-muted-foreground" />
                   </button>
                   );
@@ -563,6 +576,7 @@ function BirthPage() {
                     <th className="px-4 py-3 font-semibold text-primary">মাতা</th>
                     <th className="px-4 py-3 font-semibold text-primary">জন্ম তারিখ</th>
                     <th className="px-4 py-3 font-semibold text-primary">ওয়ার্ড</th>
+                    <th className="px-4 py-3 font-semibold text-primary text-right">অ্যাকশন</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -570,7 +584,7 @@ function BirthPage() {
                     <SearchSkeletonRows rows={8} cols={7} />
                   ) : pageItems.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
+                      <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">
                         কোনো রেকর্ড পাওয়া যায়নি।
                       </td>
                     </tr>
@@ -615,6 +629,15 @@ function BirthPage() {
                             <Hash className="h-3 w-3" /> {r.ward}
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => printBirthRecord(r)}
+                          className="inline-flex h-8 items-center gap-1 rounded-md border border-input bg-background px-2 text-xs font-medium hover:border-primary hover:text-primary"
+                          title="প্রিন্ট"
+                        >
+                          <Printer className="h-3.5 w-3.5" /> প্রিন্ট
+                        </button>
                       </td>
                     </tr>
                     );
@@ -774,12 +797,20 @@ function BirthDetailModal({ record, onClose }: { record: BirthRecord; onClose: (
 
         <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-6">
           <span className="text-xs text-muted-foreground">সিরিয়াল #{record.serial}</span>
-          <button
-            onClick={onClose}
-            className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            বন্ধ করুন
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => printBirthRecord(record)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
+            >
+              <Printer className="h-4 w-4" /> প্রিন্ট
+            </button>
+            <button
+              onClick={onClose}
+              className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
         </div>
       </div>
     </div>

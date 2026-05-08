@@ -18,7 +18,9 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
+  Printer,
 } from "lucide-react";
+import { printVoter } from "@/lib/print-record";
 import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";
@@ -406,6 +408,16 @@ function VotersPage() {
                       <MapPin className="h-2.5 w-2.5" /> {v.area}
                     </div>
                   </div>
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => { e.stopPropagation(); printVoter(v); }}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); printVoter(v); } }}
+                    className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-input bg-background text-muted-foreground hover:border-primary hover:text-primary"
+                    aria-label="প্রিন্ট"
+                  >
+                    <Printer className="h-4 w-4" />
+                  </span>
                   <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-muted-foreground" />
                 </button>
               ))
@@ -424,6 +436,7 @@ function VotersPage() {
                   <th className="px-4 py-3 font-semibold text-primary">জন্ম তারিখ</th>
                   <th className="px-4 py-3 font-semibold text-primary">ঠিকানা</th>
                   <th className="px-4 py-3 font-semibold text-primary">এলাকা</th>
+                  <th className="px-4 py-3 font-semibold text-primary text-right">অ্যাকশন</th>
                 </tr>
               </thead>
               <tbody>
@@ -431,7 +444,7 @@ function VotersPage() {
                   <SearchSkeletonRows rows={8} cols={7} />
                 ) : pageItems.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
+                    <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">
                       কোনো ভোটার পাওয়া যায়নি।
                     </td>
                   </tr>
@@ -467,6 +480,15 @@ function VotersPage() {
                       <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                         <MapPin className="h-3 w-3" /> {v.area}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        onClick={() => printVoter(v)}
+                        className="inline-flex h-8 items-center gap-1 rounded-md border border-input bg-background px-2 text-xs font-medium hover:border-primary hover:text-primary"
+                        title="প্রিন্ট"
+                      >
+                        <Printer className="h-3.5 w-3.5" /> প্রিন্ট
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -618,12 +640,20 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
 
         <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-6">
           <span className="text-xs text-muted-foreground">সিরিয়াল #{voter.serial}</span>
-          <button
-            onClick={onClose}
-            className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            বন্ধ করুন
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => printVoter(voter)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
+            >
+              <Printer className="h-4 w-4" /> প্রিন্ট
+            </button>
+            <button
+              onClick={onClose}
+              className="rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
         </div>
       </div>
     </div>
