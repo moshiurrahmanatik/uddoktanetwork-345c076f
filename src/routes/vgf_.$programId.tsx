@@ -188,6 +188,12 @@ function Detail() {
             <option value="all">সব ওয়ার্ড</option>
             {WARDS.map((w) => <option key={w} value={w}>ওয়ার্ড - {w}</option>)}
           </select>
+          <select value={distFilter} onChange={(e) => setDistFilter(e.target.value as any)}
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
+            <option value="all">সকল অবস্থা</option>
+            <option value="done">বিতরণকৃত</option>
+            <option value="pending">অবিতরণকৃত</option>
+          </select>
         </div>
 
         <div className="px-4 pb-2 text-xs text-muted-foreground">{toBn(filtered.length)} জন সুবিধাভোগী পাওয়া গেছে</div>
