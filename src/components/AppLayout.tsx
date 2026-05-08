@@ -64,6 +64,7 @@ export function AppLayout() {
         </footer>
 
         <BottomNav />
+        <MobileQrScannerFab />
       </div>
     </SidebarProvider>
   );
