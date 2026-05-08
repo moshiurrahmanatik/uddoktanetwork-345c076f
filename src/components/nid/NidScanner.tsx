@@ -29,11 +29,13 @@ export function NidScanner({
   saveToDb = true,
   source = "scanner",
   requireReview = true,
+  qrPurpose = "nid",
 }: {
   onResult?: (r: NidScanResult) => void;
   saveToDb?: boolean;
   source?: string;
   requireReview?: boolean;
+  qrPurpose?: string;
 }) {
   const [front, setFront] = useState<{ file: File; url: string } | null>(null);
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
@@ -275,7 +277,7 @@ export function NidScanner({
           <UploadIcon className="h-4 w-4" /> গ্যালারি
         </button>
         <QrUploadBridge
-          purpose="nid"
+          purpose={qrPurpose}
           label="ফোন থেকে"
           onUploaded={async (url) => {
             try {
