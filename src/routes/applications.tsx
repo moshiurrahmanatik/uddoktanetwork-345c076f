@@ -19,7 +19,22 @@ import {
   type AppStatus, type Application, type DeliveryAlert,
 } from "@/lib/applications";
 
+type AppsSearch = {
+  new?: string;
+  name?: string;
+  phone?: string;
+  nid?: string;
+  alert?: "overdue" | "today" | "soon";
+};
+
 export const Route = createFileRoute("/applications")({
+  validateSearch: (s: Record<string, unknown>): AppsSearch => ({
+    new: typeof s.new === "string" ? s.new : undefined,
+    name: typeof s.name === "string" ? s.name : undefined,
+    phone: typeof s.phone === "string" ? s.phone : undefined,
+    nid: typeof s.nid === "string" ? s.nid : undefined,
+    alert: s.alert === "overdue" || s.alert === "today" || s.alert === "soon" ? s.alert : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "আবেদন ট্র্যাকিং — UDC Management" },
