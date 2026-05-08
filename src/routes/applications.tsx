@@ -132,6 +132,30 @@ function AppsPage() {
         </div>
       </section>
 
+      {/* Alert tiles */}
+      {(alertCounts.overdue + alertCounts.today + alertCounts.soon) > 0 && (
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <AlertTile
+            label="বিলম্বিত" count={alertCounts.overdue}
+            icon={<AlertTriangle className="h-4 w-4" />} tone="rose"
+            active={alertFilter === "overdue"}
+            onClick={() => setAlertFilter(alertFilter === "overdue" ? "all" : "overdue")}
+          />
+          <AlertTile
+            label="আজ ডেলিভারি" count={alertCounts.today}
+            icon={<Clock className="h-4 w-4" />} tone="amber"
+            active={alertFilter === "today"}
+            onClick={() => setAlertFilter(alertFilter === "today" ? "all" : "today")}
+          />
+          <AlertTile
+            label="শীঘ্রই (৩ দিন)" count={alertCounts.soon}
+            icon={<CalendarClock className="h-4 w-4" />} tone="blue"
+            active={alertFilter === "soon"}
+            onClick={() => setAlertFilter(alertFilter === "soon" ? "all" : "soon")}
+          />
+        </div>
+      )}
+
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
         <FilterChip label={`সব (${bn(counts.all)})`} active={filter === "all"} onClick={() => setFilter("all")} />
