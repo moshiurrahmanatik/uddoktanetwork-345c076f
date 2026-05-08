@@ -190,9 +190,14 @@ function CustomersPage() {
         open={openNew}
         onOpenChange={setOpenNew}
         prefillName={noMatch ? query : ""}
+        existing={customers}
         onCreated={(c) => {
           setOpenNew(false);
           load();
+          navigate({ to: "/customer/$customerId", params: { customerId: c.id } });
+        }}
+        onPickExisting={(c) => {
+          setOpenNew(false);
           navigate({ to: "/customer/$customerId", params: { customerId: c.id } });
         }}
       />
