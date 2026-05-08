@@ -4,7 +4,7 @@ import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
-  renderOrgPrintHeader, renderOrgPrintFooter,
+  renderOrgPrintHeader, renderOrgPrintFooter, buildOrgExcelHeaderRows,
 } from "@/lib/org-store";
 
 // QR payload format — JSON with program + beneficiary id + token
