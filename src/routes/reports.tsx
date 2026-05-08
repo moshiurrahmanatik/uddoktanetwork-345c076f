@@ -148,6 +148,7 @@ function ReportsPage() {
     const busiest = [...dayMap.values()].sort((a, b) => b.count - a.count)[0];
     const monthlyTurnover = [...monthMap.values()].reduce((s, m) => s + m.income, 0);
     return { top, busiest, monthlyTurnover };
+  }, [breakdown, entries]);
 
   // Peak hours: bucket by hour-of-day from created_at (service entries)
   const peakHours = useMemo(() => {
