@@ -456,9 +456,11 @@ function ReportsPage() {
         <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="trend" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="trend">প্রবণতা</TabsTrigger>
-            <TabsTrigger value="breakdown">সেবাভিত্তিক</TabsTrigger>
+            <TabsTrigger value="breakdown">সেবা</TabsTrigger>
+            <TabsTrigger value="peak">ব্যস্ত সময়</TabsTrigger>
+            <TabsTrigger value="profit">লাভজনক</TabsTrigger>
             <TabsTrigger value="due">বকেয়া ({bn(dueAll.length)})</TabsTrigger>
           </TabsList>
 
