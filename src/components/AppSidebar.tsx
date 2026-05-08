@@ -56,7 +56,7 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div className="flex flex-col overflow-hidden">
-              <span className="truncate text-sm font-bold leading-tight">তথ্য ব্যবস্থাপনা</span>
+              <span className="truncate text-sm font-bold leading-tight">ইউডিসি ব্যবস্থাপনা</span>
               <span className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
                 <MapPin className="h-3 w-3" /> বাংলাদেশ
               </span>
