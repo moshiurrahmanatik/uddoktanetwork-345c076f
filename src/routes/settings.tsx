@@ -6,6 +6,12 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { OrgInfoSection } from "@/components/settings/OrgInfoSection";
 
 export const Route = createFileRoute("/settings")({
+  head: () => ({
+    meta: [
+      { title: "সেটিংস — ইউডিসি ব্যবস্থাপনা" },
+      { name: "description", content: "প্রতিষ্ঠান, উদ্যোক্তা ও PDF কনফিগারেশন — ইউডিসি ব্যবস্থাপনা।" },
+    ],
+  }),
   component: () => <RequireAuth><SettingsPage /></RequireAuth>,
 });
 
@@ -20,7 +26,7 @@ function SettingsPage() {
         >
           <ArrowLeft className="h-3.5 w-3.5" /> হোম
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">সেটিংস</h1>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">সেটিংস — ইউডিসি ব্যবস্থাপনা</h1>
         <p className="text-sm text-muted-foreground">প্রতিষ্ঠান, উদ্যোক্তা ও PDF কনফিগারেশন</p>
       </div>
 
