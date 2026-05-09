@@ -43,7 +43,15 @@ export const APP_TYPES = [
   { value: "character", label: "চারিত্রিক সনদ" },
   { value: "citizenship", label: "নাগরিকত্ব সনদ" },
   { value: "trade_license", label: "ট্রেড লাইসেন্স" },
-  { value: "passport", label: "পাসপোর্ট" },
+  { value: "trade_license_online", label: "অনলাইন ট্রেড লাইসেন্স" },
+  { value: "passport", label: "পাসপোর্ট আবেদন" },
+  { value: "e_namjari", label: "ই-নামজারি / ভূমি সেবা" },
+  { value: "palli_bidyut", label: "পল্লী বিদ্যুৎ বিল" },
+  { value: "bkash_agent", label: "বিকাশ এজেন্ট" },
+  { value: "nagad_agent", label: "নগদ এজেন্ট" },
+  { value: "rocket_agent", label: "রকেট/উপায় এজেন্ট" },
+  { value: "brta", label: "বিআরটিএ / ড্রাইভিং লাইসেন্স" },
+  { value: "tin", label: "টিন সার্টিফিকেট" },
   { value: "other", label: "অন্যান্য (কাস্টম)" },
 ];
 
