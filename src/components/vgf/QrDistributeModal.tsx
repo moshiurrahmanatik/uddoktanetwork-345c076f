@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
-import { Camera, X, Check, AlertTriangle, Search } from "lucide-react";
+import { Camera, X, Check, AlertTriangle, Search, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { toBn, type VgfProgram, type VgfBeneficiary } from "@/lib/vgf";
@@ -22,6 +22,8 @@ export function QrDistributeModal({ program, items, onClose, onChanged }: Props)
   const elemId = "vgf-qr-reader";
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [camError, setCamError] = useState<string>("");
   const [result, setResult] = useState<Result>(null);
   const [manualToken, setManualToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,20 +62,50 @@ export function QrDistributeModal({ program, items, onClose, onChanged }: Props)
 
   const start = async () => {
     setResult(null);
+    setCamError("");
     lastScanRef.current = "";
+    setStarting(true);
+    // Permission preflight — clearer errors
     try {
-      const s = new Html5Qrcode(elemId);
-      scannerRef.current = s;
-      await s.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 240, height: 240 } },
-        (decoded) => handleDecoded(decoded),
-        () => {}
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+      });
+      stream.getTracks().forEach((t) => t.stop());
+    } catch (e: any) {
+      setStarting(false);
+      setCamError(
+        e?.name === "NotAllowedError"
+          ? "ক্যামেরার অনুমতি দিন (ব্রাউজার সেটিংস > Site settings > Camera)।"
+          : e?.name === "NotFoundError"
+          ? "এই ডিভাইসে কোনো ক্যামেরা পাওয়া যায়নি।"
+          : "ক্যামেরা চালু করা যায়নি — HTTPS ও অনুমতি যাচাই করুন।"
       );
+      return;
+    }
+    try {
+      const s = new Html5Qrcode(elemId, { verbose: false });
+      scannerRef.current = s;
+      try {
+        await s.start(
+          { facingMode: { exact: "environment" } as any },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          (decoded) => handleDecoded(decoded),
+          () => {}
+        );
+      } catch {
+        await s.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          (decoded) => handleDecoded(decoded),
+          () => {}
+        );
+      }
       setScanning(true);
     } catch (e: any) {
-      toast.error("ক্যামেরা চালু করা যায়নি — অনুমতি দিন");
       console.error(e);
+      setCamError("ক্যামেরা স্ট্রিম শুরু করা যায়নি। অন্য অ্যাপ ক্যামেরা ব্যবহার করছে কিনা দেখুন।");
+    } finally {
+      setStarting(false);
     }
   };
 
