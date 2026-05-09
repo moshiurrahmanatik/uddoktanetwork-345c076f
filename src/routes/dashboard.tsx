@@ -7,8 +7,8 @@ import { ApplyForm } from "@/components/ApplyForm";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "ড্যাশবোর্ড — ইউডিসি ব্যবস্থাপনা" },
-      { name: "description", content: "ইউডিসি ব্যবস্থাপনার ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
+      { title: "ড্যাশবোর্ড — উদ্যোক্তা ব্যবস্থাপনা" },
+      { name: "description", content: "উদ্যোক্তা ব্যবস্থাপনার ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
     ],
   }),
   component: () => (
@@ -30,7 +30,7 @@ function DashboardPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold">স্বাগতম, {profile?.full_name || profile?.email || "ইউজার"}!</h1>
-            <p className="text-sm opacity-90">ইউডিসি ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
+            <p className="text-sm opacity-90">উদ্যোক্তা ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
           </div>
         </div>
         {isAdmin && (

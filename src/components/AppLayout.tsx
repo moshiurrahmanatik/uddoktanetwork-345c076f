@@ -31,7 +31,7 @@ export function AppLayout() {
           <SidebarTrigger className="h-9 w-9" />
           <Link to="/" className="flex items-center gap-2">
             <img src={udcLogo} alt="UDC Management" className="h-8 w-8 object-contain" width={32} height={32} />
-            <span className="hidden text-sm font-bold sm:inline sm:text-base">ইউডিসি ব্যবস্থাপনা</span>
+            <span className="hidden text-sm font-bold sm:inline sm:text-base">উদ্যোক্তা ব্যবস্থাপনা</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
@@ -60,7 +60,7 @@ export function AppLayout() {
         </main>
 
         <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
-          <p>ইউডিসি ব্যবস্থাপনা</p>
+          <p>উদ্যোক্তা ব্যবস্থাপনা</p>
         </footer>
 
         <BottomNav />

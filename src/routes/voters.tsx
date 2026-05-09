@@ -53,8 +53,8 @@ export const Route = createFileRoute("/voters")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "ভোটার ডাটাবেস — ইউডিসি ব্যবস্থাপনা" },
-      { name: "description", content: "ভোটার তালিকা PDF আপলোড, অনুসন্ধান ও এক্সপোর্ট — ইউডিসি ব্যবস্থাপনা।" },
+      { title: "ভোটার ডাটাবেস — উদ্যোক্তা ব্যবস্থাপনা" },
+      { name: "description", content: "ভোটার তালিকা PDF আপলোড, অনুসন্ধান ও এক্সপোর্ট — উদ্যোক্তা ব্যবস্থাপনা।" },
     ],
   }),
   component: () => <RequireAuth><VotersPage /></RequireAuth>,
@@ -225,7 +225,7 @@ function VotersPage() {
         </Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার ডাটাবেস — ইউডিসি ব্যবস্থাপনা</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">ভোটার ডাটাবেস — উদ্যোক্তা ব্যবস্থাপনা</h1>
             <p className="text-sm text-muted-foreground">
               {filtered.length.toLocaleString("bn-BD")} / {voters.length.toLocaleString("bn-BD")} জন ভোটার
             </p>
@@ -584,7 +584,7 @@ function VotersPage() {
       {uploads.length > 0 && (
         <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold">আপলোড লিস্ট — ইউডিসি ব্যবস্থাপনা</h2>
+            <h2 className="text-base font-semibold">আপলোড লিস্ট — উদ্যোক্তা ব্যবস্থাপনা</h2>
             <button
               onClick={() => {
                 if (confirm("সব ভোটার ডাটা মুছবেন?")) voterStore.clearAll();
