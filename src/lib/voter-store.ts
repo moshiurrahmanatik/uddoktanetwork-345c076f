@@ -344,6 +344,94 @@ export async function ingestPdf(
   return { added: parsed.length, uploadId: up.id, area: header.area.en, usedOcr };
 }
 
+// ---------- Excel ingestion ----------
+
+function pick(obj: Record<string, any>, keys: string[]): string {
+  for (const k of keys) {
+    for (const key of Object.keys(obj)) {
+      if (key.toLowerCase().replace(/\s+/g, "") === k.toLowerCase().replace(/\s+/g, "")) {
+        const v = obj[key];
+        if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+      }
+    }
+  }
+  return "";
+}
+
+export async function ingestExcel(
+  file: File,
+): Promise<{ added: number; uploadId: string; area: string }> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন। দয়া করে আগে লগইন করুন।");
+
+  const XLSX = await import("xlsx");
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: "array" });
+  const allRows: Record<string, any>[] = [];
+  for (const sheetName of wb.SheetNames) {
+    const ws = wb.Sheets[sheetName];
+    const json = XLSX.utils.sheet_to_json<Record<string, any>>(ws, { defval: "" });
+    allRows.push(...json);
+  }
+
+  const seen = new Set<string>();
+  const parsed = allRows.map((r) => {
+    const name = pick(r, ["name", "নাম", "voter name", "ভোটারের নাম"]);
+    const nid = pick(r, ["nid", "voter no", "voter number", "ভোটার নং", "ভোটার নম্বর", "এনআইডি"]);
+    const father = pick(r, ["father name", "পিতা", "father/husband", "পিতা/স্বামী", "father_name"]);
+    const mother = pick(r, ["mother name", "মাতা", "mother_name"]);
+    const dob = pick(r, ["date of birth", "dob", "জন্ম তারিখ", "জন্ম_তারিখ"]);
+    const occupation = pick(r, ["occupation", "পেশা"]);
+    const address = pick(r, ["address", "ঠিকানা"]);
+    const area = pick(r, ["area", "এলাকা", "ward", "ওয়ার্ড"]);
+    return { name, nid, father, mother, dob, occupation, address, area };
+  }).filter((x) => x.name && x.nid && !seen.has(x.nid) && (seen.add(x.nid), true));
+
+  if (parsed.length === 0) {
+    throw new Error("এক্সেল থেকে কোনো ভোটার তথ্য বের করা যায়নি। কলামগুলো পরীক্ষা করুন (Name, NID, Father, Mother, DOB, Address)।");
+  }
+
+  const areaName = parsed.find((p) => p.area)?.area || "অনির্ধারিত এলাকা";
+
+  const { data: up, error: upErr } = await supabase
+    .from("uploads")
+    .insert({
+      user_id: user.id,
+      kind: "voter",
+      file_name: file.name,
+      record_count: parsed.length,
+      area: areaName,
+    })
+    .select()
+    .single();
+  if (upErr || !up) throw new Error(upErr?.message ?? "আপলোড সেভ করা যায়নি");
+
+  const startSerial = state.nextSerial;
+  const rows = parsed.map((p, idx) => ({
+    user_id: user.id,
+    upload_id: up.id,
+    serial: String(startSerial + idx),
+    nid: p.nid,
+    name: p.name,
+    father_name: p.father,
+    mother_name: p.mother,
+    occupation: p.occupation,
+    date_of_birth: p.dob,
+    address: p.address || areaName,
+    area: p.area || areaName,
+    source_file: file.name,
+  }));
+  const CHUNK = 500;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const slice = rows.slice(i, i + CHUNK);
+    const { error } = await supabase.from("voter_records").insert(slice);
+    if (error) throw new Error(error.message);
+  }
+
+  await loadFromCloud(true);
+  return { added: parsed.length, uploadId: up.id, area: areaName };
+}
+
 export const voterStore = {
   getState: () => {
     ensureLoaded();
