@@ -21,7 +21,7 @@ import {
   Printer,
 } from "lucide-react";
 import { printVoter } from "@/lib/print-record";
-import { ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
+import { ingestExcel, ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -77,7 +77,10 @@ function VotersPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const processFile = useCallback(async (file: File) => {
-    if (!file.name.toLowerCase().endsWith(".pdf")) return;
+    const lower = file.name.toLowerCase();
+    const isPdf = lower.endsWith(".pdf");
+    const isExcel = lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv");
+    if (!isPdf && !isExcel) return;
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setJobs((prev) => [{ id, name: file.name, progress: 5, stage: "uploading" }, ...prev]);
     let p = 5;
@@ -92,31 +95,36 @@ function VotersPage() {
       );
     }, 180);
     try {
-      const settings = settingsStore.get();
-      const res = await ingestPdf(file, {
-        ocrEnabled: settings.ocrEnabled,
-        ocrAlwaysOn: settings.ocrAlwaysOn,
-        ocrLang: settings.ocrLang,
-        lowConfidenceThreshold: settings.lowConfidenceThreshold,
-        onProgress: ({ stage, page, pages }) => {
-          if (stage === "ocr") {
-            clearInterval(interval);
-            setJobs((prev) =>
-              prev.map((j) =>
-                j.id === id
-                  ? {
-                      ...j,
-                      stage: "ocr",
-                      ocrPage: page,
-                      ocrTotal: pages,
-                      progress: Math.round((page / pages) * 100),
-                    }
-                  : j,
-              ),
-            );
-          }
-        },
-      });
+      let res: { added: number; usedOcr?: boolean };
+      if (isExcel) {
+        res = await ingestExcel(file);
+      } else {
+        const settings = settingsStore.get();
+        res = await ingestPdf(file, {
+          ocrEnabled: settings.ocrEnabled,
+          ocrAlwaysOn: settings.ocrAlwaysOn,
+          ocrLang: settings.ocrLang,
+          lowConfidenceThreshold: settings.lowConfidenceThreshold,
+          onProgress: ({ stage, page, pages }) => {
+            if (stage === "ocr") {
+              clearInterval(interval);
+              setJobs((prev) =>
+                prev.map((j) =>
+                  j.id === id
+                    ? {
+                        ...j,
+                        stage: "ocr",
+                        ocrPage: page,
+                        ocrTotal: pages,
+                        progress: Math.round((page / pages) * 100),
+                      }
+                    : j,
+                ),
+              );
+            }
+          },
+        });
+      }
       clearInterval(interval);
       setJobs((prev) =>
         prev.map((j) =>
@@ -127,7 +135,7 @@ function VotersPage() {
       );
     } catch (err: unknown) {
       clearInterval(interval);
-      const msg = err instanceof Error ? err.message : "PDF পার্স করা যায়নি";
+      const msg = err instanceof Error ? err.message : "ফাইল পার্স করা যায়নি";
       setJobs((prev) =>
         prev.map((j) => (j.id === id ? { ...j, progress: 100, stage: "error", error: msg } : j)),
       );
@@ -269,7 +277,7 @@ function VotersPage() {
         <input
           ref={inputRef}
           type="file"
-          accept="application/pdf"
+          accept="application/pdf,.pdf,.xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
           multiple
           className="hidden"
           onChange={(e) => Array.from(e.target.files ?? []).forEach(processFile)}
@@ -277,8 +285,8 @@ function VotersPage() {
         <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary sm:h-12 sm:w-12">
           <Upload className="h-5 w-5 sm:h-6 sm:w-6" />
         </div>
-        <h3 className="text-sm font-bold sm:text-base">PDF টেনে আনুন বা ক্লিক করুন</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">শুধুমাত্র PDF ফাইল</p>
+        <h3 className="text-sm font-bold sm:text-base">PDF বা Excel টেনে আনুন বা ক্লিক করুন</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">.pdf · .xlsx · .xls · .csv</p>
       </section>
 
       {jobs.length > 0 && (
