@@ -155,8 +155,8 @@ export function QrDistributeModal({ program, items, onClose, onChanged }: Props)
   const done = items.filter((b) => b.distributed).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onClick={() => { stop(); onClose(); }}>
-      <div className="max-h-[95vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-card p-4 shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-2 sm:p-4" onClick={() => { stop(); onClose(); }}>
+      <div className="my-auto max-h-[calc(100vh-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-bold flex items-center gap-2"><Camera className="h-5 w-5 text-primary" /> QR স্ক্যান করে বিতরণ</h3>
           <button onClick={() => { stop(); onClose(); }} className="rounded-md p-1.5 hover:bg-muted"><X className="h-4 w-4" /></button>
@@ -170,12 +170,26 @@ export function QrDistributeModal({ program, items, onClose, onChanged }: Props)
 
         <div id={elemId} className={`overflow-hidden rounded-xl bg-black ${scanning ? "block" : "hidden"}`} style={{ minHeight: 260 }} />
         {!scanning && (
-          <button onClick={start} className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground inline-flex items-center justify-center gap-2">
-            <Camera className="h-4 w-4" /> ক্যামেরা চালু করুন
+          <button
+            onClick={start}
+            disabled={starting}
+            className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground inline-flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+            {starting ? "চালু হচ্ছে..." : "ক্যামেরা চালু করুন"}
           </button>
         )}
         {scanning && (
           <button onClick={stop} className="mt-2 w-full rounded-lg border border-border px-4 py-2 text-sm">ক্যামেরা বন্ধ</button>
+        )}
+        {camError && (
+          <div className="mt-2 inline-flex w-full items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <div className="font-semibold">ক্যামেরা চালু হয়নি</div>
+              <div className="mt-0.5 leading-relaxed">{camError}</div>
+            </div>
+          </div>
         )}
 
         {/* Manual fallback */}
