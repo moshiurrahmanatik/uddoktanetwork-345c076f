@@ -7,7 +7,7 @@ import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ইউডিসি ব্যবস্থাপনা — UDC Management" },
+      { title: "উদ্যোক্তা ব্যবস্থাপনা — UDC Management" },
       {
         name: "description",
         content:
@@ -30,10 +30,10 @@ function HomePage() {
       <section className="hero-mesh relative rounded-3xl px-6 py-10 shadow-glow sm:px-10 sm:py-14">
         <div className="relative z-10 max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5" /> ইউডিসি ব্যবস্থাপনা
+            <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা ব্যবস্থাপনা
           </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-            একটি প্ল্যাটফর্মে ইউডিসির সকল ব্যবস্থাপনা
+            একটি প্ল্যাটফর্মে উদ্যোক্তার সকল ব্যবস্থাপনা
           </h1>
           <p className="mt-2 text-sm opacity-90 sm:text-base">
             ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।

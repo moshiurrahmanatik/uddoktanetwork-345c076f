@@ -29,7 +29,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#16a34a" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "ইউডিসি" },
+      { name: "apple-mobile-web-app-title", content: "উদ্যোক্তা" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { property: "og:title", content: "উদ্যোক্তা ব্যবস্থাপনা — Uddokta Management" },
       { name: "twitter:title", content: "উদ্যোক্তা ব্যবস্থাপনা — Uddokta Management" },
