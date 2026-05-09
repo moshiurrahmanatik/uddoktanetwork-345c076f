@@ -172,6 +172,34 @@ function LedgerPage() {
         </div>
       </section>
 
+      {/* Quick action buttons — large, prominent, easy to tap */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <Dialog open={openService} onOpenChange={setOpenService}>
+          <DialogTrigger asChild>
+            <button className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-emerald-500/10 to-emerald-500/5 px-4 py-6 text-emerald-700 shadow-card transition-all hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] dark:text-emerald-300 sm:py-8">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 sm:h-14 sm:w-14">
+                <Plus className="h-6 w-6 sm:h-7 sm:w-7" />
+              </div>
+              <div className="text-base font-bold sm:text-lg">নতুন সেবা যোগ</div>
+              <div className="text-[11px] opacity-70">গ্রাহকের সেবা এন্ট্রি</div>
+            </button>
+          </DialogTrigger>
+          <ServiceDialog onClose={() => setOpenService(false)} onSaved={load} date={date} />
+        </Dialog>
+        <Dialog open={openExpense} onOpenChange={setOpenExpense}>
+          <DialogTrigger asChild>
+            <button className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/15 via-amber-500/10 to-amber-500/5 px-4 py-6 text-amber-700 shadow-card transition-all hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] dark:text-amber-300 sm:py-8">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 sm:h-14 sm:w-14">
+                <Wallet className="h-6 w-6 sm:h-7 sm:w-7" />
+              </div>
+              <div className="text-base font-bold sm:text-lg">নতুন খরচ যোগ</div>
+              <div className="text-[11px] opacity-70">দৈনন্দিন খরচ এন্ট্রি</div>
+            </button>
+          </DialogTrigger>
+          <ExpenseDialog onClose={() => setOpenExpense(false)} onSaved={load} date={date} />
+        </Dialog>
+      </div>
+
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryTile label="মোট আয়" value={bnTk(summary.income)} icon={<TrendingUp className="h-4 w-4" />} tone="emerald" />
@@ -181,28 +209,10 @@ function LedgerPage() {
       </div>
 
       <div className="card-premium p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <div className="text-xs text-muted-foreground">নিট আয় (আজ)</div>
-            <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
-            <div className="mt-1 text-[11px] text-muted-foreground">
-              {bn(summary.services)} টি সেবা · আয় {bnTk(summary.income)} − সরকারি ফি {bnTk(summary.govt)} − খরচ {bnTk(summary.expense)}
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Dialog open={openService} onOpenChange={setOpenService}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-1"><Plus className="h-4 w-4" /> সেবা</Button>
-              </DialogTrigger>
-              <ServiceDialog onClose={() => setOpenService(false)} onSaved={load} date={date} />
-            </Dialog>
-            <Dialog open={openExpense} onOpenChange={setOpenExpense}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="outline" className="gap-1"><Plus className="h-4 w-4" /> খরচ</Button>
-              </DialogTrigger>
-              <ExpenseDialog onClose={() => setOpenExpense(false)} onSaved={load} date={date} />
-            </Dialog>
-          </div>
+        <div className="text-xs text-muted-foreground">নিট আয় (আজ)</div>
+        <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{bnTk(summary.net)}</div>
+        <div className="mt-1 text-[11px] text-muted-foreground">
+          {bn(summary.services)} টি সেবা · আয় {bnTk(summary.income)} − সরকারি ফি {bnTk(summary.govt)} − খরচ {bnTk(summary.expense)}
         </div>
       </div>
 
