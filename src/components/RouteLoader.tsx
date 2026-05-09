@@ -44,14 +44,17 @@ export function RouteLoader() {
   if (!visible) return null;
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-[100] h-[2px] overflow-hidden bg-transparent">
+    <div className="fixed left-0 right-0 top-0 z-[100] h-[3px] overflow-hidden bg-transparent">
       <div
-        className="h-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.6)] transition-[width,opacity] duration-300 ease-out"
+        className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary shadow-[0_0_12px_hsl(var(--primary)/0.7)] transition-[width,opacity] duration-300 ease-out"
         style={{
           width: `${progress}%`,
           opacity: progress >= 100 ? 0 : 1,
+          backgroundSize: "200% 100%",
+          animation: "shimmer-bar 1.6s linear infinite",
         }}
       />
+      <style>{`@keyframes shimmer-bar{0%{background-position:0% 0}100%{background-position:200% 0}}`}</style>
     </div>
   );
 }
