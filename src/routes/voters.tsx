@@ -67,6 +67,13 @@ function VotersPage() {
   const voters = useVoterStore((s) => s.voters);
   const uploads = useVoterStore((s) => s.uploads);
   const [query, setQuery] = useState(initialQ ?? "");
+  const [advName, setAdvName] = useState("");
+  const [advFather, setAdvFather] = useState("");
+  const [advMother, setAdvMother] = useState("");
+  const [advDob, setAdvDob] = useState("");
+  const [advNid, setAdvNid] = useState("");
+  const [advAddress, setAdvAddress] = useState("");
+  const [showAdv, setShowAdv] = useState(false);
   const [areaFilter, setAreaFilter] = useState<string>("all");
   const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
