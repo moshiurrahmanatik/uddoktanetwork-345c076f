@@ -233,6 +233,26 @@ export function CommandPalette() {
             <CommandSeparator />
           </>
         )}
+        {appHits.length > 0 && (
+          <>
+            <CommandGroup heading="আবেদন">
+              {appHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`app-${r.id} ${r.applicant_name} ${r.app_type} ${r.tracking_no ?? ""} ${r.applicant_phone ?? ""} ${r.applicant_nid ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/applications" }); }}
+                >
+                  <ClipboardList />
+                  <span className="flex-1 truncate">{r.applicant_name}</span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {r.app_type}{r.tracking_no ? ` · ${r.tracking_no}` : ""}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
         <CommandGroup heading="নেভিগেশন">
           <CommandItem onSelect={go("/")}>
             <Home /> হোম <CommandShortcut>G H</CommandShortcut>
