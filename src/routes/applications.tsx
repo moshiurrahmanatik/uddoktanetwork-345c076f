@@ -524,7 +524,7 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <Label>ট্র্যাকিং নং</Label>
-            <Input value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="ঐচ্ছিক" />
+            <Input inputMode="numeric" pattern="[0-9]*" value={tracking} onChange={(e) => setTracking(digitsOnly(e.target.value))} placeholder="শুধু সংখ্যা (ঐচ্ছিক)" />
           </div>
           <div>
             <Label>প্রত্যাশিত তারিখ</Label>
