@@ -399,8 +399,16 @@ function ServicesPage() {
       )}
 
       <div className="rounded-2xl border border-white/15 bg-card/40 p-4 text-xs text-muted-foreground backdrop-blur">
-        <strong className="text-foreground">নোট:</strong> সকল লিংক বাংলাদেশ সরকারের অফিসিয়াল ওয়েবসাইটে নিয়ে যাবে। সুপার এডমিন প্যানেল থেকে যেকোনো সেবা যোগ বা সম্পাদনা করা যাবে।
+        <strong className="text-foreground">নোট:</strong> সকল লিংক বাংলাদেশ সরকারের অফিসিয়াল ওয়েবসাইটে নিয়ে যাবে। আপনি চাইলে নিজের পছন্দের ওয়েবসাইটও যোগ করতে পারেন — সেগুলো শুধু আপনার ডিভাইসে সংরক্ষিত থাকবে।
       </div>
+
+      {editorOpen && editing && (
+        <CustomLinkEditor
+          initial={editing}
+          onSave={saveCustom}
+          onCancel={() => { setEditorOpen(false); setEditing(null); }}
+        />
+      )}
     </div>
   );
 }
