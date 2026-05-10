@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { BottomNav } from "@/components/BottomNav";
 import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
+import { WalletGate } from "@/components/WalletGate";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 
@@ -55,7 +56,7 @@ export function AppLayout() {
 
         <main className="flex-1 pb-20 md:pb-0">
           <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
-            <Outlet />
+            <WalletGate><Outlet /></WalletGate>
           </div>
         </main>
 

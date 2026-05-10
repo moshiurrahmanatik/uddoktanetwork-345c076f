@@ -1,0 +1,206 @@
+import { useEffect, useState } from "react";
+import { Loader2, CheckCircle2, XCircle, Eye, Clock, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import {
+  adminListPendingRecharges, approveRecharge, rejectRecharge,
+  getRechargeScreenshotUrl, type RechargeRequest,
+} from "@/lib/wallet";
+import { supabase } from "@/integrations/supabase/client";
+
+type Row = RechargeRequest & { profile?: { full_name: string | null; phone: string | null; email: string | null } };
+
+export function RechargeRequests() {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"pending" | "all">("pending");
+  const [preview, setPreview] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<{ id: string; notes: string } | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const list = await adminListPendingRecharges();
+      // Enrich with profile info
+      const userIds = Array.from(new Set(list.map((r: any) => r.user_id)));
+      let profiles: Record<string, any> = {};
+      if (userIds.length) {
+        const { data } = await supabase
+          .from("profiles").select("user_id, full_name, phone, email")
+          .in("user_id", userIds);
+        for (const p of (data ?? []) as any[]) profiles[p.user_id] = p;
+      }
+      setRows(list.map((r: any) => ({ ...r, profile: profiles[r.user_id] })));
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const filtered = filter === "pending" ? rows.filter((r) => r.status === "pending") : rows;
+
+  const onApprove = async (id: string) => {
+    if (!confirm("এই রিচার্জ অনুমোদন করবেন? ব্যালেন্সে যোগ হয়ে যাবে।")) return;
+    setBusyId(id);
+    try {
+      await approveRecharge(id);
+      toast.success("রিচার্জ অনুমোদিত — ব্যালেন্সে যোগ হয়েছে");
+      load();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const onReject = async () => {
+    if (!rejecting) return;
+    setBusyId(rejecting.id);
+    try {
+      await rejectRecharge(rejecting.id, rejecting.notes);
+      toast.success("প্রত্যাখ্যাত");
+      setRejecting(null);
+      load();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const viewScreenshot = async (path: string) => {
+    const url = await getRechargeScreenshotUrl(path);
+    if (url) setPreview(url);
+    else toast.error("স্ক্রিনশট লোড করা যায়নি");
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-white">রিচার্জ অনুমোদন</h2>
+        <div className="flex items-center gap-2">
+          <select
+            value={filter} onChange={(e) => setFilter(e.target.value as any)}
+            className="h-9 rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs text-slate-100"
+          >
+            <option value="pending">শুধু অপেক্ষমাণ</option>
+            <option value="all">সব</option>
+          </select>
+          <button
+            onClick={load}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> রিফ্রেশ
+          </button>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-800">
+        {loading ? (
+          <div className="p-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-amber-400" /></div>
+        ) : filtered.length === 0 ? (
+          <div className="p-10 text-center text-xs text-slate-400">কোনো আবেদন নেই।</div>
+        ) : (
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-900 text-[11px] uppercase text-slate-400">
+              <tr>
+                <th className="px-2 py-2">ইউজার</th>
+                <th className="px-2 py-2">পরিমাণ</th>
+                <th className="px-2 py-2">মাধ্যম</th>
+                <th className="px-2 py-2">রেফারেন্স</th>
+                <th className="px-2 py-2">তারিখ</th>
+                <th className="px-2 py-2">স্ট্যাটাস</th>
+                <th className="px-2 py-2 text-right">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {filtered.map((r) => (
+                <tr key={r.id} className="bg-slate-950/40 hover:bg-slate-900/60">
+                  <td className="px-2 py-2 text-slate-200">
+                    <div className="font-semibold">{r.profile?.full_name ?? "—"}</div>
+                    <div className="text-[10px] text-slate-500">{r.profile?.phone ?? r.profile?.email ?? r.user_id}</div>
+                  </td>
+                  <td className="px-2 py-2 font-bold text-emerald-400">৳ {r.amount}</td>
+                  <td className="px-2 py-2 text-slate-200">{r.method ?? "—"}</td>
+                  <td className="px-2 py-2 font-mono text-amber-300">{r.reference ?? "—"}</td>
+                  <td className="px-2 py-2 text-[10px] text-slate-400">{new Date(r.created_at).toLocaleString("bn-BD")}</td>
+                  <td className="px-2 py-2">
+                    {r.status === "pending" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-300"><Clock className="h-3 w-3" /> অপেক্ষমাণ</span>
+                    ) : r.status === "approved" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300"><CheckCircle2 className="h-3 w-3" /> অনুমোদিত</span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] text-red-300"><XCircle className="h-3 w-3" /> প্রত্যাখ্যাত</span>
+                    )}
+                  </td>
+                  <td className="px-2 py-2">
+                    <div className="flex justify-end gap-1.5">
+                      {r.screenshot_url && (
+                        <button
+                          onClick={() => viewScreenshot(r.screenshot_url!)}
+                          className="rounded bg-blue-500/20 p-1.5 text-blue-300 hover:bg-blue-500/30" title="স্ক্রিনশট"
+                        ><Eye className="h-3.5 w-3.5" /></button>
+                      )}
+                      {r.status === "pending" && (
+                        <>
+                          <button
+                            disabled={busyId === r.id}
+                            onClick={() => onApprove(r.id)}
+                            className="rounded bg-emerald-500/20 p-1.5 text-emerald-300 hover:bg-emerald-500/30" title="অনুমোদন"
+                          ><CheckCircle2 className="h-3.5 w-3.5" /></button>
+                          <button
+                            disabled={busyId === r.id}
+                            onClick={() => setRejecting({ id: r.id, notes: "" })}
+                            className="rounded bg-red-500/20 p-1.5 text-red-300 hover:bg-red-500/30" title="প্রত্যাখ্যান"
+                          ><XCircle className="h-3.5 w-3.5" /></button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {preview && (
+        <div
+          onClick={() => setPreview(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+        >
+          <img src={preview} alt="proof" className="max-h-[90vh] max-w-full rounded-lg" />
+        </div>
+      )}
+
+      {rejecting && (
+        <div
+          onClick={() => setRejecting(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-5 text-slate-100">
+            <h3 className="text-base font-bold">প্রত্যাখ্যানের কারণ</h3>
+            <textarea
+              autoFocus rows={3}
+              value={rejecting.notes}
+              onChange={(e) => setRejecting({ ...rejecting, notes: e.target.value })}
+              className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm"
+              placeholder="যেমন: ট্রানজেকশন আইডি ভুল"
+            />
+            <div className="mt-3 flex justify-end gap-2">
+              <button onClick={() => setRejecting(null)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs">বাতিল</button>
+              <button
+                disabled={busyId === rejecting.id}
+                onClick={onReject}
+                className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white"
+              >প্রত্যাখ্যান করুন</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

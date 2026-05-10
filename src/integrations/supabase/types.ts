@@ -385,6 +385,8 @@ export type Database = {
           payment_reference: string | null
           payment_screenshot_url: string | null
           phone: string | null
+          referral_code: string | null
+          referred_by: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["account_status"]
@@ -403,6 +405,8 @@ export type Database = {
           payment_reference?: string | null
           payment_screenshot_url?: string | null
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["account_status"]
@@ -421,12 +425,95 @@ export type Database = {
           payment_reference?: string | null
           payment_screenshot_url?: string | null
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["account_status"]
           submitted_at?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      recharge_requests: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          created_at: string
+          id: string
+          method: string | null
+          reference: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          screenshot_url: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          reference?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string | null
+          reference?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          bonus_amount: number | null
+          code: string | null
+          created_at: string
+          first_recharge_id: string | null
+          id: string
+          paid_at: string | null
+          referee_id: string
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          bonus_amount?: number | null
+          code?: string | null
+          created_at?: string
+          first_recharge_id?: string | null
+          id?: string
+          paid_at?: string | null
+          referee_id: string
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          bonus_amount?: number | null
+          code?: string | null
+          created_at?: string
+          first_recharge_id?: string | null
+          id?: string
+          paid_at?: string | null
+          referee_id?: string
+          referrer_id?: string
+          status?: string
         }
         Relationships: []
       }
@@ -546,6 +633,30 @@ export type Database = {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          last_charged_on: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          last_charged_on?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          last_charged_on?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -707,6 +818,39 @@ export type Database = {
           },
         ]
       }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number | null
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          ref_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after?: number | null
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          ref_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number | null
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          ref_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -714,7 +858,9 @@ export type Database = {
     Functions: {
       admin_get_overview: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
+      approve_recharge: { Args: { _request_id: string }; Returns: Json }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
+      charge_daily_fee: { Args: never; Returns: Json }
       find_user_for_staff: {
         Args: { p_query: string }
         Returns: {
@@ -724,6 +870,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      gen_referral_code: { Args: never; Returns: string }
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_my_role: { Args: never; Returns: string }
       get_receipt: { Args: { p_id: string }; Returns: Json }
@@ -738,6 +885,10 @@ export type Database = {
       is_staff_of: {
         Args: { _owner_id: string; _user_id: string }
         Returns: boolean
+      }
+      reject_recharge: {
+        Args: { _notes?: string; _request_id: string }
+        Returns: Json
       }
       staff_can_delete: { Args: { _user_id: string }; Returns: boolean }
     }

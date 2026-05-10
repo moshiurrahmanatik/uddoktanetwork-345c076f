@@ -175,6 +175,14 @@ const ALLOWED_TABLES = [
   "vgf_programs",
   "vgf_beneficiaries",
   "profiles",
+  "feedback",
+  "app_settings",
+  "udc_staff",
+  "audit_logs",
+  "user_wallets",
+  "wallet_transactions",
+  "recharge_requests",
+  "referrals",
 ] as const;
 type AllowedTable = (typeof ALLOWED_TABLES)[number];
 
@@ -191,10 +199,8 @@ export const adminListRows = createServerFn({ method: "POST" })
     await assertAdmin(admin, context.userId);
     const limit = Math.min(data.limit ?? 50, 200);
     const offset = data.offset ?? 0;
-    let q = admin.from(data.table).select("*", { count: "exact" });
-    if (data.userId && data.table !== "profiles") {
-      q = q.eq("user_id", data.userId);
-    } else if (data.userId && data.table === "profiles") {
+    let q: any = admin.from(data.table as any).select("*", { count: "exact" });
+    if (data.userId) {
       q = q.eq("user_id", data.userId);
     }
     q = q.order("created_at", { ascending: false }).range(offset, offset + limit - 1);
@@ -228,7 +234,7 @@ export const adminDeleteRow = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { error } = await admin.from(data.table).delete().eq("id", data.id);
+    const { error } = await (admin.from(data.table as any) as any).delete().eq("id", data.id);
     if (error) throw new Response(error.message, { status: 500 });
     return { ok: true };
   });
