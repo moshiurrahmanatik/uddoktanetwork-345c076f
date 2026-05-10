@@ -29,7 +29,7 @@ export const adminGetOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { data, error } = await (admin as any).rpc("admin_get_overview");
+    const { data, error } = await (context.supabase as any).rpc("admin_get_overview");
     if (error) throw new Response(error.message, { status: 500 });
     return data as {
       db_size_bytes: number;
