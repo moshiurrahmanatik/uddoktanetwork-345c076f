@@ -175,6 +175,14 @@ const ALLOWED_TABLES = [
   "vgf_programs",
   "vgf_beneficiaries",
   "profiles",
+  "feedback",
+  "app_settings",
+  "udc_staff",
+  "audit_logs",
+  "user_wallets",
+  "wallet_transactions",
+  "recharge_requests",
+  "referrals",
 ] as const;
 type AllowedTable = (typeof ALLOWED_TABLES)[number];
 
