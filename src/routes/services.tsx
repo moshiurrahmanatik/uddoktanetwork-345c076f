@@ -56,6 +56,9 @@ type CustomLink = {
 
 function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
+  const [customs, setCustoms] = useState<CustomLink[]>([]);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editing, setEditing] = useState<CustomLink | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -66,6 +69,7 @@ function ServicesPage() {
 
   useEffect(() => {
     try { setFavs(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); } catch {}
+    try { setCustoms(JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]")); } catch {}
     (async () => {
       const { data, error } = await supabase
         .from("gov_services" as any)
