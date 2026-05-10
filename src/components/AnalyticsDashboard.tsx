@@ -220,6 +220,13 @@ export function AnalyticsDashboard() {
                     innerRadius={50}
                     outerRadius={80}
                     paddingAngle={2}
+                    onClick={(d: any) =>
+                      openDrill(
+                        { kind: "tax", status: d?.name === "বকেয়া" ? "due" : "paid" },
+                        d?.name === "বকেয়া" ? "বকেয়া করদাতা" : "আদায়কৃত ট্যাক্স",
+                      )
+                    }
+                    style={{ cursor: "pointer" }}
                   >
                     <Cell fill="hsl(var(--success))" />
                     <Cell fill="hsl(var(--destructive))" />
