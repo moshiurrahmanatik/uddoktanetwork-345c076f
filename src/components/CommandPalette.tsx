@@ -95,7 +95,28 @@ export function CommandPalette() {
     }
     if (q && normalizeText(c.name).includes(q)) return true;
     return false;
-  }).slice(0, 8) : [];
+  }).slice(0, 6) : [];
+
+  const birthHits = (q || qDigits) ? births.filter((r) => {
+    if (qDigits && (r.brn || "").replace(/\D/g, "").includes(qDigits)) return true;
+    if (q && (normalizeText(r.name || "").includes(q) || normalizeText(r.father_name || "").includes(q))) return true;
+    return false;
+  }).slice(0, 5) : [];
+
+  const voterHits = (q || qDigits) ? voters.filter((r) => {
+    if (qDigits && (r.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+    if (q && (normalizeText(r.name || "").includes(q) || normalizeText(r.father_name || "").includes(q))) return true;
+    return false;
+  }).slice(0, 5) : [];
+
+  const taxHits = (q || qDigits) ? taxes.filter((r) => {
+    if (qDigits) {
+      if ((r.mobile || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((r.holding_no || "").replace(/\D/g, "").includes(qDigits)) return true;
+    }
+    if (q && normalizeText(r.taxpayer_name || "").includes(q)) return true;
+    return false;
+  }).slice(0, 5) : [];
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
@@ -126,6 +147,62 @@ export function CommandPalette() {
             <CommandSeparator />
           </>
         )}
+        {birthHits.length > 0 && (
+          <>
+            <CommandGroup heading="জন্ম নিবন্ধন">
+              {birthHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`birth-${r.id} ${r.name ?? ""} ${r.brn ?? ""} ${r.father_name ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/birth" }); }}
+                >
+                  <BabyIcon />
+                  <span className="flex-1 truncate">{r.name || "—"}</span>
+                  <span className="text-xs text-muted-foreground truncate">{r.brn || r.father_name || ""}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+        {voterHits.length > 0 && (
+          <>
+            <CommandGroup heading="ভোটার">
+              {voterHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`voter-${r.id} ${r.name ?? ""} ${r.nid ?? ""} ${r.father_name ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/voters" }); }}
+                >
+                  <Users />
+                  <span className="flex-1 truncate">{r.name || "—"}</span>
+                  <span className="text-xs text-muted-foreground truncate">{r.nid || r.father_name || ""}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+        {taxHits.length > 0 && (
+          <>
+            <CommandGroup heading="ট্যাক্স">
+              {taxHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`tax-${r.id} ${r.taxpayer_name ?? ""} ${r.holding_no ?? ""} ${r.mobile ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/tax" }); }}
+                >
+                  <Landmark />
+                  <span className="flex-1 truncate">{r.taxpayer_name || "—"}</span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {r.holding_no ? `হোল্ডিং ${r.holding_no}` : r.mobile || ""}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
         <CommandGroup heading="নেভিগেশন">
           <CommandItem onSelect={go("/")}>
             <Home /> হোম <CommandShortcut>G H</CommandShortcut>
@@ -133,14 +210,17 @@ export function CommandPalette() {
           <CommandItem onSelect={go("/customers")}>
             <UserIcon /> গ্রাহক CRM
           </CommandItem>
-          <CommandItem onSelect={go("/")}>
-            <Home /> হোম <CommandShortcut>G H</CommandShortcut>
-          </CommandItem>
           <CommandItem onSelect={go("/birth")}>
             <BabyIcon /> জন্ম নিবন্ধন <CommandShortcut>G B</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={go("/voters")}>
             <Users /> ভোটার তালিকা <CommandShortcut>G V</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/tax")}>
+            <Landmark /> ট্যাক্স ব্যবস্থাপনা
+          </CommandItem>
+          <CommandItem onSelect={go("/reports")}>
+            <FileText /> রিপোর্ট
           </CommandItem>
           <CommandItem onSelect={go("/vgf")}>
             <HandHeart /> ভি.জি.এফ কর্মসূচি
