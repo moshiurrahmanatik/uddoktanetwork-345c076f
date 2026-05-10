@@ -183,6 +183,7 @@ const ALLOWED_TABLES = [
   "wallet_transactions",
   "recharge_requests",
   "referrals",
+  "tax_records",
 ] as const;
 type AllowedTable = (typeof ALLOWED_TABLES)[number];
 
