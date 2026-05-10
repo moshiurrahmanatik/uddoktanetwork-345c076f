@@ -184,7 +184,11 @@ export function CommandPalette() {
                 <CommandItem
                   key={r.id}
                   value={`voter-${r.id} ${r.name ?? ""} ${r.nid ?? ""} ${r.father_name ?? ""}`}
-                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/voters" }); }}
+                  onSelect={() => {
+                    setOpen(false); setQuery("");
+                    if (r.nid) navigate({ to: "/citizen/$nid", params: { nid: r.nid } });
+                    else navigate({ to: "/voters" });
+                  }}
                 >
                   <Users />
                   <span className="flex-1 truncate">{r.name || "—"}</span>
