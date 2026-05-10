@@ -1,0 +1,386 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, Wallet, AlertCircle } from "lucide-react";
+import { RequireAuth } from "@/components/RequireAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+import { toast } from "sonner";
+import {
+  ingestTaxExcel,
+  listTaxRecords,
+  addTaxRecord,
+  updateTaxRecord,
+  deleteTaxRecord,
+  type TaxRecord,
+} from "@/lib/tax-store";
+
+export const Route = createFileRoute("/tax")({
+  head: () => ({
+    meta: [
+      { title: "ট্যাক্স/কর তথ্য — উদ্যোক্তা ব্যবস্থাপনা" },
+      { name: "description", content: "ইউনিয়ন কর/ট্যাক্স Excel আপলোড, ম্যানুয়াল এন্ট্রি, বকেয়া ও পরিশোধ ট্র্যাকিং।" },
+    ],
+  }),
+  component: () => <RequireAuth><TaxPage /></RequireAuth>,
+});
+
+const empty = {
+  holding_no: "",
+  taxpayer_name: "",
+  father_name: "",
+  address: "",
+  ward: "",
+  mobile: "",
+  nid: "",
+  total_tax: "",
+  paid_amount: "",
+  due_amount: "",
+  year: "",
+  notes: "",
+};
+
+function TaxPage() {
+  const [records, setRecords] = useState<TaxRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState("");
+  const [wardFilter, setWardFilter] = useState("");
+  const [showOnlyDue, setShowOnlyDue] = useState(false);
+  const [form, setForm] = useState(empty);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const reload = async () => {
+    setLoading(true);
+    try {
+      setRecords(await listTaxRecords());
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    reload();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const ql = q.trim().toLowerCase();
+    return records.filter((r) => {
+      if (wardFilter && r.ward !== wardFilter) return false;
+      if (showOnlyDue && (r.due_amount ?? 0) <= 0) return false;
+      if (!ql) return true;
+      return (
+        (r.taxpayer_name ?? "").toLowerCase().includes(ql) ||
+        (r.holding_no ?? "").toLowerCase().includes(ql) ||
+        (r.father_name ?? "").toLowerCase().includes(ql) ||
+        (r.mobile ?? "").includes(ql) ||
+        (r.nid ?? "").includes(ql) ||
+        (r.address ?? "").toLowerCase().includes(ql)
+      );
+    });
+  }, [records, q, wardFilter, showOnlyDue]);
+
+  const totals = useMemo(() => {
+    const t = filtered.reduce(
+      (acc, r) => {
+        acc.total += Number(r.total_tax) || 0;
+        acc.paid += Number(r.paid_amount) || 0;
+        acc.due += Number(r.due_amount) || 0;
+        return acc;
+      },
+      { total: 0, paid: 0, due: 0 }
+    );
+    return t;
+  }, [filtered]);
+
+  const wards = useMemo(() => {
+    const s = new Set<string>();
+    records.forEach((r) => r.ward && s.add(r.ward));
+    return Array.from(s).sort();
+  }, [records]);
+
+  const onUpload = async (f: File) => {
+    setBusy(true);
+    try {
+      const res = await ingestTaxExcel(f);
+      toast.success(`${res.count.toLocaleString("bn-BD")} টি রেকর্ড আপলোড হয়েছে`);
+      await reload();
+    } catch (e) {
+      toast.error("আপলোড ব্যর্থ: " + (e as Error).message);
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const startEdit = (r: TaxRecord) => {
+    setEditId(r.id);
+    setForm({
+      holding_no: r.holding_no ?? "",
+      taxpayer_name: r.taxpayer_name ?? "",
+      father_name: r.father_name ?? "",
+      address: r.address ?? "",
+      ward: r.ward ?? "",
+      mobile: r.mobile ?? "",
+      nid: r.nid ?? "",
+      total_tax: String(r.total_tax ?? ""),
+      paid_amount: String(r.paid_amount ?? ""),
+      due_amount: String(r.due_amount ?? ""),
+      year: r.year ?? "",
+      notes: r.notes ?? "",
+    });
+    setShowForm(true);
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.taxpayer_name && !form.holding_no) {
+      toast.error("করদাতার নাম অথবা হোল্ডিং নং দিন");
+      return;
+    }
+    setBusy(true);
+    try {
+      const payload = {
+        holding_no: form.holding_no || null,
+        taxpayer_name: form.taxpayer_name || null,
+        father_name: form.father_name || null,
+        address: form.address || null,
+        ward: form.ward || null,
+        mobile: form.mobile || null,
+        nid: form.nid || null,
+        total_tax: Number(form.total_tax) || 0,
+        paid_amount: Number(form.paid_amount) || 0,
+        due_amount: form.due_amount ? Number(form.due_amount) : undefined,
+        year: form.year || null,
+        notes: form.notes || null,
+      };
+      if (editId) {
+        await updateTaxRecord(editId, payload as never);
+        toast.success("আপডেট হয়েছে");
+      } else {
+        await addTaxRecord(payload as never);
+        toast.success("যোগ হয়েছে");
+      }
+      setForm(empty);
+      setEditId(null);
+      setShowForm(false);
+      await reload();
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onDelete = async (id: string) => {
+    if (!confirm("রেকর্ডটি মুছে ফেলবেন?")) return;
+    try {
+      await deleteTaxRecord(id);
+      toast.success("মোছা হয়েছে");
+      await reload();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const fmt = (n: number) => "৳ " + (Number(n) || 0).toLocaleString("bn-BD");
+
+  return (
+    <div className="container mx-auto max-w-7xl space-y-4 p-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Receipt className="h-6 w-6 text-primary" />
+          <div>
+            <h1 className="text-xl font-bold">ট্যাক্স / কর ব্যবস্থাপনা</h1>
+            <p className="text-xs text-muted-foreground">Excel আপলোড বা ম্যানুয়াল এন্ট্রি — পরিশোধ ও বকেয়া ট্র্যাকিং</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])}
+          />
+          <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
+            <Upload className="h-4 w-4" /> Excel আপলোড
+          </Button>
+          <Button onClick={() => { setEditId(null); setForm(empty); setShowForm((v) => !v); }}>
+            <Plus className="h-4 w-4" /> নতুন এন্ট্রি
+          </Button>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Card className="p-3">
+          <p className="text-xs text-muted-foreground">মোট রেকর্ড</p>
+          <p className="text-lg font-bold">{filtered.length.toLocaleString("bn-BD")}</p>
+        </Card>
+        <Card className="p-3">
+          <p className="text-xs text-muted-foreground">মোট কর</p>
+          <p className="text-lg font-bold">{fmt(totals.total)}</p>
+        </Card>
+        <Card className="p-3">
+          <p className="text-xs text-muted-foreground">আদায়</p>
+          <p className="text-lg font-bold text-green-600">{fmt(totals.paid)}</p>
+        </Card>
+        <Card className="p-3">
+          <p className="text-xs text-muted-foreground">বকেয়া</p>
+          <p className="text-lg font-bold text-destructive">{fmt(totals.due)}</p>
+        </Card>
+      </div>
+
+      {showForm && (
+        <Card className="p-4">
+          <form onSubmit={onSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div>
+              <Label>হোল্ডিং নং</Label>
+              <Input value={form.holding_no} onChange={(e) => setForm({ ...form, holding_no: e.target.value })} />
+            </div>
+            <div>
+              <Label>করদাতার নাম *</Label>
+              <Input value={form.taxpayer_name} onChange={(e) => setForm({ ...form, taxpayer_name: e.target.value })} />
+            </div>
+            <div>
+              <Label>পিতা/স্বামীর নাম</Label>
+              <Input value={form.father_name} onChange={(e) => setForm({ ...form, father_name: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <Label>ঠিকানা</Label>
+              <Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+            </div>
+            <div>
+              <Label>ওয়ার্ড</Label>
+              <Input value={form.ward} onChange={(e) => setForm({ ...form, ward: e.target.value })} />
+            </div>
+            <div>
+              <Label>মোবাইল</Label>
+              <Input value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+            </div>
+            <div>
+              <Label>NID</Label>
+              <Input value={form.nid} onChange={(e) => setForm({ ...form, nid: e.target.value })} />
+            </div>
+            <div>
+              <Label>অর্থবছর</Label>
+              <Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} placeholder="২০২৫-২৬" />
+            </div>
+            <div>
+              <Label>মোট কর (৳)</Label>
+              <Input type="number" value={form.total_tax} onChange={(e) => setForm({ ...form, total_tax: e.target.value })} />
+            </div>
+            <div>
+              <Label>আদায়কৃত (৳)</Label>
+              <Input type="number" value={form.paid_amount} onChange={(e) => setForm({ ...form, paid_amount: e.target.value })} />
+            </div>
+            <div>
+              <Label>বকেয়া (৳, খালি = অটো)</Label>
+              <Input type="number" value={form.due_amount} onChange={(e) => setForm({ ...form, due_amount: e.target.value })} />
+            </div>
+            <div className="md:col-span-3">
+              <Label>মন্তব্য</Label>
+              <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
+            </div>
+            <div className="md:col-span-3 flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditId(null); setForm(empty); }}>
+                <X className="h-4 w-4" /> বাতিল
+              </Button>
+              <Button type="submit" disabled={busy}>
+                <Save className="h-4 w-4" /> {editId ? "আপডেট" : "সংরক্ষণ"}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      <Card className="p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input className="pl-8" placeholder="নাম / হোল্ডিং / মোবাইল / NID..." value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <select
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={wardFilter}
+            onChange={(e) => setWardFilter(e.target.value)}
+          >
+            <option value="">সব ওয়ার্ড</option>
+            {wards.map((w) => (
+              <option key={w} value={w}>ওয়ার্ড {w}</option>
+            ))}
+          </select>
+          <label className="inline-flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={showOnlyDue} onChange={(e) => setShowOnlyDue(e.target.checked)} />
+            শুধু বকেয়া
+          </label>
+        </div>
+      </Card>
+
+      {loading ? (
+        <p className="p-6 text-center text-sm text-muted-foreground">লোড হচ্ছে...</p>
+      ) : filtered.length === 0 ? (
+        <Card className="flex flex-col items-center gap-2 p-8 text-center">
+          <FileSpreadsheet className="h-10 w-10 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">কোনো রেকর্ড নেই। Excel আপলোড করুন বা ম্যানুয়ালি যোগ করুন।</p>
+        </Card>
+      ) : (
+        <div className="overflow-auto rounded-lg border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-xs">
+              <tr>
+                <th className="p-2 text-left">হোল্ডিং</th>
+                <th className="p-2 text-left">নাম</th>
+                <th className="p-2 text-left">পিতা/স্বামী</th>
+                <th className="p-2 text-left">ঠিকানা</th>
+                <th className="p-2 text-left">ওয়ার্ড</th>
+                <th className="p-2 text-left">মোবাইল</th>
+                <th className="p-2 text-right">মোট</th>
+                <th className="p-2 text-right">আদায়</th>
+                <th className="p-2 text-right">বকেয়া</th>
+                <th className="p-2"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r) => (
+                <tr key={r.id} className="border-t hover:bg-muted/30">
+                  <td className="p-2">{r.holding_no || "—"}</td>
+                  <td className="p-2 font-medium">{r.taxpayer_name || "—"}</td>
+                  <td className="p-2">{r.father_name || "—"}</td>
+                  <td className="p-2">{r.address || "—"}</td>
+                  <td className="p-2">{r.ward || "—"}</td>
+                  <td className="p-2">{r.mobile || "—"}</td>
+                  <td className="p-2 text-right">{fmt(r.total_tax)}</td>
+                  <td className="p-2 text-right text-green-600">{fmt(r.paid_amount)}</td>
+                  <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
+                    {fmt(r.due_amount)}
+                  </td>
+                  <td className="p-2">
+                    <div className="flex gap-1">
+                      <button onClick={() => startEdit(r)} className="rounded p-1 hover:bg-accent" aria-label="edit">
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => onDelete(r.id)} className="rounded p-1 text-destructive hover:bg-destructive/10" aria-label="delete">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <p className="flex items-center gap-2 rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
+        <AlertCircle className="h-3 w-3" /> Excel কলামের নাম যাই হোক — হোল্ডিং, নাম, পিতা, ঠিকানা, ওয়ার্ড, মোবাইল, মোট কর, আদায়, বকেয়া ইত্যাদি কিওয়ার্ড সিস্টেম স্বয়ংক্রিয়ভাবে শনাক্ত করে।
+      </p>
+    </div>
+  );
+}
