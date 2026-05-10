@@ -46,7 +46,7 @@ export const adminGetUserSummary = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { data: result, error } = await (admin as any).rpc("admin_get_user_summary", {
+    const { data: result, error } = await (context.supabase as any).rpc("admin_get_user_summary", {
       _user_id: data.userId,
     });
     if (error) throw new Response(error.message, { status: 500 });
