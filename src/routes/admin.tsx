@@ -248,6 +248,7 @@ function AdminPage() {
             { k: "overview", label: "সিস্টেম ওভারভিউ", icon: <LayoutDashboard className="h-4 w-4" /> },
             { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: <FolderTree className="h-4 w-4" /> },
             { k: "recharge", label: "রিচার্জ অনুমোদন", icon: <Wallet className="h-4 w-4" /> },
+            { k: "services", label: "সরকারি সেবা", icon: <Globe className="h-4 w-4" /> },
             { k: "settings", label: "সেটিংস", icon: <SettingsIcon className="h-4 w-4" /> },
           ] as const).map(({ k, label, icon }) => (
             <button
