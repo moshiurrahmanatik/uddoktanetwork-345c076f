@@ -341,17 +341,22 @@ export function AnalyticsDashboard() {
 }
 
 function Kpi({
-  label, value, icon, hint, tone,
+  label, value, icon, hint, tone, onClick,
 }: {
   label: string; value: string; icon: React.ReactNode; hint?: string;
   tone?: "success" | "danger";
+  onClick?: () => void;
 }) {
   const toneCls =
     tone === "success" ? "text-success" :
     tone === "danger" ? "text-destructive" :
     "text-primary";
+  const Tag: any = onClick ? "button" : "div";
   return (
-    <div className="card-premium relative overflow-hidden p-4">
+    <Tag
+      onClick={onClick}
+      className={`card-premium relative overflow-hidden p-4 text-left ${onClick ? "cursor-pointer transition hover:-translate-y-0.5 hover:shadow-elegant" : ""}`}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-[11px] text-muted-foreground">{label}</div>
@@ -362,6 +367,6 @@ function Kpi({
           {icon}
         </div>
       </div>
-    </div>
+    </Tag>
   );
 }
