@@ -60,7 +60,7 @@ function TaxPage() {
   const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string; stage?: string } | null>(null);
   const [showTextImport, setShowTextImport] = useState(false);
   const [q, setQ] = useState("");
   const [advName, setAdvName] = useState("");
