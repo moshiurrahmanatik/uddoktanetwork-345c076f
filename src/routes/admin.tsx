@@ -44,7 +44,7 @@ function AdminPage() {
   const [sortKey, setSortKey] = useState<SortKey>("submitted_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [page, setPage] = useState(1);
-  const [tab, setTab] = useState<"users" | "overview" | "content">("users");
+  const [tab, setTab] = useState<"users" | "overview" | "content" | "recharge">("users");
 
   // Confirmation modal
   const [confirmAction, setConfirmAction] = useState<{
