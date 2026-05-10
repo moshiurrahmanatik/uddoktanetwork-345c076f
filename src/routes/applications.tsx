@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { digitsOnly } from "@/lib/utils";
 import { confirm } from "@/components/ConfirmDialog";
 import {
   APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL, STATUS_TONE,

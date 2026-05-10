@@ -170,8 +170,9 @@ function RechargePage() {
           <div>
             <label className="mb-1 block text-xs font-medium">ট্রানজেকশন আইডি / রেফারেন্স</label>
             <input
-              required value={reference} onChange={(e) => setReference(e.target.value)}
-              placeholder="যেমন: 9AB12CD34"
+              required value={reference} onChange={(e) => setReference(digitsOnly(e.target.value))}
+              inputMode="numeric" pattern="[0-9]*"
+              placeholder="যেমন: 912345678 (শুধু সংখ্যা)"
               className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
             />
           </div>
