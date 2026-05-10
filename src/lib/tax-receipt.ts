@@ -7,6 +7,7 @@ import {
   renderOrgPrintHeader, orgStore,
 } from "@/lib/org-store";
 import type { TaxRecord } from "@/lib/tax-store";
+import { formatReceiptNo } from "@/lib/utils";
 
 export type PaperWidth = "80mm" | "a4";
 export type PrintMode = "print" | "download";

@@ -5,6 +5,7 @@ import {
   renderOrgPrintHeader, orgStore,
 } from "@/lib/org-store";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
+import { formatReceiptNo } from "@/lib/utils";
 
 function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));

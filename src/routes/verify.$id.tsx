@@ -123,7 +123,7 @@ function ServiceCard({ data }: { data: ServiceReceipt }) {
         <Receipt className="h-3.5 w-3.5" /> সেবার বিবরণ
       </div>
       <div className="mt-2 space-y-2 text-sm">
-        <Row label="রসিদ নং" value={<span className="font-mono">{data.id.slice(0, 8).toUpperCase()}</span>} />
+        <Row label="রসিদ নং" value={<span className="font-mono">{formatReceiptNo(data.id)}</span>} />
         <Row label="সেবা" value={<b>{data.service}</b>} />
         <Row label="পরিমাণ" value={bn(data.quantity)} />
         <Row label="তারিখ" value={
@@ -167,7 +167,7 @@ function TaxCard({ data }: { data: TaxReceipt }) {
         <Home className="h-3.5 w-3.5" /> হোল্ডিং / কর তথ্য
       </div>
       <div className="mt-2 space-y-2 text-sm">
-        <Row label="রসিদ নং" value={<span className="font-mono">{data.id.slice(0, 8).toUpperCase()}</span>} />
+        <Row label="রসিদ নং" value={<span className="font-mono">{formatReceiptNo(data.id)}</span>} />
         {data.holding_no && <Row label="হোল্ডিং নং" value={<b>{data.holding_no}</b>} />}
         {data.ward && <Row label="ওয়ার্ড" value={data.ward} />}
         {data.year && <Row label="অর্থবছর" value={data.year} />}
