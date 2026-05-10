@@ -5,7 +5,7 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, ExternalLink, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Sparkles, Wallet, Activity,
+  Sparkles, Wallet, Activity, Briefcase,
 } from "lucide-react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
