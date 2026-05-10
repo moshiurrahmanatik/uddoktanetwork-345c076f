@@ -7,7 +7,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 
-export const Route = createFileRoute("/lists")({
+export const Route = createFileRoute("/lists/")({
   head: () => ({
     meta: [
       { title: "কাস্টম তালিকা — UDC Management" },

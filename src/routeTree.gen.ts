@@ -20,7 +20,6 @@ import { Route as RechargeRouteImport } from './routes/recharge'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
-import { Route as ListsRouteImport } from './routes/lists'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as EventsRouteImport } from './routes/events'
@@ -36,6 +35,7 @@ import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
@@ -99,11 +99,6 @@ const PaymentsRoute = PaymentsRouteImport.update({
 const NidScanRoute = NidScanRouteImport.update({
   id: '/nid-scan',
   path: '/nid-scan',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ListsRoute = ListsRouteImport.update({
-  id: '/lists',
-  path: '/lists',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LedgerRoute = LedgerRouteImport.update({
@@ -181,6 +176,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListsIndexRoute = ListsIndexRouteImport.update({
+  id: '/lists/',
+  path: '/lists/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VgfNewRoute = VgfNewRouteImport.update({
   id: '/vgf_/new',
   path: '/vgf/new',
@@ -197,9 +197,9 @@ const VerifyIdRoute = VerifyIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListsListIdRoute = ListsListIdRouteImport.update({
-  id: '/$listId',
-  path: '/$listId',
-  getParentRoute: () => ListsRoute,
+  id: '/lists/$listId',
+  path: '/lists/$listId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
   id: '/customer/$customerId',
@@ -243,7 +243,6 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
-  '/lists': typeof ListsRouteWithChildren
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -263,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
+  '/lists/': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesByTo {
@@ -281,7 +281,6 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
-  '/lists': typeof ListsRouteWithChildren
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -301,6 +300,7 @@ export interface FileRoutesByTo {
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
+  '/lists': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesById {
@@ -320,7 +320,6 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
-  '/lists': typeof ListsRouteWithChildren
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -340,6 +339,7 @@ export interface FileRoutesById {
   '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
+  '/lists/': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRouteTypes {
@@ -360,7 +360,6 @@ export interface FileRouteTypes {
     | '/events'
     | '/help'
     | '/ledger'
-    | '/lists'
     | '/nid-scan'
     | '/payments'
     | '/profile'
@@ -380,6 +379,7 @@ export interface FileRouteTypes {
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
+    | '/lists/'
     | '/m/upload/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -398,7 +398,6 @@ export interface FileRouteTypes {
     | '/events'
     | '/help'
     | '/ledger'
-    | '/lists'
     | '/nid-scan'
     | '/payments'
     | '/profile'
@@ -418,6 +417,7 @@ export interface FileRouteTypes {
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
+    | '/lists'
     | '/m/upload/$token'
   id:
     | '__root__'
@@ -436,7 +436,6 @@ export interface FileRouteTypes {
     | '/events'
     | '/help'
     | '/ledger'
-    | '/lists'
     | '/nid-scan'
     | '/payments'
     | '/profile'
@@ -456,6 +455,7 @@ export interface FileRouteTypes {
     | '/verify/$id'
     | '/vgf_/$programId'
     | '/vgf_/new'
+    | '/lists/'
     | '/m/upload/$token'
   fileRoutesById: FileRoutesById
 }
@@ -475,7 +475,6 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   HelpRoute: typeof HelpRoute
   LedgerRoute: typeof LedgerRoute
-  ListsRoute: typeof ListsRouteWithChildren
   NidScanRoute: typeof NidScanRoute
   PaymentsRoute: typeof PaymentsRoute
   ProfileRoute: typeof ProfileRoute
@@ -490,9 +489,11 @@ export interface RootRouteChildren {
   AdminUserIdRoute: typeof AdminUserIdRoute
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
+  ListsListIdRoute: typeof ListsListIdRoute
   VerifyIdRoute: typeof VerifyIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
+  ListsIndexRoute: typeof ListsIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
 }
 
@@ -573,13 +574,6 @@ declare module '@tanstack/react-router' {
       path: '/nid-scan'
       fullPath: '/nid-scan'
       preLoaderRoute: typeof NidScanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lists': {
-      id: '/lists'
-      path: '/lists'
-      fullPath: '/lists'
-      preLoaderRoute: typeof ListsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ledger': {
@@ -687,6 +681,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lists/': {
+      id: '/lists/'
+      path: '/lists'
+      fullPath: '/lists/'
+      preLoaderRoute: typeof ListsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vgf_/new': {
       id: '/vgf_/new'
       path: '/vgf/new'
@@ -710,10 +711,10 @@ declare module '@tanstack/react-router' {
     }
     '/lists/$listId': {
       id: '/lists/$listId'
-      path: '/$listId'
+      path: '/lists/$listId'
       fullPath: '/lists/$listId'
       preLoaderRoute: typeof ListsListIdRouteImport
-      parentRoute: typeof ListsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/customer/$customerId': {
       id: '/customer/$customerId'
@@ -763,16 +764,6 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
-interface ListsRouteChildren {
-  ListsListIdRoute: typeof ListsListIdRoute
-}
-
-const ListsRouteChildren: ListsRouteChildren = {
-  ListsListIdRoute: ListsListIdRoute,
-}
-
-const ListsRouteWithChildren = ListsRoute._addFileChildren(ListsRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutDeveloperRoute: AboutDeveloperRoute,
@@ -789,7 +780,6 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   HelpRoute: HelpRoute,
   LedgerRoute: LedgerRoute,
-  ListsRoute: ListsRouteWithChildren,
   NidScanRoute: NidScanRoute,
   PaymentsRoute: PaymentsRoute,
   ProfileRoute: ProfileRoute,
@@ -804,11 +794,22 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUserIdRoute: AdminUserIdRoute,
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
+  ListsListIdRoute: ListsListIdRoute,
   VerifyIdRoute: VerifyIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
+  ListsIndexRoute: ListsIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
