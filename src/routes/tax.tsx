@@ -279,11 +279,39 @@ function TaxPage() {
           <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
             <Upload className="h-4 w-4" /> Excel আপলোড
           </Button>
+          <Button variant="outline" onClick={() => setShowTextImport(true)}>
+            <Sparkles className="h-4 w-4" /> টেক্সট থেকে যোগ
+          </Button>
           <Button onClick={() => { setEditId(null); setForm(empty); setShowForm((v) => !v); }}>
             <Plus className="h-4 w-4" /> নতুন এন্ট্রি
           </Button>
         </div>
       </header>
+
+      {uploadProgress && (
+        <Card className="p-3">
+          <div className="mb-2 flex items-center gap-2 text-sm">
+            {uploadProgress.error ? <AlertCircle className="h-4 w-4 text-destructive" />
+              : uploadProgress.done ? <CheckCircle2 className="h-4 w-4 text-success" />
+              : <FileSpreadsheet className="h-4 w-4 text-primary" />}
+            <span className="flex-1 truncate font-medium">{uploadProgress.name}</span>
+            <span className="text-xs text-muted-foreground">
+              {uploadProgress.error ? uploadProgress.error
+                : uploadProgress.total > 0 ? `${uploadProgress.processed.toLocaleString("bn-BD")} / ${uploadProgress.total.toLocaleString("bn-BD")}`
+                : "প্রস্তুত হচ্ছে..."}
+            </span>
+            <button onClick={() => setUploadProgress(null)} className="ml-2 rounded p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className={`h-full transition-all ${uploadProgress.error ? "bg-destructive" : uploadProgress.done ? "bg-success" : "bg-primary"}`}
+              style={{ width: `${uploadProgress.pct}%` }}
+            />
+          </div>
+        </Card>
+      )}
+
+      <TextImportDialog kind="tax" open={showTextImport} onClose={() => setShowTextImport(false)} onDone={() => reload()} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-3">
