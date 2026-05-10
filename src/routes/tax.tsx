@@ -51,6 +51,8 @@ const empty = {
 
 function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
+  const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
+  const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string } | null>(null);
