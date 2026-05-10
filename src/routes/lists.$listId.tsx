@@ -1,0 +1,358 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { RequireAuth } from "@/components/RequireAuth";
+import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
+import { toast } from "sonner";
+import { confirm } from "@/components/ConfirmDialog";
+import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
+
+export const Route = createFileRoute("/lists/$listId")({
+  head: () => ({ meta: [{ title: "তালিকা সদস্য — UDC Management" }] }),
+  component: () => <RequireAuth><ListDetailPage /></RequireAuth>,
+});
+
+type ListInfo = {
+  id: string;
+  name: string;
+  category: string | null;
+  description: string | null;
+  extra_fields: { key: string; label: string }[];
+};
+
+type Member = {
+  id: string;
+  list_id: string;
+  serial_no: number | null;
+  name: string;
+  parent_name: string | null;
+  date_of_birth: string | null;
+  nid: string | null;
+  mobile: string | null;
+  address: string | null;
+  ward: string | null;
+  extra: Record<string, string>;
+  notes: string | null;
+  created_at: string;
+};
+
+function ListDetailPage() {
+  const { listId } = Route.useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [list, setList] = useState<ListInfo | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showScan, setShowScan] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Member | null>(null);
+  const [prefill, setPrefill] = useState<NidScanResult | null>(null);
+  const [search, setSearch] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    const [{ data: l, error: le }, { data: m, error: me }] = await Promise.all([
+      supabase.from("custom_lists").select("id,name,category,description,extra_fields").eq("id", listId).maybeSingle(),
+      supabase.from("custom_list_members").select("*").eq("list_id", listId).order("serial_no", { ascending: true }).order("created_at", { ascending: true }),
+    ]);
+    if (le) toast.error(le.message);
+    if (me) toast.error(me.message);
+    if (!l) { toast.error("তালিকা পাওয়া যায়নি"); navigate({ to: "/lists" }); return; }
+    setList({ ...(l as any), extra_fields: Array.isArray((l as any).extra_fields) ? (l as any).extra_fields : [] });
+    setMembers(((m as any[]) || []).map((x) => ({ ...x, extra: x.extra || {} })));
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, [listId]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return members;
+    return members.filter((x) => [x.name, x.parent_name, x.nid, x.mobile, x.address].filter(Boolean).join(" ").toLowerCase().includes(q));
+  }, [members, search]);
+
+  const removeOne = async (id: string) => {
+    if (!(await confirm({ title: "সদস্য মুছে ফেলবেন?", destructive: true, confirmText: "মুছুন" }))) return;
+    const { error } = await supabase.from("custom_list_members").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("মোছা হয়েছে");
+    load();
+  };
+
+  const handleScan = (r: NidScanResult) => {
+    setPrefill(r);
+    setShowScan(false);
+    setEditing(null);
+    setShowForm(true);
+  };
+
+  const printList = () => {
+    if (!list) return;
+    const org = orgStore.get();
+    const extras = list.extra_fields;
+    const rows = filtered.map((m, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${esc(m.name)}</td>
+        <td>${esc(m.parent_name || "")}</td>
+        <td>${esc(m.date_of_birth || "")}</td>
+        <td>${esc(m.nid || "")}</td>
+        <td>${esc(m.mobile || "")}</td>
+        <td>${esc(m.address || "")}</td>
+        ${extras.map((f) => `<td>${esc(m.extra?.[f.key] || "")}</td>`).join("")}
+      </tr>
+    `).join("");
+    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>${esc(list.name)}</title>
+      <style>
+        ${NIKOSH_FONT_CSS}
+        body{font-family:${PRINT_FONT_FAMILY};margin:18px;color:#000}
+        h2{margin:6px 0;text-align:center}
+        table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+        th,td{border:1px solid #444;padding:4px 6px;text-align:left;vertical-align:top}
+        th{background:#f1f5f9}
+        .meta{font-size:11px;text-align:center;color:#444;margin-bottom:6px}
+        @media print{@page{size:A4 landscape;margin:10mm}}
+      </style></head><body>
+      ${renderOrgPrintHeader(org)}
+      <h2>${esc(list.name)}</h2>
+      <div class="meta">${list.category ? `ক্যাটাগরি: ${esc(list.category)} • ` : ""}মোট: ${filtered.length.toLocaleString("bn-BD")} জন • ${new Date().toLocaleDateString("bn-BD")}</div>
+      <table>
+        <thead><tr>
+          <th>ক্রম</th><th>নাম</th><th>পিতা/স্বামী</th><th>জন্ম তারিখ</th><th>NID/জন্ম নিবন্ধন</th><th>মোবাইল</th><th>ঠিকানা</th>
+          ${extras.map((f) => `<th>${esc(f.label)}</th>`).join("")}
+        </tr></thead>
+        <tbody>${rows || `<tr><td colspan="${7 + extras.length}" style="text-align:center;color:#888">কোনো সদস্য নেই</td></tr>`}</tbody>
+      </table>
+      <script>window.onload=()=>{setTimeout(()=>window.print(),300)}</script>
+      </body></html>`;
+    const w = window.open("", "_blank", "width=900,height=700");
+    if (!w) return toast.error("পপআপ ব্লক হয়েছে");
+    w.document.open(); w.document.write(html); w.document.close();
+  };
+
+  if (loading || !list) {
+    return <div className="flex h-64 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  }
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <Link to="/lists" className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> তালিকাসমূহ
+        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Users className="h-6 w-6" />
+          </div>
+          <div className="flex-1">
+            <h1 className="text-xl font-bold sm:text-2xl">{list.name}</h1>
+            <div className="text-xs text-muted-foreground sm:text-sm">
+              {list.category && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{list.category}</span>}
+              <span className="ml-2">মোট সদস্য: <b>{members.length.toLocaleString("bn-BD")}</b></span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => setShowScan(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
+              <ScanLine className="h-4 w-4" /> স্ক্যান করে যোগ
+            </button>
+            <button onClick={() => { setEditing(null); setPrefill(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+              <Plus className="h-4 w-4" /> ম্যানুয়াল যোগ
+            </button>
+            <button onClick={printList} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted">
+              <Printer className="h-4 w-4" /> প্রিন্ট / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={search} onChange={(e) => setSearch(e.target.value)}
+          placeholder="নাম / NID / মোবাইল / ঠিকানা দিয়ে খুঁজুন"
+          className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-10 text-center">
+          <Users className="mx-auto h-10 w-10 text-muted-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। স্ক্যান করে বা ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-xs">
+              <tr>
+                <th className="px-3 py-2 text-left">ক্রম</th>
+                <th className="px-3 py-2 text-left">নাম</th>
+                <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
+                <th className="px-3 py-2 text-left">NID</th>
+                <th className="px-3 py-2 text-left">মোবাইল</th>
+                <th className="px-3 py-2 text-left">ঠিকানা</th>
+                {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
+                <th className="px-3 py-2 text-right">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((m, i) => (
+                <tr key={m.id} className="border-t border-border hover:bg-muted/30">
+                  <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
+                  <td className="px-3 py-2 font-medium">{m.name}</td>
+                  <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
+                  <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
+                  <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
+                  <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
+                  {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
+                  <td className="px-3 py-2 text-right">
+                    <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {showScan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowScan(false)}>
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-bold">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
+              <button onClick={() => setShowScan(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+            </div>
+            <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
+            <NidScanner
+              source={`list:${list.id}`}
+              saveToDb={false}
+              requireReview
+              singleSide={false}
+              onResult={handleScan}
+            />
+          </div>
+        </div>
+      )}
+
+      {showForm && user && (
+        <MemberForm
+          list={list}
+          editing={editing}
+          prefill={prefill}
+          userId={user.id}
+          onClose={() => { setShowForm(false); setEditing(null); setPrefill(null); }}
+          onSaved={() => { setShowForm(false); setEditing(null); setPrefill(null); load(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
+  list: ListInfo;
+  editing: Member | null;
+  prefill: NidScanResult | null;
+  userId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState(editing?.name ?? prefill?.name ?? "");
+  const [parentName, setParentName] = useState(editing?.parent_name ?? prefill?.parent_name ?? "");
+  const [dob, setDob] = useState(editing?.date_of_birth ?? prefill?.date_of_birth ?? "");
+  const [nid, setNid] = useState(editing?.nid ?? prefill?.nid ?? "");
+  const [mobile, setMobile] = useState(editing?.mobile ?? "");
+  const [address, setAddress] = useState(editing?.address ?? prefill?.address ?? "");
+  const [ward, setWard] = useState(editing?.ward ?? "");
+  const [extra, setExtra] = useState<Record<string, string>>(editing?.extra ?? {});
+  const [notes, setNotes] = useState(editing?.notes ?? "");
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (!name.trim()) return toast.error("নাম দিন");
+    setSaving(true);
+    const payload = {
+      list_id: list.id,
+      user_id: userId,
+      name: name.trim(),
+      parent_name: parentName.trim() || null,
+      date_of_birth: dob.trim() || null,
+      nid: nid.trim() || null,
+      mobile: mobile.trim() || null,
+      address: address.trim() || null,
+      ward: ward.trim() || null,
+      extra,
+      notes: notes.trim() || null,
+      source: prefill ? "nid_scan" : (editing ? "manual_edit" : "manual"),
+    };
+    const { error } = editing
+      ? await supabase.from("custom_list_members").update(payload).eq("id", editing.id)
+      : await supabase.from("custom_list_members").insert(payload);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(editing ? "আপডেট হয়েছে" : "সদস্য যোগ হয়েছে");
+    onSaved();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}{prefill && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">স্ক্যান থেকে</span>}</h2>
+          <button onClick={onClose} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label="নাম *" value={name} onChange={setName} />
+          <Field label="পিতা/স্বামী" value={parentName} onChange={setParentName} />
+          <Field label="জন্ম তারিখ" value={dob} onChange={setDob} />
+          <Field label="NID / জন্ম নিবন্ধন" value={nid} onChange={setNid} />
+          <Field label="মোবাইল" value={mobile} onChange={setMobile} />
+          <Field label="ওয়ার্ড" value={ward} onChange={setWard} />
+          <Field label="ঠিকানা" value={address} onChange={setAddress} full />
+
+          {list.extra_fields.map((f) => (
+            <Field
+              key={f.key}
+              label={f.label}
+              value={extra[f.key] || ""}
+              onChange={(v) => setExtra((p) => ({ ...p, [f.key]: v }))}
+            />
+          ))}
+
+          <Field label="মন্তব্য" value={notes} onChange={setNotes} full />
+        </div>
+
+        <div className="mt-4 flex justify-end gap-2 border-t border-border pt-3">
+          <button onClick={onClose} type="button" className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted/50">বাতিল</button>
+          <button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            সংরক্ষণ
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, full }: { label: string; value: string; onChange: (v: string) => void; full?: boolean }) {
+  return (
+    <div className={full ? "sm:col-span-2" : ""}>
+      <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+      />
+    </div>
+  );
+}
+
+function esc(s: unknown) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
