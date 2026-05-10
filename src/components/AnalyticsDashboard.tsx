@@ -362,6 +362,14 @@ export function AnalyticsDashboard() {
         </div>
       )}
     </section>
+
+    <DrilldownSheet
+      open={!!drill}
+      onOpenChange={(v) => { if (!v) setDrill(null); }}
+      filter={drill?.filter ?? null}
+      title={drill?.title ?? ""}
+    />
+    </>
   );
 }
 
