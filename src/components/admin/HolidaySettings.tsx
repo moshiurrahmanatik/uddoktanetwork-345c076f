@@ -60,21 +60,21 @@ export function HolidaySettings() {
       <div className="flex items-center gap-2">
         <CalendarOff className="h-5 w-5 text-amber-300" />
         <div>
-          <h3 className="text-base font-bold text-white">ছুটির দিন (চার্জ বন্ধ)</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="text-base font-bold text-foreground">ছুটির দিন (চার্জ বন্ধ)</h3>
+          <p className="text-xs text-muted-foreground">
             শুক্রবার সব সময় বন্ধ। নিচে অতিরিক্ত তারিখ যোগ করলে সেই দিনগুলোতে দৈনিক ২ টাকা কাটা হবে না।
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-800 bg-slate-950/40 p-3">
+      <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-muted/30 p-3">
         <div className="flex-1 min-w-[200px]">
-          <label className="mb-1 block text-xs text-slate-400">নতুন ছুটির তারিখ</label>
+          <label className="mb-1 block text-xs text-muted-foreground">নতুন ছুটির তারিখ</label>
           <input
             type="date"
             value={newDate}
             onChange={(e) => setNewDate(e.target.value)}
-            className="h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
+            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-amber-500"
           />
         </div>
         <button
@@ -86,18 +86,18 @@ export function HolidaySettings() {
         </button>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-950/40">
+      <div className="rounded-xl border border-border bg-muted/30">
         {loading ? (
           <div className="p-6 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-amber-400" /></div>
         ) : dates.length === 0 ? (
-          <div className="p-6 text-center text-sm text-slate-400">কোনো অতিরিক্ত ছুটির দিন যোগ করা হয়নি।</div>
+          <div className="p-6 text-center text-sm text-muted-foreground">কোনো অতিরিক্ত ছুটির দিন যোগ করা হয়নি।</div>
         ) : (
-          <ul className="divide-y divide-slate-800">
+          <ul className="divide-y divide-border">
             {dates.map((d) => (
               <li key={d} className="flex items-center justify-between gap-3 px-4 py-2.5">
                 <div>
-                  <div className="text-sm font-semibold text-white">{d}</div>
-                  <div className="text-xs text-slate-400">{toBnDate(d)}</div>
+                  <div className="text-sm font-semibold text-foreground">{d}</div>
+                  <div className="text-xs text-muted-foreground">{toBnDate(d)}</div>
                 </div>
                 <button
                   onClick={() => removeDate(d)}

@@ -31,14 +31,14 @@ async function unwrap<T>(p: Promise<T>): Promise<T> {
 }
 
 function formatCell(v: unknown, f: FieldSchema): React.ReactNode {
-  if (v == null || v === "") return <span className="text-slate-600">—</span>;
+  if (v == null || v === "") return <span className="text-muted-foreground">—</span>;
   if (f.type === "boolean") {
     return v ? (
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
         <CheckCircle2 className="h-3 w-3" /> হ্যাঁ
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1 rounded-full bg-slate-700/40 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
         <XCircle className="h-3 w-3" /> না
       </span>
     );
@@ -63,13 +63,13 @@ function formatCell(v: unknown, f: FieldSchema): React.ReactNode {
     const n = Number(v);
     if (isFinite(n)) {
       return (
-        <span className={`font-semibold ${n < 0 ? "text-red-300" : "text-slate-100"}`}>
+        <span className={`font-semibold ${n < 0 ? "text-red-300" : "text-foreground"}`}>
           ৳{n.toLocaleString("bn-BD")}
         </span>
       );
     }
   }
-  return <span className="text-slate-200">{String(v)}</span>;
+  return <span className="text-foreground">{String(v)}</span>;
 }
 
 export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
@@ -195,10 +195,10 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-white">{title}</h3>
-          <p className="text-[11px] text-slate-400">
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          <p className="text-[11px] text-muted-foreground">
             মোট <span className="font-semibold text-amber-300">{total.toLocaleString("bn-BD")}</span> টি রেকর্ড
             {search || statusFilter ? (
               <> · ফিল্টার করা: <span className="text-emerald-300">{rows.length}</span></>
@@ -207,21 +207,21 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="সার্চ করুন..."
-              className="h-9 w-44 rounded-lg border border-slate-700 bg-slate-900 pl-8 pr-2 text-xs text-slate-100 outline-none focus:border-amber-500 sm:w-56"
+              className="h-9 w-44 rounded-lg border border-border bg-card pl-8 pr-2 text-xs text-foreground outline-none focus:border-amber-500 sm:w-56"
             />
           </div>
           {statusField && (
             <div className="relative">
-              <Filter className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <Filter className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-9 rounded-lg border border-slate-700 bg-slate-900 pl-7 pr-2 text-xs text-slate-100 outline-none focus:border-amber-500"
+                className="h-9 rounded-lg border border-border bg-card pl-7 pr-2 text-xs text-foreground outline-none focus:border-amber-500"
               >
                 <option value="">সব অবস্থা</option>
                 {statusField.options?.map((o) => (
@@ -232,7 +232,7 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
           )}
           <button
             onClick={() => refetch()}
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-slate-300 hover:bg-slate-800"
+            className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-xs text-foreground hover:bg-muted"
             title="রিফ্রেশ"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
@@ -263,14 +263,14 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
       )}
 
       {/* Table — desktop */}
-      <div className="hidden overflow-x-auto rounded-xl border border-slate-800 md:block">
+      <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
         {isLoading ? (
           <div className="p-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-amber-400" /></div>
         ) : rows.length === 0 ? (
           <EmptyState onCreate={startCreate} />
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-[11px] uppercase tracking-wide text-slate-400">
+            <thead className="bg-muted text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="w-8 px-3 py-2.5">
                   <input type="checkbox" checked={allSelected} onChange={toggleAll} className="accent-amber-500" />
@@ -281,12 +281,12 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
                 <th className="px-3 py-2.5 text-right font-semibold">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-border">
               {rows.map((row) => {
                 const id = String(row.id);
                 const isSel = selected.has(id);
                 return (
-                  <tr key={id} className={`${isSel ? "bg-amber-500/5" : "bg-slate-950/30"} transition-colors hover:bg-slate-900/60`}>
+                  <tr key={id} className={`${isSel ? "bg-amber-500/5" : "bg-background/50"} transition-colors hover:bg-card`}>
                     <td className="px-3 py-2">
                       <input
                         type="checkbox"
@@ -339,10 +339,10 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
           const isSel = selected.has(id);
           const primary = listFields[0];
           return (
-            <div key={id} className={`rounded-xl border ${isSel ? "border-amber-500/40 bg-amber-500/5" : "border-slate-800 bg-slate-950/40"} p-3`}>
+            <div key={id} className={`rounded-xl border ${isSel ? "border-amber-500/40 bg-amber-500/5" : "border-border bg-muted/30"} p-3`}>
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-white">
+                  <div className="truncate text-sm font-semibold text-foreground">
                     {primary ? String(row[primary.key] ?? "—") : id.slice(0, 8)}
                   </div>
                 </div>
@@ -362,7 +362,7 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
               <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
                 {listFields.slice(1, 5).map((f) => (
                   <div key={f.key} className="min-w-0">
-                    <div className="text-[10px] uppercase text-slate-500">{f.label}</div>
+                    <div className="text-[10px] uppercase text-muted-foreground">{f.label}</div>
                     <div className="truncate">{formatCell(row[f.key], f)}</div>
                   </div>
                 ))}
@@ -385,17 +385,17 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
 
       {/* Pagination */}
       {total > PAGE && (
-        <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs">
+        <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs">
           <button
             disabled={page === 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-slate-200 disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg bg-muted px-3 py-1.5 text-foreground disabled:opacity-40"
           ><ChevronLeft className="h-3.5 w-3.5" /> পূর্ববর্তী</button>
-          <span className="text-slate-400">পৃষ্ঠা {page + 1} / {Math.ceil(total / PAGE)}</span>
+          <span className="text-muted-foreground">পৃষ্ঠা {page + 1} / {Math.ceil(total / PAGE)}</span>
           <button
             disabled={(page + 1) * PAGE >= total}
             onClick={() => setPage((p) => p + 1)}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-slate-200 disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg bg-muted px-3 py-1.5 text-foreground disabled:opacity-40"
           >পরবর্তী <ChevronRight className="h-3.5 w-3.5" /></button>
         </div>
       )}
@@ -420,10 +420,10 @@ export function FeatureBrowser({ filterUserId, table, fallbackTitle }: Props) {
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
     <div className="space-y-3 p-10 text-center">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-800">
-        <Plus className="h-5 w-5 text-slate-500" />
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+        <Plus className="h-5 w-5 text-muted-foreground" />
       </div>
-      <div className="text-xs text-slate-400">কোনো রেকর্ড পাওয়া যায়নি।</div>
+      <div className="text-xs text-muted-foreground">কোনো রেকর্ড পাওয়া যায়নি।</div>
       <button
         onClick={onCreate}
         className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/30"
@@ -475,20 +475,20 @@ function RecordModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/60 px-5 py-3">
+      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl">
+        <div className="flex items-center justify-between border-b border-border bg-card px-5 py-3">
           <div>
             <h3 className="text-sm font-semibold">
               {mode === "create" ? "নতুন রেকর্ড যোগ" : "রেকর্ড সম্পাদনা"}
-              {schema && <span className="ml-2 text-slate-400">— {schema.title}</span>}
+              {schema && <span className="ml-2 text-muted-foreground">— {schema.title}</span>}
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-muted-foreground">
               {mode === "create"
                 ? "এই ইউজারের নামে রেকর্ডটি তৈরি হবে।"
                 : "শুধু পরিবর্তিত ফিল্ডগুলো সংরক্ষণ হবে।"}
             </p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -504,8 +504,8 @@ function RecordModal({
           ))}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 bg-slate-900/40 px-5 py-3">
-          <button onClick={onClose} className="rounded-lg bg-slate-800 px-4 py-2 text-xs text-slate-300 hover:bg-slate-700">
+        <div className="flex items-center justify-end gap-2 border-t border-border bg-muted/40 px-5 py-3">
+          <button onClick={onClose} className="rounded-lg bg-muted px-4 py-2 text-xs text-foreground hover:bg-muted">
             বাতিল
           </button>
           <button
@@ -530,9 +530,9 @@ function FieldInput({
   onChange: (v: unknown) => void;
 }) {
   const labelEl = (
-    <span className="mb-1 block text-[11px] font-medium text-slate-400">{field.label}</span>
+    <span className="mb-1 block text-[11px] font-medium text-muted-foreground">{field.label}</span>
   );
-  const cls = "w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 outline-none focus:border-amber-500";
+  const cls = "w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground outline-none focus:border-amber-500";
 
   if (field.type === "textarea") {
     return (
@@ -550,14 +550,14 @@ function FieldInput({
   }
   if (field.type === "boolean") {
     return (
-      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2">
+      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
         <input
           type="checkbox"
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
           className="h-4 w-4 accent-amber-500"
         />
-        <span className="text-xs text-slate-200">{field.label}</span>
+        <span className="text-xs text-foreground">{field.label}</span>
       </label>
     );
   }
@@ -603,7 +603,7 @@ function FieldInput({
     return (
       <label className="block">
         {labelEl}
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-2 text-xs text-slate-300">
+        <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-foreground">
           {String(value ?? "—")}
         </div>
       </label>

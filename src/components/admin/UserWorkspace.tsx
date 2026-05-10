@@ -56,12 +56,12 @@ export function UserWorkspace({ userId, label }: { userId: string; label?: strin
   const active = TABS.find((t) => t.k === tab)!;
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-0 overflow-hidden">
-      <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-3">
+    <div className="rounded-2xl border border-border bg-card p-0 overflow-hidden">
+      <div className="border-b border-border bg-muted/40 px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-white">ইউজার ওয়ার্কস্পেস</h2>
-            <p className="text-[11px] text-slate-400">
+            <h2 className="text-base font-semibold text-foreground">ইউজার ওয়ার্কস্পেস</h2>
+            <p className="text-[11px] text-muted-foreground">
               {label ? <>"{label}" এর </> : "নির্বাচিত ইউজারের "} সকল ডেটা — দেখুন, যোগ করুন, এডিট ও মুছুন
             </p>
           </div>
@@ -71,7 +71,7 @@ export function UserWorkspace({ userId, label }: { userId: string; label?: strin
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_1fr]">
         {/* Sidebar */}
-        <nav className="border-r border-slate-800 bg-slate-950/40 p-2 md:max-h-[70vh] md:overflow-y-auto">
+        <nav className="border-r border-border bg-muted/30 p-2 md:max-h-[70vh] md:overflow-y-auto">
           <div className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
             {TABS.map(({ k, label, icon: Icon }) => {
               const isActive = k === tab;
@@ -82,7 +82,7 @@ export function UserWorkspace({ userId, label }: { userId: string; label?: strin
                   className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs whitespace-nowrap md:w-full md:justify-start ${
                     isActive
                       ? "bg-amber-500/20 text-amber-300 font-semibold"
-                      : "text-slate-300 hover:bg-slate-800"
+                      : "text-foreground hover:bg-muted"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -153,13 +153,13 @@ function WalletAdjust({ userId }: { userId: string }) {
         placeholder="পরিমাণ (± টাকা)"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
-        className="h-8 w-32 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs"
+        className="h-8 w-32 rounded-lg border border-border bg-background px-2 text-xs"
       />
       <input
         placeholder="নোট"
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        className="h-8 w-40 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs"
+        className="h-8 w-40 rounded-lg border border-border bg-background px-2 text-xs"
       />
       <button
         disabled={m.isPending}
@@ -168,7 +168,7 @@ function WalletAdjust({ userId }: { userId: string }) {
       >
         {m.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "প্রয়োগ"}
       </button>
-      <button onClick={() => setOpen(false)} className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] text-slate-300 hover:bg-slate-700">বাতিল</button>
+      <button onClick={() => setOpen(false)} className="rounded-lg bg-muted px-2.5 py-1.5 text-[11px] text-foreground hover:bg-muted">বাতিল</button>
     </div>
   );
 }

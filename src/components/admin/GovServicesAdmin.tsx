@@ -121,12 +121,12 @@ export function GovServicesAdmin() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="সেবা/ক্যাটাগরি খুঁজুন…"
-            className="h-9 w-full rounded-lg border border-slate-700 bg-slate-950 pl-9 pr-3 text-sm text-slate-100"
+            className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground"
           />
         </div>
         <button
@@ -137,26 +137,26 @@ export function GovServicesAdmin() {
         </button>
       </div>
 
-      {loading && <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> লোড হচ্ছে…</div>}
+      {loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> লোড হচ্ছে…</div>}
 
       {grouped.map(([catId, items]) => (
-        <div key={catId} className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
+        <div key={catId} className="rounded-xl border border-border bg-muted/30 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <div className="text-sm font-bold text-slate-200">{items[0].category_title} <span className="text-xs font-normal text-slate-500">({catId} · {items.length})</span></div>
+            <div className="text-sm font-bold text-foreground">{items[0].category_title} <span className="text-xs font-normal text-muted-foreground">({catId} · {items.length})</span></div>
           </div>
           <div className="space-y-1.5">
             {items.map((r) => (
-              <div key={r.id} className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 p-2">
+              <div key={r.id} className="flex items-center gap-2 rounded-lg border border-border bg-card p-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-sm font-medium text-slate-100">{r.name}</span>
-                    {!r.active && <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300">নিষ্ক্রিয়</span>}
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-slate-500 hover:text-amber-400"><ExternalLink className="h-3 w-3" /></a>
+                    <span className="truncate text-sm font-medium text-foreground">{r.name}</span>
+                    {!r.active && <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-foreground">নিষ্ক্রিয়</span>}
+                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-amber-400"><ExternalLink className="h-3 w-3" /></a>
                   </div>
-                  <div className="truncate text-[11px] text-slate-500">{r.url}</div>
+                  <div className="truncate text-[11px] text-muted-foreground">{r.url}</div>
                 </div>
-                <button onClick={() => setEditing(r)} className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-amber-400"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => remove(r.id)} className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => setEditing(r)} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-amber-400"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => remove(r.id)} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
@@ -198,10 +198,10 @@ function ServiceForm({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-xl">
+      <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-xl">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-100">{initial.id ? "সেবা সম্পাদনা" : "নতুন সেবা যোগ"}</h3>
-          <button onClick={onCancel} className="rounded p-1 text-slate-400 hover:bg-slate-800"><X className="h-4 w-4" /></button>
+          <h3 className="text-base font-bold text-foreground">{initial.id ? "সেবা সম্পাদনা" : "নতুন সেবা যোগ"}</h3>
+          <button onClick={onCancel} className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <Field label="ক্যাটাগরি আইডি (যেমন: nid, land)">
@@ -236,13 +236,13 @@ function ServiceForm({
           <Field label="ক্রম (sort)">
             <input type="number" value={val.sort_order} onChange={(e) => setVal({ ...val, sort_order: Number(e.target.value) })} className={inputCls} />
           </Field>
-          <label className="flex items-center gap-2 text-sm text-slate-300 sm:col-span-2">
+          <label className="flex items-center gap-2 text-sm text-foreground sm:col-span-2">
             <input type="checkbox" checked={val.active} onChange={(e) => setVal({ ...val, active: e.target.checked })} />
             সক্রিয় (পাবলিক পেজে দেখাবে)
           </label>
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <button onClick={onCancel} className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800">বাতিল</button>
+          <button onClick={onCancel} className="rounded-lg border border-border px-3 py-2 text-sm text-foreground hover:bg-muted">বাতিল</button>
           <button
             disabled={saving}
             onClick={() => onSave({ ...val, tags: typeof val.tags === "string" ? val.tags.split(",").map((s: string) => s.trim()).filter(Boolean) : val.tags })}
@@ -257,12 +257,12 @@ function ServiceForm({
   );
 }
 
-const inputCls = "h-9 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100";
+const inputCls = "h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground";
 
 function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
   return (
     <label className={`flex flex-col gap-1 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
       {children}
     </label>
   );
