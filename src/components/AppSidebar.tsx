@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import {
@@ -30,6 +30,7 @@ export function AppSidebar() {
 
   const mainItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
+    { to: "/services", label: "সরকারি সেবা", icon: Globe },
     { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet },
     { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3 },
     { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList },
