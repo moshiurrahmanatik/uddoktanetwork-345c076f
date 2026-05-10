@@ -322,6 +322,33 @@ function TaxPage() {
 
       <TextImportDialog kind="tax" open={showTextImport} onClose={() => setShowTextImport(false)} onDone={() => reload()} />
 
+      <UploadSections
+        kind="excel"
+        uploads={uploads.map((u) => ({
+          id: u.id,
+          fileName: u.fileName,
+          uploadedAt: u.uploadedAt,
+          count: u.recordCount,
+        }))}
+        selectedFile={fileFilter}
+        onSelect={(f) => setFileFilter(f)}
+        onRemove={async (id) => {
+          try {
+            await deleteTaxUpload(id);
+            toast.success("ফাইল মুছে ফেলা হয়েছে");
+            if (fileFilter && !uploads.find((u) => u.id === id && u.fileName !== fileFilter)) {
+              const removed = uploads.find((u) => u.id === id);
+              if (removed && removed.fileName === fileFilter) setFileFilter(null);
+            }
+            await reload();
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        }}
+        totalLabel={`${records.length.toLocaleString("bn-BD")} টি রেকর্ড`}
+        itemLabel="রেকর্ড"
+      />
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-3">
           <p className="text-xs text-muted-foreground">মোট রেকর্ড</p>
