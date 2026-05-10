@@ -4,9 +4,10 @@ import {
   Search, Star, ExternalLink, Globe, IdCard, BabyIcon, Plane, Landmark,
   Receipt, ShieldCheck, GraduationCap, HeartPulse, Zap, Briefcase,
   Building2, Scale, Sprout, Truck, Phone, X, HandHeart, Loader2,
-  Sparkles, LayoutGrid, ArrowUpRight, Command,
+  Sparkles, LayoutGrid, ArrowUpRight, Command, Plus, Pencil, Trash2, Bookmark, Save,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
