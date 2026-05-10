@@ -163,13 +163,17 @@
     font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv11", "ss01";
   }
-  /* সংখ্যাগুলোতেও সাইটের মূল ফন্ট ব্যবহার হবে — মনোস্পেস নয় */
+}
+
+/* সংখ্যাগুলোতেও সাইটের মূল ফন্ট ব্যবহার হবে — মনোস্পেস নয়।
+   utilities লেয়ারে রাখা হয়েছে যাতে Tailwind-এর `.font-mono` ইউটিলিটিকে ওভাররাইড করতে পারে। */
+@layer utilities {
   .font-mono,
   code,
   kbd,
   pre,
   samp {
-    font-family: inherit;
+    font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-variant-numeric: tabular-nums;
   }
 }
