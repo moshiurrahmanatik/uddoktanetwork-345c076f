@@ -216,6 +216,8 @@ function TaxPage() {
       toast.error("আপলোড ব্যর্থ: " + (e as Error).message);
     } finally {
       setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
   };
 
   const onUploadPdf = async (f: File) => {
