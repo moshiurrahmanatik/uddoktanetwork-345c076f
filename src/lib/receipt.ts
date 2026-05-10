@@ -52,7 +52,7 @@ export async function printReceipt(e: LedgerEntry) {
     ${renderOrgPrintHeader(org)}
     <div class="title">পরিষেবা রসিদ</div>
     <table>
-      <tr><td class="l">রসিদ নং</td><td class="r" style="font-family:monospace">${esc(e.id.slice(0, 8).toUpperCase())}</td></tr>
+      <tr><td class="l">রসিদ নং</td><td class="r" style="font-family:monospace">${esc(formatReceiptNo(e.id))}</td></tr>
       <tr><td class="l">তারিখ</td><td class="r">${esc(date)}</td></tr>
       ${e.customer_name ? `<tr><td class="l">গ্রাহক</td><td class="r">${esc(e.customer_name)}</td></tr>` : ""}
       ${e.customer_phone ? `<tr><td class="l">মোবাইল</td><td class="r">${esc(e.customer_phone)}</td></tr>` : ""}
