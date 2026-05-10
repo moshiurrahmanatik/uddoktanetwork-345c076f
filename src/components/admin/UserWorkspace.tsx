@@ -6,7 +6,7 @@ import {
   Plus, Receipt, ScanLine, UserSquare2, Users, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ContentBrowser } from "@/components/admin/ContentBrowser";
+import { FeatureBrowser } from "@/components/admin/FeatureBrowser";
 import { adminAdjustWallet, ADMIN_TABLES } from "@/lib/admin.functions";
 
 type TabKey =
