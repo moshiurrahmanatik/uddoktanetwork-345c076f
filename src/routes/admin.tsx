@@ -5,13 +5,15 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, ExternalLink, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Sparkles, Wallet, Activity, Briefcase,
+  Sparkles, Wallet, Activity, Briefcase, Coins,
 } from "lucide-react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
 import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { GovServicesAdmin } from "@/components/admin/GovServicesAdmin";
+import { AuditLogFeed } from "@/components/admin/AuditLogFeed";
+import { WalletConsole } from "@/components/admin/WalletConsole";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { signOut } from "@/hooks/use-auth";
@@ -38,15 +40,17 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "settings" | "services";
+type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services";
 
 const PAGE_SIZE = 10;
 
 const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: string }>; hue: string }[] = [
   { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: UsersIcon, hue: "from-blue-500 to-indigo-600" },
   { k: "overview", label: "সিস্টেম ওভারভিউ", icon: LayoutDashboard, hue: "from-emerald-500 to-teal-600" },
-  { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree, hue: "from-fuchsia-500 to-purple-600" },
+  { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins, hue: "from-green-500 to-emerald-600" },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet, hue: "from-amber-500 to-orange-600" },
+  { k: "audit", label: "অডিট লগ", icon: Activity, hue: "from-rose-500 to-pink-600" },
+  { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree, hue: "from-fuchsia-500 to-purple-600" },
   { k: "services", label: "সরকারি সেবা", icon: Globe, hue: "from-sky-500 to-cyan-600" },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon, hue: "from-slate-500 to-slate-700" },
 ];
@@ -318,6 +322,12 @@ function AdminPage() {
             )}
             {tab === "recharge" && (
               <PanelCard><RechargeRequests /></PanelCard>
+            )}
+            {tab === "wallet" && (
+              <PanelCard><WalletConsole /></PanelCard>
+            )}
+            {tab === "audit" && (
+              <PanelCard><AuditLogFeed /></PanelCard>
             )}
             {tab === "services" && (
               <PanelCard><GovServicesAdmin /></PanelCard>
