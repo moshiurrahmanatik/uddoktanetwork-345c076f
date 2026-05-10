@@ -4,11 +4,12 @@ import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
-  MessageSquare, ExternalLink, LayoutDashboard, FolderTree,
+  MessageSquare, ExternalLink, LayoutDashboard, FolderTree, Settings as SettingsIcon,
 } from "lucide-react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
+import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
