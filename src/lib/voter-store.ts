@@ -392,14 +392,14 @@ export async function ingestExcel(
 
   const seen = new Set<string>();
   const parsed = allRows.map((r) => {
-    const name = pick(r, ["name", "নাম", "voter name", "ভোটারের নাম"]);
-    const nid = pick(r, ["nid", "voter no", "voter number", "ভোটার নং", "ভোটার নম্বর", "এনআইডি"]);
-    const father = pick(r, ["father name", "পিতা", "father/husband", "পিতা/স্বামী", "father_name"]);
-    const mother = pick(r, ["mother name", "মাতা", "mother_name"]);
-    const dob = pick(r, ["date of birth", "dob", "জন্ম তারিখ", "জন্ম_তারিখ"]);
+    const name = pick(r, ["name", "নাম", "ভোটারের নাম", "ভোটার নাম", "voter name"]);
+    const nid = pick(r, ["nid", "voter no", "voter number", "ভোটার নং", "ভোটার নম্বর", "এনআইডি", "এন আই ডি", "জাতীয় পরিচয়"]);
+    const father = pick(r, ["father", "পিতা", "পিতার নাম", "পিতা/স্বামী", "পিতা স্বামী", "father/husband", "father name", "father_name"]);
+    const mother = pick(r, ["mother", "মাতা", "মাতার নাম", "mother name", "mother_name"]);
+    const dob = pick(r, ["date of birth", "dob", "জন্ম তারিখ", "জন্মতারিখ", "জন্ম"]);
     const occupation = pick(r, ["occupation", "পেশা"]);
-    const address = pick(r, ["address", "ঠিকানা"]);
-    const area = pick(r, ["area", "এলাকা", "ward", "ওয়ার্ড"]);
+    const address = pick(r, ["address", "ঠিকানা", "বাসা"]);
+    const area = pick(r, ["area", "এলাকা", "ভোটার এলাকা", "ward", "ওয়ার্ড", "ইউনিয়ন", "গ্রাম", "মহল্লা"]);
     return { name, nid, father, mother, dob, occupation, address, area };
   }).filter((x) => x.name && x.nid && !seen.has(x.nid) && (seen.add(x.nid), true));
 
@@ -407,7 +407,13 @@ export async function ingestExcel(
     throw new Error("এক্সেল থেকে কোনো ভোটার তথ্য বের করা যায়নি। কলামগুলো পরীক্ষা করুন (Name, NID, Father, Mother, DOB, Address)।");
   }
 
-  const areaName = parsed.find((p) => p.area)?.area || "অনির্ধারিত এলাকা";
+  // Best-effort area: explicit column → derive from any address → filename
+  const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+  const areaName =
+    parsed.find((p) => p.area)?.area
+    || deriveAreaFromAddress(parsed.find((p) => p.address)?.address || "")
+    || baseName
+    || "অনির্ধারিত এলাকা";
 
   const { data: up, error: upErr } = await supabase
     .from("uploads")
