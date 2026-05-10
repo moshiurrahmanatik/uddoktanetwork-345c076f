@@ -27,6 +27,7 @@ import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ComplaintsRouteImport } from './routes/complaints'
 import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
 import { Route as BirthRouteImport } from './routes/birth'
+import { Route as BackupRouteImport } from './routes/backup'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -131,6 +132,11 @@ const BirthRoute = BirthRouteImport.update({
   path: '/birth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BackupRoute = BackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -203,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
+  '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
   '/complaints': typeof ComplaintsRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
+  '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
   '/complaints': typeof ComplaintsRoute
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
+  '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
   '/complaints': typeof ComplaintsRoute
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/auth'
+    | '/backup'
     | '/birth'
     | '/birth-ocr'
     | '/complaints'
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/auth'
+    | '/backup'
     | '/birth'
     | '/birth-ocr'
     | '/complaints'
@@ -371,6 +382,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/auth'
+    | '/backup'
     | '/birth'
     | '/birth-ocr'
     | '/complaints'
@@ -405,6 +417,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
+  BackupRoute: typeof BackupRoute
   BirthRoute: typeof BirthRoute
   BirthOcrRoute: typeof BirthOcrRoute
   ComplaintsRoute: typeof ComplaintsRoute
@@ -560,6 +573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BirthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/backup': {
+      id: '/backup'
+      path: '/backup'
+      fullPath: '/backup'
+      preLoaderRoute: typeof BackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -670,6 +690,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,
+  BackupRoute: BackupRoute,
   BirthRoute: BirthRoute,
   BirthOcrRoute: BirthOcrRoute,
   ComplaintsRoute: ComplaintsRoute,
