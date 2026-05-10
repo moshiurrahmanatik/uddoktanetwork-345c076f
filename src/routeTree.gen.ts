@@ -39,6 +39,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
+import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
@@ -195,6 +196,11 @@ const VerifyIdRoute = VerifyIdRouteImport.update({
   path: '/verify/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListsListIdRoute = ListsListIdRouteImport.update({
+  id: '/$listId',
+  path: '/$listId',
+  getParentRoute: () => ListsRoute,
+} as any)
 const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
   id: '/customer/$customerId',
   path: '/customer/$customerId',
@@ -237,7 +243,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
-  '/lists': typeof ListsRoute
+  '/lists': typeof ListsRouteWithChildren
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/lists/$listId': typeof ListsListIdRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -274,7 +281,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
-  '/lists': typeof ListsRoute
+  '/lists': typeof ListsRouteWithChildren
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/lists/$listId': typeof ListsListIdRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -312,7 +320,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
-  '/lists': typeof ListsRoute
+  '/lists': typeof ListsRouteWithChildren
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/admin_/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/lists/$listId': typeof ListsListIdRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
@@ -367,6 +376,7 @@ export interface FileRouteTypes {
     | '/admin/$userId'
     | '/citizen/$nid'
     | '/customer/$customerId'
+    | '/lists/$listId'
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -404,6 +414,7 @@ export interface FileRouteTypes {
     | '/admin/$userId'
     | '/citizen/$nid'
     | '/customer/$customerId'
+    | '/lists/$listId'
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/admin_/$userId'
     | '/citizen/$nid'
     | '/customer/$customerId'
+    | '/lists/$listId'
     | '/verify/$id'
     | '/vgf_/$programId'
     | '/vgf_/new'
@@ -463,7 +475,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   HelpRoute: typeof HelpRoute
   LedgerRoute: typeof LedgerRoute
-  ListsRoute: typeof ListsRoute
+  ListsRoute: typeof ListsRouteWithChildren
   NidScanRoute: typeof NidScanRoute
   PaymentsRoute: typeof PaymentsRoute
   ProfileRoute: typeof ProfileRoute
@@ -696,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lists/$listId': {
+      id: '/lists/$listId'
+      path: '/$listId'
+      fullPath: '/lists/$listId'
+      preLoaderRoute: typeof ListsListIdRouteImport
+      parentRoute: typeof ListsRoute
+    }
     '/customer/$customerId': {
       id: '/customer/$customerId'
       path: '/customer/$customerId'
@@ -744,6 +763,16 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ListsRouteChildren {
+  ListsListIdRoute: typeof ListsListIdRoute
+}
+
+const ListsRouteChildren: ListsRouteChildren = {
+  ListsListIdRoute: ListsListIdRoute,
+}
+
+const ListsRouteWithChildren = ListsRoute._addFileChildren(ListsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutDeveloperRoute: AboutDeveloperRoute,
@@ -760,7 +789,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   HelpRoute: HelpRoute,
   LedgerRoute: LedgerRoute,
-  ListsRoute: ListsRoute,
+  ListsRoute: ListsRouteWithChildren,
   NidScanRoute: NidScanRoute,
   PaymentsRoute: PaymentsRoute,
   ProfileRoute: ProfileRoute,

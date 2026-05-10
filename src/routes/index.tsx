@@ -184,6 +184,17 @@ function HomePage() {
           </div>
           <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
         </Link>
+
+        <Link to="/lists" className="card-premium group flex items-center gap-4 p-5 sm:p-6">
+          <div className="icon-tile h-12 w-12 sm:h-14 sm:w-14"><ClipboardList className="h-6 w-6 sm:h-7 sm:w-7" /></div>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold sm:text-xl">কাস্টম তালিকা</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+              অটোরিকশা/খেলোয়াড় ইত্যাদি — NID স্ক্যান করে সদস্য যোগ
+            </p>
+          </div>
+          <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
+        </Link>
       </div>
 
       <Link
