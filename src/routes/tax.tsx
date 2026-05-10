@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer } from "lucide-react";
-import { printTaxReceipt } from "@/lib/tax-receipt";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer, Download, CheckSquare, Square } from "lucide-react";
+import { printTaxReceipt, type PaperWidth } from "@/lib/tax-receipt";
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { extractTextFromPdf } from "@/lib/voter-store";
 
