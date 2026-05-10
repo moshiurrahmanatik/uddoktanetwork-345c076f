@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { BottomNav } from "@/components/BottomNav";
 import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
+import { WalletGate } from "@/components/WalletGate";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 
