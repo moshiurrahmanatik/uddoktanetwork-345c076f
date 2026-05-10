@@ -44,8 +44,8 @@ export function DrilldownSheet({
           data = r.data ?? [];
           count = r.count ?? 0;
         } else if (filter.kind === "voter") {
-          let q = supabase.from("voter_records")
-            .select("id,name,father_name,mother_name,ward,nid,address", { count: "exact" })
+          let q: any = supabase.from("voter_records")
+            .select("id,name,father_name,mother_name,nid,address,area", { count: "exact" })
             .limit(200);
           if (filter.ward) q = q.eq("ward", filter.ward);
           if (filter.gender === "m") q = q.or("gender.ilike.m%,gender.ilike.%পুরুষ%");
