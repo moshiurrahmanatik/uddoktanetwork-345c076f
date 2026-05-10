@@ -1,9 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { chargeDailyFee, getMyWallet, type Wallet } from "@/lib/wallet";
 
 const charged = new Set<string>();
+const notified = new Set<string>();
 
 export function useWallet() {
   const { user } = useAuth();
