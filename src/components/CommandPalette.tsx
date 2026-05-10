@@ -30,6 +30,7 @@ export function CommandPalette() {
   const [births, setBirths] = useState<BirthHit[]>([]);
   const [voters, setVoters] = useState<VoterHit[]>([]);
   const [taxes, setTaxes] = useState<TaxHit[]>([]);
+  const [apps, setApps] = useState<AppHit[]>([]);
   const navigate = useNavigate();
   const { toggle: toggleTheme, theme } = useTheme();
   const { user } = useAuth();
@@ -39,16 +40,18 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open || !user) return;
     (async () => {
-      const [c, b, v, t] = await Promise.all([
+      const [c, b, v, t, a] = await Promise.all([
         supabase.from("customers").select("id,name,phone,nid").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200),
         supabase.from("birth_records").select("id,name,brn,father_name").limit(500),
         supabase.from("voter_records").select("id,name,nid,father_name").limit(500),
         supabase.from("tax_records").select("id,taxpayer_name,holding_no,mobile").limit(500),
+        supabase.from("applications").select("id,applicant_name,applicant_phone,applicant_nid,app_type,tracking_no,status").order("created_at", { ascending: false }).limit(300),
       ]);
       setCustomers((c.data ?? []) as CustomerHit[]);
       setBirths((b.data ?? []) as BirthHit[]);
       setVoters((v.data ?? []) as VoterHit[]);
       setTaxes((t.data ?? []) as TaxHit[]);
+      setApps((a.data ?? []) as AppHit[]);
     })();
   }, [open, user]);
 
