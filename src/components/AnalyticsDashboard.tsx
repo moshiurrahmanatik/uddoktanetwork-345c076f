@@ -337,8 +337,18 @@ export function AnalyticsDashboard() {
                     contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
                   />
                   <Legend />
-                  <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => {
+                      const date = (d?.payload?.date || "").replace(/\//g, "-");
+                      const yr = new Date().getFullYear();
+                      openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
+                    }} />
+                  <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => {
+                      const date = (d?.payload?.date || "").replace(/\//g, "-");
+                      const yr = new Date().getFullYear();
+                      openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
+                    }} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
