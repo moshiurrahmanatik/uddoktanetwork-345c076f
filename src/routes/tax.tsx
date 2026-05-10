@@ -74,7 +74,9 @@ function TaxPage() {
   const reload = async () => {
     setLoading(true);
     try {
-      setRecords(await listTaxRecords());
+      const [recs, ups] = await Promise.all([listTaxRecords(), listTaxUploads()]);
+      setRecords(recs);
+      setUploads(ups);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
