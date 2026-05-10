@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -127,6 +127,18 @@ export function CommandPalette() {
       />
       <CommandList>
         <CommandEmpty>কিছু পাওয়া যায়নি।</CommandEmpty>
+        {qDigits.length >= 10 && (
+          <CommandGroup heading="নাগরিক প্রোফাইল">
+            <CommandItem
+              value={`citizen-${qDigits}`}
+              onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/citizen/$nid", params: { nid: qDigits } }); }}
+            >
+              <IdCard />
+              <span className="flex-1 truncate">NID দিয়ে ইউনিফাইড প্রোফাইল দেখুন</span>
+              <span className="text-xs text-muted-foreground font-mono">{qDigits}</span>
+            </CommandItem>
+          </CommandGroup>
+        )}
         {customerHits.length > 0 && (
           <>
             <CommandGroup heading="গ্রাহক">
@@ -172,7 +184,11 @@ export function CommandPalette() {
                 <CommandItem
                   key={r.id}
                   value={`voter-${r.id} ${r.name ?? ""} ${r.nid ?? ""} ${r.father_name ?? ""}`}
-                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/voters" }); }}
+                  onSelect={() => {
+                    setOpen(false); setQuery("");
+                    if (r.nid) navigate({ to: "/citizen/$nid", params: { nid: r.nid } });
+                    else navigate({ to: "/voters" });
+                  }}
                 >
                   <Users />
                   <span className="flex-1 truncate">{r.name || "—"}</span>
