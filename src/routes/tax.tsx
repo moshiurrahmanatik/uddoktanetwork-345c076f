@@ -395,6 +395,12 @@ function TaxPage() {
               style={{ width: `${uploadProgress.pct}%` }}
             />
           </div>
+          {uploadProgress.stage && !uploadProgress.error && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              {!uploadProgress.done && <Sparkles className="h-3 w-3 animate-pulse text-primary" />}
+              {uploadProgress.stage}
+            </p>
+          )}
         </Card>
       )}
 
