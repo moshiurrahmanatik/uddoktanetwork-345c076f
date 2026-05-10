@@ -39,7 +39,7 @@ const FIELD_HINTS: Record<keyof Omit<TaxRecord, "id" | "created_at" | "raw" | "u
   ward: ["ward", "ওয়ার্ড"],
   mobile: ["mobile", "phone", "মোবাইল", "ফোন", "নম্বর"],
   nid: ["nid", "nationalid", "জাতীয়পরিচয়", "জাতীয়", "এনআইডি"],
-  total_tax: ["totaltax", "মোটকর", "ধার্য", "totalamount", "totalassess", "ধার্যকৃতকর", "demand"],
+  total_tax: ["totaltax", "মোটকর", "ধার্য", "totalamount", "ধার্যকৃতকর", "demand", "বার্ষিককর", "বার্ষিক", "annualtax"],
   paid_amount: ["paid", "জমা", "আদায়", "received", "collection"],
   due_amount: ["due", "বকেয়া", "balance", "অবশিষ্ট", "অনাদায়"],
   year: ["year", "সাল", "অর্থবছর", "fy", "fiscal"],
