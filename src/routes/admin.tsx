@@ -4,11 +4,12 @@ import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
-  MessageSquare, ExternalLink, LayoutDashboard, FolderTree,
+  MessageSquare, ExternalLink, LayoutDashboard, FolderTree, Settings as SettingsIcon,
 } from "lucide-react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
+import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
@@ -44,7 +45,7 @@ function AdminPage() {
   const [sortKey, setSortKey] = useState<SortKey>("submitted_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [page, setPage] = useState(1);
-  const [tab, setTab] = useState<"users" | "overview" | "content" | "recharge">("users");
+  const [tab, setTab] = useState<"users" | "overview" | "content" | "recharge" | "settings">("users");
 
   // Confirmation modal
   const [confirmAction, setConfirmAction] = useState<{
@@ -246,6 +247,7 @@ function AdminPage() {
             { k: "overview", label: "সিস্টেম ওভারভিউ", icon: <LayoutDashboard className="h-4 w-4" /> },
             { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: <FolderTree className="h-4 w-4" /> },
             { k: "recharge", label: "রিচার্জ অনুমোদন", icon: <Wallet className="h-4 w-4" /> },
+            { k: "settings", label: "সেটিংস", icon: <SettingsIcon className="h-4 w-4" /> },
           ] as const).map(({ k, label, icon }) => (
             <button
               key={k}
@@ -274,6 +276,12 @@ function AdminPage() {
         {tab === "recharge" && (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
             <RechargeRequests />
+          </div>
+        )}
+
+        {tab === "settings" && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+            <HolidaySettings />
           </div>
         )}
 
