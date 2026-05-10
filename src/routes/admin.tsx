@@ -463,6 +463,35 @@ function AdminPage() {
   );
 }
 
+function SideNav({ tab, onSelect }: { tab: TabKey; onSelect: (k: TabKey) => void }) {
+  return (
+    <nav className="p-2">
+      {TABS.map(({ k, label, icon: Icon }) => (
+        <button
+          key={k}
+          onClick={() => onSelect(k)}
+          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all ${
+            tab === k
+              ? "bg-primary text-primary-foreground shadow-card"
+              : "text-foreground hover:bg-muted"
+          }`}
+        >
+          <Icon className="h-4 w-4" />
+          <span className="flex-1 truncate">{label}</span>
+        </button>
+      ))}
+      <Link
+        to="/admin/feedback"
+        className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+      >
+        <MessageSquare className="h-4 w-4" />
+        <span className="flex-1">ফিডব্যাক ম্যানেজমেন্ট</span>
+        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+      </Link>
+    </nav>
+  );
+}
+
 function PanelCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
