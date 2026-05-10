@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import {
