@@ -590,7 +590,7 @@ function IconBtn({
   tone?: "success" | "danger";
 }) {
   const cls =
-    tone === "success" ? "bg-emerald-500 text-white hover:bg-emerald-600"
+    tone === "success" ? "bg-emerald-500 text-foreground hover:bg-emerald-600"
     : tone === "danger" ? "bg-destructive text-destructive-foreground hover:opacity-90"
     : "border border-border bg-card text-foreground hover:bg-muted";
   return (
@@ -620,10 +620,10 @@ function ConfirmModal({
   busy: boolean; onCancel: () => void; onConfirm: () => void;
 }) {
   const meta: Record<ActionKind, { title: string; desc: string; btn: string; tone: string }> = {
-    approved: { title: "অনুমোদন নিশ্চিত করুন", desc: "এই ইউজারকে অনুমোদন দেওয়া হবে এবং সম্পূর্ণ অ্যাক্সেস পাবেন।", btn: "অনুমোদন করুন", tone: "bg-emerald-500 text-white hover:bg-emerald-600" },
+    approved: { title: "অনুমোদন নিশ্চিত করুন", desc: "এই ইউজারকে অনুমোদন দেওয়া হবে এবং সম্পূর্ণ অ্যাক্সেস পাবেন।", btn: "অনুমোদন করুন", tone: "bg-emerald-500 text-foreground hover:bg-emerald-600" },
     rejected: { title: "প্রত্যাখ্যান নিশ্চিত করুন", desc: "এই ইউজারের আবেদন প্রত্যাখ্যাত হবে।", btn: "প্রত্যাখ্যান করুন", tone: "bg-destructive text-destructive-foreground hover:opacity-90" },
     banned: { title: "ব্যান নিশ্চিত করুন", desc: "এই ইউজারের সমস্ত অ্যাক্সেস বন্ধ হয়ে যাবে।", btn: "ব্যান করুন", tone: "bg-destructive text-destructive-foreground hover:opacity-90" },
-    unban: { title: "আনব্যান নিশ্চিত করুন", desc: "ইউজার পুনরায় অ্যাক্সেস ফিরে পাবেন।", btn: "আনব্যান করুন", tone: "bg-emerald-500 text-white hover:bg-emerald-600" },
+    unban: { title: "আনব্যান নিশ্চিত করুন", desc: "ইউজার পুনরায় অ্যাক্সেস ফিরে পাবেন।", btn: "আনব্যান করুন", tone: "bg-emerald-500 text-foreground hover:bg-emerald-600" },
   };
   const m = meta[action.kind];
   const showNotes = action.kind === "rejected" || action.kind === "banned";

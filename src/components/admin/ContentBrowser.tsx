@@ -133,7 +133,7 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold text-white">{title ?? "কন্টেন্ট ব্রাউজার"}</h2>
+        <h2 className="text-sm font-semibold text-foreground">{title ?? "কন্টেন্ট ব্রাউজার"}</h2>
         {!lockedTable && (
           <select
             value={table}
@@ -142,7 +142,7 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
               setPage(0);
               setSelected(new Set());
             }}
-            className="h-8 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100 outline-none focus:border-amber-500"
+            className="h-8 rounded-lg border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-amber-500"
           >
             {ADMIN_TABLES.map((t) => (
               <option key={t} value={t}>{t}</option>
@@ -150,15 +150,15 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
           </select>
         )}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="সার্চ..."
-            className="h-8 w-44 rounded-lg border border-slate-700 bg-slate-950 pl-7 pr-2 text-xs text-slate-100 outline-none focus:border-amber-500"
+            className="h-8 w-44 rounded-lg border border-border bg-background pl-7 pr-2 text-xs text-foreground outline-none focus:border-amber-500"
           />
         </div>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-muted-foreground">
           {filterUserId ? "এই ইউজারের" : "সব ইউজারের"} · মোট {total.toLocaleString("bn-BD")}
         </span>
         <div className="ml-auto flex gap-1.5">
@@ -189,11 +189,11 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         {isLoading ? (
           <div className="p-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-amber-400" /></div>
         ) : rows.length === 0 ? (
-          <div className="space-y-3 p-10 text-center text-xs text-slate-400">
+          <div className="space-y-3 p-10 text-center text-xs text-muted-foreground">
             <div>কোনো রেকর্ড নেই।</div>
             {filterUserId && (
               <button
@@ -209,7 +209,7 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
           </div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 text-[11px] uppercase text-slate-400">
+            <thead className="bg-card text-[11px] uppercase text-muted-foreground">
               <tr>
                 <th className="w-8 px-2 py-2">
                   <input type="checkbox" checked={allSelectedOnPage} onChange={toggleAll} className="accent-amber-500" />
@@ -218,13 +218,13 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
                 <th className="px-2 py-2 text-right">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-border">
               {rows.map((row) => {
                 const id = String(row.id);
                 const isEditing = editing?.id === id;
                 const isSel = selected.has(id);
                 return (
-                  <tr key={id} className={`${isSel ? "bg-amber-500/5" : "bg-slate-950/40"} hover:bg-slate-900/60`}>
+                  <tr key={id} className={`${isSel ? "bg-amber-500/5" : "bg-muted/30"} hover:bg-card`}>
                     <td className="px-2 py-1.5">
                       <input
                         type="checkbox"
@@ -241,14 +241,14 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
                       />
                     </td>
                     {columns.map((c) => (
-                      <td key={c} className="max-w-[220px] truncate px-2 py-1.5 text-slate-200">
+                      <td key={c} className="max-w-[220px] truncate px-2 py-1.5 text-foreground">
                         {isEditing ? (
                           <input
                             defaultValue={String(row[c] ?? "")}
                             onChange={(e) => {
                               setEditing({ id, patch: { ...editing!.patch, [c]: e.target.value } });
                             }}
-                            className="h-7 w-full rounded border border-slate-700 bg-slate-950 px-1.5 text-xs"
+                            className="h-7 w-full rounded border border-border bg-background px-1.5 text-xs"
                           />
                         ) : (
                           <span title={String(row[c] ?? "")}>{String(row[c] ?? "—")}</span>
@@ -271,7 +271,7 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
                             ><Save className="h-3.5 w-3.5" /></button>
                             <button
                               onClick={() => setEditing(null)}
-                              className="rounded bg-slate-700 p-1.5 text-slate-300 hover:bg-slate-600"
+                              className="rounded bg-muted p-1.5 text-foreground hover:bg-slate-600"
                               title="বাতিল"
                             ><X className="h-3.5 w-3.5" /></button>
                           </>
@@ -306,13 +306,13 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
           <button
             disabled={page === 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-slate-200 disabled:opacity-40"
+            className="rounded-lg border border-border bg-muted px-3 py-1.5 text-foreground disabled:opacity-40"
           >পূর্ববর্তী</button>
-          <span className="text-slate-400">পৃষ্ঠা {page + 1} / {Math.ceil(total / PAGE)}</span>
+          <span className="text-muted-foreground">পৃষ্ঠা {page + 1} / {Math.ceil(total / PAGE)}</span>
           <button
             disabled={(page + 1) * PAGE >= total}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-slate-200 disabled:opacity-40"
+            className="rounded-lg border border-border bg-muted px-3 py-1.5 text-foreground disabled:opacity-40"
           >পরবর্তী</button>
         </div>
       )}
@@ -348,10 +348,10 @@ function CreateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-950 p-5 text-slate-100 shadow-2xl">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-background p-5 text-foreground shadow-2xl">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">নতুন {table}</h3>
-          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-800"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
         {ownerUserId && (
           <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
@@ -361,17 +361,17 @@ function CreateModal({
         <div className="grid max-h-[60vh] grid-cols-1 gap-2.5 overflow-y-auto sm:grid-cols-2">
           {fields.map((f) => (
             <label key={f} className="block">
-              <span className="mb-0.5 block text-[11px] text-slate-400">{f}</span>
+              <span className="mb-0.5 block text-[11px] text-muted-foreground">{f}</span>
               <input
                 value={vals[f] ?? ""}
                 onChange={(e) => setVals((v) => ({ ...v, [f]: e.target.value }))}
-                className="h-9 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs outline-none focus:border-amber-500"
+                className="h-9 w-full rounded-lg border border-border bg-card px-2 text-xs outline-none focus:border-amber-500"
               />
             </label>
           ))}
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700">বাতিল</button>
+          <button onClick={onClose} className="rounded-lg bg-muted px-3 py-1.5 text-xs text-foreground hover:bg-muted">বাতিল</button>
           <button
             disabled={pending}
             onClick={() => {
@@ -391,7 +391,7 @@ function CreateModal({
           </button>
         </div>
         {allColumns.length > 0 && (
-          <div className="mt-3 text-[10px] text-slate-500">
+          <div className="mt-3 text-[10px] text-muted-foreground">
             সম্ভাব্য কলাম: {allColumns.join(", ")}
           </div>
         )}
