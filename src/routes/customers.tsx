@@ -206,6 +206,15 @@ function CustomersPage() {
           navigate({ to: "/customer/$customerId", params: { customerId: c.id } });
         }}
       />
+
+      <CustomerDetailModal
+        customer={selected}
+        servicesCount={selected ? (aggregates.get(selected.id)?.count ?? 0) : 0}
+        totalDue={selected ? (aggregates.get(selected.id)?.totalDue ?? 0) : 0}
+        onClose={() => setSelected(null)}
+        onChanged={() => { load(); }}
+        onOpenFull={(id) => { setSelected(null); navigate({ to: "/customer/$customerId", params: { customerId: id } }); }}
+      />
     </div>
   );
 }
