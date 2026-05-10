@@ -378,9 +378,19 @@ function ServicesPage() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {items.map((svc) => (
-                    <ServiceCard key={svc.id} svc={svc} isFav={favs.includes(svc.url)} onToggleFav={() => toggleFav(svc.url)} />
-                  ))}
+                  {items.map((svc) => {
+                    const custom = svc.category_id === "custom" ? customs.find((c) => `custom:${c.id}` === svc.id) : null;
+                    return (
+                      <ServiceCard
+                        key={svc.id}
+                        svc={svc}
+                        isFav={favs.includes(svc.url)}
+                        onToggleFav={() => toggleFav(svc.url)}
+                        onEdit={custom ? () => { setEditing(custom); setEditorOpen(true); } : undefined}
+                        onDelete={custom ? () => removeCustom(custom.id) : undefined}
+                      />
+                    );
+                  })}
                 </div>
               </section>
             );
