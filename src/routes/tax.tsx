@@ -216,7 +216,47 @@ function TaxPage() {
       toast.error("আপলোড ব্যর্থ: " + (e as Error).message);
     } finally {
       setBusy(false);
-      if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const onUploadPdf = async (f: File) => {
+    setBusy(true);
+    setUploadProgress({ name: f.name, pct: 3, processed: 0, total: 0, done: false, stage: "PDF থেকে টেক্সট এক্সট্র্যাক্ট হচ্ছে..." });
+    try {
+      const { text } = await extractTextFromPdf(f, {
+        ocrEnabled: true,
+        ocrLang: "ben+eng",
+        onProgress: ({ stage, page, pages }) => {
+          const base = stage === "ocr" ? 30 : 5;
+          const span = stage === "ocr" ? 40 : 25;
+          const pct = base + Math.round((page / Math.max(1, pages)) * span);
+          setUploadProgress({
+            name: f.name, pct, processed: page, total: pages, done: false,
+            stage: stage === "ocr" ? `OCR (পৃষ্ঠা ${page}/${pages})` : `টেক্সট পড়া হচ্ছে (${page}/${pages})`,
+          });
+        },
+      });
+      if (!text || text.trim().length < 5) throw new Error("PDF থেকে টেক্সট পাওয়া যায়নি");
+
+      setUploadProgress((u) => u ? { ...u, pct: 75, stage: "AI দিয়ে রেকর্ড বিশ্লেষণ হচ্ছে..." } : null);
+      const { data, error } = await supabase.functions.invoke("text-to-records", {
+        body: { kind: "tax", text },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const list = (data?.records || []) as Array<Partial<TaxRecord>>;
+      if (list.length === 0) throw new Error("AI কোনো রেকর্ড খুঁজে পায়নি");
+
+      setUploadProgress((u) => u ? { ...u, pct: 90, processed: list.length, total: list.length, stage: "ডেটাবেসে সংরক্ষণ..." } : null);
+      const res = await addTaxRecordsManual(list, f.name);
+      setUploadProgress({ name: f.name, pct: 100, processed: res.count, total: res.count, done: true, stage: "সম্পন্ন" });
+      toast.success(`${res.count.toLocaleString("bn-BD")} টি রেকর্ড AI-এর মাধ্যমে যোগ হয়েছে`);
+      await reload();
+    } catch (e) {
+      setUploadProgress((u) => u ? { ...u, error: (e as Error).message } : null);
+      toast.error("PDF প্রসেসিং ব্যর্থ: " + (e as Error).message);
+    } finally {
+      setBusy(false);
+      if (pdfRef.current) pdfRef.current.value = "";
     }
   };
 
