@@ -251,7 +251,13 @@ export function AnalyticsDashboard() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `${e.name}: ${bn(Number(e.value))}`}>
+                  <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `${e.name}: ${bn(Number(e.value))}`}
+                    onClick={(d: any) => {
+                      const g = d?.name === "পুরুষ" ? "m" : d?.name === "মহিলা" ? "f" : "o";
+                      openDrill({ kind: "voter", gender: g }, `${d?.name} ভোটার`);
+                    }}
+                    style={{ cursor: "pointer" }}
+                  >
                     {stats.voterByGender.map((_, i) => (
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
