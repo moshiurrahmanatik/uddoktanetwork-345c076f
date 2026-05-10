@@ -86,6 +86,7 @@ function VotersPage() {
   const [dragOver, setDragOver] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [showTextImport, setShowTextImport] = useState(false);
 
   const processFile = useCallback(async (file: File) => {
     const lower = file.name.toLowerCase();

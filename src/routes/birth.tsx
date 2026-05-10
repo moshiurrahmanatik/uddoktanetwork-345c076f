@@ -65,6 +65,7 @@ function BirthPage() {
   const [dragOver, setDragOver] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [showTextImport, setShowTextImport] = useState(false);
 
   const [query, setQuery] = useState("");
   const [advName, setAdvName] = useState("");
