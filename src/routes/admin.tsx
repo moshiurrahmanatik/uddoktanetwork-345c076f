@@ -201,89 +201,90 @@ function AdminPage() {
   }
 
   const activeTab = TABS.find((t) => t.k === tab)!;
+  const selectTab = (k: TabKey) => { setTab(k); setNavOpen(false); };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="hero-mesh relative rounded-3xl p-6 shadow-glow sm:p-7">
-        <div className="relative z-10">
-          <Link to="/dashboard" className="inline-flex items-center gap-1 text-xs text-primary-foreground/80 hover:text-primary-foreground">
-            <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ডে ফিরুন
-          </Link>
-          <div className="mt-2 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 text-primary-foreground backdrop-blur">
-              <Crown className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-primary-foreground sm:text-2xl">সুপার এডমিন প্যানেল</h1>
-              <p className="text-xs text-primary-foreground/80">সম্পূর্ণ সিস্টেম নিয়ন্ত্রণ ও ব্যবস্থাপনা</p>
-            </div>
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Top bar */}
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-card/95 px-3 backdrop-blur sm:px-4">
+        <button
+          onClick={() => setNavOpen(true)}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background hover:bg-muted lg:hidden"
+          aria-label="মেনু"
+        >
+          <Menu className="h-4 w-4" />
+        </button>
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Crown className="h-4 w-4" />
+          </div>
+          <div className="leading-tight">
+            <div className="text-sm font-bold">সুপার এডমিন</div>
+            <div className="hidden text-[10px] text-muted-foreground sm:block">সিস্টেম নিয়ন্ত্রণ ও ব্যবস্থাপনা</div>
           </div>
         </div>
-      </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Link
+            to="/dashboard"
+            className="hidden items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs hover:bg-muted sm:inline-flex"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
+          </Link>
+          <button
+            onClick={() => signOut()}
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs hover:bg-muted"
+          >
+            <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">লগআউট</span>
+          </button>
+        </div>
+      </header>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <StatCard icon={UsersIcon} label="মোট ইউজার" value={stats.users} />
-        <StatCard icon={ShieldCheck} label="অপেক্ষমাণ" value={stats.pending} pulse={stats.pending > 0} />
-        <StatCard icon={FileSpreadsheet} label="মোট আপলোড" value={stats.uploads} />
-        <StatCard icon={Database} label="মোট রেকর্ড" value={stats.records} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
-        {/* Section sidebar */}
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          {/* Mobile pills */}
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {TABS.map(({ k, label, icon: Icon }) => (
-              <button
-                key={k}
-                onClick={() => setTab(k)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-                  tab === k
-                    ? "border-primary bg-primary text-primary-foreground shadow-card"
-                    : "border-border bg-card text-foreground hover:border-primary/60"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" /> {label}
-              </button>
-            ))}
-          </div>
-          {/* Desktop rail */}
-          <nav className="hidden rounded-2xl border border-border bg-card p-2 shadow-card lg:block">
-            {TABS.map(({ k, label, icon: Icon }) => (
-              <button
-                key={k}
-                onClick={() => setTab(k)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all ${
-                  tab === k
-                    ? "bg-primary text-primary-foreground shadow-card"
-                    : "text-foreground hover:bg-muted"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="flex-1 truncate">{label}</span>
-              </button>
-            ))}
-            <Link
-              to="/admin/feedback"
-              className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
-            >
-              <MessageSquare className="h-4 w-4" />
-              <span className="flex-1">ফিডব্যাক ম্যানেজমেন্ট</span>
-              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </Link>
-          </nav>
+      <div className="lg:grid lg:grid-cols-[260px_1fr]">
+        {/* Desktop sidebar */}
+        <aside className="hidden lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto lg:border-r lg:border-border lg:bg-card">
+          <SideNav tab={tab} onSelect={selectTab} />
         </aside>
 
-        {/* Content panel */}
-        <section className="min-w-0">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <activeTab.icon className="h-5 w-5" />
-            </div>
-            <h2 className="text-lg font-bold sm:text-xl">{activeTab.label}</h2>
+        {/* Mobile drawer */}
+        {navOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setNavOpen(false)}>
+            <div className="absolute inset-0 bg-background/70 backdrop-blur-sm" />
+            <aside
+              className="absolute left-0 top-0 h-full w-72 max-w-[85%] overflow-y-auto border-r border-border bg-card shadow-glow"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <div className="text-sm font-semibold">মেনু</div>
+                <button
+                  onClick={() => setNavOpen(false)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-muted"
+                  aria-label="বন্ধ"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <SideNav tab={tab} onSelect={selectTab} />
+            </aside>
           </div>
+        )}
+
+        {/* Main content */}
+        <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+          {/* Stats */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <StatCard icon={UsersIcon} label="মোট ইউজার" value={stats.users} />
+            <StatCard icon={ShieldCheck} label="অপেক্ষমাণ" value={stats.pending} pulse={stats.pending > 0} />
+            <StatCard icon={FileSpreadsheet} label="মোট আপলোড" value={stats.uploads} />
+            <StatCard icon={Database} label="মোট রেকর্ড" value={stats.records} />
+          </div>
+
+          <section className="mt-5 min-w-0">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <activeTab.icon className="h-5 w-5" />
+              </div>
+              <h2 className="text-lg font-bold sm:text-xl">{activeTab.label}</h2>
+            </div>
 
           {tab === "overview" && <PanelCard><AdminOverview /></PanelCard>}
           {tab === "content" && <PanelCard><ContentBrowser /></PanelCard>}
