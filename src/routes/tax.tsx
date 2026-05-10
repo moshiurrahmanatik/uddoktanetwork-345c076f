@@ -77,6 +77,30 @@ function TaxPage() {
   const [showForm, setShowForm] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [paperWidth, setPaperWidth] = useState<PaperWidth>(() => {
+    if (typeof window === "undefined") return "80mm";
+    return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "80mm";
+  });
+  const [showYearlyDues, setShowYearlyDues] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("tax.showYearlyDues") !== "0";
+  });
+  useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
+  useEffect(() => { try { localStorage.setItem("tax.showYearlyDues", showYearlyDues ? "1" : "0"); } catch {} }, [showYearlyDues]);
+
+  const toggleSelected = (id: string) => setSelected((s) => {
+    const n = new Set(s);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    return n;
+  });
+  const printOne = (r: TaxRecord, mode: "print" | "download") =>
+    printTaxReceipt(r, { paperWidth, showYearlyDues, mode });
+  const printSelected = (mode: "print" | "download") => {
+    const list = records.filter((r) => selected.has(r.id));
+    if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
+    printTaxReceipt(list, { paperWidth, showYearlyDues, mode });
+  };
 
   const reload = async () => {
     setLoading(true);
