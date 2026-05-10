@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { digitsOnly } from "@/lib/utils";
 import { confirm } from "@/components/ConfirmDialog";
 import {
   APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL, STATUS_TONE,
@@ -524,7 +525,7 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <Label>ট্র্যাকিং নং</Label>
-            <Input value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="ঐচ্ছিক" />
+            <Input inputMode="numeric" pattern="[0-9]*" value={tracking} onChange={(e) => setTracking(digitsOnly(e.target.value))} placeholder="শুধু সংখ্যা (ঐচ্ছিক)" />
           </div>
           <div>
             <Label>প্রত্যাশিত তারিখ</Label>

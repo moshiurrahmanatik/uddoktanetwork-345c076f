@@ -196,6 +196,107 @@ export type Database = {
           },
         ]
       }
+      custom_list_members: {
+        Row: {
+          address: string | null
+          created_at: string
+          date_of_birth: string | null
+          extra: Json
+          id: string
+          list_id: string
+          mobile: string | null
+          name: string
+          nid: string | null
+          notes: string | null
+          parent_name: string | null
+          photo_url: string | null
+          serial_no: number | null
+          source: string | null
+          updated_at: string
+          user_id: string
+          ward: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          extra?: Json
+          id?: string
+          list_id: string
+          mobile?: string | null
+          name: string
+          nid?: string | null
+          notes?: string | null
+          parent_name?: string | null
+          photo_url?: string | null
+          serial_no?: number | null
+          source?: string | null
+          updated_at?: string
+          user_id: string
+          ward?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          extra?: Json
+          id?: string
+          list_id?: string
+          mobile?: string | null
+          name?: string
+          nid?: string | null
+          notes?: string | null
+          parent_name?: string | null
+          photo_url?: string | null
+          serial_no?: number | null
+          source?: string | null
+          updated_at?: string
+          user_id?: string
+          ward?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_list_members_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "custom_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      custom_lists: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          extra_fields: Json
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          extra_fields?: Json
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          extra_fields?: Json
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           active: boolean

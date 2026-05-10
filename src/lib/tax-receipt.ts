@@ -7,6 +7,7 @@ import {
   renderOrgPrintHeader, orgStore,
 } from "@/lib/org-store";
 import type { TaxRecord } from "@/lib/tax-store";
+import { formatReceiptNo } from "@/lib/utils";
 
 export type PaperWidth = "80mm" | "a4";
 export type PrintMode = "print" | "download";
@@ -46,7 +47,7 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
       ${renderOrgPrintHeader(orgStore.get())}
       <div class="title">ইউনিয়ন কর রসিদ</div>
       <table class="kv">
-        <tr><td class="l">রসিদ নং</td><td class="r mono">${esc(r.id.slice(0, 8).toUpperCase())}</td></tr>
+        <tr><td class="l">রসিদ নং</td><td class="r mono">${esc(formatReceiptNo(r.id))}</td></tr>
         <tr><td class="l">তারিখ</td><td class="r">${esc(new Date().toLocaleDateString("bn-BD"))}</td></tr>
         ${r.holding_no ? `<tr><td class="l">হোল্ডিং নং</td><td class="r">${esc(r.holding_no)}</td></tr>` : ""}
         ${r.ward ? `<tr><td class="l">ওয়ার্ড</td><td class="r">${esc(r.ward)}</td></tr>` : ""}

@@ -41,6 +41,7 @@ export function AppSidebar() {
     { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine },
     { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon },
     { to: "/birth-ocr-batch", label: "ব্যাচ OCR স্ক্যান", icon: Layers },
+    { to: "/lists", label: "কাস্টম তালিকা", icon: ClipboardList },
     { to: "/payments", label: "পেমেন্ট ট্র্যাকিং", icon: Wallet },
     { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar },
     { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare },
