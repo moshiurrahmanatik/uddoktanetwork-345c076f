@@ -48,6 +48,7 @@ function CustomersPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [openNew, setOpenNew] = useState(false);
+  const [selected, setSelected] = useState<CustomerRow | null>(null);
 
   const load = async () => {
     if (!user) return;
