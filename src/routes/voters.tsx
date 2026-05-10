@@ -160,29 +160,81 @@ function VotersPage() {
   const areas = useMemo(() => Array.from(new Set(voters.map((v) => v.area))).sort(), [voters]);
 
   const { debounced: debouncedQuery, pending: queryPending } = useDebouncedValue(query, 250);
+  const { debounced: dName } = useDebouncedValue(advName, 250);
+  const { debounced: dFather } = useDebouncedValue(advFather, 250);
+  const { debounced: dMother } = useDebouncedValue(advMother, 250);
+  const { debounced: dDob } = useDebouncedValue(advDob, 250);
+  const { debounced: dNid } = useDebouncedValue(advNid, 250);
+  const { debounced: dAddress } = useDebouncedValue(advAddress, 250);
 
   const filtered = useMemo(() => {
+    const hasAdv = !!(dName || dFather || dMother || dDob || dNid || dAddress);
     const q = debouncedQuery.trim().toLowerCase();
     const qRaw = debouncedQuery.trim();
-    return voters.filter((v) => {
-      if (fileFilter && v.sourceFile !== fileFilter) return false;
-      if (areaFilter !== "all" && v.area !== areaFilter) return false;
-      if (!q) return true;
-      return (
-        v.name.toLowerCase().includes(q) ||
-        v.nameBn.includes(qRaw) ||
-        v.nid.includes(q) ||
-        v.fatherHusbandName.toLowerCase().includes(q) ||
-        v.fatherHusbandNameBn.includes(qRaw) ||
-        v.address.toLowerCase().includes(q) ||
-        v.addressBn.includes(qRaw) ||
-        v.area.toLowerCase().includes(q) ||
-        v.dateOfBirth.includes(q)
-      );
-    });
-  }, [voters, debouncedQuery, areaFilter, fileFilter]);
+    return voters
+      .map((v) => {
+        if (fileFilter && v.sourceFile !== fileFilter) return null;
+        if (areaFilter !== "all" && v.area !== areaFilter) return null;
+        let score = 0;
+        if (hasAdv) {
+          if (dName) {
+            const s = Math.max(scoreName(dName, v.name), scoreName(dName, v.nameBn));
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dFather) {
+            const s = Math.max(
+              scoreName(dFather, v.fatherHusbandName),
+              scoreName(dFather, v.fatherHusbandNameBn)
+            );
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dMother) {
+            const s = Math.max(scoreName(dMother, v.motherName), scoreName(dMother, v.motherNameBn));
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dDob) {
+            const s = scoreDob(dDob, v.dateOfBirth);
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dNid) {
+            const nq = normalizeText(dNid).replace(/\D/g, "");
+            const nc = normalizeText(v.nid).replace(/\D/g, "");
+            if (!nc.includes(nq)) return null;
+            score += 40;
+          }
+          if (dAddress) {
+            const s = Math.max(scoreField(dAddress, v.address), scoreField(dAddress, v.addressBn));
+            if (s === 0) return null;
+            score += s;
+          }
+        }
+        if (q) {
+          const matches =
+            v.name.toLowerCase().includes(q) ||
+            v.nameBn.includes(qRaw) ||
+            v.nid.includes(q) ||
+            v.fatherHusbandName.toLowerCase().includes(q) ||
+            v.fatherHusbandNameBn.includes(qRaw) ||
+            v.address.toLowerCase().includes(q) ||
+            v.addressBn.includes(qRaw) ||
+            v.area.toLowerCase().includes(q) ||
+            v.dateOfBirth.includes(q);
+          if (!matches) return null;
+          score += 30;
+        }
+        return { v, score };
+      })
+      .filter((x): x is { v: Voter; score: number } => !!x)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.v);
+  }, [voters, debouncedQuery, areaFilter, fileFilter, dName, dFather, dMother, dDob, dNid, dAddress]);
 
   const showSkeleton = queryPending && query.trim().length > 0;
+
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
