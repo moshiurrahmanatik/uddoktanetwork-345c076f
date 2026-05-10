@@ -39,7 +39,7 @@ const FIELD_HINTS: Record<keyof Omit<TaxRecord, "id" | "created_at" | "raw" | "u
   ward: ["ward", "ওয়ার্ড"],
   mobile: ["mobile", "phone", "মোবাইল", "ফোন", "নম্বর"],
   nid: ["nid", "nationalid", "জাতীয়পরিচয়", "জাতীয়", "এনআইডি"],
-  total_tax: ["totaltax", "মোটকর", "ধার্য", "totalamount", "totalassess", "ধার্যকৃতকর", "demand"],
+  total_tax: ["totaltax", "মোটকর", "ধার্য", "totalamount", "ধার্যকৃতকর", "demand", "বার্ষিককর", "বার্ষিক", "annualtax"],
   paid_amount: ["paid", "জমা", "আদায়", "received", "collection"],
   due_amount: ["due", "বকেয়া", "balance", "অবশিষ্ট", "অনাদায়"],
   year: ["year", "সাল", "অর্থবছর", "fy", "fiscal"],
@@ -60,9 +60,45 @@ function pick(row: Record<string, unknown>, keywords: string[]): string {
 
 function num(s: string): number {
   if (!s) return 0;
-  const cleaned = s.replace(/[^\d.\-]/g, "");
+  // strip Bengali digits → English
+  const bn = "০১২৩৪৫৬৭৮৯";
+  const en = "0123456789";
+  let conv = "";
+  for (const ch of s) {
+    const i = bn.indexOf(ch);
+    conv += i >= 0 ? en[i] : ch;
+  }
+  const cleaned = conv.replace(/[^\d.\-]/g, "");
   const n = parseFloat(cleaned);
   return Number.isFinite(n) ? n : 0;
+}
+
+function detectWardFromSheet(sheetName: string): string {
+  // Match WARD-1, ওয়ার্ড-১, Ward 2, etc.
+  const bn = "০১২৩৪৫৬৭৮৯";
+  let conv = "";
+  for (const ch of sheetName) {
+    const i = bn.indexOf(ch);
+    conv += i >= 0 ? "0123456789"[i] : ch;
+  }
+  const m = conv.match(/(\d+)/);
+  return m ? m[1] : "";
+}
+
+// Find header row by looking for a row containing taxpayer-name keyword
+function findHeaderRow(rows: unknown[][]): number {
+  for (let i = 0; i < Math.min(rows.length, 30); i++) {
+    const row = rows[i] ?? [];
+    const joined = row.map((c) => String(c ?? "")).join("|");
+    const nk = normKey(joined);
+    if (
+      (nk.includes("করদাতা") || nk.includes("নাম")) &&
+      (nk.includes("পিতা") || nk.includes("হোল্ডিং") || nk.includes("কর") || nk.includes("ক্রমিক"))
+    ) {
+      return i;
+    }
+  }
+  return 0;
 }
 
 export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
@@ -70,23 +106,35 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
   const out: Array<Partial<TaxRecord>> = [];
   for (const sheetName of wb.SheetNames) {
     const ws = wb.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: "" });
-    for (const row of rows) {
-      // skip empty rows
+    const aoa = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "" });
+    if (aoa.length === 0) continue;
+    const headerIdx = findHeaderRow(aoa);
+    const headers = (aoa[headerIdx] ?? []).map((h) => String(h ?? "").trim());
+    const sheetWard = detectWardFromSheet(sheetName);
+
+    for (let i = headerIdx + 1; i < aoa.length; i++) {
+      const arr = aoa[i] ?? [];
+      const row: Record<string, unknown> = {};
+      headers.forEach((h, idx) => {
+        if (h) row[h] = arr[idx];
+      });
       const vals = Object.values(row).map((v) => String(v ?? "").trim()).filter(Boolean);
       if (vals.length === 0) continue;
 
-      const total = num(pick(row, FIELD_HINTS.total_tax));
-      const paid = num(pick(row, FIELD_HINTS.paid_amount));
+      const totalRaw = pick(row, FIELD_HINTS.total_tax);
+      const paidRaw = pick(row, FIELD_HINTS.paid_amount);
       const dueRaw = pick(row, FIELD_HINTS.due_amount);
-      const due = dueRaw ? num(dueRaw) : Math.max(0, total - paid);
+      const total = num(totalRaw);
+      const paid = num(paidRaw);
+      // If due column has a value use it; otherwise only compute if paid recorded.
+      const due = dueRaw ? num(dueRaw) : paidRaw ? Math.max(0, total - paid) : 0;
 
       const rec: Partial<TaxRecord> = {
         holding_no: pick(row, FIELD_HINTS.holding_no) || null,
         taxpayer_name: pick(row, FIELD_HINTS.taxpayer_name) || null,
         father_name: pick(row, FIELD_HINTS.father_name) || null,
         address: pick(row, FIELD_HINTS.address) || null,
-        ward: pick(row, FIELD_HINTS.ward) || null,
+        ward: pick(row, FIELD_HINTS.ward) || sheetWard || null,
         mobile: pick(row, FIELD_HINTS.mobile) || null,
         nid: pick(row, FIELD_HINTS.nid) || null,
         total_tax: total,
@@ -94,9 +142,8 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
         due_amount: due,
         year: pick(row, FIELD_HINTS.year) || null,
         notes: pick(row, FIELD_HINTS.notes) || null,
-        raw: row,
+        raw: row as Record<string, unknown>,
       };
-      // need at least name or holding to be a valid row
       if (!rec.taxpayer_name && !rec.holding_no) continue;
       out.push(rec);
     }

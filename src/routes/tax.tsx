@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, Wallet, AlertCircle } from "lucide-react";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal } from "lucide-react";
+import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +49,12 @@ function TaxPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
+  const [advName, setAdvName] = useState("");
+  const [advFather, setAdvFather] = useState("");
+  const [advAddress, setAdvAddress] = useState("");
+  const [advHolding, setAdvHolding] = useState("");
+  const [advMobile, setAdvMobile] = useState("");
+  const [showAdv, setShowAdv] = useState(false);
   const [wardFilter, setWardFilter] = useState("");
   const [showOnlyDue, setShowOnlyDue] = useState(false);
   const [form, setForm] = useState(empty);
@@ -69,22 +77,72 @@ function TaxPage() {
     reload();
   }, []);
 
+  const { debounced: dQ } = useDebouncedValue(q, 250);
+  const { debounced: dName } = useDebouncedValue(advName, 250);
+  const { debounced: dFather } = useDebouncedValue(advFather, 250);
+  const { debounced: dAddress } = useDebouncedValue(advAddress, 250);
+  const { debounced: dHolding } = useDebouncedValue(advHolding, 250);
+  const { debounced: dMobile } = useDebouncedValue(advMobile, 250);
+
   const filtered = useMemo(() => {
-    const ql = q.trim().toLowerCase();
-    return records.filter((r) => {
-      if (wardFilter && r.ward !== wardFilter) return false;
-      if (showOnlyDue && (r.due_amount ?? 0) <= 0) return false;
-      if (!ql) return true;
-      return (
-        (r.taxpayer_name ?? "").toLowerCase().includes(ql) ||
-        (r.holding_no ?? "").toLowerCase().includes(ql) ||
-        (r.father_name ?? "").toLowerCase().includes(ql) ||
-        (r.mobile ?? "").includes(ql) ||
-        (r.nid ?? "").includes(ql) ||
-        (r.address ?? "").toLowerCase().includes(ql)
-      );
-    });
-  }, [records, q, wardFilter, showOnlyDue]);
+    const hasAdv = !!(dName || dFather || dAddress || dHolding || dMobile);
+    const gq = dQ.trim();
+    return records
+      .map((r) => {
+        if (wardFilter && r.ward !== wardFilter) return null;
+        if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
+        let score = 0;
+        if (hasAdv) {
+          if (dName) {
+            const s = scoreName(dName, r.taxpayer_name ?? "");
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dFather) {
+            const s = scoreName(dFather, r.father_name ?? "");
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dAddress) {
+            const s = scoreField(dAddress, r.address ?? "");
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dHolding) {
+            const nq = normalizeText(dHolding).replace(/\D/g, "");
+            const nc = normalizeText(r.holding_no ?? "").replace(/\D/g, "");
+            if (!nc || !nc.includes(nq)) return null;
+            score += 40;
+          }
+          if (dMobile) {
+            const nq = normalizeText(dMobile).replace(/\D/g, "");
+            const nc = normalizeText((r.mobile ?? "") + (r.nid ?? "")).replace(/\D/g, "");
+            if (!nc.includes(nq)) return null;
+            score += 30;
+          }
+        }
+        if (gq) {
+          const ns = scoreName(gq, r.taxpayer_name ?? "");
+          const fs = scoreField(gq, r.father_name ?? "");
+          const as_ = scoreField(gq, r.address ?? "");
+          const nq = normalizeText(gq);
+          const idHit =
+            normalizeText(r.holding_no ?? "").includes(nq) ||
+            normalizeText(r.mobile ?? "").includes(nq) ||
+            normalizeText(r.nid ?? "").includes(nq)
+              ? 25
+              : 0;
+          const total = ns + fs + as_ + idHit;
+          if (total === 0) return null;
+          score += total;
+        }
+        return { r, score };
+      })
+      .filter((x): x is { r: TaxRecord; score: number } => !!x)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.r);
+  }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue]);
+
 
   const totals = useMemo(() => {
     const t = filtered.reduce(
@@ -300,7 +358,7 @@ function TaxPage() {
         </Card>
       )}
 
-      <Card className="p-3">
+      <Card className="space-y-3 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -320,7 +378,47 @@ function TaxPage() {
             <input type="checkbox" checked={showOnlyDue} onChange={(e) => setShowOnlyDue(e.target.checked)} />
             শুধু বকেয়া
           </label>
+          <Button type="button" variant="outline" size="sm" onClick={() => setShowAdv((v) => !v)}>
+            <SlidersHorizontal className="h-4 w-4" />
+            {showAdv ? "অ্যাডভান্স লুকান" : "অ্যাডভান্স সার্চ"}
+          </Button>
+          {(advName || advFather || advAddress || advHolding || advMobile) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setAdvName(""); setAdvFather(""); setAdvAddress(""); setAdvHolding(""); setAdvMobile("");
+              }}
+            >
+              <X className="h-4 w-4" /> পরিষ্কার
+            </Button>
+          )}
         </div>
+        {showAdv && (
+          <div className="grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <Label className="text-xs">করদাতার নাম</Label>
+              <Input value={advName} onChange={(e) => setAdvName(e.target.value)} placeholder="ফাজি ম্যাচ" />
+            </div>
+            <div>
+              <Label className="text-xs">পিতা/স্বামী</Label>
+              <Input value={advFather} onChange={(e) => setAdvFather(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">ঠিকানা/গ্রাম</Label>
+              <Input value={advAddress} onChange={(e) => setAdvAddress(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">হোল্ডিং নং</Label>
+              <Input value={advHolding} onChange={(e) => setAdvHolding(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">মোবাইল / NID</Label>
+              <Input value={advMobile} onChange={(e) => setAdvMobile(e.target.value)} />
+            </div>
+          </div>
+        )}
       </Card>
 
       {loading ? (
