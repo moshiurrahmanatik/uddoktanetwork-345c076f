@@ -126,8 +126,12 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
       const dueRaw = pick(row, FIELD_HINTS.due_amount);
       const total = num(totalRaw);
       const paid = num(paidRaw);
-      // If due column has a value use it; otherwise only compute if paid recorded.
-      const due = dueRaw ? num(dueRaw) : paidRaw ? Math.max(0, total - paid) : 0;
+      // Due priority: explicit due column → total - paid → total (when nothing paid recorded)
+      const due = dueRaw
+        ? num(dueRaw)
+        : paidRaw
+        ? Math.max(0, total - paid)
+        : total;
 
       const rec: Partial<TaxRecord> = {
         holding_no: pick(row, FIELD_HINTS.holding_no) || null,
