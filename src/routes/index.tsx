@@ -62,24 +62,9 @@ function HomePage() {
 
       <HomeDeliveryAlerts />
 
-      {/* Govt services quick access */}
-      <Link to="/services" className="group relative block overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-md sm:h-14 sm:w-14">
-            <Globe className="h-6 w-6 sm:h-7 sm:w-7" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold sm:text-xl">সরকারি সেবা — দ্রুত এক্সেস</h2>
-              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">A to Z</span>
-            </div>
-            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              NID, জন্ম নিবন্ধন, পাসপোর্ট, ভূমি, কর, পুলিশ, শিক্ষা, স্বাস্থ্য, বিদ্যুৎ — সব এক জায়গায় বুকমার্ক করুন।
-            </p>
-          </div>
-          <ArrowRight className="hidden h-5 w-5 text-primary transition-transform group-hover:translate-x-1 sm:block" />
-        </div>
-      </Link>
+      {/* Govt services — glassy quick access */}
+      <GovServicesQuickAccess />
+
 
       <div>
         <h2 className="mb-3 text-base font-bold sm:text-lg">প্রধান সেবাসমূহ</h2>
