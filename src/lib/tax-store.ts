@@ -138,6 +138,14 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
     const headers = (aoa[headerIdx] ?? []).map((h) => String(h ?? "").trim());
     const sheetWard = detectWardFromSheet(sheetName);
 
+    // Pre-compute which header columns represent fiscal years
+    const yearHeaders: { key: string; label: string }[] = [];
+    headers.forEach((h) => {
+      if (!h) return;
+      const fy = asFiscalYear(h);
+      if (fy) yearHeaders.push({ key: h, label: fy });
+    });
+
     for (let i = headerIdx + 1; i < aoa.length; i++) {
       const arr = aoa[i] ?? [];
       const row: Record<string, unknown> = {};
@@ -159,7 +167,26 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
         ? Math.max(0, total - paid)
         : total;
 
+      // Per-year amounts
+      const yearly_dues: Record<string, number> = {};
+      for (const yh of yearHeaders) {
+        const v = num(String(row[yh.key] ?? ""));
+        if (v) yearly_dues[yh.label] = v;
+      }
+
+      // Serial number (ক্রমিক নং)
+      let serial_no: number | null = null;
+      for (const [k, v] of Object.entries(row)) {
+        const nk = normKey(k);
+        if (nk.includes("ক্রমিক") || nk === "sl" || nk.includes("serial") || nk === "no") {
+          const n = parseInt(bnToEn(String(v ?? "")).replace(/\D/g, ""), 10);
+          if (Number.isFinite(n)) serial_no = n;
+          break;
+        }
+      }
+
       const rec: Partial<TaxRecord> = {
+        serial_no,
         holding_no: pick(row, FIELD_HINTS.holding_no) || null,
         taxpayer_name: pick(row, FIELD_HINTS.taxpayer_name) || null,
         father_name: pick(row, FIELD_HINTS.father_name) || null,
@@ -170,6 +197,7 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
         total_tax: total,
         paid_amount: paid,
         due_amount: due,
+        yearly_dues,
         year: pick(row, FIELD_HINTS.year) || null,
         notes: pick(row, FIELD_HINTS.notes) || null,
         raw: row as Record<string, unknown>,
