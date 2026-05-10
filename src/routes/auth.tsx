@@ -52,12 +52,19 @@ function AuthPage() {
   const navigate = useNavigate();
   const redirectingRef = useRef(false);
 
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ref")) return "signup";
+    return "login";
+  });
   const [loginBy, setLoginBy] = useState<LoginBy>("phone");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
+  const [referralCode, setReferralCode] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return (new URLSearchParams(window.location.search).get("ref") || "").toUpperCase();
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [capsOn, setCapsOn] = useState(false);
   const [busy, setBusy] = useState(false);
