@@ -263,6 +263,28 @@ export async function listTaxRecords(): Promise<TaxRecord[]> {
   return all;
 }
 
+export type TaxUploadRecord = {
+  id: string;
+  fileName: string;
+  uploadedAt: number;
+  recordCount: number;
+};
+
+export async function listTaxUploads(): Promise<TaxUploadRecord[]> {
+  const { data, error } = await supabase
+    .from("uploads")
+    .select("id, file_name, uploaded_at, record_count")
+    .eq("kind", "tax")
+    .order("uploaded_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((u) => ({
+    id: u.id as string,
+    fileName: (u.file_name as string) ?? "",
+    uploadedAt: new Date(u.uploaded_at as string).getTime(),
+    recordCount: (u.record_count as number) ?? 0,
+  }));
+}
+
 export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("লগইন প্রয়োজন");
