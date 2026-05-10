@@ -190,6 +190,13 @@ function HomePage() {
         </div>
         <ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1" />
       </Link>
+
+      {user && (
+        <div>
+          <h2 className="mb-3 text-base font-bold sm:text-lg">পরিসংখ্যান ও বিশ্লেষণ</h2>
+          <AnalyticsDashboard />
+        </div>
+      )}
     </div>
   );
 }
