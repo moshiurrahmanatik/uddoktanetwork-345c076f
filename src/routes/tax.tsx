@@ -153,7 +153,7 @@ function TaxPage() {
       .filter((x): x is { r: TaxRecord; score: number } => !!x)
       .sort((a, b) => b.score - a.score)
       .map((x) => x.r);
-  }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue]);
+  }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue, fileFilter]);
 
 
   const totals = useMemo(() => {
