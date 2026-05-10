@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2 } from "lucide-react";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText } from "lucide-react";
 import { TextImportDialog } from "@/components/TextImportDialog";
+import { extractTextFromPdf } from "@/lib/voter-store";
+
+import { supabase } from "@/integrations/supabase/client";
 import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -18,6 +21,7 @@ import {
   listTaxUploads,
   deleteTaxUpload,
   addTaxRecord,
+  addTaxRecordsManual,
   updateTaxRecord,
   deleteTaxRecord,
   type TaxRecord,
@@ -56,7 +60,7 @@ function TaxPage() {
   const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string; stage?: string } | null>(null);
   const [showTextImport, setShowTextImport] = useState(false);
   const [q, setQ] = useState("");
   const [advName, setAdvName] = useState("");
@@ -71,6 +75,7 @@ function TaxPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const pdfRef = useRef<HTMLInputElement>(null);
 
   const reload = async () => {
     setLoading(true);
@@ -216,6 +221,48 @@ function TaxPage() {
     }
   };
 
+  const onUploadPdf = async (f: File) => {
+    setBusy(true);
+    setUploadProgress({ name: f.name, pct: 3, processed: 0, total: 0, done: false, stage: "PDF থেকে টেক্সট এক্সট্র্যাক্ট হচ্ছে..." });
+    try {
+      const { text } = await extractTextFromPdf(f, {
+        ocrEnabled: true,
+        ocrLang: "ben+eng",
+        onProgress: ({ stage, page, pages }) => {
+          const base = stage === "ocr" ? 30 : 5;
+          const span = stage === "ocr" ? 40 : 25;
+          const pct = base + Math.round((page / Math.max(1, pages)) * span);
+          setUploadProgress({
+            name: f.name, pct, processed: page, total: pages, done: false,
+            stage: stage === "ocr" ? `OCR (পৃষ্ঠা ${page}/${pages})` : `টেক্সট পড়া হচ্ছে (${page}/${pages})`,
+          });
+        },
+      });
+      if (!text || text.trim().length < 5) throw new Error("PDF থেকে টেক্সট পাওয়া যায়নি");
+
+      setUploadProgress((u) => u ? { ...u, pct: 75, stage: "AI দিয়ে রেকর্ড বিশ্লেষণ হচ্ছে..." } : null);
+      const { data, error } = await supabase.functions.invoke("text-to-records", {
+        body: { kind: "tax", text },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const list = (data?.records || []) as Array<Partial<TaxRecord>>;
+      if (list.length === 0) throw new Error("AI কোনো রেকর্ড খুঁজে পায়নি");
+
+      setUploadProgress((u) => u ? { ...u, pct: 90, processed: list.length, total: list.length, stage: "ডেটাবেসে সংরক্ষণ..." } : null);
+      const res = await addTaxRecordsManual(list, f.name);
+      setUploadProgress({ name: f.name, pct: 100, processed: res.count, total: res.count, done: true, stage: "সম্পন্ন" });
+      toast.success(`${res.count.toLocaleString("bn-BD")} টি রেকর্ড AI-এর মাধ্যমে যোগ হয়েছে`);
+      await reload();
+    } catch (e) {
+      setUploadProgress((u) => u ? { ...u, error: (e as Error).message } : null);
+      toast.error("PDF প্রসেসিং ব্যর্থ: " + (e as Error).message);
+    } finally {
+      setBusy(false);
+      if (pdfRef.current) pdfRef.current.value = "";
+    }
+  };
+
   const startEdit = (r: TaxRecord) => {
     setEditId(r.id);
     setForm({
@@ -306,8 +353,18 @@ function TaxPage() {
             className="hidden"
             onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])}
           />
+          <input
+            ref={pdfRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && onUploadPdf(e.target.files[0])}
+          />
           <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <Upload className="h-4 w-4" /> Excel আপলোড
+            <Upload className="h-4 w-4" /> Excel/CSV আপলোড
+          </Button>
+          <Button variant="outline" onClick={() => pdfRef.current?.click()} disabled={busy}>
+            <FileText className="h-4 w-4" /> PDF (AI) আপলোড
           </Button>
           <Button variant="outline" onClick={() => setShowTextImport(true)}>
             <Sparkles className="h-4 w-4" /> টেক্সট থেকে যোগ
@@ -338,6 +395,12 @@ function TaxPage() {
               style={{ width: `${uploadProgress.pct}%` }}
             />
           </div>
+          {uploadProgress.stage && !uploadProgress.error && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              {!uploadProgress.done && <Sparkles className="h-3 w-3 animate-pulse text-primary" />}
+              {uploadProgress.stage}
+            </p>
+          )}
         </Card>
       )}
 
