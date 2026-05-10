@@ -316,3 +316,48 @@ export const adminAdjustWallet = createServerFn({ method: "POST" })
     });
     return { ok: true, balance: newBal };
   });
+
+// Resolve user_ids -> profile labels (admin-only)
+export const adminGetUserLabels = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { ids: string[] }) => {
+    if (!Array.isArray(input.ids)) throw new Error("ids required");
+    return { ids: Array.from(new Set(input.ids)).slice(0, 200) };
+  })
+  .handler(async ({ context, data }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    if (data.ids.length === 0) return { map: {} as Record<string, { full_name: string | null; email: string | null; phone: string | null }> };
+    const { data: rows, error } = await admin
+      .from("profiles")
+      .select("user_id, full_name, email, phone")
+      .in("user_id", data.ids);
+    if (error) throw new Response(error.message, { status: 500 });
+    const map: Record<string, { full_name: string | null; email: string | null; phone: string | null }> = {};
+    (rows ?? []).forEach((r: any) => {
+      map[r.user_id] = { full_name: r.full_name, email: r.email, phone: r.phone };
+    });
+    return { map };
+  });
+
+// Global wallet overview — top users by balance + totals
+export const adminWalletOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    const { data: top, error: e1 } = await admin
+      .from("user_wallets")
+      .select("user_id, balance, last_charged_on, updated_at")
+      .order("balance", { ascending: false })
+      .limit(20);
+    if (e1) throw new Response(e1.message, { status: 500 });
+    const { data: agg, error: e2 } = await admin
+      .from("user_wallets")
+      .select("balance");
+    if (e2) throw new Response(e2.message, { status: 500 });
+    const total = (agg ?? []).reduce((s: number, r: any) => s + Number(r.balance ?? 0), 0);
+    const negative = (agg ?? []).filter((r: any) => Number(r.balance ?? 0) < 0).length;
+    const userCount = (agg ?? []).length;
+    return { top: top ?? [], total, negative, userCount };
+  });
