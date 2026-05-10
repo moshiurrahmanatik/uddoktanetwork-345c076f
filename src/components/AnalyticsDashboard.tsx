@@ -389,6 +389,12 @@ export function AnalyticsDashboard() {
       filter={drill?.filter ?? null}
       title={drill?.title ?? ""}
     />
+    <DashboardCustomize
+      open={customizeOpen}
+      onOpenChange={setCustomizeOpen}
+      config={config}
+      onChange={save}
+    />
     </>
   );
 }
