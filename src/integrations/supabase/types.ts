@@ -517,6 +517,72 @@ export type Database = {
         }
         Relationships: []
       }
+      tax_records: {
+        Row: {
+          address: string | null
+          created_at: string
+          due_amount: number
+          father_name: string | null
+          holding_no: string | null
+          id: string
+          mobile: string | null
+          nid: string | null
+          notes: string | null
+          paid_amount: number
+          raw: Json | null
+          source_file: string | null
+          taxpayer_name: string | null
+          total_tax: number
+          updated_at: string
+          upload_id: string | null
+          user_id: string
+          ward: string | null
+          year: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          due_amount?: number
+          father_name?: string | null
+          holding_no?: string | null
+          id?: string
+          mobile?: string | null
+          nid?: string | null
+          notes?: string | null
+          paid_amount?: number
+          raw?: Json | null
+          source_file?: string | null
+          taxpayer_name?: string | null
+          total_tax?: number
+          updated_at?: string
+          upload_id?: string | null
+          user_id: string
+          ward?: string | null
+          year?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          due_amount?: number
+          father_name?: string | null
+          holding_no?: string | null
+          id?: string
+          mobile?: string | null
+          nid?: string | null
+          notes?: string | null
+          paid_amount?: number
+          raw?: Json | null
+          source_file?: string | null
+          taxpayer_name?: string | null
+          total_tax?: number
+          updated_at?: string
+          upload_id?: string | null
+          user_id?: string
+          ward?: string | null
+          year?: string | null
+        }
+        Relationships: []
+      }
       udc_staff: {
         Row: {
           can_delete: boolean

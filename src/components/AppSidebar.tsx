@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2 } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import {
@@ -36,6 +36,7 @@ export function AppSidebar() {
     { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2 },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
     { to: "/voters", label: "ভোটার তালিকা", icon: Users },
+    { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt },
     { to: "/vgf", label: "ভি.জি.এফ কর্মসূচি", icon: HandHeart },
     { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine },
   ];
