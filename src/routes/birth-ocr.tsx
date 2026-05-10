@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Copy, History, Loader2, ScanLine, Trash2, Baby } from "lucide-react";
+import { ArrowLeft, Copy, History, Loader2, ScanLine, Trash2, Baby, Printer } from "lucide-react";
+import { previewBirthCertificate } from "@/lib/cert-presets";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
