@@ -36,6 +36,7 @@ export function AppSidebar() {
     { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2 },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
     { to: "/voters", label: "ভোটার তালিকা", icon: Users },
+    { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt },
     { to: "/vgf", label: "ভি.জি.এফ কর্মসূচি", icon: HandHeart },
     { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine },
   ];
