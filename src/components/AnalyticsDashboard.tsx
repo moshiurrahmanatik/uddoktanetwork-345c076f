@@ -50,6 +50,8 @@ export function AnalyticsDashboard() {
   const [stats, setStats] = useState<Stats>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [drill, setDrill] = useState<{ filter: DrillFilter; title: string } | null>(null);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const { config, save } = useDashboardConfig();
 
   const openDrill = (filter: DrillFilter, title: string) => setDrill({ filter, title });
 
