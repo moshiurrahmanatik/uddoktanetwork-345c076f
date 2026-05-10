@@ -625,10 +625,13 @@ function TaxPage() {
                     ))}
                     <td className="p-2">
                       <div className="flex gap-1">
-                        <button onClick={() => startEdit(r)} className="rounded p-1 hover:bg-accent" aria-label="edit">
+                        <button onClick={() => printTaxReceipt(r)} className="rounded p-1 text-primary hover:bg-primary/10" aria-label="receipt print" title="রসিদ প্রিন্ট">
+                          <Printer className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => startEdit(r)} className="rounded p-1 hover:bg-accent" aria-label="edit" title="এডিট">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button onClick={() => onDelete(r.id)} className="rounded p-1 text-destructive hover:bg-destructive/10" aria-label="delete">
+                        <button onClick={() => onDelete(r.id)} className="rounded p-1 text-destructive hover:bg-destructive/10" aria-label="delete" title="মুছুন">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
