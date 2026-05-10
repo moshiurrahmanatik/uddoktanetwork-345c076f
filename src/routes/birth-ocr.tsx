@@ -144,6 +144,9 @@ function BirthOcrPage() {
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
+                  <button onClick={() => previewBirthCertificate(h as any)} className="rounded-lg p-1.5 text-primary hover:bg-primary/10" aria-label="certificate" title="সরকারি জন্ম সনদ প্রিন্ট">
+                    <Printer className="h-4 w-4" />
+                  </button>
                   <button onClick={() => copyAll(h)} className="rounded-lg p-1.5 hover:bg-muted" aria-label="copy">
                     <Copy className="h-4 w-4" />
                   </button>
