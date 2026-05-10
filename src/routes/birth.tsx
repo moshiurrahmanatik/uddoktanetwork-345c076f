@@ -19,7 +19,9 @@ import {
   Hash,
   ArrowLeft,
   Printer,
+  Sparkles,
 } from "lucide-react";
+import { TextImportDialog } from "@/components/TextImportDialog";
 import { printBirthRecord } from "@/lib/print-record";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";

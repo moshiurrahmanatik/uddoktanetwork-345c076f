@@ -20,7 +20,9 @@ import {
   ArrowLeft,
   Printer,
   SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
+import { TextImportDialog } from "@/components/TextImportDialog";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import { printVoter } from "@/lib/print-record";
 import { ingestExcel, ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
