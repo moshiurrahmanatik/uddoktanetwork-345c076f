@@ -39,6 +39,7 @@ export function AppSidebar() {
     { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt },
     { to: "/vgf", label: "ভি.জি.এফ কর্মসূচি", icon: HandHeart },
     { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine },
+    { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon },
   ];
 
   const accountItems = [
