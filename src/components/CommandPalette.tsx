@@ -121,7 +121,7 @@ export function CommandPalette() {
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput
-        placeholder="গ্রাহক, পেজ, সেটিংস খুঁজুন..."
+        placeholder="গ্রাহক, জন্ম, ভোটার, ট্যাক্স, পেজ খুঁজুন..."
         value={query}
         onValueChange={setQuery}
       />
