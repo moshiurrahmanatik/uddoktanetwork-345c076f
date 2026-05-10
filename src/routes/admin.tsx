@@ -437,7 +437,8 @@ function AdminPage() {
               )}
             </PanelCard>
           )}
-        </section>
+          </section>
+        </main>
       </div>
 
       {preview && (
