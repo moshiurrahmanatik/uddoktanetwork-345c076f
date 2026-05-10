@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard, ClipboardList } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -21,6 +21,7 @@ type CustomerHit = { id: string; name: string; phone: string | null; nid: string
 type BirthHit = { id: string; name: string | null; brn: string | null; father_name: string | null };
 type VoterHit = { id: string; name: string | null; nid: string | null; father_name: string | null };
 type TaxHit = { id: string; taxpayer_name: string | null; holding_no: string | null; mobile: string | null };
+type AppHit = { id: string; applicant_name: string; applicant_phone: string | null; applicant_nid: string | null; app_type: string; tracking_no: string | null; status: string };
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -29,6 +30,7 @@ export function CommandPalette() {
   const [births, setBirths] = useState<BirthHit[]>([]);
   const [voters, setVoters] = useState<VoterHit[]>([]);
   const [taxes, setTaxes] = useState<TaxHit[]>([]);
+  const [apps, setApps] = useState<AppHit[]>([]);
   const navigate = useNavigate();
   const { toggle: toggleTheme, theme } = useTheme();
   const { user } = useAuth();
@@ -38,16 +40,18 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open || !user) return;
     (async () => {
-      const [c, b, v, t] = await Promise.all([
+      const [c, b, v, t, a] = await Promise.all([
         supabase.from("customers").select("id,name,phone,nid").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200),
         supabase.from("birth_records").select("id,name,brn,father_name").limit(500),
         supabase.from("voter_records").select("id,name,nid,father_name").limit(500),
         supabase.from("tax_records").select("id,taxpayer_name,holding_no,mobile").limit(500),
+        supabase.from("applications").select("id,applicant_name,applicant_phone,applicant_nid,app_type,tracking_no,status").order("created_at", { ascending: false }).limit(300),
       ]);
       setCustomers((c.data ?? []) as CustomerHit[]);
       setBirths((b.data ?? []) as BirthHit[]);
       setVoters((v.data ?? []) as VoterHit[]);
       setTaxes((t.data ?? []) as TaxHit[]);
+      setApps((a.data ?? []) as AppHit[]);
     })();
   }, [open, user]);
 
@@ -115,6 +119,16 @@ export function CommandPalette() {
       if ((r.holding_no || "").replace(/\D/g, "").includes(qDigits)) return true;
     }
     if (q && normalizeText(r.taxpayer_name || "").includes(q)) return true;
+    return false;
+  }).slice(0, 5) : [];
+
+  const appHits = (q || qDigits) ? apps.filter((r) => {
+    if (qDigits) {
+      if ((r.applicant_phone || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((r.applicant_nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((r.tracking_no || "").replace(/\D/g, "").includes(qDigits)) return true;
+    }
+    if (q && (normalizeText(r.applicant_name).includes(q) || normalizeText(r.app_type).includes(q))) return true;
     return false;
   }).slice(0, 5) : [];
 
@@ -212,6 +226,26 @@ export function CommandPalette() {
                   <span className="flex-1 truncate">{r.taxpayer_name || "—"}</span>
                   <span className="text-xs text-muted-foreground truncate">
                     {r.holding_no ? `হোল্ডিং ${r.holding_no}` : r.mobile || ""}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+        {appHits.length > 0 && (
+          <>
+            <CommandGroup heading="আবেদন">
+              {appHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`app-${r.id} ${r.applicant_name} ${r.app_type} ${r.tracking_no ?? ""} ${r.applicant_phone ?? ""} ${r.applicant_nid ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/applications" }); }}
+                >
+                  <ClipboardList />
+                  <span className="flex-1 truncate">{r.applicant_name}</span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {r.app_type}{r.tracking_no ? ` · ${r.tracking_no}` : ""}
                   </span>
                 </CommandItem>
               ))}
