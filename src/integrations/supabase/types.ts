@@ -530,6 +530,7 @@ export type Database = {
           notes: string | null
           paid_amount: number
           raw: Json | null
+          serial_no: number | null
           source_file: string | null
           taxpayer_name: string | null
           total_tax: number
@@ -538,6 +539,7 @@ export type Database = {
           user_id: string
           ward: string | null
           year: string | null
+          yearly_dues: Json
         }
         Insert: {
           address?: string | null
@@ -551,6 +553,7 @@ export type Database = {
           notes?: string | null
           paid_amount?: number
           raw?: Json | null
+          serial_no?: number | null
           source_file?: string | null
           taxpayer_name?: string | null
           total_tax?: number
@@ -559,6 +562,7 @@ export type Database = {
           user_id: string
           ward?: string | null
           year?: string | null
+          yearly_dues?: Json
         }
         Update: {
           address?: string | null
@@ -572,6 +576,7 @@ export type Database = {
           notes?: string | null
           paid_amount?: number
           raw?: Json | null
+          serial_no?: number | null
           source_file?: string | null
           taxpayer_name?: string | null
           total_tax?: number
@@ -580,6 +585,7 @@ export type Database = {
           user_id?: string
           ward?: string | null
           year?: string | null
+          yearly_dues?: Json
         }
         Relationships: []
       }
