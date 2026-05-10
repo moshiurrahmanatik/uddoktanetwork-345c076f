@@ -188,10 +188,16 @@ function Inner({ userId }: { userId: string }) {
           </button>
         </div>
 
-        {/* User's data */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-          <ContentBrowser filterUserId={userId} />
-        </div>
+        {/* Full user workspace — same features as the user panel */}
+        <UserWorkspace userId={userId} label={profile.full_name ?? profile.email ?? undefined} />
+
+        {/* Raw content browser (advanced) */}
+        <details className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+          <summary className="cursor-pointer text-sm font-semibold text-white">অ্যাডভান্সড: সব টেবিল ব্রাউজ করুন</summary>
+          <div className="mt-4">
+            <ContentBrowser filterUserId={userId} />
+          </div>
+        </details>
       </div>
     </div>
   );
