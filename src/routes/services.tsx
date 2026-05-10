@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Search, Star, ExternalLink, Globe, IdCard, BabyIcon, Plane, Landmark,
   Receipt, ShieldCheck, GraduationCap, HeartPulse, Zap, Briefcase,
-  Building2, Scale, Sprout, Truck, Phone, X,
+  Building2, Scale, Sprout, Truck, Phone, X, HandHeart,
 } from "lucide-react";
 
 export const Route = createFileRoute("/services")({
