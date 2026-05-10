@@ -48,6 +48,9 @@ export function AnalyticsDashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState<Stats>(EMPTY);
   const [loading, setLoading] = useState(true);
+  const [drill, setDrill] = useState<{ filter: DrillFilter; title: string } | null>(null);
+
+  const openDrill = (filter: DrillFilter, title: string) => setDrill({ filter, title });
 
   useEffect(() => {
     if (!user) return;
