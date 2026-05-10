@@ -351,7 +351,15 @@ function VotersPage() {
         </div>
         <h3 className="text-sm font-bold sm:text-base">PDF বা Excel টেনে আনুন বা ক্লিক করুন</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">.pdf · .xlsx · .xls · .csv</p>
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); setShowTextImport(true); }}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-muted/50"
+        >
+          <Sparkles className="h-3.5 w-3.5" /> টেক্সট থেকে যোগ
+        </button>
       </section>
+      <TextImportDialog kind="voter" open={showTextImport} onClose={() => setShowTextImport(false)} />
 
       {jobs.length > 0 && (
         <section className="space-y-2">
