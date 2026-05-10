@@ -14,11 +14,15 @@ import { toast } from "sonner";
 import {
   ingestTaxExcel,
   listTaxRecords,
+  listTaxUploads,
+  deleteTaxUpload,
   addTaxRecord,
   updateTaxRecord,
   deleteTaxRecord,
   type TaxRecord,
+  type TaxUploadRecord,
 } from "@/lib/tax-store";
+import { UploadSections } from "@/components/UploadSections";
 
 export const Route = createFileRoute("/tax")({
   head: () => ({
