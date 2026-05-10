@@ -353,8 +353,18 @@ function TaxPage() {
             className="hidden"
             onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])}
           />
+          <input
+            ref={pdfRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => e.target.files?.[0] && onUploadPdf(e.target.files[0])}
+          />
           <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <Upload className="h-4 w-4" /> Excel আপলোড
+            <Upload className="h-4 w-4" /> Excel/CSV আপলোড
+          </Button>
+          <Button variant="outline" onClick={() => pdfRef.current?.click()} disabled={busy}>
+            <FileText className="h-4 w-4" /> PDF (AI) আপলোড
           </Button>
           <Button variant="outline" onClick={() => setShowTextImport(true)}>
             <Sparkles className="h-4 w-4" /> টেক্সট থেকে যোগ
