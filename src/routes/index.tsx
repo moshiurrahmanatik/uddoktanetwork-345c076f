@@ -227,6 +227,66 @@ function HomePage() {
   );
 }
 
+function GovServicesQuickAccess() {
+  const quick = [
+    { icon: IdCard, label: "NID", grad: "from-blue-500 to-indigo-600" },
+    { icon: BabyIcon, label: "জন্ম নিবন্ধন", grad: "from-pink-500 to-rose-600" },
+    { icon: Plane, label: "পাসপোর্ট", grad: "from-sky-500 to-cyan-600" },
+    { icon: Landmark, label: "ভূমি", grad: "from-amber-500 to-orange-600" },
+    { icon: Receipt, label: "কর / NBR", grad: "from-emerald-500 to-teal-600" },
+    { icon: ShieldCheck, label: "পুলিশ", grad: "from-slate-600 to-zinc-700" },
+    { icon: HeartPulse, label: "স্বাস্থ্য", grad: "from-red-500 to-rose-600" },
+    { icon: Zap, label: "বিদ্যুৎ বিল", grad: "from-yellow-500 to-amber-600" },
+  ];
+  return (
+    <section className="relative overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-primary/20 via-primary/5 to-transparent p-5 shadow-elegant backdrop-blur-xl sm:p-6">
+      {/* decorative blobs */}
+      <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-primary/30 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full bg-accent/30 blur-3xl" />
+
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary backdrop-blur">
+            <Globe className="h-3 w-3" /> A → Z সরকারি সেবা
+          </div>
+          <h2 className="mt-2 text-lg font-bold leading-tight sm:text-xl">এক ক্লিকে সকল সরকারি সেবা</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+            ৭০+ অফিসিয়াল পোর্টাল — খুঁজুন, বুকমার্ক করুন, দ্রুত খুলুন।
+          </p>
+        </div>
+        <Link
+          to="/services"
+          className="hidden shrink-0 items-center gap-1.5 rounded-xl border border-primary/30 bg-background/70 px-3 py-1.5 text-xs font-semibold text-primary backdrop-blur transition hover:bg-primary hover:text-primary-foreground sm:inline-flex"
+        >
+          সব দেখুন <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+
+      <div className="relative z-10 mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-2.5">
+        {quick.map(({ icon: Icon, label, grad }) => (
+          <Link
+            key={label}
+            to="/services"
+            className="group/chip flex flex-col items-center gap-1.5 rounded-2xl border border-white/30 bg-background/50 p-2.5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:border-primary/50 hover:bg-background/80 hover:shadow-md"
+          >
+            <span className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${grad} text-white shadow-md transition group-hover/chip:scale-110 sm:h-10 sm:w-10`}>
+              <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+            </span>
+            <span className="line-clamp-1 text-[10px] font-semibold sm:text-[11px]">{label}</span>
+          </Link>
+        ))}
+      </div>
+
+      <Link
+        to="/services"
+        className="relative z-10 mt-3 flex items-center justify-center gap-1.5 rounded-xl border border-primary/30 bg-background/70 px-3 py-2 text-xs font-semibold text-primary backdrop-blur transition hover:bg-primary hover:text-primary-foreground sm:hidden"
+      >
+        সব সেবা দেখুন <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </section>
+  );
+}
+
 function MiniStat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
   return (
     <div className="stat-tile">
