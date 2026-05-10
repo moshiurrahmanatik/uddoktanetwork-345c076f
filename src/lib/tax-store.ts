@@ -1,0 +1,218 @@
+// Tax records store — flexible Excel ingestion with fuzzy column mapping.
+// Persists to public.tax_records via Supabase.
+import * as XLSX from "xlsx";
+import { supabase } from "@/integrations/supabase/client";
+
+export type TaxRecord = {
+  id: string;
+  holding_no: string | null;
+  taxpayer_name: string | null;
+  father_name: string | null;
+  address: string | null;
+  ward: string | null;
+  mobile: string | null;
+  nid: string | null;
+  total_tax: number;
+  paid_amount: number;
+  due_amount: number;
+  year: string | null;
+  notes: string | null;
+  source_file: string | null;
+  upload_id: string | null;
+  raw: Record<string, unknown> | null;
+  created_at: string;
+};
+
+const normKey = (s: string) =>
+  s
+    .toString()
+    .toLowerCase()
+    .replace(/[\s_\-./()]/g, "")
+    .trim();
+
+// Bengali + English keyword map. We try `includes` after normalization.
+const FIELD_HINTS: Record<keyof Omit<TaxRecord, "id" | "created_at" | "raw" | "upload_id" | "source_file">, string[]> = {
+  holding_no: ["holding", "হোল্ডিং", "holdingno", "হোল্ডিংনং", "houseno", "বাড়িনং"],
+  taxpayer_name: ["taxpayer", "নাম", "name", "ownername", "মালিক", "করদাতা"],
+  father_name: ["father", "husband", "পিতা", "স্বামী", "পিতার", "অভিভাবক"],
+  address: ["address", "ঠিকানা", "গ্রাম", "মহল্লা", "village"],
+  ward: ["ward", "ওয়ার্ড"],
+  mobile: ["mobile", "phone", "মোবাইল", "ফোন", "নম্বর"],
+  nid: ["nid", "nationalid", "জাতীয়পরিচয়", "জাতীয়", "এনআইডি"],
+  total_tax: ["totaltax", "মোটকর", "ধার্য", "totalamount", "totalassess", "ধার্যকৃতকর", "demand"],
+  paid_amount: ["paid", "জমা", "আদায়", "received", "collection"],
+  due_amount: ["due", "বকেয়া", "balance", "অবশিষ্ট", "অনাদায়"],
+  year: ["year", "সাল", "অর্থবছর", "fy", "fiscal"],
+  notes: ["note", "মন্তব্য", "remark"],
+};
+
+function pick(row: Record<string, unknown>, keywords: string[]): string {
+  const entries = Object.entries(row);
+  for (const [k, v] of entries) {
+    const nk = normKey(k);
+    if (keywords.some((kw) => nk.includes(normKey(kw)))) {
+      if (v === null || v === undefined) return "";
+      return String(v).trim();
+    }
+  }
+  return "";
+}
+
+function num(s: string): number {
+  if (!s) return 0;
+  const cleaned = s.replace(/[^\d.\-]/g, "");
+  const n = parseFloat(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
+  const wb = XLSX.read(file, { type: "array" });
+  const out: Array<Partial<TaxRecord>> = [];
+  for (const sheetName of wb.SheetNames) {
+    const ws = wb.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: "" });
+    for (const row of rows) {
+      // skip empty rows
+      const vals = Object.values(row).map((v) => String(v ?? "").trim()).filter(Boolean);
+      if (vals.length === 0) continue;
+
+      const total = num(pick(row, FIELD_HINTS.total_tax));
+      const paid = num(pick(row, FIELD_HINTS.paid_amount));
+      const dueRaw = pick(row, FIELD_HINTS.due_amount);
+      const due = dueRaw ? num(dueRaw) : Math.max(0, total - paid);
+
+      const rec: Partial<TaxRecord> = {
+        holding_no: pick(row, FIELD_HINTS.holding_no) || null,
+        taxpayer_name: pick(row, FIELD_HINTS.taxpayer_name) || null,
+        father_name: pick(row, FIELD_HINTS.father_name) || null,
+        address: pick(row, FIELD_HINTS.address) || null,
+        ward: pick(row, FIELD_HINTS.ward) || null,
+        mobile: pick(row, FIELD_HINTS.mobile) || null,
+        nid: pick(row, FIELD_HINTS.nid) || null,
+        total_tax: total,
+        paid_amount: paid,
+        due_amount: due,
+        year: pick(row, FIELD_HINTS.year) || null,
+        notes: pick(row, FIELD_HINTS.notes) || null,
+        raw: row,
+      };
+      // need at least name or holding to be a valid row
+      if (!rec.taxpayer_name && !rec.holding_no) continue;
+      out.push(rec);
+    }
+  }
+  return out;
+}
+
+export async function ingestTaxExcel(file: File): Promise<{ count: number; uploadId: string }> {
+  const buf = await file.arrayBuffer();
+  const parsed = parseTaxExcel(buf);
+  if (parsed.length === 0) throw new Error("কোনো বৈধ সারি পাওয়া যায়নি");
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন");
+
+  const { data: up, error: upErr } = await supabase
+    .from("uploads")
+    .insert({
+      user_id: user.id,
+      kind: "tax",
+      file_name: file.name,
+      record_count: parsed.length,
+      area: null,
+    })
+    .select()
+    .single();
+  if (upErr) throw upErr;
+
+  const rows = parsed.map((p) => ({
+    user_id: user.id,
+    upload_id: up.id,
+    source_file: file.name,
+    ...p,
+    raw: p.raw as never,
+  }));
+
+  // chunk insert
+  const CHUNK = 500;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const slice = rows.slice(i, i + CHUNK);
+    const { error } = await supabase.from("tax_records").insert(slice as never);
+    if (error) throw error;
+  }
+  return { count: parsed.length, uploadId: up.id };
+}
+
+export async function listTaxRecords(): Promise<TaxRecord[]> {
+  const all: TaxRecord[] = [];
+  const PAGE = 1000;
+  let from = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from("tax_records")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    const batch = (data ?? []) as TaxRecord[];
+    all.push(...batch);
+    if (batch.length < PAGE) break;
+    from += PAGE;
+  }
+  return all;
+}
+
+export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন");
+  const total = Number(input.total_tax) || 0;
+  const paid = Number(input.paid_amount) || 0;
+  const due = input.due_amount != null ? Number(input.due_amount) : Math.max(0, total - paid);
+  const { data, error } = await supabase
+    .from("tax_records")
+    .insert({
+      user_id: user.id,
+      holding_no: input.holding_no || null,
+      taxpayer_name: input.taxpayer_name || null,
+      father_name: input.father_name || null,
+      address: input.address || null,
+      ward: input.ward || null,
+      mobile: input.mobile || null,
+      nid: input.nid || null,
+      total_tax: total,
+      paid_amount: paid,
+      due_amount: due,
+      year: input.year || null,
+      notes: input.notes || null,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return data as TaxRecord;
+}
+
+export async function updateTaxRecord(id: string, patch: Partial<TaxRecord>) {
+  const total = patch.total_tax != null ? Number(patch.total_tax) : undefined;
+  const paid = patch.paid_amount != null ? Number(patch.paid_amount) : undefined;
+  const due =
+    patch.due_amount != null
+      ? Number(patch.due_amount)
+      : total != null && paid != null
+      ? Math.max(0, total - paid)
+      : undefined;
+  const { error } = await supabase
+    .from("tax_records")
+    .update({ ...patch, total_tax: total, paid_amount: paid, due_amount: due })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteTaxRecord(id: string) {
+  const { error } = await supabase.from("tax_records").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteTaxUpload(uploadId: string) {
+  await supabase.from("tax_records").delete().eq("upload_id", uploadId);
+  await supabase.from("uploads").delete().eq("id", uploadId);
+}
