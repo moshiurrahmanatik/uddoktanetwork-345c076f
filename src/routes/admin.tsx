@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
+import { RechargeRequests } from "@/components/admin/RechargeRequests";
+import { Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { signOut } from "@/hooks/use-auth";
