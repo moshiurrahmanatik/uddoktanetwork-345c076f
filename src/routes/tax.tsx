@@ -358,7 +358,7 @@ function TaxPage() {
         </Card>
       )}
 
-      <Card className="p-3">
+      <Card className="space-y-3 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -378,7 +378,47 @@ function TaxPage() {
             <input type="checkbox" checked={showOnlyDue} onChange={(e) => setShowOnlyDue(e.target.checked)} />
             শুধু বকেয়া
           </label>
+          <Button type="button" variant="outline" size="sm" onClick={() => setShowAdv((v) => !v)}>
+            <SlidersHorizontal className="h-4 w-4" />
+            {showAdv ? "অ্যাডভান্স লুকান" : "অ্যাডভান্স সার্চ"}
+          </Button>
+          {(advName || advFather || advAddress || advHolding || advMobile) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setAdvName(""); setAdvFather(""); setAdvAddress(""); setAdvHolding(""); setAdvMobile("");
+              }}
+            >
+              <X className="h-4 w-4" /> পরিষ্কার
+            </Button>
+          )}
         </div>
+        {showAdv && (
+          <div className="grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <Label className="text-xs">করদাতার নাম</Label>
+              <Input value={advName} onChange={(e) => setAdvName(e.target.value)} placeholder="ফাজি ম্যাচ" />
+            </div>
+            <div>
+              <Label className="text-xs">পিতা/স্বামী</Label>
+              <Input value={advFather} onChange={(e) => setAdvFather(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">ঠিকানা/গ্রাম</Label>
+              <Input value={advAddress} onChange={(e) => setAdvAddress(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">হোল্ডিং নং</Label>
+              <Input value={advHolding} onChange={(e) => setAdvHolding(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">মোবাইল / NID</Label>
+              <Input value={advMobile} onChange={(e) => setAdvMobile(e.target.value)} />
+            </div>
+          </div>
+        )}
       </Card>
 
       {loading ? (
