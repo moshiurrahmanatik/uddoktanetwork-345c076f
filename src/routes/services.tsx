@@ -22,7 +22,7 @@ export const Route = createFileRoute("/services")({
 const ICON_MAP: Record<string, any> = {
   Globe, IdCard, BabyIcon, Plane, Landmark, Receipt, ShieldCheck,
   GraduationCap, HeartPulse, Zap, Briefcase, Building2, Scale,
-  Sprout, Truck, Phone, HandHeart,
+  Sprout, Truck, Phone, HandHeart, Bookmark,
 };
 
 type Service = {
