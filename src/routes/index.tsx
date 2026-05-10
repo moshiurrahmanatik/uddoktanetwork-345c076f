@@ -62,22 +62,39 @@ function HomePage() {
 
       <HomeDeliveryAlerts />
 
-      {/* Govt services quick access */}
-      <Link to="/services" className="group relative block overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-md sm:h-14 sm:w-14">
-            <Globe className="h-6 w-6 sm:h-7 sm:w-7" />
+      {/* Govt services quick access — glassy modern */}
+      <Link
+        to="/services"
+        className="group relative block overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-primary/15 via-background/50 to-accent/10 p-5 shadow-lg backdrop-blur-xl transition-all hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/20 sm:p-6"
+      >
+        {/* Decorative blobs */}
+        <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-accent/30 blur-3xl" />
+
+        <div className="relative flex items-start gap-4">
+          <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-lg ring-1 ring-white/30 sm:h-16 sm:w-16">
+            <Globe className="h-7 w-7 sm:h-8 sm:w-8" />
+            <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[9px] font-bold text-amber-950 shadow ring-2 ring-background">
+              ★
+            </span>
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold sm:text-xl">সরকারি সেবা — দ্রুত এক্সেস</h2>
-              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">A to Z</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold tracking-tight sm:text-xl">সরকারি সেবা হাব</h2>
+              <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary backdrop-blur">A → Z</span>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              NID, জন্ম নিবন্ধন, পাসপোর্ট, ভূমি, কর, পুলিশ, শিক্ষা, স্বাস্থ্য, বিদ্যুৎ — সব এক জায়গায় বুকমার্ক করুন।
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              NID • জন্ম নিবন্ধন • পাসপোর্ট • ভূমি • কর • পুলিশ • শিক্ষা • স্বাস্থ্য
             </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {["NID", "জন্ম", "পাসপোর্ট", "ভূমি", "কর", "বিদ্যুৎ"].map((t) => (
+                <span key={t} className="rounded-lg border border-border/50 bg-background/60 px-2 py-0.5 text-[10px] font-medium backdrop-blur">
+                  {t}
+                </span>
+              ))}
+            </div>
           </div>
-          <ArrowRight className="hidden h-5 w-5 text-primary transition-transform group-hover:translate-x-1 sm:block" />
+          <ArrowRight className="mt-1 h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
         </div>
       </Link>
 
