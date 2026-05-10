@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText } from "lucide-react";
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { extractTextFromPdf } from "@/lib/voter-store";
-import { addTaxRecordsManual } from "@/lib/tax-store";
+
 import { supabase } from "@/integrations/supabase/client";
 import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
