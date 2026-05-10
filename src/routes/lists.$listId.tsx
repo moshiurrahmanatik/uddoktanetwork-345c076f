@@ -203,9 +203,36 @@ function ListDetailPage() {
             <button onClick={() => { setEditing(null); setPrefill(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Plus className="h-4 w-4" /> ম্যানুয়াল যোগ
             </button>
-            <button onClick={printList} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted">
-              <Printer className="h-4 w-4" /> প্রিন্ট / PDF
-            </button>
+            <div className="relative">
+              <button onClick={() => setPrintMenu((v) => !v)} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted">
+                <Printer className="h-4 w-4" /> প্রিন্ট / PDF <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+              {printMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setPrintMenu(false)} />
+                  <div className="absolute right-0 z-50 mt-1 w-60 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg">
+                    <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">প্রিন্ট লেআউট</div>
+                    <button onClick={() => printList("a4-landscape", "print")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <Printer className="h-4 w-4" /> A4 ল্যান্ডস্কেপ (টেবিল)
+                    </button>
+                    <button onClick={() => printList("a4-portrait", "print")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <Printer className="h-4 w-4" /> A4 পোর্ট্রেট
+                    </button>
+                    <button onClick={() => printList("thermal", "print")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <Printer className="h-4 w-4" /> থার্মাল ৮০মিমি
+                    </button>
+                    <div className="my-1 border-t border-border" />
+                    <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">PDF ডাউনলোড</div>
+                    <button onClick={() => printList("a4-landscape", "download")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <FileDown className="h-4 w-4" /> A4 PDF সেভ
+                    </button>
+                    <button onClick={() => printList("thermal", "download")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <FileDown className="h-4 w-4" /> ৮০মিমি PDF সেভ
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
