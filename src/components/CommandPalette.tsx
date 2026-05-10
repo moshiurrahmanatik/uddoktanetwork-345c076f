@@ -122,6 +122,16 @@ export function CommandPalette() {
     return false;
   }).slice(0, 5) : [];
 
+  const appHits = (q || qDigits) ? apps.filter((r) => {
+    if (qDigits) {
+      if ((r.applicant_phone || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((r.applicant_nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((r.tracking_no || "").replace(/\D/g, "").includes(qDigits)) return true;
+    }
+    if (q && (normalizeText(r.applicant_name).includes(q) || normalizeText(r.app_type).includes(q))) return true;
+    return false;
+  }).slice(0, 5) : [];
+
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput
