@@ -526,38 +526,54 @@ function TaxPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs">
               <tr>
-                <th className="p-2 text-left">হোল্ডিং</th>
-                <th className="p-2 text-left">নাম</th>
-                <th className="p-2 text-left">পিতা/স্বামী</th>
-                <th className="p-2 text-left">ঠিকানা</th>
-                <th className="p-2 text-left">ওয়ার্ড</th>
-                <th className="p-2 text-left">মোবাইল</th>
-                <th className="p-2 text-right">মোট</th>
-                <th className="p-2 text-right">আদায়</th>
-                <th className="p-2 text-right">বকেয়া</th>
+                <th className="whitespace-nowrap p-2 text-center">ক্রমিক নং</th>
+                <th className="whitespace-nowrap p-2 text-left">করদাতার নাম</th>
+                <th className="whitespace-nowrap p-2 text-left">পিতার নাম</th>
+                <th className="whitespace-nowrap p-2 text-left">গ্রাম</th>
+                <th className="whitespace-nowrap p-2 text-left">হোল্ডিং নং</th>
+                <th className="whitespace-nowrap p-2 text-right">বার্ষিক কর</th>
+                <th className="whitespace-nowrap p-2 text-right">বকেয়া</th>
+                {yearCols.map((y) => (
+                  <th key={y} className="whitespace-nowrap p-2 text-right">{y}</th>
+                ))}
                 <th className="p-2"></th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((r) => (
-                <tr key={r.id} className="border-t hover:bg-muted/30">
-                  <td className="p-2">{r.holding_no || "—"}</td>
-                  <td className="p-2 font-medium">{r.taxpayer_name || "—"}</td>
-                  <td className="p-2">{r.father_name || "—"}</td>
-                  <td className="p-2">{r.address || "—"}</td>
-                  <td className="p-2">{r.ward || "—"}</td>
-                  <td className="p-2">{r.mobile || "—"}</td>
-                  <td className="p-2 text-right">{fmt(r.total_tax)}</td>
-                  <td className="p-2 text-right text-green-600">{fmt(r.paid_amount)}</td>
-                  <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
-                    {fmt(r.due_amount)}
-                  </td>
-                  <td className="p-2">
-                    <div className="flex gap-1">
-                      <button onClick={() => startEdit(r)} className="rounded p-1 hover:bg-accent" aria-label="edit">
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button onClick={() => onDelete(r.id)} className="rounded p-1 text-destructive hover:bg-destructive/10" aria-label="delete">
+              {filtered.map((r, idx) => {
+                const yd = (r.yearly_dues ?? {}) as Record<string, number>;
+                return (
+                  <tr key={r.id} className="border-t hover:bg-muted/30">
+                    <td className="p-2 text-center">{(r.serial_no ?? idx + 1).toLocaleString("bn-BD")}</td>
+                    <td className="p-2 font-medium">{r.taxpayer_name || "—"}</td>
+                    <td className="p-2">{r.father_name || "—"}</td>
+                    <td className="p-2">{r.address || "—"}</td>
+                    <td className="p-2">{r.holding_no || "—"}</td>
+                    <td className="p-2 text-right">{fmt(r.total_tax)}</td>
+                    <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
+                      {fmt(r.due_amount)}
+                    </td>
+                    {yearCols.map((y) => (
+                      <td key={y} className="p-2 text-right text-muted-foreground">
+                        {yd[y] ? fmt(yd[y]) : "—"}
+                      </td>
+                    ))}
+                    <td className="p-2">
+                      <div className="flex gap-1">
+                        <button onClick={() => startEdit(r)} className="rounded p-1 hover:bg-accent" aria-label="edit">
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => onDelete(r.id)} className="rounded p-1 text-destructive hover:bg-destructive/10" aria-label="delete">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
