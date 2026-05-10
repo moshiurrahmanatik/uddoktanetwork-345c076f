@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Copy, History, Loader2, ScanLine, Trash2, Baby } from "lucide-react";
+import { ArrowLeft, Copy, History, Loader2, ScanLine, Trash2, Baby, Printer } from "lucide-react";
+import { previewBirthCertificate } from "@/lib/cert-presets";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
@@ -102,6 +103,12 @@ function BirthOcrPage() {
             >
               <Copy className="h-3.5 w-3.5" /> কপি
             </button>
+            <button
+              onClick={() => previewBirthCertificate(result as any)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20"
+            >
+              <Printer className="h-3.5 w-3.5" /> সনদ প্রিন্ট
+            </button>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Info label="নাম" value={result.name} />
@@ -137,6 +144,9 @@ function BirthOcrPage() {
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
+                  <button onClick={() => previewBirthCertificate(h as any)} className="rounded-lg p-1.5 text-primary hover:bg-primary/10" aria-label="certificate" title="সরকারি জন্ম সনদ প্রিন্ট">
+                    <Printer className="h-4 w-4" />
+                  </button>
                   <button onClick={() => copyAll(h)} className="rounded-lg p-1.5 hover:bg-muted" aria-label="copy">
                     <Copy className="h-4 w-4" />
                   </button>

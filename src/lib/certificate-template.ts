@@ -44,13 +44,10 @@ function row(k: string, v?: string) {
   return `<tr><td class="k">${k}</td><td>${v || "—"}</td></tr>`;
 }
 
-export function printGovtCertificate(d: CertificateData) {
-  const w = window.open("", "_blank", "width=860,height=1100");
-  if (!w) { alert("প্রিন্ট উইন্ডো খুলতে পারেনি — পপআপ অনুমতি দিন।"); return; }
+function buildCertificateBodyHtml(d: CertificateData) {
   const today = d.date || new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
   const fields = (d.fields || []).map((f) => row(f.label, f.value)).join("");
-
-  const html = `
+  return `
     <div class="cert-frame">
       <div class="cert-title">${d.title}</div>
       <div class="cert-sub">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
@@ -81,9 +78,44 @@ export function printGovtCertificate(d: CertificateData) {
       ${d.footerNote ? `<div class="footer-note">${d.footerNote}</div>` : ""}
     </div>
   `;
+}
 
+const previewToolbarCss = `
+  .preview-toolbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
+    background:#0a5d2f;color:#fff;padding:10px 16px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .preview-toolbar .ttl{font-weight:600;letter-spacing:.5px}
+  .preview-toolbar .actions{display:flex;gap:8px}
+  .preview-toolbar button{font-family:inherit;font-size:13px;padding:6px 14px;border-radius:6px;border:0;cursor:pointer;font-weight:600}
+  .btn-print{background:#fff;color:#0a5d2f}
+  .btn-print:hover{background:#f0f0f0}
+  .btn-close{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6) !important}
+  .btn-close:hover{background:rgba(255,255,255,.1)}
+  .preview-hint{background:#fff7ed;color:#7c2d12;text-align:center;padding:8px;font-size:12px;border-bottom:1px solid #fcd9b6}
+  @media print{.preview-toolbar,.preview-hint{display:none !important}}
+`;
+
+/**
+ * Open a government-format certificate preview in a new window.
+ * Shows a toolbar with "প্রিন্ট করুন" / "বন্ধ করুন" buttons. Does not auto-print.
+ */
+export function printGovtCertificate(d: CertificateData) {
+  const w = window.open("", "_blank", "width=900,height=1100");
+  if (!w) { alert("প্রিভিউ উইন্ডো খুলতে পারেনি — পপআপ অনুমতি দিন।"); return; }
+  const body = buildCertificateBodyHtml(d);
   const orgHeader = renderOrgPrintHeader();
   const orgFooter = renderOrgPrintFooter(undefined, { signatureCount: 0 });
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${d.title}</title><style>${baseCss}</style></head><body>${orgHeader}${html}${orgFooter}<script>window.onload=()=>{setTimeout(()=>window.print(),400)};<\/script></body></html>`);
+  const toolbar = `
+    <div class="preview-toolbar no-print">
+      <div class="ttl">সরকারি ফরম্যাটে প্রিভিউ — ${d.title}</div>
+      <div class="actions">
+        <button class="btn-print" onclick="window.print()">প্রিন্ট করুন</button>
+        <button class="btn-close" onclick="window.close()">বন্ধ করুন</button>
+      </div>
+    </div>
+    <div class="preview-hint no-print">এটি একটি প্রিভিউ। প্রিন্ট করার আগে যাচাই করে নিন। প্রিন্ট করতে উপরের “প্রিন্ট করুন” বাটনে ক্লিক করুন।</div>
+  `;
+  w.document.write(
+    `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${d.title}</title><style>${baseCss}${previewToolbarCss}</style></head><body>${toolbar}${orgHeader}${body}${orgFooter}</body></html>`
+  );
   w.document.close();
 }
