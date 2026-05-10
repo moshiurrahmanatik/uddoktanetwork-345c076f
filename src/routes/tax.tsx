@@ -175,6 +175,26 @@ function TaxPage() {
     return Array.from(s).sort();
   }, [records]);
 
+  // Collect distinct fiscal-year columns across filtered set, sorted ascending
+  const yearCols = useMemo(() => {
+    const set = new Set<string>();
+    filtered.forEach((r) => {
+      const y = (r.yearly_dues ?? {}) as Record<string, number>;
+      Object.keys(y).forEach((k) => set.add(k));
+    });
+    const bnDigit = "০১২৩৪৫৬৭৮৯";
+    const sortKey = (s: string) => {
+      let out = "";
+      for (const ch of s) {
+        const i = bnDigit.indexOf(ch);
+        out += i >= 0 ? "0123456789"[i] : ch;
+      }
+      const m = out.match(/(\d{4})/);
+      return m ? parseInt(m[1], 10) : 0;
+    };
+    return Array.from(set).sort((a, b) => sortKey(a) - sortKey(b));
+  }, [filtered]);
+
   const onUpload = async (f: File) => {
     setBusy(true);
     setUploadProgress({ name: f.name, pct: 5, processed: 0, total: 0, done: false });
