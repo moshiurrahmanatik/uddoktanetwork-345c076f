@@ -6,6 +6,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity } from "lucide-react";
+import { DrilldownSheet, type DrillFilter } from "@/components/DrilldownSheet";
 
 type Stats = {
   birthCount: number;
