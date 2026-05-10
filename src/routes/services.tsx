@@ -4,9 +4,10 @@ import {
   Search, Star, ExternalLink, Globe, IdCard, BabyIcon, Plane, Landmark,
   Receipt, ShieldCheck, GraduationCap, HeartPulse, Zap, Briefcase,
   Building2, Scale, Sprout, Truck, Phone, X, HandHeart, Loader2,
-  Sparkles, LayoutGrid, ArrowUpRight, Command,
+  Sparkles, LayoutGrid, ArrowUpRight, Command, Plus, Pencil, Trash2, Bookmark, Save,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/services")({
 const ICON_MAP: Record<string, any> = {
   Globe, IdCard, BabyIcon, Plane, Landmark, Receipt, ShieldCheck,
   GraduationCap, HeartPulse, Zap, Briefcase, Building2, Scale,
-  Sprout, Truck, Phone, HandHeart,
+  Sprout, Truck, Phone, HandHeart, Bookmark,
 };
 
 type Service = {
@@ -39,9 +40,25 @@ type Service = {
 };
 
 const FAV_KEY = "gov-services-favorites-v1";
+const CUSTOM_KEY = "gov-services-custom-v1";
+const CATEGORY_PRIORITY = ["birth", "nid", "social", "custom"];
+const catRank = (id: string) => {
+  const i = CATEGORY_PRIORITY.indexOf(id);
+  return i === -1 ? 100 + id.charCodeAt(0) : i;
+};
+
+type CustomLink = {
+  id: string;
+  name: string;
+  url: string;
+  description?: string;
+};
 
 function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
+  const [customs, setCustoms] = useState<CustomLink[]>([]);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editing, setEditing] = useState<CustomLink | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -52,6 +69,7 @@ function ServicesPage() {
 
   useEffect(() => {
     try { setFavs(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); } catch {}
+    try { setCustoms(JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]")); } catch {}
     (async () => {
       const { data, error } = await supabase
         .from("gov_services" as any)
@@ -91,35 +109,82 @@ function ServicesPage() {
     });
   };
 
+  const saveCustom = (rec: CustomLink) => {
+    if (!rec.name.trim() || !rec.url.trim()) {
+      toast.error("নাম ও URL আবশ্যক");
+      return;
+    }
+    let url = rec.url.trim();
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    setCustoms((prev) => {
+      const exists = prev.some((x) => x.id === rec.id);
+      const next = exists
+        ? prev.map((x) => (x.id === rec.id ? { ...rec, url } : x))
+        : [...prev, { ...rec, url, id: rec.id || crypto.randomUUID() }];
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+      return next;
+    });
+    toast.success(rec.id ? "আপডেট হয়েছে" : "যোগ হয়েছে");
+    setEditorOpen(false);
+    setEditing(null);
+  };
+
+  const removeCustom = (id: string) => {
+    if (!confirm("এই ওয়েবসাইটটি মুছে ফেলবেন?")) return;
+    setCustoms((prev) => {
+      const next = prev.filter((x) => x.id !== id);
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  // Merge custom links into the services list as a synthetic "custom" category
+  const allServices = useMemo<Service[]>(() => {
+    const mapped: Service[] = customs.map((c) => ({
+      id: `custom:${c.id}`,
+      category_id: "custom",
+      category_title: "আমার ওয়েবসাইট",
+      category_icon: "Bookmark",
+      category_color: "from-fuchsia-500 to-pink-600",
+      name: c.name,
+      description: c.description || null,
+      url: c.url,
+      tags: ["custom"],
+      sort_order: 0,
+      active: true,
+    }));
+    return [...services, ...mapped];
+  }, [services, customs]);
+
   const categories = useMemo(() => {
     const map = new Map<string, { id: string; title: string; icon: string; color: string; count: number }>();
-    services.forEach((s) => {
+    allServices.forEach((s) => {
       const cur = map.get(s.category_id);
       if (cur) cur.count++;
       else map.set(s.category_id, {
         id: s.category_id, title: s.category_title, icon: s.category_icon, color: s.category_color, count: 1,
       });
     });
-    return Array.from(map.values());
-  }, [services]);
+    return Array.from(map.values()).sort((a, b) => catRank(a.id) - catRank(b.id));
+  }, [allServices]);
 
   const q = search.trim().toLowerCase();
 
   const searchHits = useMemo(() => {
     if (!q) return [];
-    return services
+    return allServices
       .filter((s) => [s.name, s.description || "", s.category_title, ...(s.tags || [])].join(" ").toLowerCase().includes(q))
       .slice(0, 14);
-  }, [q, services]);
+  }, [q, allServices]);
 
   const visible = useMemo(() => {
-    let list = services;
+    let list = allServices;
     if (activeCat !== "all") list = list.filter((s) => s.category_id === activeCat);
     if (q) list = list.filter((s) =>
       [s.name, s.description || "", s.category_title, ...(s.tags || [])].join(" ").toLowerCase().includes(q),
     );
     return list;
-  }, [services, activeCat, q]);
+  }, [allServices, activeCat, q]);
 
   const visibleGrouped = useMemo(() => {
     const map = new Map<string, { cat: typeof categories[0]; items: Service[] }>();
@@ -130,14 +195,14 @@ function ServicesPage() {
       }
       map.get(s.category_id)!.items.push(s);
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).sort((a, b) => catRank(a.cat.id) - catRank(b.cat.id));
   }, [visible, categories]);
 
   const favServices = useMemo(() => {
     const map = new Map<string, Service>();
-    services.forEach((s) => map.set(s.url, s));
+    allServices.forEach((s) => map.set(s.url, s));
     return favs.map((u) => map.get(u)).filter(Boolean) as Service[];
-  }, [favs, services]);
+  }, [favs, allServices]);
 
   return (
     <div className="relative space-y-6 pb-10">
@@ -168,8 +233,14 @@ function ServicesPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <Stat icon={LayoutGrid} value={categories.length} label="ক্যাটাগরি" />
-            <Stat icon={Globe} value={services.length} label="সেবা" />
+            <Stat icon={Globe} value={allServices.length} label="সেবা" />
             <Stat icon={Star} value={favServices.length} label="বুকমার্ক" />
+            <button
+              onClick={() => { setEditing({ id: "", name: "", url: "", description: "" }); setEditorOpen(true); }}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-primary/40 bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+            >
+              <Plus className="h-3.5 w-3.5" /> নিজের ওয়েবসাইট যোগ
+            </button>
           </div>
         </div>
 
@@ -307,9 +378,19 @@ function ServicesPage() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {items.map((svc) => (
-                    <ServiceCard key={svc.id} svc={svc} isFav={favs.includes(svc.url)} onToggleFav={() => toggleFav(svc.url)} />
-                  ))}
+                  {items.map((svc) => {
+                    const custom = svc.category_id === "custom" ? customs.find((c) => `custom:${c.id}` === svc.id) : null;
+                    return (
+                      <ServiceCard
+                        key={svc.id}
+                        svc={svc}
+                        isFav={favs.includes(svc.url)}
+                        onToggleFav={() => toggleFav(svc.url)}
+                        onEdit={custom ? () => { setEditing(custom); setEditorOpen(true); } : undefined}
+                        onDelete={custom ? () => removeCustom(custom.id) : undefined}
+                      />
+                    );
+                  })}
                 </div>
               </section>
             );
@@ -318,8 +399,16 @@ function ServicesPage() {
       )}
 
       <div className="rounded-2xl border border-white/15 bg-card/40 p-4 text-xs text-muted-foreground backdrop-blur">
-        <strong className="text-foreground">নোট:</strong> সকল লিংক বাংলাদেশ সরকারের অফিসিয়াল ওয়েবসাইটে নিয়ে যাবে। সুপার এডমিন প্যানেল থেকে যেকোনো সেবা যোগ বা সম্পাদনা করা যাবে।
+        <strong className="text-foreground">নোট:</strong> সকল লিংক বাংলাদেশ সরকারের অফিসিয়াল ওয়েবসাইটে নিয়ে যাবে। আপনি চাইলে নিজের পছন্দের ওয়েবসাইটও যোগ করতে পারেন — সেগুলো শুধু আপনার ডিভাইসে সংরক্ষিত থাকবে।
       </div>
+
+      {editorOpen && editing && (
+        <CustomLinkEditor
+          initial={editing}
+          onSave={saveCustom}
+          onCancel={() => { setEditorOpen(false); setEditing(null); }}
+        />
+      )}
     </div>
   );
 }
@@ -353,9 +442,11 @@ function CatPill({ active, onClick, icon: Icon, label, count, color }: {
   );
 }
 
-function ServiceCard({ svc, isFav, onToggleFav }: {
+function ServiceCard({ svc, isFav, onToggleFav, onEdit, onDelete }: {
   svc: Service; isFav: boolean; onToggleFav: () => void;
+  onEdit?: () => void; onDelete?: () => void;
 }) {
+  const isCustom = svc.category_id === "custom";
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-white/15 bg-background/60 p-3 shadow-sm backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
       <div aria-hidden className={`pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full bg-gradient-to-br ${svc.category_color} opacity-0 blur-2xl transition-opacity group-hover:opacity-30`} />
@@ -368,15 +459,64 @@ function ServiceCard({ svc, isFav, onToggleFav }: {
           {svc.description && (
             <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{svc.description}</p>
           )}
+          <div className="mt-0.5 truncate text-[10px] text-muted-foreground/70">{svc.url.replace(/^https?:\/\//, "")}</div>
         </a>
-        <button
-          onClick={onToggleFav}
-          className={`shrink-0 rounded-lg p-1.5 transition ${isFav ? "text-amber-500" : "text-muted-foreground opacity-0 hover:bg-muted group-hover:opacity-100"}`}
-          title={isFav ? "বুকমার্ক সরান" : "বুকমার্ক করুন"}
-          aria-label={isFav ? "Remove bookmark" : "Add bookmark"}
-        >
-          <Star className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
-        </button>
+        <div className="flex shrink-0 flex-col items-center gap-1">
+          <button
+            onClick={onToggleFav}
+            className={`rounded-lg p-1.5 transition ${isFav ? "text-amber-500" : "text-muted-foreground opacity-0 hover:bg-muted group-hover:opacity-100"}`}
+            title={isFav ? "বুকমার্ক সরান" : "বুকমার্ক করুন"}
+            aria-label={isFav ? "Remove bookmark" : "Add bookmark"}
+          >
+            <Star className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
+          </button>
+          {isCustom && onEdit && (
+            <button onClick={onEdit} className="rounded-lg p-1.5 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-primary group-hover:opacity-100" title="সম্পাদনা">
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          )}
+          {isCustom && onDelete && (
+            <button onClick={onDelete} className="rounded-lg p-1.5 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-red-500 group-hover:opacity-100" title="মুছুন">
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CustomLinkEditor({ initial, onSave, onCancel }: {
+  initial: CustomLink; onSave: (v: CustomLink) => void; onCancel: () => void;
+}) {
+  const [val, setVal] = useState<CustomLink>(initial);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onCancel}>
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-xl">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-base font-bold text-foreground">{initial.id ? "ওয়েবসাইট সম্পাদনা" : "নতুন ওয়েবসাইট যোগ"}</h3>
+          <button onClick={onCancel} className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+        </div>
+        <div className="space-y-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">নাম</span>
+            <input autoFocus value={val.name} onChange={(e) => setVal({ ...val, name: e.target.value })} placeholder="যেমন: bdnews24" className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground" />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">URL</span>
+            <input value={val.url} onChange={(e) => setVal({ ...val, url: e.target.value })} placeholder="https://example.com" className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground" />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</span>
+            <input value={val.description || ""} onChange={(e) => setVal({ ...val, description: e.target.value })} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground" />
+          </label>
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <button onClick={onCancel} className="rounded-lg border border-border px-3 py-2 text-sm text-foreground hover:bg-muted">বাতিল</button>
+          <button onClick={() => onSave(val)} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+            <Save className="h-4 w-4" /> সংরক্ষণ
+          </button>
+        </div>
       </div>
     </div>
   );
