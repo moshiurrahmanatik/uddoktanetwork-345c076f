@@ -92,7 +92,7 @@ export function ContentBrowser({ filterUserId }: Props) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
-              {rows.map((r) => {
+              {rows.map((r: any) => {
                 const row = r as Record<string, unknown>;
                 const isEditing = editing?.id === row.id;
                 return (
