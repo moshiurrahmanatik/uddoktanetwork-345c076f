@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight } from "lucide-react";
+import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink, Save, X } from "lucide-react";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
