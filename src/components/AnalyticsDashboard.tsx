@@ -5,8 +5,9 @@ import {
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity } from "lucide-react";
+import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity, Settings2 } from "lucide-react";
 import { DrilldownSheet, type DrillFilter } from "@/components/DrilldownSheet";
+import { DashboardCustomize, useDashboardConfig, type WidgetId } from "@/components/DashboardCustomize";
 
 type Stats = {
   birthCount: number;
@@ -49,6 +50,8 @@ export function AnalyticsDashboard() {
   const [stats, setStats] = useState<Stats>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [drill, setDrill] = useState<{ filter: DrillFilter; title: string } | null>(null);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const { config, save } = useDashboardConfig();
 
   const openDrill = (filter: DrillFilter, title: string) => setDrill({ filter, title });
 
@@ -159,30 +162,27 @@ export function AnalyticsDashboard() {
 
   if (!user) return null;
 
-  return (
-    <>
-    <section className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
-          <Activity className="h-5 w-5 text-primary" /> পরিসংখ্যান ও বিশ্লেষণ
-        </h2>
-        {loading && <span className="text-xs text-muted-foreground animate-pulse">লোড হচ্ছে…</span>}
-      </div>
-
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`}
-          onClick={() => openDrill({ kind: "tax", status: "all" }, "সকল ট্যাক্স রেকর্ড")} />
-        <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success"
-          onClick={() => openDrill({ kind: "tax", status: "paid" }, "আদায়কৃত ট্যাক্স")} />
-        <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger"
-          onClick={() => openDrill({ kind: "tax", status: "due" }, "বকেয়া করদাতা")} />
-        <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স"
-          onClick={() => openDrill({ kind: "voter" }, "সকল ভোটার")} />
-      </div>
-
-      {/* Collection progress bar */}
-      {stats.taxTotal > 0 && (
+  const widgets: Record<WidgetId, { available: boolean; fullWidth?: boolean; node: React.ReactNode }> = {
+    kpis: {
+      available: true,
+      fullWidth: true,
+      node: (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`}
+            onClick={() => openDrill({ kind: "tax", status: "all" }, "সকল ট্যাক্স রেকর্ড")} />
+          <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success"
+            onClick={() => openDrill({ kind: "tax", status: "paid" }, "আদায়কৃত ট্যাক্স")} />
+          <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger"
+            onClick={() => openDrill({ kind: "tax", status: "due" }, "বকেয়া করদাতা")} />
+          <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স"
+            onClick={() => openDrill({ kind: "voter" }, "সকল ভোটার")} />
+        </div>
+      ),
+    },
+    progress: {
+      available: stats.taxTotal > 0,
+      fullWidth: true,
+      node: (
         <div className="card-premium p-5">
           <div className="mb-3 flex items-end justify-between">
             <div>
@@ -194,169 +194,188 @@ export function AnalyticsDashboard() {
             </div>
           </div>
           <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all"
-              style={{ width: `${Math.min(100, collectionRate)}%` }}
-            />
+            <div className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all"
+              style={{ width: `${Math.min(100, collectionRate)}%` }} />
           </div>
         </div>
-      )}
-
-      {/* Charts grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Tax pie */}
-        {stats.taxTotal > 0 && (
-          <div className="card-premium p-5">
-            <h3 className="mb-2 text-sm font-bold">ট্যাক্স বিন্যাস</h3>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={[
-                      { name: "আদায়", value: stats.taxPaid },
-                      { name: "বকেয়া", value: stats.taxDue },
-                    ]}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={50}
-                    outerRadius={80}
-                    paddingAngle={2}
-                    onClick={(d: any) =>
-                      openDrill(
-                        { kind: "tax", status: d?.name === "বকেয়া" ? "due" : "paid" },
-                        d?.name === "বকেয়া" ? "বকেয়া করদাতা" : "আদায়কৃত ট্যাক্স",
-                      )
-                    }
-                    style={{ cursor: "pointer" }}
-                  >
-                    <Cell fill="hsl(var(--success))" />
-                    <Cell fill="hsl(var(--destructive))" />
-                  </Pie>
-                  <Tooltip
-                    formatter={(v: number) => tk(v)}
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
-                  />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+      ),
+    },
+    taxPie: {
+      available: stats.taxTotal > 0,
+      node: (
+        <div className="card-premium p-5">
+          <h3 className="mb-2 text-sm font-bold">ট্যাক্স বিন্যাস</h3>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[{ name: "আদায়", value: stats.taxPaid }, { name: "বকেয়া", value: stats.taxDue }]}
+                  dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={2}
+                  onClick={(d: any) =>
+                    openDrill({ kind: "tax", status: d?.name === "বকেয়া" ? "due" : "paid" },
+                      d?.name === "বকেয়া" ? "বকেয়া করদাতা" : "আদায়কৃত ট্যাক্স")}
+                  style={{ cursor: "pointer" }}
+                >
+                  <Cell fill="hsl(var(--success))" />
+                  <Cell fill="hsl(var(--destructive))" />
+                </Pie>
+                <Tooltip formatter={(v: number) => tk(v)}
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
-        )}
-
-        {/* Voter gender pie */}
-        {stats.voterByGender.length > 0 && (
-          <div className="card-premium p-5">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-              <Users className="h-4 w-4" /> ভোটার লিঙ্গ অনুপাত
-            </h3>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `${e.name}: ${bn(Number(e.value))}`}
-                    onClick={(d: any) => {
-                      const g = d?.name === "পুরুষ" ? "m" : d?.name === "মহিলা" ? "f" : "o";
-                      openDrill({ kind: "voter", gender: g }, `${d?.name} ভোটার`);
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    {stats.voterByGender.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(v: number) => bn(v)}
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+        </div>
+      ),
+    },
+    genderPie: {
+      available: stats.voterByGender.length > 0,
+      node: (
+        <div className="card-premium p-5">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+            <Users className="h-4 w-4" /> ভোটার লিঙ্গ অনুপাত
+          </h3>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80}
+                  label={(e) => `${e.name}: ${bn(Number(e.value))}`}
+                  onClick={(d: any) => {
+                    const g = d?.name === "পুরুষ" ? "m" : d?.name === "মহিলা" ? "f" : "o";
+                    openDrill({ kind: "voter", gender: g }, `${d?.name} ভোটার`);
+                  }}
+                  style={{ cursor: "pointer" }}
+                >
+                  {stats.voterByGender.map((_, i) => (<Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />))}
+                </Pie>
+                <Tooltip formatter={(v: number) => bn(v)}
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
-        )}
-
-        {/* Voter by ward bar */}
-        {stats.voterByWard.length > 0 && (
-          <div className="card-premium p-5">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-              <Users className="h-4 w-4" /> ওয়ার্ড অনুযায়ী ভোটার
-            </h3>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stats.voterByWard}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <Tooltip
-                    formatter={(v: number) => bn(v)}
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
-                  />
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
-                    onClick={(d: any) => openDrill({ kind: "voter", ward: d?.name }, `ওয়ার্ড ${d?.name} — ভোটার`)} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+        </div>
+      ),
+    },
+    voterByWard: {
+      available: stats.voterByWard.length > 0,
+      node: (
+        <div className="card-premium p-5">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+            <Users className="h-4 w-4" /> ওয়ার্ড অনুযায়ী ভোটার
+          </h3>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats.voterByWard}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <Tooltip formatter={(v: number) => bn(v)}
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
+                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                  onClick={(d: any) => openDrill({ kind: "voter", ward: d?.name }, `ওয়ার্ড ${d?.name} — ভোটার`)} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        )}
-
-        {/* Birth by ward bar */}
-        {stats.birthByWard.length > 0 && (
-          <div className="card-premium p-5">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-              <BabyIcon className="h-4 w-4" /> ওয়ার্ড অনুযায়ী জন্ম নিবন্ধন
-            </h3>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stats.birthByWard}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <Tooltip
-                    formatter={(v: number) => bn(v)}
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
-                  />
-                  <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
-                    onClick={(d: any) => openDrill({ kind: "birth", ward: d?.name }, `ওয়ার্ড ${d?.name} — জন্ম নিবন্ধন`)} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+        </div>
+      ),
+    },
+    birthByWard: {
+      available: stats.birthByWard.length > 0,
+      node: (
+        <div className="card-premium p-5">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+            <BabyIcon className="h-4 w-4" /> ওয়ার্ড অনুযায়ী জন্ম নিবন্ধন
+          </h3>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats.birthByWard}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <Tooltip formatter={(v: number) => bn(v)}
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
+                <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                  onClick={(d: any) => openDrill({ kind: "birth", ward: d?.name }, `ওয়ার্ড ${d?.name} — জন্ম নিবন্ধন`)} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        )}
-
-        {/* Recent ledger */}
-        {stats.recentLedger.length > 0 && (
-          <div className="card-premium p-5 lg:col-span-2">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-              <Wallet className="h-4 w-4" /> গত ১৪ দিনের আয় ও খরচ
-            </h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stats.recentLedger}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <Tooltip
-                    formatter={(v: number) => tk(v)}
-                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
-                  />
-                  <Legend />
-                  <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
-                    onClick={(d: any) => {
-                      const date = (d?.payload?.date || "").replace(/\//g, "-");
-                      const yr = new Date().getFullYear();
-                      openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
-                    }} />
-                  <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
-                    onClick={(d: any) => {
-                      const date = (d?.payload?.date || "").replace(/\//g, "-");
-                      const yr = new Date().getFullYear();
-                      openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
-                    }} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+        </div>
+      ),
+    },
+    ledger: {
+      available: stats.recentLedger.length > 0,
+      fullWidth: true,
+      node: (
+        <div className="card-premium p-5">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+            <Wallet className="h-4 w-4" /> গত ১৪ দিনের আয় ও খরচ
+          </h3>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats.recentLedger}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <Tooltip formatter={(v: number) => tk(v)}
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
+                <Legend />
+                <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                  onClick={(d: any) => {
+                    const date = (d?.payload?.date || "").replace(/\//g, "-");
+                    const yr = new Date().getFullYear();
+                    openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
+                  }} />
+                <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                  onClick={(d: any) => {
+                    const date = (d?.payload?.date || "").replace(/\//g, "-");
+                    const yr = new Date().getFullYear();
+                    openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
+                  }} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        )}
+        </div>
+      ),
+    },
+  };
+
+  const visibleWidgets = config.filter((w) => w.visible && widgets[w.id]?.available);
+  const anyVisible = visibleWidgets.length > 0;
+
+  return (
+    <>
+    <section className="space-y-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
+          <Activity className="h-5 w-5 text-primary" /> পরিসংখ্যান ও বিশ্লেষণ
+        </h2>
+        <div className="flex items-center gap-2">
+          {loading && <span className="text-xs text-muted-foreground animate-pulse">লোড হচ্ছে…</span>}
+          <button
+            onClick={() => setCustomizeOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+          >
+            <Settings2 className="h-3.5 w-3.5" /> কাস্টমাইজ
+          </button>
+        </div>
       </div>
 
+      {anyVisible ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {visibleWidgets.map((w) => {
+            const def = widgets[w.id];
+            return (
+              <div key={w.id} className={def.fullWidth ? "lg:col-span-2" : ""}>
+                {def.node}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="card-premium p-6 text-center text-sm text-muted-foreground">
+          সব উইজেট লুকানো রয়েছে। "কাস্টমাইজ" থেকে দৃশ্যমান করুন।
+        </div>
+      )}
       {!loading && stats.taxTotal === 0 && stats.voterCount === 0 && stats.birthCount === 0 && (
         <div className="card-premium p-8 text-center text-sm text-muted-foreground">
           এখনো কোনো ডেটা নেই। জন্ম নিবন্ধন, ভোটার তালিকা বা ট্যাক্স আপলোড করলে এখানে চার্ট দেখাবে।
@@ -369,6 +388,12 @@ export function AnalyticsDashboard() {
       onOpenChange={(v) => { if (!v) setDrill(null); }}
       filter={drill?.filter ?? null}
       title={drill?.title ?? ""}
+    />
+    <DashboardCustomize
+      open={customizeOpen}
+      onOpenChange={setCustomizeOpen}
+      config={config}
+      onChange={save}
     />
     </>
   );
