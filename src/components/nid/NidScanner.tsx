@@ -243,9 +243,9 @@ export function NidScanner({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Slot side="front" label="সামনের পাশ" data={front} />
-        <Slot side="back" label="পেছনের পাশ (ঐচ্ছিক)" data={back} />
+      <div className={`grid grid-cols-1 gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
+        <Slot side="front" label={singleSide ? "জন্ম নিবন্ধন সনদের ছবি" : "সামনের পাশ"} data={front} />
+        {!singleSide && <Slot side="back" label="পেছনের পাশ (ঐচ্ছিক)" data={back} />}
       </div>
 
       <input
