@@ -14,11 +14,15 @@ import { toast } from "sonner";
 import {
   ingestTaxExcel,
   listTaxRecords,
+  listTaxUploads,
+  deleteTaxUpload,
   addTaxRecord,
   updateTaxRecord,
   deleteTaxRecord,
   type TaxRecord,
+  type TaxUploadRecord,
 } from "@/lib/tax-store";
+import { UploadSections } from "@/components/UploadSections";
 
 export const Route = createFileRoute("/tax")({
   head: () => ({
@@ -47,6 +51,8 @@ const empty = {
 
 function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
+  const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
+  const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string } | null>(null);
@@ -68,7 +74,9 @@ function TaxPage() {
   const reload = async () => {
     setLoading(true);
     try {
-      setRecords(await listTaxRecords());
+      const [recs, ups] = await Promise.all([listTaxRecords(), listTaxUploads()]);
+      setRecords(recs);
+      setUploads(ups);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -92,6 +100,7 @@ function TaxPage() {
     const gq = dQ.trim();
     return records
       .map((r) => {
+        if (fileFilter && r.source_file !== fileFilter) return null;
         if (wardFilter && r.ward !== wardFilter) return null;
         if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
         let score = 0;
@@ -144,7 +153,7 @@ function TaxPage() {
       .filter((x): x is { r: TaxRecord; score: number } => !!x)
       .sort((a, b) => b.score - a.score)
       .map((x) => x.r);
-  }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue]);
+  }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue, fileFilter]);
 
 
   const totals = useMemo(() => {
@@ -312,6 +321,33 @@ function TaxPage() {
       )}
 
       <TextImportDialog kind="tax" open={showTextImport} onClose={() => setShowTextImport(false)} onDone={() => reload()} />
+
+      <UploadSections
+        kind="excel"
+        uploads={uploads.map((u) => ({
+          id: u.id,
+          fileName: u.fileName,
+          uploadedAt: u.uploadedAt,
+          count: u.recordCount,
+        }))}
+        selectedFile={fileFilter}
+        onSelect={(f) => setFileFilter(f)}
+        onRemove={async (id) => {
+          try {
+            await deleteTaxUpload(id);
+            toast.success("ফাইল মুছে ফেলা হয়েছে");
+            if (fileFilter && !uploads.find((u) => u.id === id && u.fileName !== fileFilter)) {
+              const removed = uploads.find((u) => u.id === id);
+              if (removed && removed.fileName === fileFilter) setFileFilter(null);
+            }
+            await reload();
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        }}
+        totalLabel={`${records.length.toLocaleString("bn-BD")} টি রেকর্ড`}
+        itemLabel="রেকর্ড"
+      />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-3">
