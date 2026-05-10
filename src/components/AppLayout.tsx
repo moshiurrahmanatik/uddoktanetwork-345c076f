@@ -16,6 +16,9 @@ import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
+  const isAdminRoute = path.startsWith("/admin");
+  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /></ConfirmDialogProvider>);
+
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
 
