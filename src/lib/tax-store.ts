@@ -56,7 +56,8 @@ const normKey = (s: string) =>
     .trim();
 
 // Bengali + English keyword map. We try `includes` after normalization.
-const FIELD_HINTS: Record<keyof Omit<TaxRecord, "id" | "created_at" | "raw" | "upload_id" | "source_file">, string[]> = {
+type FieldKey = "holding_no" | "taxpayer_name" | "father_name" | "address" | "ward" | "mobile" | "nid" | "total_tax" | "paid_amount" | "due_amount" | "year" | "notes" | "serial_no";
+const FIELD_HINTS: Record<Exclude<FieldKey, "serial_no">, string[]> = {
   holding_no: ["holding", "হোল্ডিং", "holdingno", "হোল্ডিংনং", "houseno", "বাড়িনং"],
   taxpayer_name: ["taxpayer", "নাম", "name", "ownername", "মালিক", "করদাতা"],
   father_name: ["father", "husband", "পিতা", "স্বামী", "পিতার", "অভিভাবক"],
