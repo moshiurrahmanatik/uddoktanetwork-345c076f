@@ -140,7 +140,8 @@ function CitizenProfile() {
                 <IdCard className="h-4 w-4" /> NID: <span className="font-mono">{nid}</span>
               </span>
               {primary?.father_name && <span className="inline-flex items-center gap-1.5">পিতা: {primary.father_name}</span>}
-              {primary?.ward && <span className="inline-flex items-center gap-1.5">ওয়ার্ড: {primary.ward}</span>}
+              {(primary as any)?.ward && <span className="inline-flex items-center gap-1.5">ওয়ার্ড: {(primary as any).ward}</span>}
+              {voters[0]?.area && <span className="inline-flex items-center gap-1.5">এলাকা: {voters[0].area}</span>}
               {primary?.address && <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> {primary.address}</span>}
               {(voters[0]?.occupation) && <span>পেশা: {voters[0].occupation}</span>}
               {(taxes[0]?.mobile) && <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> {taxes[0].mobile}</span>}
