@@ -281,6 +281,12 @@ function AdminPage() {
           </div>
         )}
 
+        {tab === "services" && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+            <GovServicesAdmin />
+          </div>
+        )}
+
         {tab === "settings" && (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
             <HolidaySettings />
