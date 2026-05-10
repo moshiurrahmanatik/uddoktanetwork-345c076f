@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -18,27 +18,36 @@ import { supabase } from "@/integrations/supabase/client";
 import { normalizeText } from "@/lib/fuzzy-match";
 
 type CustomerHit = { id: string; name: string; phone: string | null; nid: string | null };
+type BirthHit = { id: string; name: string | null; brn: string | null; father_name: string | null };
+type VoterHit = { id: string; name: string | null; nid: string | null; father_name: string | null };
+type TaxHit = { id: string; taxpayer_name: string | null; holding_no: string | null; mobile: string | null };
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [customers, setCustomers] = useState<CustomerHit[]>([]);
+  const [births, setBirths] = useState<BirthHit[]>([]);
+  const [voters, setVoters] = useState<VoterHit[]>([]);
+  const [taxes, setTaxes] = useState<TaxHit[]>([]);
   const navigate = useNavigate();
   const { toggle: toggleTheme, theme } = useTheme();
   const { user } = useAuth();
   const { isAdmin } = useProfile();
 
-  // Load customer list when palette opens
+  // Load data sources when palette opens
   useEffect(() => {
     if (!open || !user) return;
     (async () => {
-      const { data } = await supabase
-        .from("customers")
-        .select("id,name,phone,nid")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(200);
-      setCustomers((data ?? []) as CustomerHit[]);
+      const [c, b, v, t] = await Promise.all([
+        supabase.from("customers").select("id,name,phone,nid").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200),
+        supabase.from("birth_records").select("id,name,brn,father_name").limit(500),
+        supabase.from("voter_records").select("id,name,nid,father_name").limit(500),
+        supabase.from("tax_records").select("id,taxpayer_name,holding_no,mobile").limit(500),
+      ]);
+      setCustomers((c.data ?? []) as CustomerHit[]);
+      setBirths((b.data ?? []) as BirthHit[]);
+      setVoters((v.data ?? []) as VoterHit[]);
+      setTaxes((t.data ?? []) as TaxHit[]);
     })();
   }, [open, user]);
 
