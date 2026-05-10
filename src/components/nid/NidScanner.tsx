@@ -30,12 +30,14 @@ export function NidScanner({
   source = "scanner",
   requireReview = true,
   qrPurpose = "nid",
+  singleSide = false,
 }: {
   onResult?: (r: NidScanResult) => void;
   saveToDb?: boolean;
   source?: string;
   requireReview?: boolean;
   qrPurpose?: string;
+  singleSide?: boolean;
 }) {
   const [front, setFront] = useState<{ file: File; url: string } | null>(null);
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
