@@ -6,7 +6,7 @@ import {
   Plus, Receipt, ScanLine, UserSquare2, Users, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ContentBrowser } from "@/components/admin/ContentBrowser";
+import { FeatureBrowser } from "@/components/admin/FeatureBrowser";
 import { adminAdjustWallet, ADMIN_TABLES } from "@/lib/admin.functions";
 
 type TabKey =
@@ -95,11 +95,11 @@ export function UserWorkspace({ userId, label }: { userId: string; label?: strin
 
         {/* Content */}
         <div className="p-4 md:max-h-[70vh] md:overflow-y-auto">
-          <ContentBrowser
+          <FeatureBrowser
             key={active.k + userId}
             filterUserId={userId}
-            lockedTable={active.table}
-            title={active.label}
+            table={active.table}
+            fallbackTitle={active.label}
           />
         </div>
       </div>
