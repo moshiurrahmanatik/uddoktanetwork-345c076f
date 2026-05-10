@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, Wallet, AlertCircle } from "lucide-react";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal } from "lucide-react";
+import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
