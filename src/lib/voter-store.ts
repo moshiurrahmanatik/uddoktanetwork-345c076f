@@ -346,16 +346,32 @@ export async function ingestPdf(
 
 // ---------- Excel ingestion ----------
 
+function normKey(s: string): string {
+  return s.toLowerCase().replace(/[\s_\-./\\()।:：]+/g, "");
+}
 function pick(obj: Record<string, any>, keys: string[]): string {
-  for (const k of keys) {
-    for (const key of Object.keys(obj)) {
-      if (key.toLowerCase().replace(/\s+/g, "") === k.toLowerCase().replace(/\s+/g, "")) {
+  const normKeys = keys.map(normKey);
+  for (const key of Object.keys(obj)) {
+    const nk = normKey(key);
+    for (const target of normKeys) {
+      // substring match either direction (e.g. "পিতারনাম" contains "পিতা")
+      if (nk === target || nk.includes(target) || target.includes(nk)) {
         const v = obj[key];
         if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
       }
     }
   }
   return "";
+}
+
+function deriveAreaFromAddress(address: string): string {
+  if (!address) return "";
+  // Try to pick "ওয়ার্ড …", "গ্রাম …", "ইউনিয়ন …" piece, or last 1–2 segments
+  const m = address.match(/(?:ওয়ার্ড|গ্রাম|ইউনিয়ন|পাড়া|মহল্লা)[^,।\n]{1,40}/);
+  if (m) return m[0].trim();
+  const parts = address.split(/[,।]/).map((s) => s.trim()).filter(Boolean);
+  if (parts.length >= 2) return parts.slice(-2).join(", ");
+  return parts[0] || "";
 }
 
 export async function ingestExcel(
