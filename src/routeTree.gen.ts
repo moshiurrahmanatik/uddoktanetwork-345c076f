@@ -25,6 +25,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ComplaintsRouteImport } from './routes/complaints'
+import { Route as BirthOcrBatchRouteImport } from './routes/birth-ocr-batch'
 import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
 import { Route as BirthRouteImport } from './routes/birth'
 import { Route as BackupRouteImport } from './routes/backup'
@@ -122,6 +123,11 @@ const ComplaintsRoute = ComplaintsRouteImport.update({
   path: '/complaints',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BirthOcrBatchRoute = BirthOcrBatchRouteImport.update({
+  id: '/birth-ocr-batch',
+  path: '/birth-ocr-batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BirthOcrRoute = BirthOcrRouteImport.update({
   id: '/birth-ocr',
   path: '/birth-ocr',
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/birth-ocr-batch': typeof BirthOcrBatchRoute
   '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/birth-ocr-batch': typeof BirthOcrBatchRoute
   '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/birth-ocr-batch': typeof BirthOcrBatchRoute
   '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -317,6 +326,7 @@ export interface FileRouteTypes {
     | '/backup'
     | '/birth'
     | '/birth-ocr'
+    | '/birth-ocr-batch'
     | '/complaints'
     | '/customers'
     | '/dashboard'
@@ -351,6 +361,7 @@ export interface FileRouteTypes {
     | '/backup'
     | '/birth'
     | '/birth-ocr'
+    | '/birth-ocr-batch'
     | '/complaints'
     | '/customers'
     | '/dashboard'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/backup'
     | '/birth'
     | '/birth-ocr'
+    | '/birth-ocr-batch'
     | '/complaints'
     | '/customers'
     | '/dashboard'
@@ -420,6 +432,7 @@ export interface RootRouteChildren {
   BackupRoute: typeof BackupRoute
   BirthRoute: typeof BirthRoute
   BirthOcrRoute: typeof BirthOcrRoute
+  BirthOcrBatchRoute: typeof BirthOcrBatchRoute
   ComplaintsRoute: typeof ComplaintsRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
@@ -559,6 +572,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComplaintsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/birth-ocr-batch': {
+      id: '/birth-ocr-batch'
+      path: '/birth-ocr-batch'
+      fullPath: '/birth-ocr-batch'
+      preLoaderRoute: typeof BirthOcrBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/birth-ocr': {
       id: '/birth-ocr'
       path: '/birth-ocr'
@@ -693,6 +713,7 @@ const rootRouteChildren: RootRouteChildren = {
   BackupRoute: BackupRoute,
   BirthRoute: BirthRoute,
   BirthOcrRoute: BirthOcrRoute,
+  BirthOcrBatchRoute: BirthOcrBatchRoute,
   ComplaintsRoute: ComplaintsRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
@@ -720,3 +741,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
