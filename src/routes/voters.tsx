@@ -21,7 +21,11 @@ import {
   Printer,
   SlidersHorizontal,
   Sparkles,
+  UserPlus,
 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import { printVoter } from "@/lib/print-record";
@@ -734,6 +738,43 @@ function VotersPage() {
 }
 
 function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => void }) {
+  const { user } = useAuth();
+  const [addingCustomer, setAddingCustomer] = useState(false);
+
+  const addAsCustomer = async () => {
+    if (!user) return toast.error("লগইন প্রয়োজন");
+    if (addingCustomer) return;
+    setAddingCustomer(true);
+    try {
+      // Check duplicate by NID or phone for this user
+      if (voter.nid) {
+        const { data: existing } = await supabase
+          .from("customers")
+          .select("id,name")
+          .eq("user_id", user.id)
+          .eq("nid", voter.nid)
+          .maybeSingle();
+        if (existing) {
+          toast.info(`ইতিমধ্যে গ্রাহক হিসেবে আছেন: ${(existing as any).name}`);
+          return;
+        }
+      }
+      const { error } = await supabase.from("customers").insert({
+        user_id: user.id,
+        name: voter.name || voter.nameBn || "অজ্ঞাত",
+        nid: voter.nid || null,
+        phone: null,
+        notes: `ভোটার তালিকা থেকে যোগ — এলাকা: ${voter.area || "—"}, সিরিয়াল: ${voter.serial || "—"}`,
+      });
+      if (error) throw error;
+      toast.success("গ্রাহক হিসেবে যোগ হয়েছে");
+    } catch (e: any) {
+      toast.error(e?.message || "যোগ করা যায়নি");
+    } finally {
+      setAddingCustomer(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
@@ -798,6 +839,13 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
               className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
             >
               <Printer className="h-4 w-4" /> রিসিট প্রিন্ট
+            </button>
+            <button
+              onClick={addAsCustomer}
+              disabled={addingCustomer}
+              className="inline-flex items-center gap-1.5 rounded-md border border-success/40 bg-success/10 px-3 py-1.5 text-sm font-medium text-success hover:bg-success/20 disabled:opacity-50"
+            >
+              <UserPlus className="h-4 w-4" /> {addingCustomer ? "যোগ হচ্ছে…" : "গ্রাহক হিসেবে যোগ করুন"}
             </button>
             <button
               onClick={() => previewVoterCertificate(voter as any)}
