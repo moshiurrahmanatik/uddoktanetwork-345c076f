@@ -439,40 +439,71 @@ function VotersPage() {
       />
 
       {voters.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:flex-row sm:p-4">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                resetPage();
-              }}
-              placeholder="নাম, NID, ঠিকানা দিয়ে খুঁজুন…"
-              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-9 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-            />
-            {showSkeleton && (
-              <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-card sm:p-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  resetPage();
+                }}
+                placeholder="নাম, NID, ঠিকানা দিয়ে খুঁজুন…"
+                className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-9 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+              {showSkeleton && (
+                <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+              )}
+            </div>
+            <div className="relative">
+              <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <select
+                value={areaFilter}
+                onChange={(e) => {
+                  setAreaFilter(e.target.value);
+                  resetPage();
+                }}
+                className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-auto"
+              >
+                <option value="all">সব এলাকা</option>
+                {areas.map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAdv((v) => !v)}
+              className="inline-flex h-10 items-center gap-1 rounded-lg border border-input bg-background px-3 text-sm font-medium hover:bg-accent"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              {showAdv ? "অ্যাডভান্স লুকান" : "অ্যাডভান্স সার্চ"}
+            </button>
+            {(advName || advFather || advMother || advDob || advNid || advAddress) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAdvName(""); setAdvFather(""); setAdvMother("");
+                  setAdvDob(""); setAdvNid(""); setAdvAddress("");
+                  resetPage();
+                }}
+                className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm hover:bg-accent"
+              >
+                <X className="h-4 w-4" /> পরিষ্কার
+              </button>
             )}
           </div>
-          <div className="relative">
-            <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <select
-              value={areaFilter}
-              onChange={(e) => {
-                setAreaFilter(e.target.value);
-                resetPage();
-              }}
-              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-auto"
-            >
-              <option value="all">সব এলাকা</option>
-              {areas.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </div>
+          {showAdv && (
+            <div className="grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-2 lg:grid-cols-3">
+              <input value={advName} onChange={(e) => { setAdvName(e.target.value); resetPage(); }} placeholder="নাম (ফাজি ম্যাচ)" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
+              <input value={advFather} onChange={(e) => { setAdvFather(e.target.value); resetPage(); }} placeholder="পিতা/স্বামীর নাম" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
+              <input value={advMother} onChange={(e) => { setAdvMother(e.target.value); resetPage(); }} placeholder="মাতার নাম" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
+              <input value={advDob} onChange={(e) => { setAdvDob(e.target.value); resetPage(); }} placeholder="জন্ম তারিখ (YYYY বা YYYY-MM-DD)" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
+              <input value={advNid} onChange={(e) => { setAdvNid(e.target.value); resetPage(); }} placeholder="NID নম্বর" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
+              <input value={advAddress} onChange={(e) => { setAdvAddress(e.target.value); resetPage(); }} placeholder="ঠিকানা" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
+            </div>
+          )}
         </div>
       )}
 
