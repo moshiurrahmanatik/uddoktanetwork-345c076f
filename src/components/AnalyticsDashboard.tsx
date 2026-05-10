@@ -160,6 +160,7 @@ export function AnalyticsDashboard() {
   if (!user) return null;
 
   return (
+    <>
     <section className="space-y-5">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
