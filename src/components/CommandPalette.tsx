@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -18,27 +18,36 @@ import { supabase } from "@/integrations/supabase/client";
 import { normalizeText } from "@/lib/fuzzy-match";
 
 type CustomerHit = { id: string; name: string; phone: string | null; nid: string | null };
+type BirthHit = { id: string; name: string | null; brn: string | null; father_name: string | null };
+type VoterHit = { id: string; name: string | null; nid: string | null; father_name: string | null };
+type TaxHit = { id: string; taxpayer_name: string | null; holding_no: string | null; mobile: string | null };
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [customers, setCustomers] = useState<CustomerHit[]>([]);
+  const [births, setBirths] = useState<BirthHit[]>([]);
+  const [voters, setVoters] = useState<VoterHit[]>([]);
+  const [taxes, setTaxes] = useState<TaxHit[]>([]);
   const navigate = useNavigate();
   const { toggle: toggleTheme, theme } = useTheme();
   const { user } = useAuth();
   const { isAdmin } = useProfile();
 
-  // Load customer list when palette opens
+  // Load data sources when palette opens
   useEffect(() => {
     if (!open || !user) return;
     (async () => {
-      const { data } = await supabase
-        .from("customers")
-        .select("id,name,phone,nid")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(200);
-      setCustomers((data ?? []) as CustomerHit[]);
+      const [c, b, v, t] = await Promise.all([
+        supabase.from("customers").select("id,name,phone,nid").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200),
+        supabase.from("birth_records").select("id,name,brn,father_name").limit(500),
+        supabase.from("voter_records").select("id,name,nid,father_name").limit(500),
+        supabase.from("tax_records").select("id,taxpayer_name,holding_no,mobile").limit(500),
+      ]);
+      setCustomers((c.data ?? []) as CustomerHit[]);
+      setBirths((b.data ?? []) as BirthHit[]);
+      setVoters((v.data ?? []) as VoterHit[]);
+      setTaxes((t.data ?? []) as TaxHit[]);
     })();
   }, [open, user]);
 
@@ -86,12 +95,33 @@ export function CommandPalette() {
     }
     if (q && normalizeText(c.name).includes(q)) return true;
     return false;
-  }).slice(0, 8) : [];
+  }).slice(0, 6) : [];
+
+  const birthHits = (q || qDigits) ? births.filter((r) => {
+    if (qDigits && (r.brn || "").replace(/\D/g, "").includes(qDigits)) return true;
+    if (q && (normalizeText(r.name || "").includes(q) || normalizeText(r.father_name || "").includes(q))) return true;
+    return false;
+  }).slice(0, 5) : [];
+
+  const voterHits = (q || qDigits) ? voters.filter((r) => {
+    if (qDigits && (r.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+    if (q && (normalizeText(r.name || "").includes(q) || normalizeText(r.father_name || "").includes(q))) return true;
+    return false;
+  }).slice(0, 5) : [];
+
+  const taxHits = (q || qDigits) ? taxes.filter((r) => {
+    if (qDigits) {
+      if ((r.mobile || "").replace(/\D/g, "").includes(qDigits)) return true;
+      if ((r.holding_no || "").replace(/\D/g, "").includes(qDigits)) return true;
+    }
+    if (q && normalizeText(r.taxpayer_name || "").includes(q)) return true;
+    return false;
+  }).slice(0, 5) : [];
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput
-        placeholder="গ্রাহক, পেজ, সেটিংস খুঁজুন..."
+        placeholder="গ্রাহক, জন্ম, ভোটার, ট্যাক্স, পেজ খুঁজুন..."
         value={query}
         onValueChange={setQuery}
       />
@@ -117,6 +147,62 @@ export function CommandPalette() {
             <CommandSeparator />
           </>
         )}
+        {birthHits.length > 0 && (
+          <>
+            <CommandGroup heading="জন্ম নিবন্ধন">
+              {birthHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`birth-${r.id} ${r.name ?? ""} ${r.brn ?? ""} ${r.father_name ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/birth" }); }}
+                >
+                  <BabyIcon />
+                  <span className="flex-1 truncate">{r.name || "—"}</span>
+                  <span className="text-xs text-muted-foreground truncate">{r.brn || r.father_name || ""}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+        {voterHits.length > 0 && (
+          <>
+            <CommandGroup heading="ভোটার">
+              {voterHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`voter-${r.id} ${r.name ?? ""} ${r.nid ?? ""} ${r.father_name ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/voters" }); }}
+                >
+                  <Users />
+                  <span className="flex-1 truncate">{r.name || "—"}</span>
+                  <span className="text-xs text-muted-foreground truncate">{r.nid || r.father_name || ""}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+        {taxHits.length > 0 && (
+          <>
+            <CommandGroup heading="ট্যাক্স">
+              {taxHits.map((r) => (
+                <CommandItem
+                  key={r.id}
+                  value={`tax-${r.id} ${r.taxpayer_name ?? ""} ${r.holding_no ?? ""} ${r.mobile ?? ""}`}
+                  onSelect={() => { setOpen(false); setQuery(""); navigate({ to: "/tax" }); }}
+                >
+                  <Landmark />
+                  <span className="flex-1 truncate">{r.taxpayer_name || "—"}</span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {r.holding_no ? `হোল্ডিং ${r.holding_no}` : r.mobile || ""}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
         <CommandGroup heading="নেভিগেশন">
           <CommandItem onSelect={go("/")}>
             <Home /> হোম <CommandShortcut>G H</CommandShortcut>
@@ -124,14 +210,17 @@ export function CommandPalette() {
           <CommandItem onSelect={go("/customers")}>
             <UserIcon /> গ্রাহক CRM
           </CommandItem>
-          <CommandItem onSelect={go("/")}>
-            <Home /> হোম <CommandShortcut>G H</CommandShortcut>
-          </CommandItem>
           <CommandItem onSelect={go("/birth")}>
             <BabyIcon /> জন্ম নিবন্ধন <CommandShortcut>G B</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={go("/voters")}>
             <Users /> ভোটার তালিকা <CommandShortcut>G V</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={go("/tax")}>
+            <Landmark /> ট্যাক্স ব্যবস্থাপনা
+          </CommandItem>
+          <CommandItem onSelect={go("/reports")}>
+            <FileText /> রিপোর্ট
           </CommandItem>
           <CommandItem onSelect={go("/vgf")}>
             <HandHeart /> ভি.জি.এফ কর্মসূচি

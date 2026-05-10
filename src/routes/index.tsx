@@ -3,6 +3,8 @@ import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookO
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
+import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,6 +25,7 @@ function HomePage() {
   const birthFiles = useBirthStore((s) => s.uploads.length);
   const voterCount = useVoterStore((s) => s.voters.length);
   const voterFiles = useVoterStore((s) => s.uploads.length);
+  const { user } = useAuth();
 
   return (
     <div className="space-y-8">
@@ -58,6 +61,8 @@ function HomePage() {
       </div>
 
       <HomeDeliveryAlerts />
+
+      {user && <AnalyticsDashboard />}
 
       <div>
         <h2 className="mb-3 text-base font-bold sm:text-lg">প্রধান সেবাসমূহ</h2>

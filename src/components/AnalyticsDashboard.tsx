@@ -1,0 +1,359 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
+} from "recharts";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity } from "lucide-react";
+
+type Stats = {
+  birthCount: number;
+  voterCount: number;
+  taxCount: number;
+  taxTotal: number;
+  taxPaid: number;
+  taxDue: number;
+  voterByWard: { name: string; value: number }[];
+  voterByGender: { name: string; value: number }[];
+  birthByWard: { name: string; value: number }[];
+  recentLedger: { date: string; income: number; expense: number }[];
+};
+
+const EMPTY: Stats = {
+  birthCount: 0, voterCount: 0, taxCount: 0,
+  taxTotal: 0, taxPaid: 0, taxDue: 0,
+  voterByWard: [], voterByGender: [], birthByWard: [], recentLedger: [],
+};
+
+const PIE_COLORS = [
+  "hsl(var(--primary))",
+  "hsl(var(--success))",
+  "hsl(var(--warning, 38 92% 50%))",
+  "hsl(var(--destructive))",
+  "hsl(var(--accent))",
+  "hsl(var(--muted-foreground))",
+  "#a78bfa",
+  "#22d3ee",
+  "#f472b6",
+  "#facc15",
+];
+
+const bn = (n: number) => Number(n || 0).toLocaleString("bn-BD");
+const tk = (n: number) =>
+  "৳ " + Math.round(Number(n || 0)).toLocaleString("bn-BD");
+
+export function AnalyticsDashboard() {
+  const { user } = useAuth();
+  const [stats, setStats] = useState<Stats>(EMPTY);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        const [birth, voter, tax, ledger] = await Promise.all([
+          supabase.from("birth_records").select("ward").limit(5000),
+          supabase.from("voter_records").select("ward,gender").limit(10000),
+          supabase.from("tax_records").select("total_tax,paid_amount,due_amount").limit(10000),
+          supabase
+            .from("ledger_entries")
+            .select("entry_date,kind,customer_fee,govt_fee,quantity,expense_amount,paid")
+            .gte("entry_date", new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10))
+            .order("entry_date", { ascending: true })
+            .limit(2000),
+        ]);
+        if (cancelled) return;
+
+        const birthRows = birth.data ?? [];
+        const voterRows = voter.data ?? [];
+        const taxRows = tax.data ?? [];
+        const ledRows = ledger.data ?? [];
+
+        const wardCount = (rows: { ward: string | null }[]) => {
+          const m = new Map<string, number>();
+          for (const r of rows) {
+            const w = (r.ward || "অজানা").toString().trim() || "অজানা";
+            m.set(w, (m.get(w) || 0) + 1);
+          }
+          return [...m.entries()]
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 9);
+        };
+
+        const genderCount = (rows: { gender: string | null }[]) => {
+          let m = 0, f = 0, o = 0;
+          for (const r of rows) {
+            const g = (r.gender || "").toLowerCase();
+            if (g.startsWith("m") || g.includes("পুরুষ")) m++;
+            else if (g.startsWith("f") || g.includes("মহিলা") || g.includes("নারী")) f++;
+            else o++;
+          }
+          const arr = [
+            { name: "পুরুষ", value: m },
+            { name: "মহিলা", value: f },
+          ];
+          if (o) arr.push({ name: "অন্যান্য", value: o });
+          return arr.filter((x) => x.value > 0);
+        };
+
+        let taxTotal = 0, taxPaid = 0, taxDue = 0;
+        for (const r of taxRows) {
+          taxTotal += Number(r.total_tax || 0);
+          taxPaid += Number(r.paid_amount || 0);
+          taxDue += Number(r.due_amount || 0);
+        }
+
+        // Last 14 days ledger aggregation
+        const dayMap = new Map<string, { income: number; expense: number }>();
+        for (const r of ledRows) {
+          const d = (r as any).entry_date as string;
+          if (!d) continue;
+          const cur = dayMap.get(d) || { income: 0, expense: 0 };
+          if ((r as any).kind === "service") {
+            const fee = Number((r as any).customer_fee || 0) - Number((r as any).govt_fee || 0);
+            cur.income += fee * Number((r as any).quantity || 1);
+          } else if ((r as any).kind === "expense") {
+            cur.expense += Number((r as any).expense_amount || 0);
+          }
+          dayMap.set(d, cur);
+        }
+        const recentLedger = [...dayMap.entries()]
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([date, v]) => ({
+            date: date.slice(5).replace(/-/g, "/"),
+            income: Math.round(v.income),
+            expense: Math.round(v.expense),
+          }));
+
+        setStats({
+          birthCount: birthRows.length,
+          voterCount: voterRows.length,
+          taxCount: taxRows.length,
+          taxTotal,
+          taxPaid,
+          taxDue,
+          voterByWard: wardCount(voterRows as any),
+          voterByGender: genderCount(voterRows as any),
+          birthByWard: wardCount(birthRows as any),
+          recentLedger,
+        });
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
+
+  const collectionRate = useMemo(() => {
+    if (!stats.taxTotal) return 0;
+    return Math.round((stats.taxPaid / stats.taxTotal) * 100);
+  }, [stats]);
+
+  if (!user) return null;
+
+  return (
+    <section className="space-y-5">
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
+          <Activity className="h-5 w-5 text-primary" /> পরিসংখ্যান ও বিশ্লেষণ
+        </h2>
+        {loading && <span className="text-xs text-muted-foreground animate-pulse">লোড হচ্ছে…</span>}
+      </div>
+
+      {/* KPI cards */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`} />
+        <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success" />
+        <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger" />
+        <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স" />
+      </div>
+
+      {/* Collection progress bar */}
+      {stats.taxTotal > 0 && (
+        <div className="card-premium p-5">
+          <div className="mb-3 flex items-end justify-between">
+            <div>
+              <div className="text-xs text-muted-foreground">ট্যাক্স সংগ্রহ অগ্রগতি</div>
+              <div className="mt-0.5 text-lg font-bold">{bn(collectionRate)}% সম্পন্ন</div>
+            </div>
+            <div className="text-right text-xs text-muted-foreground">
+              {tk(stats.taxPaid)} / {tk(stats.taxTotal)}
+            </div>
+          </div>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all"
+              style={{ width: `${Math.min(100, collectionRate)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Charts grid */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Tax pie */}
+        {stats.taxTotal > 0 && (
+          <div className="card-premium p-5">
+            <h3 className="mb-2 text-sm font-bold">ট্যাক্স বিন্যাস</h3>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: "আদায়", value: stats.taxPaid },
+                      { name: "বকেয়া", value: stats.taxDue },
+                    ]}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={50}
+                    outerRadius={80}
+                    paddingAngle={2}
+                  >
+                    <Cell fill="hsl(var(--success))" />
+                    <Cell fill="hsl(var(--destructive))" />
+                  </Pie>
+                  <Tooltip
+                    formatter={(v: number) => tk(v)}
+                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
+                  />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {/* Voter gender pie */}
+        {stats.voterByGender.length > 0 && (
+          <div className="card-premium p-5">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+              <Users className="h-4 w-4" /> ভোটার লিঙ্গ অনুপাত
+            </h3>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `${e.name}: ${bn(Number(e.value))}`}>
+                    {stats.voterByGender.map((_, i) => (
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(v: number) => bn(v)}
+                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {/* Voter by ward bar */}
+        {stats.voterByWard.length > 0 && (
+          <div className="card-premium p-5">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+              <Users className="h-4 w-4" /> ওয়ার্ড অনুযায়ী ভোটার
+            </h3>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.voterByWard}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <Tooltip
+                    formatter={(v: number) => bn(v)}
+                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
+                  />
+                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {/* Birth by ward bar */}
+        {stats.birthByWard.length > 0 && (
+          <div className="card-premium p-5">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+              <BabyIcon className="h-4 w-4" /> ওয়ার্ড অনুযায়ী জন্ম নিবন্ধন
+            </h3>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.birthByWard}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <Tooltip
+                    formatter={(v: number) => bn(v)}
+                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
+                  />
+                  <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {/* Recent ledger */}
+        {stats.recentLedger.length > 0 && (
+          <div className="card-premium p-5 lg:col-span-2">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
+              <Wallet className="h-4 w-4" /> গত ১৪ দিনের আয় ও খরচ
+            </h3>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.recentLedger}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <Tooltip
+                    formatter={(v: number) => tk(v)}
+                    contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
+                  />
+                  <Legend />
+                  <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {!loading && stats.taxTotal === 0 && stats.voterCount === 0 && stats.birthCount === 0 && (
+        <div className="card-premium p-8 text-center text-sm text-muted-foreground">
+          এখনো কোনো ডেটা নেই। জন্ম নিবন্ধন, ভোটার তালিকা বা ট্যাক্স আপলোড করলে এখানে চার্ট দেখাবে।
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Kpi({
+  label, value, icon, hint, tone,
+}: {
+  label: string; value: string; icon: React.ReactNode; hint?: string;
+  tone?: "success" | "danger";
+}) {
+  const toneCls =
+    tone === "success" ? "text-success" :
+    tone === "danger" ? "text-destructive" :
+    "text-primary";
+  return (
+    <div className="card-premium relative overflow-hidden p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-[11px] text-muted-foreground">{label}</div>
+          <div className={`mt-1 truncate font-mono text-lg font-bold sm:text-xl ${toneCls}`}>{value}</div>
+          {hint && <div className="mt-0.5 truncate text-[10px] text-muted-foreground">{hint}</div>}
+        </div>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 ${toneCls}`}>
+          {icon}
+        </div>
+      </div>
+    </div>
+  );
+}
