@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -88,46 +88,89 @@ function ListDetailPage() {
     setShowForm(true);
   };
 
-  const printList = () => {
+  const [printMenu, setPrintMenu] = useState(false);
+
+  const printList = (layout: "a4-landscape" | "a4-portrait" | "thermal" = "a4-landscape", mode: "print" | "download" = "print") => {
     if (!list) return;
     const org = orgStore.get();
     const extras = list.extra_fields;
-    const rows = filtered.map((m, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${esc(m.name)}</td>
-        <td>${esc(m.parent_name || "")}</td>
-        <td>${esc(m.date_of_birth || "")}</td>
-        <td>${esc(m.nid || "")}</td>
-        <td>${esc(m.mobile || "")}</td>
-        <td>${esc(m.address || "")}</td>
-        ${extras.map((f) => `<td>${esc(m.extra?.[f.key] || "")}</td>`).join("")}
-      </tr>
-    `).join("");
-    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>${esc(list.name)}</title>
-      <style>
-        ${NIKOSH_FONT_CSS}
-        body{font-family:${PRINT_FONT_FAMILY};margin:18px;color:#000}
-        h2{margin:6px 0;text-align:center}
-        table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
-        th,td{border:1px solid #444;padding:4px 6px;text-align:left;vertical-align:top}
-        th{background:#f1f5f9}
-        .meta{font-size:11px;text-align:center;color:#444;margin-bottom:6px}
-        @media print{@page{size:A4 landscape;margin:10mm}}
-      </style></head><body>
-      ${renderOrgPrintHeader(org)}
-      <h2>${esc(list.name)}</h2>
-      <div class="meta">${list.category ? `ক্যাটাগরি: ${esc(list.category)} • ` : ""}মোট: ${filtered.length.toLocaleString("bn-BD")} জন • ${new Date().toLocaleDateString("bn-BD")}</div>
-      <table>
+    const isThermal = layout === "thermal";
+    setPrintMenu(false);
+
+    let body = "";
+    if (isThermal) {
+      // 80mm thermal: stacked card list (no wide tables)
+      body = filtered.map((m, i) => `
+        <div class="t-card">
+          <div class="t-row"><b>${(i + 1).toLocaleString("bn-BD")}.</b> <span class="t-name">${esc(m.name)}</span></div>
+          ${m.parent_name ? `<div class="t-row">পিতা/স্বামী: ${esc(m.parent_name)}</div>` : ""}
+          ${m.date_of_birth ? `<div class="t-row">জন্ম: ${esc(m.date_of_birth)}</div>` : ""}
+          ${m.nid ? `<div class="t-row">NID: ${esc(m.nid)}</div>` : ""}
+          ${m.mobile ? `<div class="t-row">মোবাইল: ${esc(m.mobile)}</div>` : ""}
+          ${m.address ? `<div class="t-row">ঠিকানা: ${esc(m.address)}</div>` : ""}
+          ${extras.map((f) => m.extra?.[f.key] ? `<div class="t-row">${esc(f.label)}: ${esc(m.extra[f.key])}</div>` : "").join("")}
+        </div>
+      `).join("");
+    } else {
+      const rows = filtered.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(m.name)}</td>
+          <td>${esc(m.parent_name || "")}</td>
+          <td>${esc(m.date_of_birth || "")}</td>
+          <td>${esc(m.nid || "")}</td>
+          <td>${esc(m.mobile || "")}</td>
+          <td>${esc(m.address || "")}</td>
+          ${extras.map((f) => `<td>${esc(m.extra?.[f.key] || "")}</td>`).join("")}
+        </tr>
+      `).join("");
+      body = `<table>
         <thead><tr>
           <th>ক্রম</th><th>নাম</th><th>পিতা/স্বামী</th><th>জন্ম তারিখ</th><th>NID/জন্ম নিবন্ধন</th><th>মোবাইল</th><th>ঠিকানা</th>
           ${extras.map((f) => `<th>${esc(f.label)}</th>`).join("")}
         </tr></thead>
         <tbody>${rows || `<tr><td colspan="${7 + extras.length}" style="text-align:center;color:#888">কোনো সদস্য নেই</td></tr>`}</tbody>
-      </table>
-      <script>window.onload=()=>{setTimeout(()=>window.print(),300)}</script>
+      </table>`;
+    }
+
+    const pageCss = isThermal
+      ? `@page{size:80mm auto;margin:3mm} body{width:74mm;margin:0;padding:2mm;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+         .t-card{border-bottom:1px dashed #000;padding:4px 0;page-break-inside:avoid}
+         .t-row{line-height:1.35} .t-name{font-weight:700}
+         h2{font-size:13px;margin:4px 0;text-align:center}
+         .meta{font-size:10px;text-align:center;margin-bottom:4px}
+         .org-print-header img,.org-print-header svg{max-width:60mm!important}`
+      : `@page{size:A4 ${layout === "a4-portrait" ? "portrait" : "landscape"};margin:10mm}
+         body{margin:18px}
+         table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+         th,td{border:1px solid #444;padding:4px 6px;text-align:left;vertical-align:top}
+         th{background:#f1f5f9}
+         h2{margin:6px 0;text-align:center}
+         .meta{font-size:11px;text-align:center;color:#444;margin-bottom:6px}`;
+
+    const hint = mode === "download"
+      ? `<div class="noprint" style="background:#fef3c7;border:1px solid #fbbf24;padding:8px;margin:8px 0;font-size:12px;border-radius:6px">📄 PDF হিসেবে সেভ করতে: প্রিন্ট ডায়ালগে গন্তব্য (Destination) থেকে <b>"Save as PDF"</b> বেছে নিন।</div>`
+      : "";
+
+    const docTitle = `${list.name}${isThermal ? " (80mm)" : ""}`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>${esc(docTitle)}</title>
+      <style>
+        ${NIKOSH_FONT_CSS}
+        body{font-family:${PRINT_FONT_FAMILY};color:#000}
+        @media print{.noprint{display:none}}
+        ${pageCss}
+      </style></head><body>
+      ${isThermal ? "" : renderOrgPrintHeader(org)}
+      <h2>${esc(list.name)}</h2>
+      <div class="meta">${list.category ? `${esc(list.category)} • ` : ""}মোট: ${filtered.length.toLocaleString("bn-BD")} জন • ${new Date().toLocaleDateString("bn-BD")}</div>
+      ${hint}
+      ${body}
+      <div class="noprint" style="margin-top:14px;text-align:center">
+        <button onclick="window.print()" style="padding:8px 16px;font-size:13px;cursor:pointer">প্রিন্ট / Save as PDF</button>
+      </div>
+      <script>window.onload=()=>{setTimeout(()=>window.print(),400)}</script>
       </body></html>`;
-    const w = window.open("", "_blank", "width=900,height=700");
+    const w = window.open("", "_blank", isThermal ? "width=420,height=700" : "width=900,height=700");
     if (!w) return toast.error("পপআপ ব্লক হয়েছে");
     w.document.open(); w.document.write(html); w.document.close();
   };
@@ -160,9 +203,36 @@ function ListDetailPage() {
             <button onClick={() => { setEditing(null); setPrefill(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Plus className="h-4 w-4" /> ম্যানুয়াল যোগ
             </button>
-            <button onClick={printList} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted">
-              <Printer className="h-4 w-4" /> প্রিন্ট / PDF
-            </button>
+            <div className="relative">
+              <button onClick={() => setPrintMenu((v) => !v)} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted">
+                <Printer className="h-4 w-4" /> প্রিন্ট / PDF <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+              {printMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setPrintMenu(false)} />
+                  <div className="absolute right-0 z-50 mt-1 w-60 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg">
+                    <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">প্রিন্ট লেআউট</div>
+                    <button onClick={() => printList("a4-landscape", "print")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <Printer className="h-4 w-4" /> A4 ল্যান্ডস্কেপ (টেবিল)
+                    </button>
+                    <button onClick={() => printList("a4-portrait", "print")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <Printer className="h-4 w-4" /> A4 পোর্ট্রেট
+                    </button>
+                    <button onClick={() => printList("thermal", "print")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <Printer className="h-4 w-4" /> থার্মাল ৮০মিমি
+                    </button>
+                    <div className="my-1 border-t border-border" />
+                    <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">PDF ডাউনলোড</div>
+                    <button onClick={() => printList("a4-landscape", "download")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <FileDown className="h-4 w-4" /> A4 PDF সেভ
+                    </button>
+                    <button onClick={() => printList("thermal", "download")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <FileDown className="h-4 w-4" /> ৮০মিমি PDF সেভ
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
