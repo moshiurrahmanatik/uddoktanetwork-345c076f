@@ -21,8 +21,10 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as ComplaintsRouteImport } from './routes/complaints'
 import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
 import { Route as BirthRouteImport } from './routes/birth'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -99,6 +101,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -107,6 +114,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const CustomersRoute = CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComplaintsRoute = ComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BirthOcrRoute = BirthOcrRouteImport.update({
@@ -193,8 +205,10 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
@@ -224,8 +238,10 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
@@ -256,8 +272,10 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
@@ -289,8 +307,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/birth'
     | '/birth-ocr'
+    | '/complaints'
     | '/customers'
     | '/dashboard'
+    | '/events'
     | '/help'
     | '/ledger'
     | '/nid-scan'
@@ -320,8 +340,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/birth'
     | '/birth-ocr'
+    | '/complaints'
     | '/customers'
     | '/dashboard'
+    | '/events'
     | '/help'
     | '/ledger'
     | '/nid-scan'
@@ -351,8 +373,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/birth'
     | '/birth-ocr'
+    | '/complaints'
     | '/customers'
     | '/dashboard'
+    | '/events'
     | '/help'
     | '/ledger'
     | '/nid-scan'
@@ -383,8 +407,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BirthRoute: typeof BirthRoute
   BirthOcrRoute: typeof BirthOcrRoute
+  ComplaintsRoute: typeof ComplaintsRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
+  EventsRoute: typeof EventsRoute
   HelpRoute: typeof HelpRoute
   LedgerRoute: typeof LedgerRoute
   NidScanRoute: typeof NidScanRoute
@@ -492,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -504,6 +537,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/complaints': {
+      id: '/complaints'
+      path: '/complaints'
+      fullPath: '/complaints'
+      preLoaderRoute: typeof ComplaintsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/birth-ocr': {
@@ -632,8 +672,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BirthRoute: BirthRoute,
   BirthOcrRoute: BirthOcrRoute,
+  ComplaintsRoute: ComplaintsRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
+  EventsRoute: EventsRoute,
   HelpRoute: HelpRoute,
   LedgerRoute: LedgerRoute,
   NidScanRoute: NidScanRoute,
@@ -657,3 +699,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
