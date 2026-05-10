@@ -12,7 +12,6 @@ import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
 import { WalletGate } from "@/components/WalletGate";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 
 export function AppLayout() {
