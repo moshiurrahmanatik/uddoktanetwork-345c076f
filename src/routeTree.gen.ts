@@ -23,6 +23,7 @@ import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
 import { Route as BirthRouteImport } from './routes/birth'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApplicationsRouteImport } from './routes/applications'
@@ -107,6 +108,11 @@ const CustomersRoute = CustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BirthOcrRoute = BirthOcrRouteImport.update({
+  id: '/birth-ocr',
+  path: '/birth-ocr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BirthRoute = BirthRouteImport.update({
   id: '/birth',
   path: '/birth',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
+  '/birth-ocr': typeof BirthOcrRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
+  '/birth-ocr': typeof BirthOcrRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/birth': typeof BirthRoute
+  '/birth-ocr': typeof BirthOcrRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/auth'
     | '/birth'
+    | '/birth-ocr'
     | '/customers'
     | '/dashboard'
     | '/help'
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/auth'
     | '/birth'
+    | '/birth-ocr'
     | '/customers'
     | '/dashboard'
     | '/help'
@@ -328,6 +339,7 @@ export interface FileRouteTypes {
     | '/applications'
     | '/auth'
     | '/birth'
+    | '/birth-ocr'
     | '/customers'
     | '/dashboard'
     | '/help'
@@ -358,6 +370,7 @@ export interface RootRouteChildren {
   ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
   BirthRoute: typeof BirthRoute
+  BirthOcrRoute: typeof BirthOcrRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
   HelpRoute: typeof HelpRoute
@@ -480,6 +493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/birth-ocr': {
+      id: '/birth-ocr'
+      path: '/birth-ocr'
+      fullPath: '/birth-ocr'
+      preLoaderRoute: typeof BirthOcrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/birth': {
       id: '/birth'
       path: '/birth'
@@ -591,6 +611,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,
   BirthRoute: BirthRoute,
+  BirthOcrRoute: BirthOcrRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
   HelpRoute: HelpRoute,
