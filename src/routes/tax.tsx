@@ -100,6 +100,7 @@ function TaxPage() {
     const gq = dQ.trim();
     return records
       .map((r) => {
+        if (fileFilter && r.source_file !== fileFilter) return null;
         if (wardFilter && r.ward !== wardFilter) return null;
         if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
         let score = 0;
