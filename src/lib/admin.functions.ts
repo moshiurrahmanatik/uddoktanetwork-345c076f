@@ -243,3 +243,76 @@ export const adminDeleteRow = createServerFn({ method: "POST" })
   });
 
 export const ADMIN_TABLES = ALLOWED_TABLES;
+
+// Create a row in any allowed table (admin sets user_id for ownership)
+export const adminCreateRow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { table: AllowedTable; values: Record<string, unknown>; ownerUserId?: string }) => {
+      if (!ALLOWED_TABLES.includes(input.table)) throw new Error("Invalid table");
+      return input;
+    }
+  )
+  .handler(async ({ context, data }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    const payload: Record<string, unknown> = { ...data.values };
+    if (data.ownerUserId && !("user_id" in payload)) payload.user_id = data.ownerUserId;
+    const { data: row, error } = await (admin.from(data.table) as any).insert(payload).select().maybeSingle();
+    if (error) throw new Response(error.message, { status: 500 });
+    return { ok: true, row };
+  });
+
+// Bulk delete rows
+export const adminBulkDeleteRows = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { table: AllowedTable; ids: string[] }) => {
+      if (!ALLOWED_TABLES.includes(input.table)) throw new Error("Invalid table");
+      if (!Array.isArray(input.ids) || input.ids.length === 0) throw new Error("No ids");
+      return input;
+    }
+  )
+  .handler(async ({ context, data }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    const { error } = await (admin.from(data.table) as any).delete().in("id", data.ids);
+    if (error) throw new Response(error.message, { status: 500 });
+    return { ok: true, deleted: data.ids.length };
+  });
+
+// Adjust wallet balance for any user (positive = credit, negative = debit)
+export const adminAdjustWallet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string; amount: number; note?: string }) => {
+    if (!input.userId) throw new Error("userId required");
+    if (typeof input.amount !== "number" || isNaN(input.amount)) throw new Error("amount required");
+    return input;
+  })
+  .handler(async ({ context, data }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    // Ensure wallet exists
+    await (admin.from("user_wallets") as any)
+      .upsert({ user_id: data.userId, balance: 0 }, { onConflict: "user_id", ignoreDuplicates: true });
+    const { data: w, error: wErr } = await admin
+      .from("user_wallets")
+      .select("balance")
+      .eq("user_id", data.userId)
+      .maybeSingle();
+    if (wErr) throw new Response(wErr.message, { status: 500 });
+    const newBal = Number(w?.balance ?? 0) + data.amount;
+    const { error: uErr } = await admin
+      .from("user_wallets")
+      .update({ balance: newBal, updated_at: new Date().toISOString() })
+      .eq("user_id", data.userId);
+    if (uErr) throw new Response(uErr.message, { status: 500 });
+    await (admin.from("wallet_transactions") as any).insert({
+      user_id: data.userId,
+      kind: data.amount >= 0 ? "admin_credit" : "admin_debit",
+      amount: data.amount,
+      balance_after: newBal,
+      note: data.note ?? "এডমিন কর্তৃক সমন্বয়",
+    });
+    return { ok: true, balance: newBal };
+  });
