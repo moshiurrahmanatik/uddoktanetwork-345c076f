@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, AlertCircle, Loader2, ShieldCheck, Calendar, Receipt, Building2, Home, User, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { bn, bnTk } from "@/lib/applications";
+import { formatReceiptNo } from "@/lib/utils";
 
 export const Route = createFileRoute("/verify/$id")({
   head: () => ({
