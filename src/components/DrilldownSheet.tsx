@@ -132,7 +132,7 @@ export function DrilldownSheet({
                           পিতা: {r.father_name || "—"} · মাতা: {r.mother_name || "—"}
                         </div>
                         <div className="truncate text-[11px] text-muted-foreground">
-                          ওয়ার্ড {r.ward || "—"} · NID {r.nid || "—"}
+                          এলাকা {r.area || r.ward || "—"} · NID {r.nid || "—"}
                         </div>
                       </>
                     )}
