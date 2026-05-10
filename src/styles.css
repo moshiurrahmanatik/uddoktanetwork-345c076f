@@ -210,8 +210,8 @@
   100% { transform: translateX(100%); }
 }
 @keyframes blur-in {
-  from { opacity: 0; filter: blur(8px); transform: scale(0.985); }
-  to   { opacity: 1; filter: blur(0);   transform: scale(1); }
+  from { opacity: 0; filter: blur(8px); }
+  to   { opacity: 1; filter: blur(0); }
 }
 @keyframes float {
   0%, 100% { transform: translateY(0); }
@@ -260,7 +260,7 @@ button, a, input, textarea, select {
 /* Page transition wrapper */
 .page-transition {
   animation: blur-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform, filter;
+  will-change: opacity, filter;
 }
 
 @media (prefers-reduced-motion: reduce) {
