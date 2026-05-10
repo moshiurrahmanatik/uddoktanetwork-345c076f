@@ -19,7 +19,9 @@ import {
   Hash,
   ArrowLeft,
   Printer,
+  Sparkles,
 } from "lucide-react";
+import { TextImportDialog } from "@/components/TextImportDialog";
 import { printBirthRecord } from "@/lib/print-record";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
@@ -63,6 +65,7 @@ function BirthPage() {
   const [dragOver, setDragOver] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [showTextImport, setShowTextImport] = useState(false);
 
   const [query, setQuery] = useState("");
   const [advName, setAdvName] = useState("");
@@ -308,17 +311,24 @@ function BirthPage() {
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
           .xlsx / .xls সমর্থিত — নিবন্ধন বহির ফরম্যাট স্বয়ংক্রিয় ভাবে সনাক্ত হবে
         </p>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            inputRef.current?.click();
-          }}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90"
-        >
-          <Upload className="h-4 w-4" /> ফাইল নির্বাচন করুন
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-card transition-all hover:opacity-90"
+          >
+            <Upload className="h-4 w-4" /> ফাইল নির্বাচন করুন
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setShowTextImport(true); }}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold hover:bg-muted/50"
+          >
+            <Sparkles className="h-4 w-4" /> টেক্সট থেকে যোগ
+          </button>
+        </div>
       </section>
+      <TextImportDialog kind="birth" open={showTextImport} onClose={() => setShowTextImport(false)} />
 
       {/* Jobs */}
       {jobs.length > 0 && (

@@ -454,6 +454,56 @@ export async function ingestExcel(
   return { added: parsed.length, uploadId: up.id, area: areaName };
 }
 
+export type VoterInput = {
+  name?: string; nid?: string; fatherName?: string; motherName?: string;
+  dob?: string; occupation?: string; address?: string;
+};
+
+export async function addVoterRecordsManual(
+  inputs: VoterInput[],
+  sourceLabel = "manual-text",
+): Promise<{ added: number; uploadId: string }> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন");
+  const seen = new Set<string>();
+  const valid = inputs.filter((r) => {
+    if (!r.name || !r.nid) return false;
+    if (seen.has(r.nid)) return false;
+    seen.add(r.nid); return true;
+  });
+  if (valid.length === 0) throw new Error("কোনো বৈধ রেকর্ড নেই (নাম + NID প্রয়োজন)");
+
+  const { data: up, error: upErr } = await supabase
+    .from("uploads")
+    .insert({ user_id: user.id, kind: "voter", file_name: sourceLabel, record_count: valid.length, area: "টেক্সট ইনপুট" })
+    .select()
+    .single();
+  if (upErr || !up) throw new Error(upErr?.message ?? "আপলোড সেভ ব্যর্থ");
+
+  let serial = state.nextSerial;
+  const rows = valid.map((p) => ({
+    user_id: user.id,
+    upload_id: up.id,
+    serial: String(serial++),
+    nid: p.nid ?? "",
+    name: p.name ?? "",
+    father_name: p.fatherName ?? "",
+    mother_name: p.motherName ?? "",
+    occupation: p.occupation ?? "",
+    date_of_birth: p.dob ?? "",
+    address: p.address ?? "",
+    area: "টেক্সট ইনপুট",
+    source_file: sourceLabel,
+  }));
+  const CHUNK = 500;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const { error } = await supabase.from("voter_records").insert(rows.slice(i, i + CHUNK));
+    if (error) throw new Error(error.message);
+  }
+  await loadFromCloud(true);
+  return { added: valid.length, uploadId: up.id };
+}
+
 export const voterStore = {
   getState: () => {
     ensureLoaded();

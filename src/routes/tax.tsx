@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal } from "lucide-react";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2 } from "lucide-react";
+import { TextImportDialog } from "@/components/TextImportDialog";
 import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -48,6 +49,8 @@ function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string } | null>(null);
+  const [showTextImport, setShowTextImport] = useState(false);
   const [q, setQ] = useState("");
   const [advName, setAdvName] = useState("");
   const [advFather, setAdvFather] = useState("");
@@ -165,11 +168,17 @@ function TaxPage() {
 
   const onUpload = async (f: File) => {
     setBusy(true);
+    setUploadProgress({ name: f.name, pct: 5, processed: 0, total: 0, done: false });
     try {
-      const res = await ingestTaxExcel(f);
+      const res = await ingestTaxExcel(f, (p) => {
+        const pct = p.total > 0 ? Math.round((p.processed / p.total) * 100) : (p.stage === "parse" ? 15 : 5);
+        setUploadProgress({ name: f.name, pct, processed: p.processed, total: p.total, done: p.stage === "done" });
+      });
+      setUploadProgress({ name: f.name, pct: 100, processed: res.count, total: res.count, done: true });
       toast.success(`${res.count.toLocaleString("bn-BD")} টি রেকর্ড আপলোড হয়েছে`);
       await reload();
     } catch (e) {
+      setUploadProgress((u) => u ? { ...u, error: (e as Error).message } : null);
       toast.error("আপলোড ব্যর্থ: " + (e as Error).message);
     } finally {
       setBusy(false);
@@ -270,11 +279,39 @@ function TaxPage() {
           <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
             <Upload className="h-4 w-4" /> Excel আপলোড
           </Button>
+          <Button variant="outline" onClick={() => setShowTextImport(true)}>
+            <Sparkles className="h-4 w-4" /> টেক্সট থেকে যোগ
+          </Button>
           <Button onClick={() => { setEditId(null); setForm(empty); setShowForm((v) => !v); }}>
             <Plus className="h-4 w-4" /> নতুন এন্ট্রি
           </Button>
         </div>
       </header>
+
+      {uploadProgress && (
+        <Card className="p-3">
+          <div className="mb-2 flex items-center gap-2 text-sm">
+            {uploadProgress.error ? <AlertCircle className="h-4 w-4 text-destructive" />
+              : uploadProgress.done ? <CheckCircle2 className="h-4 w-4 text-success" />
+              : <FileSpreadsheet className="h-4 w-4 text-primary" />}
+            <span className="flex-1 truncate font-medium">{uploadProgress.name}</span>
+            <span className="text-xs text-muted-foreground">
+              {uploadProgress.error ? uploadProgress.error
+                : uploadProgress.total > 0 ? `${uploadProgress.processed.toLocaleString("bn-BD")} / ${uploadProgress.total.toLocaleString("bn-BD")}`
+                : "প্রস্তুত হচ্ছে..."}
+            </span>
+            <button onClick={() => setUploadProgress(null)} className="ml-2 rounded p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className={`h-full transition-all ${uploadProgress.error ? "bg-destructive" : uploadProgress.done ? "bg-success" : "bg-primary"}`}
+              style={{ width: `${uploadProgress.pct}%` }}
+            />
+          </div>
+        </Card>
+      )}
+
+      <TextImportDialog kind="tax" open={showTextImport} onClose={() => setShowTextImport(false)} onDone={() => reload()} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-3">

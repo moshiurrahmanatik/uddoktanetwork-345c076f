@@ -30,12 +30,14 @@ export function NidScanner({
   source = "scanner",
   requireReview = true,
   qrPurpose = "nid",
+  singleSide = false,
 }: {
   onResult?: (r: NidScanResult) => void;
   saveToDb?: boolean;
   source?: string;
   requireReview?: boolean;
   qrPurpose?: string;
+  singleSide?: boolean;
 }) {
   const [front, setFront] = useState<{ file: File; url: string } | null>(null);
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
@@ -241,9 +243,9 @@ export function NidScanner({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Slot side="front" label="সামনের পাশ" data={front} />
-        <Slot side="back" label="পেছনের পাশ (ঐচ্ছিক)" data={back} />
+      <div className={`grid grid-cols-1 gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
+        <Slot side="front" label={singleSide ? "জন্ম নিবন্ধন সনদের ছবি" : "সামনের পাশ"} data={front} />
+        {!singleSide && <Slot side="back" label="পেছনের পাশ (ঐচ্ছিক)" data={back} />}
       </div>
 
       <input
@@ -265,13 +267,13 @@ export function NidScanner({
 
       <div className="flex flex-wrap gap-2">
         <button
-          onClick={() => { setTarget(front ? "back" : "front"); cameraRef.current?.click(); }}
+          onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); cameraRef.current?.click(); }}
           className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50"
         >
           <Camera className="h-4 w-4" /> ক্যামেরা
         </button>
         <button
-          onClick={() => { setTarget(front ? "back" : "front"); galleryRef.current?.click(); }}
+          onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); galleryRef.current?.click(); }}
           className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50"
         >
           <UploadIcon className="h-4 w-4" /> গ্যালারি
@@ -284,7 +286,7 @@ export function NidScanner({
               const res = await fetch(url);
               const blob = await res.blob();
               const file = new File([blob], `nid-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
-              await accept(file, front ? "back" : "front");
+              await accept(file, singleSide ? "front" : (front ? "back" : "front"));
               toast.success("ফোন থেকে ছবি গৃহীত হয়েছে");
             } catch (e: any) {
               toast.error("ছবি লোড করা যায়নি");

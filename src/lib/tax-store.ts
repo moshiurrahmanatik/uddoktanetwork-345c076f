@@ -151,7 +151,11 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
   return out;
 }
 
-export async function ingestTaxExcel(file: File): Promise<{ count: number; uploadId: string }> {
+export async function ingestTaxExcel(
+  file: File,
+  onProgress?: (p: { stage: "parse" | "insert" | "done"; processed: number; total: number }) => void,
+): Promise<{ count: number; uploadId: string }> {
+  onProgress?.({ stage: "parse", processed: 0, total: 0 });
   const buf = await file.arrayBuffer();
   const parsed = parseTaxExcel(buf);
   if (parsed.length === 0) throw new Error("কোনো বৈধ সারি পাওয়া যায়নি");
@@ -180,14 +184,60 @@ export async function ingestTaxExcel(file: File): Promise<{ count: number; uploa
     raw: p.raw as never,
   }));
 
-  // chunk insert
   const CHUNK = 500;
+  let done = 0;
   for (let i = 0; i < rows.length; i += CHUNK) {
     const slice = rows.slice(i, i + CHUNK);
     const { error } = await supabase.from("tax_records").insert(slice as never);
     if (error) throw error;
+    done += slice.length;
+    onProgress?.({ stage: "insert", processed: done, total: rows.length });
   }
+  onProgress?.({ stage: "done", processed: rows.length, total: rows.length });
   return { count: parsed.length, uploadId: up.id };
+}
+
+export async function addTaxRecordsManual(
+  inputs: Array<Partial<TaxRecord>>,
+  sourceLabel = "manual-text",
+): Promise<{ count: number; uploadId: string }> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন");
+  const valid = inputs.filter((r) => r.taxpayer_name || r.holding_no);
+  if (valid.length === 0) throw new Error("কোনো বৈধ রেকর্ড নেই");
+  const { data: up, error: upErr } = await supabase
+    .from("uploads")
+    .insert({ user_id: user.id, kind: "tax", file_name: sourceLabel, record_count: valid.length })
+    .select().single();
+  if (upErr) throw upErr;
+  const rows = valid.map((p) => {
+    const total = Number(p.total_tax) || 0;
+    const paid = Number(p.paid_amount) || 0;
+    const due = p.due_amount != null ? Number(p.due_amount) : Math.max(0, total - paid);
+    return {
+      user_id: user.id,
+      upload_id: up.id,
+      source_file: sourceLabel,
+      holding_no: p.holding_no ?? null,
+      taxpayer_name: p.taxpayer_name ?? null,
+      father_name: p.father_name ?? null,
+      address: p.address ?? null,
+      ward: p.ward ?? null,
+      mobile: p.mobile ?? null,
+      nid: p.nid ?? null,
+      total_tax: total,
+      paid_amount: paid,
+      due_amount: due,
+      year: p.year ?? null,
+      notes: p.notes ?? null,
+    };
+  });
+  const CHUNK = 500;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const { error } = await supabase.from("tax_records").insert(rows.slice(i, i + CHUNK) as never);
+    if (error) throw error;
+  }
+  return { count: valid.length, uploadId: up.id };
 }
 
 export async function listTaxRecords(): Promise<TaxRecord[]> {

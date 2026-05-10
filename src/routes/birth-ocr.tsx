@@ -87,6 +87,7 @@ function BirthOcrPage() {
           onResult={(r) => { setResult(r); load(); }}
           source="birth-ocr-page"
           qrPurpose="birth-cert"
+          singleSide
         />
       </div>
 

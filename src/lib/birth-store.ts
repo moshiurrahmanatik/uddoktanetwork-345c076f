@@ -311,6 +311,51 @@ export async function ingestBirthExcel(
   return { added: parsed.length, uploadId: up.id };
 }
 
+export type BirthInput = Partial<Omit<BirthRecord, "id" | "serial" | "sourceFile" | "sheetName">>;
+
+export async function addBirthRecordsManual(
+  inputs: BirthInput[],
+  sourceLabel = "manual-text",
+): Promise<{ added: number; uploadId: string }> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("লগইন প্রয়োজন");
+  const valid = inputs.filter((r) => (r.name || r.brn));
+  if (valid.length === 0) throw new Error("কোনো বৈধ রেকর্ড নেই");
+
+  const { data: up, error: upErr } = await supabase
+    .from("uploads")
+    .insert({ user_id: user.id, kind: "birth", file_name: sourceLabel, record_count: valid.length })
+    .select()
+    .single();
+  if (upErr || !up) throw new Error(upErr?.message ?? "আপলোড সেভ ব্যর্থ");
+
+  let serial = state.nextSerial;
+  const rows = valid.map((p) => ({
+    user_id: user.id,
+    upload_id: up.id,
+    serial: serial++,
+    brn: p.brn ?? "",
+    name: p.name ?? "",
+    father_name: p.fatherName ?? "",
+    mother_name: p.motherName ?? "",
+    gender: (p.gender ?? "").toUpperCase(),
+    date_of_birth: p.dateOfBirth ?? "",
+    registration_date: p.registrationDate ?? "",
+    certificate_date: p.certificateDate ?? "",
+    ward: p.ward ?? "",
+    address: p.address ?? "",
+    source_file: sourceLabel,
+    sheet_name: "text",
+  }));
+  const CHUNK = 500;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const { error } = await supabase.from("birth_records").insert(rows.slice(i, i + CHUNK));
+    if (error) throw new Error(error.message);
+  }
+  await loadFromCloud(true);
+  return { added: valid.length, uploadId: up.id };
+}
+
 export const birthStore = {
   getState: () => {
     ensureLoaded();
