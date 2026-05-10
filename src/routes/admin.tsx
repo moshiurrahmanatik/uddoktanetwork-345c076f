@@ -5,7 +5,7 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, LogOut, Crown,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, ExternalLink, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Sparkles, Wallet, Activity,
+  Sparkles, Wallet, Activity, Briefcase,
 } from "lucide-react";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
@@ -545,10 +545,10 @@ function UserActions({
       <Link
         to="/admin/$userId"
         params={{ userId: p.user_id }}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
-        title="বিস্তারিত / এডিট"
+        className="inline-flex h-8 items-center gap-1 rounded-lg bg-amber-500/15 px-2 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25"
+        title="ইউজার ওয়ার্কস্পেস — সকল ডেটা এডিট/মুছুন"
       >
-        <ExternalLink className="h-3.5 w-3.5" />
+        <Briefcase className="h-3.5 w-3.5" /> ওয়ার্কস্পেস
       </Link>
       {p.payment_screenshot_url && (
         <IconBtn onClick={() => viewProof(p)} title="স্ক্রিনশট"><Eye className="h-3.5 w-3.5" /></IconBtn>

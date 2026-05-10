@@ -1,95 +1,60 @@
+# সুপার এডমিন প্যানেলে ইউজার প্যানেলের সকল ফাংশন
+
 ## লক্ষ্য
+ইউজার প্যানেলে যা যা আছে — ড্যাশবোর্ড, এপ্লিকেশন, জন্ম রেকর্ড, ভোটার, কাস্টমার, লেজার, ট্যাক্স, ভিজিএফ প্রোগ্রাম, কাস্টম লিস্ট, NID স্ক্যান, আপলোড, রিপোর্ট, রিচার্জ, প্রোফাইল ইত্যাদি — এর প্রতিটি যেন সুপার এডমিন প্যানেল থেকে যেকোনো ইউজারের জন্য view / create / edit / delete করা যায়। বর্তমানে শুধু "Content Browser" নামে একটা generic টেবিল-CRUD আছে, কিন্তু এটা একদম raw — proper UI নেই।
 
-দুটি ভাগে কাজ — (A) সুপার এডমিন প্যানেলের ভাঙা ফিচারগুলো ঠিক করা, (B) ব্যালেন্স ভিত্তিক ব্যবহার মডেল চালু করা।
+## বর্তমান অবস্থা
+- `/admin` — ইউজার ম্যানেজমেন্ট, সিস্টেম ওভারভিউ, কন্টেন্ট ব্রাউজার (raw), রিচার্জ, সরকারি সেবা, সেটিংস
+- `/admin/$userId` — প্রোফাইল এডিট, role toggle, password reset, magic link, delete, generic content browser
+- Server functions: `adminListRows`, `adminUpdateRow`, `adminDeleteRow` (১৭টি টেবিলের জন্য) — কিন্তু **create** নেই
+- প্রতিটি user-page (`/applications`, `/birth`, etc.) `useProfile().user.id` দিয়ে নিজের ডেটা লোড করে — admin override নেই
 
----
+## পরিকল্পনা — ৩ ধাপে
 
-## অংশ A — সুপার এডমিন প্যানেল ফিক্স
+### ধাপ ১ — Foundation (এই বার্তায় বাস্তবায়ন)
+**লক্ষ্য:** Admin যেকোনো ইউজারের কন্টেক্সটে ইউজার-প্যানেলের সকল পেজ ব্রাউজ ও সম্পাদনা করতে পারবেন।
 
-বর্তমান ৩টি ট্যাব / লিংক সম্ভাব্য সমস্যা চেক করব এবং ফিক্স করব:
+1. **`adminCreateRow` server function** — যেকোনো allowed টেবিলে নির্দিষ্ট ইউজারের নামে রো ইনসার্ট করতে পারবে (RLS bypass via service role)।
+2. **`adminBulkDelete` server function** — একাধিক রো একসাথে ডিলিট।
+3. **`AdminOwnerContext`** — একটা React context যা admin "view-as user" সেট করলে সব hook (`useProfile.user.id` ইত্যাদির পরিবর্তে) এই owner_id ব্যবহার করবে।
+4. **`useDataOwner()` হুক** — পেজগুলো এর মাধ্যমে owner_id পাবে; admin না হলে নিজের id, admin হলে impersonated id।
+5. **`/admin/$userId` পেজে নতুন "ইউজার ওয়ার্কস্পেস" সেকশন** — বাঁদিকে user-sidebar এর মতই মেনু (ড্যাশবোর্ড, এপ্লিকেশন, জন্ম, ভোটার, কাস্টমার, লেজার, ট্যাক্স, ভিজিএফ, লিস্ট, NID, আপলোড, রিপোর্ট), ক্লিক করলে ডানদিকে সেই ইউজারের ডেটা দিয়ে সেই ফিচারের UI রেন্ডার হবে।
+6. **Enhanced `ContentBrowser`** — প্রতিটি টেবিলের জন্য schema-aware ফর্ম, "নতুন রেকর্ড যোগ" বাটন, multi-select + bulk delete, কলাম সার্চ।
 
-1. **সিস্টেম ওভারভিউ** (`AdminOverview` → `admin_get_overview` RPC)
-   - RPC-তে রো কাউন্ট `pg_class.reltuples` থেকে আসে — অনেক টেবিলে এটা ০ দেখাচ্ছে। সঠিক কাউন্ট পেতে `admin_get_overview` ফাংশন রিরাইট করব (টেবিল-পার-টেবিল `count(*)`)।
-   - storage বাকেটের সাইজ ০ হলে ক্লিনআপ।
+### ধাপ ২ — Feature-specific Admin Tools (পরবর্তী বার্তা)
+প্রতিটি ফিচারের জন্য আলাদা admin-friendly ভিউ:
+- **Applications Manager** — সকল ইউজারের আবেদন, status filter, batch approve
+- **Birth/Voter Records Manager** — সার্চ, edit modal, export
+- **Customers/Ledger/Tax/VGF/Lists** — owner-context দিয়ে existing pages reuse
+- **Wallet Manager** — যেকোনো ইউজারের ব্যালেন্স adjust, transaction history
 
-2. **কন্টেন্ট ব্রাউজার** (`ContentBrowser` → `adminListRows`)
-   - `feedback`, `app_settings`, `udc_staff`, `audit_logs` whitelist-এ যোগ করব।
-   - নতুন `recharge_requests`, `user_wallets`, `referrals` যোগ করব।
-   - সার্চ বক্স যোগ + কলাম জুম ইম্প্রুভ।
+### ধাপ ৩ — Cross-cutting Controls (পরবর্তী বার্তা)
+- **Bulk actions** — multiple users select করে bulk approve/ban
+- **Activity feed** — সকল ইউজারের সাম্প্রতিক audit_logs একসাথে
+- **Global search** — phone/email/NID দিয়ে যেকোনো রেকর্ড খুঁজে বের করা
+- **Storage manager** — bucket-wise file browser, delete orphan files
+- **Settings expansion** — daily fee, holiday list, referral %, system notice
 
-3. **ফিডব্যাক ম্যানেজমেন্ট** (`/admin/feedback`)
-   - রুট আছে কিনা যাচাই, status/notes আপডেট ঠিক আছে কিনা চেক, 500 এরর হলে সারিয়ে নেব।
+## এই বার্তায় বাস্তবায়ন (ধাপ ১) — ফাইল পরিবর্তন
 
-**নতুন ট্যাব যোগ:** "রিচার্জ অনুমোদন" — pending recharge requests দেখাবে, অ্যাপ্রুভ/রিজেক্ট বাটন।
+### নতুন/পরিবর্তিত
+- `src/lib/admin.functions.ts` — `adminCreateRow`, `adminBulkDelete`, `adminAdjustWallet` যোগ
+- `src/hooks/use-owner.tsx` — `AdminOwnerProvider` + `useDataOwner()` hook (নতুন)
+- `src/components/admin/ContentBrowser.tsx` — create button + form modal, multi-select, bulk delete, সাধারণ কলাম সার্চ
+- `src/components/admin/UserWorkspace.tsx` — নতুন: ইউজার-ভিউ সাইডবার মেনু + iframe-মুক্ত embedded feature panels
+- `src/routes/admin_.$userId.tsx` — নতুন "ইউজার ওয়ার্কস্পেস" tab যোগ
+- `src/routes/admin.tsx` — মূল প্যানেলে এক "ইম্পারসোনেট" শর্টকাট: যেকোনো ইউজারের পাশে "ওয়ার্কস্পেস খুলুন" বাটন
 
----
+## টেকনিক্যাল নোট
+- RLS bypass হয় service role দিয়ে (`getAdmin()`), তাই admin যেকোনো user_id দিয়ে insert/update/delete করতে পারে।
+- "View-as user" mode browser-side context — কোনো actual session swap না; শুধু UI level-এ owner_id override।
+- ইনপুট ফর্মে dangerous কলাম (id, user_id, created_at) read-only রাখা হবে; user_id auto-set হবে selected owner দিয়ে।
+- টাইপ সেফটি: per-table column metadata একটা client-side const-এ রাখা হবে যাতে ফর্ম জানে কোন field কী type।
 
-## অংশ B — ব্যালেন্স / রিচার্জ / রেফারেল
+## কী আউট-অফ-স্কোপ (এখনই না)
+- Mobile-uploads token flow change
+- Edge function changes
+- নতুন database schema migration
+- Storage file editor
 
-### ১. ডাটাবেস
-
-নতুন টেবিল:
-- `user_wallets(user_id PK, balance numeric, last_charged_on date, created_at, updated_at)`
-- `wallet_transactions(id, user_id, kind: 'recharge'|'daily_fee'|'referral_bonus'|'admin_adjust', amount, note, created_at, ref_id)`
-- `recharge_requests(id, user_id, amount, method, reference, screenshot_url, status: 'pending'|'approved'|'rejected', admin_notes, reviewed_by, reviewed_at, created_at)`
-- `referrals(id, referrer_id, referee_id UNIQUE, code, first_recharge_id, bonus_amount, status: 'pending'|'paid', created_at)`
-- `profiles`-এ `referral_code text UNIQUE`, `referred_by uuid` কলাম যোগ।
-
-ফাংশন:
-- `charge_daily_fee(_user_id)` — আজ চার্জ না হলে ৳২ কাটে, না থাকলে false। SECURITY DEFINER।
-- `approve_recharge(_request_id)` — বাকেট আপডেট, ওয়ালেটে যোগ, রেফারেল প্রথম রিচার্জ হলে ১০% রেফারারকে ক্রেডিট।
-- `get_or_create_wallet(_user_id)`।
-
-RLS: ইউজার নিজের ওয়ালেট/ট্রানজ্যাকশন/রিচার্জ-রিকোয়েস্ট দেখবে; অ্যাডমিন সব দেখবে ও আপডেট করবে।
-
-স্টোরেজ: বিদ্যমান `payment-proofs` বাকেট রিইউজ করা যাবে।
-
-### ২. ফ্রন্টএন্ড
-
-- **`useWallet` হুক** — `balance`, `lowBalance`, রিফ্রেশ।
-- **`WalletGate` কম্পোনেন্ট** — `RequireAuth`-এর ভেতর; ব্যালেন্স ০ হলে রিচার্জ পেইজে রিডাইরেক্ট/মডাল।
-- **লগইন পরে টোস্ট** — `App.tsx`/`__root` এ ওয়ালেট লোড করে ব্যালেন্স < ১০ হলে হলুদ টোস্ট, ০ হলে লাল।
-- **নতুন রুট `/recharge`** — বর্তমান ব্যালেন্স, ট্রানজ্যাকশন হিস্ট্রি, "নতুন রিচার্জ রিকোয়েস্ট" ফর্ম (amount, method, reference, screenshot upload), রেফারেল কোড + লিংক শেয়ার।
-- **সাইন-আপ ফর্ম** — অপশনাল `referral_code` ইনপুট; `?ref=CODE` URL প্যারাম থেকে অটো-ফিল।
-- **এডমিন রিচার্জ ট্যাব** — pending list, screenshot view, approve/reject।
-
-### ৩. দৈনিক চার্জ ট্রিগার
-
-ক্লায়েন্ট-সাইড: লগইন/অ্যাপ লোডে `charge_daily_fee` কল হবে (নিজের ইউজারের জন্য)। ফাংশনটি idempotent (`last_charged_on = today` চেক)।
-
-একই সাথে অপশনাল `pg_cron` দৈনিক জব — ব্যাকআপ হিসেবে।
-
----
-
-## টেকনিক্যাল ফাইল লিস্ট
-
-**Migrations:**
-1. `wallets` + `wallet_transactions` + `recharge_requests` + `referrals` + `profiles` কলাম + ফাংশন + RLS।
-
-**নতুন ফাইল:**
-- `src/lib/wallet.ts` (ক্লায়েন্ট হেল্পার)
-- `src/hooks/use-wallet.ts`
-- `src/components/WalletGate.tsx`
-- `src/routes/recharge.tsx`
-- `src/components/admin/RechargeRequests.tsx`
-
-**আপডেট:**
-- `src/components/admin/AdminOverview.tsx` (RPC ফিক্স)
-- `src/components/admin/ContentBrowser.tsx` (whitelist + সার্চ)
-- `src/lib/admin.functions.ts` (নতুন টেবিল whitelist + recharge approve/reject fn)
-- `src/routes/admin.tsx` (নতুন ট্যাব)
-- `src/routes/admin.feedback.tsx` (যদি ভাঙা থাকে)
-- `src/components/RequireAuth.tsx` (WalletGate ইনজেক্ট)
-- `src/components/ApplyForm.tsx` (referral code ইনপুট)
-- `src/routes/auth.tsx` (URL `?ref=` রিড)
-- `src/routes/__root.tsx` বা `AppLayout.tsx` (লগইন টোস্ট)
-
----
-
-## ক্ল্যারিফিকেশন প্রশ্ন (ইমপ্লিমেন্টেশনে যাওয়ার আগে নিশ্চিত হতে চাই)
-
-1. **প্রথম রিচার্জের ১০% রেফারেল**: রেফারার-ই শুধু পাবে নাকি নতুন ইউজারও স্বাগত বোনাস পাবে? (আমি ধরে নিচ্ছি শুধু রেফারার পাবে।)
-2. **মিনিমাম রিচার্জ অ্যামাউন্ট**: কত? (ডিফল্ট ৳৬০ = ৩০ দিন রাখব?)
-3. **এডমিন/সহকারী** কি ব্যালেন্স থেকে মুক্ত নাকি তাদেরও কাটবে? (আমি ধরে নিচ্ছি অ্যাডমিন মুক্ত, সহকারীও মুক্ত — চার্জ শুধু মালিকের ওয়ালেট থেকে যাবে।)
-
-আপনি অনুমতি দিলে এই প্ল্যান অনুযায়ী এগোব। উপরের ৩টি ডিফল্ট ঠিক থাকলে শুধু "ঠিক আছে" বললেই হবে।
+অনুমোদন দিন → আমি ধাপ ১ এখনই বাস্তবায়ন করছি।
