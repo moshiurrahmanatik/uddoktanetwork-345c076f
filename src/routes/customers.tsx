@@ -430,3 +430,219 @@ function NewCustomerDialog({
     </Dialog>
   );
 }
+
+function CustomerDetailModal({
+  customer, servicesCount, totalDue, onClose, onChanged, onOpenFull,
+}: {
+  customer: CustomerRow | null;
+  servicesCount: number;
+  totalDue: number;
+  onClose: () => void;
+  onChanged: () => void;
+  onOpenFull: (id: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [nid, setNid] = useState("");
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [toggling, setToggling] = useState(false);
+
+  useEffect(() => {
+    if (customer) {
+      setName(customer.name || "");
+      setPhone(customer.phone || "");
+      setNid(customer.nid || "");
+      setNotes(customer.notes || "");
+      setEditing(false);
+    }
+  }, [customer?.id]);
+
+  if (!customer) return null;
+  const inactive = customer.active === false;
+
+  const saveEdit = async () => {
+    if (!name.trim()) return toast.error("নাম দিন");
+    setSaving(true);
+    const { error } = await supabase
+      .from("customers")
+      .update({
+        name: name.trim(),
+        phone: phone.trim() || null,
+        nid: nid.trim() || null,
+        notes: notes.trim() || null,
+      })
+      .eq("id", customer.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("আপডেট হয়েছে");
+    setEditing(false);
+    onChanged();
+  };
+
+  const toggleActive = async () => {
+    setToggling(true);
+    const next = !(customer.active !== false); // currently active -> false; inactive -> true
+    const { error } = await supabase.from("customers").update({ active: next }).eq("id", customer.id);
+    setToggling(false);
+    if (error) return toast.error(error.message);
+    toast.success(next ? "সক্রিয় করা হয়েছে" : "নিষ্ক্রিয় করা হয়েছে");
+    onChanged();
+  };
+
+  const printCard = () => {
+    const safeName = (name || customer.name || "").replace(/</g, "&lt;");
+    const html = `
+<!doctype html><html lang="bn"><head><meta charset="utf-8"/>
+<title>গ্রাহক কার্ড — ${safeName}</title>
+<style>
+  body{font-family:"Bornomala",system-ui,sans-serif;margin:0;padding:24px;background:#f3f4f6}
+  .card{width:340px;margin:auto;border:2px solid #1a7a3f;border-radius:14px;padding:18px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+  .head{background:linear-gradient(135deg,#2da55a,#1a7a3f);color:#fff;margin:-18px -18px 14px;padding:14px 18px;border-radius:12px 12px 0 0;text-align:center}
+  .head h1{margin:0;font-size:16px;letter-spacing:.5px}
+  .head .sub{font-size:11px;opacity:.9;margin-top:2px}
+  .name{font-size:20px;font-weight:700;text-align:center;margin:8px 0 4px}
+  .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
+  .row:last-child{border-bottom:none}
+  .row b{color:#374151;font-weight:600}
+  .foot{margin-top:12px;text-align:center;font-size:11px;color:#6b7280}
+  .qr{margin:10px auto;text-align:center}
+  .qr img{width:96px;height:96px}
+  @media print { body{background:#fff} .no-print{display:none} }
+  .bar{text-align:center;margin-bottom:16px}
+  .bar button{padding:8px 18px;margin:0 4px;border:0;border-radius:6px;font-family:inherit;cursor:pointer}
+  .p{background:#1a7a3f;color:#fff}
+  .c{background:#e5e7eb}
+</style></head>
+<body>
+<div class="bar no-print">
+  <button class="p" onclick="window.print()">প্রিন্ট করুন</button>
+  <button class="c" onclick="window.close()">বন্ধ করুন</button>
+</div>
+<div class="card">
+  <div class="head">
+    <h1>গ্রাহক পরিচিতি কার্ড</h1>
+    <div class="sub">CUSTOMER ID CARD</div>
+  </div>
+  <div class="name">${safeName}</div>
+  <div class="row"><b>মোবাইল</b><span>${(phone || customer.phone || "—").toString().replace(/</g,"&lt;")}</span></div>
+  <div class="row"><b>NID / জন্ম নিবন্ধন</b><span>${(nid || customer.nid || "—").toString().replace(/</g,"&lt;")}</span></div>
+  <div class="row"><b>গ্রাহক ID</b><span style="font-family:monospace;font-size:11px">${customer.id.slice(0,8).toUpperCase()}</span></div>
+  <div class="row"><b>মোট সেবা</b><span>${servicesCount.toLocaleString("bn-BD")} টি</span></div>
+  <div class="qr">
+    <img alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent("CUST:" + customer.id)}"/>
+  </div>
+  <div class="foot">যেকোনো প্রয়োজনে এই কার্ডটি দেখান</div>
+</div>
+<script>window.onload=()=>{};</script>
+</body></html>`;
+    const w = window.open("", "_blank", "width=520,height=720");
+    if (!w) return toast.error("পপ-আপ অনুমতি দিন");
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  };
+
+  return (
+    <Dialog open={!!customer} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <User className="h-5 w-5 text-primary" />
+            গ্রাহক বিস্তারিত
+            {inactive && <Badge variant="secondary" className="ml-1">নিষ্ক্রিয়</Badge>}
+          </DialogTitle>
+        </DialogHeader>
+
+        {/* Summary */}
+        <div className="grid grid-cols-2 gap-2 text-center text-xs">
+          <div className="rounded-lg border bg-card p-2">
+            <div className="text-muted-foreground">মোট সেবা</div>
+            <div className="font-mono text-base font-bold">{bn(servicesCount)}</div>
+          </div>
+          <div className="rounded-lg border bg-card p-2">
+            <div className="text-muted-foreground">বকেয়া</div>
+            <div className={`font-mono text-base font-bold ${totalDue > 0 ? "text-destructive" : "text-success"}`}>{bnTk(totalDue)}</div>
+          </div>
+        </div>
+
+        {/* Details / Edit */}
+        {editing ? (
+          <div className="space-y-3">
+            <div>
+              <Label>নাম *</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>মোবাইল</Label>
+                <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+              </div>
+              <div>
+                <Label>NID</Label>
+                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+              </div>
+            </div>
+            <div>
+              <Label>মন্তব্য</Label>
+              <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3 text-sm">
+            <Row label="নাম" value={customer.name} />
+            <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
+            <Row label="NID / জন্ম নিবন্ধন" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            {customer.notes && <Row label="মন্তব্য" value={customer.notes} />}
+          </div>
+        )}
+
+        {/* Actions */}
+        <DialogFooter className="flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {editing ? (
+            <>
+              <Button variant="outline" onClick={() => setEditing(false)} className="gap-1">
+                <X className="h-4 w-4" /> বাতিল
+              </Button>
+              <Button onClick={saveEdit} disabled={saving} className="gap-1">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} সংরক্ষণ
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" onClick={() => setEditing(true)} className="gap-1">
+                <Pencil className="h-4 w-4" /> এডিট
+              </Button>
+              <Button variant="outline" size="sm" onClick={printCard} className="gap-1">
+                <Printer className="h-4 w-4" /> কার্ড প্রিন্ট
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleActive}
+                disabled={toggling}
+                className={`gap-1 ${inactive ? "border-success/50 text-success hover:bg-success/10" : "border-warning/50 text-warning hover:bg-warning/10"}`}
+              >
+                {toggling ? <Loader2 className="h-4 w-4 animate-spin" /> : inactive ? <Power className="h-4 w-4" /> : <PowerOff className="h-4 w-4" />}
+                {inactive ? "সক্রিয় করুন" : "নিষ্ক্রিয় করুন"}
+              </Button>
+              <Button size="sm" onClick={() => onOpenFull(customer.id)} className="gap-1">
+                <ExternalLink className="h-4 w-4" /> বিস্তারিত প্রোফাইল
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Row({ label, value, icon, mono }: { label: string; value: string; icon?: React.ReactNode; mono?: boolean }) {
+  return (
+    <div className="flex items-baseline gap-2 text-sm">
+      <span className="w-32 shrink-0 text-xs text-muted-foreground inline-flex items-center gap-1">{icon}{label}</span>
+      <span className={`flex-1 min-w-0 break-words ${mono ? "font-mono" : ""}`}>{value}</span>
+    </div>
+  );
+}
