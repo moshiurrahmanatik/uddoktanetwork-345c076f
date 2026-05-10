@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Copy, History, Loader2, ScanLine, Trash2, Baby } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 
 export const Route = createFileRoute("/birth-ocr")({
@@ -58,7 +59,7 @@ function BirthOcrPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm("মুছে ফেলবেন?")) return;
+    if (!(await confirmDlg({ title: "মুছে ফেলবেন?", destructive: true, confirmText: "মুছুন" }))) return;
     const { error } = await supabase.from("nid_scans").delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("মোছা হয়েছে");

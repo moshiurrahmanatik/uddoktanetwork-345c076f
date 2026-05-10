@@ -18,13 +18,18 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RechargeRouteImport } from './routes/recharge'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as ComplaintsRouteImport } from './routes/complaints'
+import { Route as BirthOcrBatchRouteImport } from './routes/birth-ocr-batch'
 import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
 import { Route as BirthRouteImport } from './routes/birth'
+import { Route as BackupRouteImport } from './routes/backup'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -84,6 +89,11 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentsRoute = PaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NidScanRoute = NidScanRouteImport.update({
   id: '/nid-scan',
   path: '/nid-scan',
@@ -99,6 +109,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -109,6 +124,16 @@ const CustomersRoute = CustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComplaintsRoute = ComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BirthOcrBatchRoute = BirthOcrBatchRouteImport.update({
+  id: '/birth-ocr-batch',
+  path: '/birth-ocr-batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BirthOcrRoute = BirthOcrRouteImport.update({
   id: '/birth-ocr',
   path: '/birth-ocr',
@@ -117,6 +142,11 @@ const BirthOcrRoute = BirthOcrRouteImport.update({
 const BirthRoute = BirthRouteImport.update({
   id: '/birth',
   path: '/birth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BackupRoute = BackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -191,13 +221,18 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
+  '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/birth-ocr-batch': typeof BirthOcrBatchRoute
+  '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
+  '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/reports': typeof ReportsRoute
@@ -222,13 +257,18 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
+  '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/birth-ocr-batch': typeof BirthOcrBatchRoute
+  '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
+  '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/reports': typeof ReportsRoute
@@ -254,13 +294,18 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
+  '/backup': typeof BackupRoute
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
+  '/birth-ocr-batch': typeof BirthOcrBatchRoute
+  '/complaints': typeof ComplaintsRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
+  '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
+  '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/reports': typeof ReportsRoute
@@ -287,13 +332,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/auth'
+    | '/backup'
     | '/birth'
     | '/birth-ocr'
+    | '/birth-ocr-batch'
+    | '/complaints'
     | '/customers'
     | '/dashboard'
+    | '/events'
     | '/help'
     | '/ledger'
     | '/nid-scan'
+    | '/payments'
     | '/profile'
     | '/recharge'
     | '/reports'
@@ -318,13 +368,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/auth'
+    | '/backup'
     | '/birth'
     | '/birth-ocr'
+    | '/birth-ocr-batch'
+    | '/complaints'
     | '/customers'
     | '/dashboard'
+    | '/events'
     | '/help'
     | '/ledger'
     | '/nid-scan'
+    | '/payments'
     | '/profile'
     | '/recharge'
     | '/reports'
@@ -349,13 +404,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/auth'
+    | '/backup'
     | '/birth'
     | '/birth-ocr'
+    | '/birth-ocr-batch'
+    | '/complaints'
     | '/customers'
     | '/dashboard'
+    | '/events'
     | '/help'
     | '/ledger'
     | '/nid-scan'
+    | '/payments'
     | '/profile'
     | '/recharge'
     | '/reports'
@@ -381,13 +441,18 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
+  BackupRoute: typeof BackupRoute
   BirthRoute: typeof BirthRoute
   BirthOcrRoute: typeof BirthOcrRoute
+  BirthOcrBatchRoute: typeof BirthOcrBatchRoute
+  ComplaintsRoute: typeof ComplaintsRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
+  EventsRoute: typeof EventsRoute
   HelpRoute: typeof HelpRoute
   LedgerRoute: typeof LedgerRoute
   NidScanRoute: typeof NidScanRoute
+  PaymentsRoute: typeof PaymentsRoute
   ProfileRoute: typeof ProfileRoute
   RechargeRoute: typeof RechargeRoute
   ReportsRoute: typeof ReportsRoute
@@ -471,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payments': {
+      id: '/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof PaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nid-scan': {
       id: '/nid-scan'
       path: '/nid-scan'
@@ -492,6 +564,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -506,6 +585,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/complaints': {
+      id: '/complaints'
+      path: '/complaints'
+      fullPath: '/complaints'
+      preLoaderRoute: typeof ComplaintsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/birth-ocr-batch': {
+      id: '/birth-ocr-batch'
+      path: '/birth-ocr-batch'
+      fullPath: '/birth-ocr-batch'
+      preLoaderRoute: typeof BirthOcrBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/birth-ocr': {
       id: '/birth-ocr'
       path: '/birth-ocr'
@@ -518,6 +611,13 @@ declare module '@tanstack/react-router' {
       path: '/birth'
       fullPath: '/birth'
       preLoaderRoute: typeof BirthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/backup': {
+      id: '/backup'
+      path: '/backup'
+      fullPath: '/backup'
+      preLoaderRoute: typeof BackupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -630,13 +730,18 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,
+  BackupRoute: BackupRoute,
   BirthRoute: BirthRoute,
   BirthOcrRoute: BirthOcrRoute,
+  BirthOcrBatchRoute: BirthOcrBatchRoute,
+  ComplaintsRoute: ComplaintsRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
+  EventsRoute: EventsRoute,
   HelpRoute: HelpRoute,
   LedgerRoute: LedgerRoute,
   NidScanRoute: NidScanRoute,
+  PaymentsRoute: PaymentsRoute,
   ProfileRoute: ProfileRoute,
   RechargeRoute: RechargeRoute,
   ReportsRoute: ReportsRoute,

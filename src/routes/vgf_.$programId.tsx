@@ -7,6 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
 import { toast } from "sonner";
+import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 import { WARDS, STATUS_LABELS, STATUS_TONE, toBn, type VgfProgram, type VgfBeneficiary, type ProgramStatus } from "@/lib/vgf";
 import { AddBeneficiaryModal } from "@/components/vgf/AddBeneficiaryModal";
 import { WardLimitsModal, WardSummary } from "@/components/vgf/WardLimitsModal";
@@ -71,7 +72,7 @@ function Detail() {
   const distributedCount = useMemo(() => items.filter((b) => b.distributed).length, [items]);
 
   const remove = async (id: string) => {
-    if (!window.confirm("সুবিধাভোগী মুছে ফেলবেন?")) return;
+    if (!(await confirmDlg({ title: "সুবিধাভোগী মুছে ফেলবেন?", destructive: true, confirmText: "মুছুন" }))) return;
     const { error } = await supabase.from("vgf_beneficiaries").delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     toast.success("মুছে ফেলা হয়েছে");

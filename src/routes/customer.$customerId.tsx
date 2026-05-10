@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 import {
   APP_TYPE_LABEL, STATUS_LABEL, STATUS_TONE, bn, bnTk,
   type Application,
@@ -106,7 +107,7 @@ function CustomerEditPage() {
   };
 
   const remove = async () => {
-    if (!confirm("গ্রাহক প্রোফাইল মুছে ফেলবেন? সেবা রেকর্ড অক্ষুণ্ণ থাকবে।")) return;
+    if (!(await confirmDlg({ title: "গ্রাহক প্রোফাইল মুছে ফেলবেন? সেবা রেকর্ড অক্ষুণ্ণ থাকবে।", destructive: true, confirmText: "মুছুন" }))) return;
     const { error } = await supabase.from("customers").delete().eq("id", customerId);
     if (error) return toast.error(error.message);
     toast.success("মুছে ফেলা হয়েছে");

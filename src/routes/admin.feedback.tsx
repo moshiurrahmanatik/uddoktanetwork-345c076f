@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-profile";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 
 export const Route = createFileRoute("/admin/feedback")({
   head: () => ({ meta: [{ title: "ফিডব্যাক ম্যানেজমেন্ট — সুপার এডমিন" }] }),
@@ -98,7 +99,7 @@ function FeedbackAdminPage() {
   };
 
   const remove = async (id: string) => {
-    if (!confirm("এই ফিডব্যাকটি ডিলিট করবেন?")) return;
+    if (!(await confirmDlg({ title: "এই ফিডব্যাকটি ডিলিট করবেন?", destructive: true, confirmText: "মুছুন" }))) return;
     setBusyId(id);
     const { error } = await supabase.from("feedback").delete().eq("id", id);
     setBusyId(null);

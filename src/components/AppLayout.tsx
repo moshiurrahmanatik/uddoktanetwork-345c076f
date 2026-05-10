@@ -12,7 +12,6 @@ import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
 import { WalletGate } from "@/components/WalletGate";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 
 export function AppLayout() {
@@ -57,7 +56,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <Breadcrumbs />
+        
         <main className="flex-1 pb-20 md:pb-0">
           <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
             <WalletGate><Outlet /></WalletGate>

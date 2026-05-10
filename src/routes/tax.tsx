@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
+import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 import {
   ingestTaxExcel,
   listTaxRecords,
@@ -275,7 +276,7 @@ function TaxPage() {
   };
 
   const onDelete = async (id: string) => {
-    if (!confirm("রেকর্ডটি মুছে ফেলবেন?")) return;
+    if (!(await confirmDlg({ title: "রেকর্ডটি মুছে ফেলবেন?", destructive: true, confirmText: "মুছুন" }))) return;
     try {
       await deleteTaxRecord(id);
       toast.success("মোছা হয়েছে");

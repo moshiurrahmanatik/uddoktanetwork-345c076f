@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { confirm } from "@/components/ConfirmDialog";
 import {
   APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL, STATUS_TONE,
   bn, bnTk, deliveryAlert, ALERT_TONE, alertLabel,
@@ -132,7 +133,7 @@ function AppsPage() {
   };
 
   const remove = async (a: Application) => {
-    if (!confirm("আবেদনটি ও সংশ্লিষ্ট হিসাব এন্ট্রি মুছে ফেলবেন?")) return;
+    if (!(await confirm({ title: "আবেদনটি মুছবেন?", description: "সংশ্লিষ্ট হিসাব এন্ট্রিও মুছে যাবে।", destructive: true, confirmText: "মুছুন" }))) return;
     const { error: e1 } = await supabase.from("ledger_entries").delete().eq("application_id", a.id);
     if (e1) return toast.error(e1.message);
     const { error } = await supabase.from("applications").delete().eq("id", a.id);
