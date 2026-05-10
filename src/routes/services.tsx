@@ -244,12 +244,6 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-// fix icon ref (HandHeart from lucide)
-function HandHeartIcon(props: any) {
-  // re-export from lucide to avoid unused import lint
-  const { HandHeart } = require("lucide-react");
-  return <HandHeart {...props} />;
-}
 
 const FAV_KEY = "gov-services-favorites-v1";
 
