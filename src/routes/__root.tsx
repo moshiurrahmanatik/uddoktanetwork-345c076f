@@ -5,6 +5,9 @@ import appCss from "../styles.css?url";
 import { AppLayout } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/hooks/use-theme";
+import { installServerFnAuthFetch } from "@/integrations/supabase/server-fn-fetch.client";
+
+if (typeof window !== "undefined") installServerFnAuthFetch();
 
 function NotFoundComponent() {
   return (
