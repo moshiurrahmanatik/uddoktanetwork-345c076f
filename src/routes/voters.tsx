@@ -846,6 +846,7 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
               className="inline-flex items-center gap-1.5 rounded-md border border-success/40 bg-success/10 px-3 py-1.5 text-sm font-medium text-success hover:bg-success/20 disabled:opacity-50"
             >
               <UserPlus className="h-4 w-4" /> {addingCustomer ? "যোগ হচ্ছে…" : "গ্রাহক হিসেবে যোগ করুন"}
+            </button>
             <button
               onClick={() => previewVoterCertificate(voter as any)}
               className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20"
