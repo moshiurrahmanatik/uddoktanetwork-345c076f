@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
@@ -169,6 +169,17 @@ function HomePage() {
             <h2 className="text-lg font-bold sm:text-xl">জন্ম নিবন্ধন OCR</h2>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
               জন্মসনদের ছবি থেকে অটোমেটিক তথ্য
+            </p>
+          </div>
+          <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
+        </Link>
+
+        <Link to="/tax" className="card-premium group flex items-center gap-4 p-5 sm:p-6">
+          <div className="icon-tile h-12 w-12 sm:h-14 sm:w-14"><Receipt className="h-6 w-6 sm:h-7 sm:w-7" /></div>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold sm:text-xl">ট্যাক্স / কর</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+              করদাতা ও কর আদায়ের হিসাব
             </p>
           </div>
           <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
