@@ -40,6 +40,19 @@ type Service = {
 };
 
 const FAV_KEY = "gov-services-favorites-v1";
+const CUSTOM_KEY = "gov-services-custom-v1";
+const CATEGORY_PRIORITY = ["birth", "nid", "social", "custom"];
+const catRank = (id: string) => {
+  const i = CATEGORY_PRIORITY.indexOf(id);
+  return i === -1 ? 100 + id.charCodeAt(0) : i;
+};
+
+type CustomLink = {
+  id: string;
+  name: string;
+  url: string;
+  description?: string;
+};
 
 function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
