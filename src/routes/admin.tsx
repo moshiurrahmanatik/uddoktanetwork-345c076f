@@ -2,11 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
-  Users as UsersIcon, Database, FileSpreadsheet, Crown,
+  Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
   Wallet, Activity, Briefcase, Coins,
 } from "lucide-react";
+import { signOut } from "@/hooks/use-auth";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
