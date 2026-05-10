@@ -792,12 +792,18 @@ function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => voi
 
         <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/20 px-4 py-3 sm:px-6">
           <span className="text-xs text-muted-foreground">সিরিয়াল #{voter.serial}</span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => printVoter(voter)}
               className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
             >
-              <Printer className="h-4 w-4" /> প্রিন্ট
+              <Printer className="h-4 w-4" /> রিসিট প্রিন্ট
+            </button>
+            <button
+              onClick={() => previewVoterCertificate(voter as any)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20"
+            >
+              <Printer className="h-4 w-4" /> সরকারি প্রত্যয়ন সনদ
             </button>
             <button
               onClick={onClose}
