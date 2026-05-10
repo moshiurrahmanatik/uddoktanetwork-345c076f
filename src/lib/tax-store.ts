@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type TaxRecord = {
   id: string;
+  serial_no: number | null;
   holding_no: string | null;
   taxpayer_name: string | null;
   father_name: string | null;
@@ -15,6 +16,7 @@ export type TaxRecord = {
   total_tax: number;
   paid_amount: number;
   due_amount: number;
+  yearly_dues: Record<string, number>;
   year: string | null;
   notes: string | null;
   source_file: string | null;
@@ -22,6 +24,29 @@ export type TaxRecord = {
   raw: Record<string, unknown> | null;
   created_at: string;
 };
+
+// Convert Bengali digits → English in any string
+function bnToEn(s: string): string {
+  const bn = "০১২৩৪৫৬৭৮৯";
+  let out = "";
+  for (const ch of s) {
+    const i = bn.indexOf(ch);
+    out += i >= 0 ? "0123456789"[i] : ch;
+  }
+  return out;
+}
+
+// Detect a fiscal-year header like "২০২৫-২০২৬" or "2025-2026" or "2025-26"
+function asFiscalYear(header: string): string | null {
+  const en = bnToEn(header).replace(/\s/g, "");
+  const m = en.match(/(\d{4})\s*[-–—/]\s*(\d{2,4})/);
+  if (!m) return null;
+  let a = m[1];
+  let b = m[2].length === 2 ? a.slice(0, 2) + m[2] : m[2];
+  // Re-render in Bengali digits for nice display
+  const enToBn = (s: string) => s.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+  return `${enToBn(a)}-${enToBn(b)}`;
+}
 
 const normKey = (s: string) =>
   s
