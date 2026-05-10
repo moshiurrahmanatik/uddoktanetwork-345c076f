@@ -30,6 +30,7 @@ type CustomerRow = {
   phone: string | null;
   nid: string | null;
   notes: string | null;
+  active?: boolean;
 };
 
 type Aggregate = {
