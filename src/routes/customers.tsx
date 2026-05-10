@@ -158,18 +158,21 @@ function CustomersPage() {
         ) : (
           filtered.map((c) => {
             const agg = aggregates.get(c.id) ?? { count: 0, totalFee: 0, totalDue: 0, lastDate: "" };
+            const inactive = c.active === false;
             return (
-              <Link
+              <button
                 key={c.id}
-                to="/customer/$customerId"
-                params={{ customerId: c.id }}
-                className="w-full text-left rounded-xl border bg-card p-3 hover:bg-accent/50 transition flex items-center gap-3"
+                onClick={() => setSelected(c)}
+                className={`w-full text-left rounded-xl border bg-card p-3 hover:bg-accent/50 transition flex items-center gap-3 ${inactive ? "opacity-60" : ""}`}
               >
                 <div className="h-10 w-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
                   <User className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{c.name}</div>
+                  <div className="font-medium truncate flex items-center gap-1.5">
+                    {c.name}
+                    {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
+                  </div>
                   <div className="text-xs text-muted-foreground flex items-center gap-2 truncate">
                     {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>}
                     {c.phone && <span>•</span>}
@@ -182,7 +185,7 @@ function CustomersPage() {
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </Link>
+              </button>
             );
           })
         )}
