@@ -234,7 +234,7 @@ export const adminDeleteRow = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const admin = getAdmin();
     await assertAdmin(admin, context.userId);
-    const { error } = await admin.from(data.table).delete().eq("id", data.id);
+    const { error } = await (admin.from(data.table as any) as any).delete().eq("id", data.id);
     if (error) throw new Response(error.message, { status: 500 });
     return { ok: true };
   });
