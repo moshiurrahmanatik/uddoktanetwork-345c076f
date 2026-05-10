@@ -184,6 +184,8 @@ const ALLOWED_TABLES = [
   "recharge_requests",
   "referrals",
   "tax_records",
+  "custom_lists",
+  "custom_list_members",
 ] as const;
 type AllowedTable = (typeof ALLOWED_TABLES)[number];
 
