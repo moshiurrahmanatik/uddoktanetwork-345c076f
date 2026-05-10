@@ -378,6 +378,54 @@ export type Database = {
         }
         Relationships: []
       }
+      gov_services: {
+        Row: {
+          active: boolean
+          category_color: string
+          category_icon: string
+          category_id: string
+          category_title: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          sort_order: number
+          tags: string[]
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          category_color?: string
+          category_icon?: string
+          category_id: string
+          category_title: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          sort_order?: number
+          tags?: string[]
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          category_color?: string
+          category_icon?: string
+          category_id?: string
+          category_title?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          sort_order?: number
+          tags?: string[]
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
       ledger_entries: {
         Row: {
           application_id: string | null
