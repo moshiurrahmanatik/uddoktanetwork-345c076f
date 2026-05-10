@@ -6,6 +6,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity } from "lucide-react";
+import { DrilldownSheet, type DrillFilter } from "@/components/DrilldownSheet";
 
 type Stats = {
   birthCount: number;
@@ -47,6 +48,9 @@ export function AnalyticsDashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState<Stats>(EMPTY);
   const [loading, setLoading] = useState(true);
+  const [drill, setDrill] = useState<{ filter: DrillFilter; title: string } | null>(null);
+
+  const openDrill = (filter: DrillFilter, title: string) => setDrill({ filter, title });
 
   useEffect(() => {
     if (!user) return;
@@ -156,6 +160,7 @@ export function AnalyticsDashboard() {
   if (!user) return null;
 
   return (
+    <>
     <section className="space-y-5">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
@@ -166,10 +171,14 @@ export function AnalyticsDashboard() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`} />
-        <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success" />
-        <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger" />
-        <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স" />
+        <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`}
+          onClick={() => openDrill({ kind: "tax", status: "all" }, "সকল ট্যাক্স রেকর্ড")} />
+        <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success"
+          onClick={() => openDrill({ kind: "tax", status: "paid" }, "আদায়কৃত ট্যাক্স")} />
+        <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger"
+          onClick={() => openDrill({ kind: "tax", status: "due" }, "বকেয়া করদাতা")} />
+        <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স"
+          onClick={() => openDrill({ kind: "voter" }, "সকল ভোটার")} />
       </div>
 
       {/* Collection progress bar */}
@@ -212,6 +221,13 @@ export function AnalyticsDashboard() {
                     innerRadius={50}
                     outerRadius={80}
                     paddingAngle={2}
+                    onClick={(d: any) =>
+                      openDrill(
+                        { kind: "tax", status: d?.name === "বকেয়া" ? "due" : "paid" },
+                        d?.name === "বকেয়া" ? "বকেয়া করদাতা" : "আদায়কৃত ট্যাক্স",
+                      )
+                    }
+                    style={{ cursor: "pointer" }}
                   >
                     <Cell fill="hsl(var(--success))" />
                     <Cell fill="hsl(var(--destructive))" />
@@ -236,7 +252,13 @@ export function AnalyticsDashboard() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `${e.name}: ${bn(Number(e.value))}`}>
+                  <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `${e.name}: ${bn(Number(e.value))}`}
+                    onClick={(d: any) => {
+                      const g = d?.name === "পুরুষ" ? "m" : d?.name === "মহিলা" ? "f" : "o";
+                      openDrill({ kind: "voter", gender: g }, `${d?.name} ভোটার`);
+                    }}
+                    style={{ cursor: "pointer" }}
+                  >
                     {stats.voterByGender.map((_, i) => (
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
@@ -267,7 +289,8 @@ export function AnalyticsDashboard() {
                     formatter={(v: number) => bn(v)}
                     contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
                   />
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => openDrill({ kind: "voter", ward: d?.name }, `ওয়ার্ড ${d?.name} — ভোটার`)} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -290,7 +313,8 @@ export function AnalyticsDashboard() {
                     formatter={(v: number) => bn(v)}
                     contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
                   />
-                  <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => openDrill({ kind: "birth", ward: d?.name }, `ওয়ার্ড ${d?.name} — জন্ম নিবন্ধন`)} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -314,8 +338,18 @@ export function AnalyticsDashboard() {
                     contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
                   />
                   <Legend />
-                  <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => {
+                      const date = (d?.payload?.date || "").replace(/\//g, "-");
+                      const yr = new Date().getFullYear();
+                      openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
+                    }} />
+                  <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => {
+                      const date = (d?.payload?.date || "").replace(/\//g, "-");
+                      const yr = new Date().getFullYear();
+                      openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
+                    }} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -329,21 +363,34 @@ export function AnalyticsDashboard() {
         </div>
       )}
     </section>
+
+    <DrilldownSheet
+      open={!!drill}
+      onOpenChange={(v) => { if (!v) setDrill(null); }}
+      filter={drill?.filter ?? null}
+      title={drill?.title ?? ""}
+    />
+    </>
   );
 }
 
 function Kpi({
-  label, value, icon, hint, tone,
+  label, value, icon, hint, tone, onClick,
 }: {
   label: string; value: string; icon: React.ReactNode; hint?: string;
   tone?: "success" | "danger";
+  onClick?: () => void;
 }) {
   const toneCls =
     tone === "success" ? "text-success" :
     tone === "danger" ? "text-destructive" :
     "text-primary";
+  const Tag: any = onClick ? "button" : "div";
   return (
-    <div className="card-premium relative overflow-hidden p-4">
+    <Tag
+      onClick={onClick}
+      className={`card-premium relative overflow-hidden p-4 text-left ${onClick ? "cursor-pointer transition hover:-translate-y-0.5 hover:shadow-elegant" : ""}`}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-[11px] text-muted-foreground">{label}</div>
@@ -354,6 +401,6 @@ function Kpi({
           {icon}
         </div>
       </div>
-    </div>
+    </Tag>
   );
 }
