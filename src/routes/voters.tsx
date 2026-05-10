@@ -738,6 +738,43 @@ function VotersPage() {
 }
 
 function VoterDetailModal({ voter, onClose }: { voter: Voter; onClose: () => void }) {
+  const { user } = useAuth();
+  const [addingCustomer, setAddingCustomer] = useState(false);
+
+  const addAsCustomer = async () => {
+    if (!user) return toast.error("লগইন প্রয়োজন");
+    if (addingCustomer) return;
+    setAddingCustomer(true);
+    try {
+      // Check duplicate by NID or phone for this user
+      if (voter.nid) {
+        const { data: existing } = await supabase
+          .from("customers")
+          .select("id,name")
+          .eq("user_id", user.id)
+          .eq("nid", voter.nid)
+          .maybeSingle();
+        if (existing) {
+          toast.info(`ইতিমধ্যে গ্রাহক হিসেবে আছেন: ${(existing as any).name}`);
+          return;
+        }
+      }
+      const { error } = await supabase.from("customers").insert({
+        user_id: user.id,
+        name: voter.name || voter.nameBn || "অজ্ঞাত",
+        nid: voter.nid || null,
+        phone: null,
+        notes: `ভোটার তালিকা থেকে যোগ — এলাকা: ${voter.area || "—"}, সিরিয়াল: ${voter.serial || "—"}`,
+      });
+      if (error) throw error;
+      toast.success("গ্রাহক হিসেবে যোগ হয়েছে");
+    } catch (e: any) {
+      toast.error(e?.message || "যোগ করা যায়নি");
+    } finally {
+      setAddingCustomer(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
