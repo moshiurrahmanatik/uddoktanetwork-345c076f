@@ -13,6 +13,7 @@ import {
   adminSendPasswordReset, adminSetRole, adminUpdateProfile,
 } from "@/lib/admin.functions";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
+import { UserWorkspace } from "@/components/admin/UserWorkspace";
 
 export const Route = createFileRoute("/admin_/$userId")({
   head: () => ({ meta: [{ title: "ইউজার ডিটেইল — সুপার এডমিন" }] }),
