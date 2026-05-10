@@ -20,6 +20,7 @@ import { Route as RechargeRouteImport } from './routes/recharge'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
+import { Route as ListsRouteImport } from './routes/lists'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as EventsRouteImport } from './routes/events'
@@ -97,6 +98,11 @@ const PaymentsRoute = PaymentsRouteImport.update({
 const NidScanRoute = NidScanRouteImport.update({
   id: '/nid-scan',
   path: '/nid-scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListsRoute = ListsRouteImport.update({
+  id: '/lists',
+  path: '/lists',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LedgerRoute = LedgerRouteImport.update({
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
+  '/lists': typeof ListsRoute
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -267,6 +274,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
+  '/lists': typeof ListsRoute
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -304,6 +312,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
   '/ledger': typeof LedgerRoute
+  '/lists': typeof ListsRoute
   '/nid-scan': typeof NidScanRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/help'
     | '/ledger'
+    | '/lists'
     | '/nid-scan'
     | '/payments'
     | '/profile'
@@ -378,6 +388,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/help'
     | '/ledger'
+    | '/lists'
     | '/nid-scan'
     | '/payments'
     | '/profile'
@@ -414,6 +425,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/help'
     | '/ledger'
+    | '/lists'
     | '/nid-scan'
     | '/payments'
     | '/profile'
@@ -451,6 +463,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   HelpRoute: typeof HelpRoute
   LedgerRoute: typeof LedgerRoute
+  ListsRoute: typeof ListsRoute
   NidScanRoute: typeof NidScanRoute
   PaymentsRoute: typeof PaymentsRoute
   ProfileRoute: typeof ProfileRoute
@@ -548,6 +561,13 @@ declare module '@tanstack/react-router' {
       path: '/nid-scan'
       fullPath: '/nid-scan'
       preLoaderRoute: typeof NidScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lists': {
+      id: '/lists'
+      path: '/lists'
+      fullPath: '/lists'
+      preLoaderRoute: typeof ListsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ledger': {
@@ -740,6 +760,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   HelpRoute: HelpRoute,
   LedgerRoute: LedgerRoute,
+  ListsRoute: ListsRoute,
   NidScanRoute: NidScanRoute,
   PaymentsRoute: PaymentsRoute,
   ProfileRoute: ProfileRoute,
