@@ -260,7 +260,7 @@ button, a, input, textarea, select {
 /* Page transition wrapper */
 .page-transition {
   animation: blur-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform, filter;
+  will-change: opacity, filter;
 }
 
 @media (prefers-reduced-motion: reduce) {
