@@ -49,6 +49,8 @@ function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string } | null>(null);
+  const [showTextImport, setShowTextImport] = useState(false);
   const [q, setQ] = useState("");
   const [advName, setAdvName] = useState("");
   const [advFather, setAdvFather] = useState("");
