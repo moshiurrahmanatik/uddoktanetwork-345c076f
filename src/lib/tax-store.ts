@@ -200,10 +200,14 @@ export async function updateTaxRecord(id: string, patch: Partial<TaxRecord>) {
       : total != null && paid != null
       ? Math.max(0, total - paid)
       : undefined;
-  const { error } = await supabase
-    .from("tax_records")
-    .update({ ...patch, total_tax: total, paid_amount: paid, due_amount: due })
-    .eq("id", id);
+  const upd: Record<string, unknown> = { ...patch };
+  delete upd.raw;
+  delete upd.id;
+  delete upd.created_at;
+  if (total != null) upd.total_tax = total;
+  if (paid != null) upd.paid_amount = paid;
+  if (due != null) upd.due_amount = due;
+  const { error } = await supabase.from("tax_records").update(upd as never).eq("id", id);
   if (error) throw error;
 }
 
