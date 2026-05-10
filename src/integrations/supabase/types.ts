@@ -949,6 +949,7 @@ export type Database = {
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_my_role: { Args: never; Returns: string }
       get_receipt: { Args: { p_id: string }; Returns: Json }
+      get_tax_receipt: { Args: { p_id: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

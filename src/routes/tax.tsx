@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer } from "lucide-react";
-import { printTaxReceipt } from "@/lib/tax-receipt";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer, Download, CheckSquare, Square } from "lucide-react";
+import { printTaxReceipt, type PaperWidth } from "@/lib/tax-receipt";
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { extractTextFromPdf } from "@/lib/voter-store";
 
@@ -77,6 +77,30 @@ function TaxPage() {
   const [showForm, setShowForm] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [paperWidth, setPaperWidth] = useState<PaperWidth>(() => {
+    if (typeof window === "undefined") return "80mm";
+    return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "80mm";
+  });
+  const [showYearlyDues, setShowYearlyDues] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("tax.showYearlyDues") !== "0";
+  });
+  useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
+  useEffect(() => { try { localStorage.setItem("tax.showYearlyDues", showYearlyDues ? "1" : "0"); } catch {} }, [showYearlyDues]);
+
+  const toggleSelected = (id: string) => setSelected((s) => {
+    const n = new Set(s);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    return n;
+  });
+  const printOne = (r: TaxRecord, mode: "print" | "download") =>
+    printTaxReceipt(r, { paperWidth, showYearlyDues, mode });
+  const printSelected = (mode: "print" | "download") => {
+    const list = records.filter((r) => selected.has(r.id));
+    if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
+    printTaxReceipt(list, { paperWidth, showYearlyDues, mode });
+  };
 
   const reload = async () => {
     setLoading(true);
@@ -579,6 +603,47 @@ function TaxPage() {
         )}
       </Card>
 
+      <Card className="flex flex-wrap items-center justify-between gap-3 p-3">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-xs font-semibold text-muted-foreground">প্রিন্ট অপশন:</span>
+          <div className="inline-flex rounded-md border border-input p-0.5">
+            <button
+              type="button"
+              onClick={() => setPaperWidth("80mm")}
+              className={`rounded px-2.5 py-1 text-xs font-medium ${paperWidth === "80mm" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+            >৮০mm থার্মাল</button>
+            <button
+              type="button"
+              onClick={() => setPaperWidth("a4")}
+              className={`rounded px-2.5 py-1 text-xs font-medium ${paperWidth === "a4" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+            >A4</button>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs">
+            <input
+              type="checkbox"
+              checked={showYearlyDues}
+              onChange={(e) => setShowYearlyDues(e.target.checked)}
+              className="h-3.5 w-3.5 accent-primary"
+            />
+            বার্ষিক ধার্য দেখান
+          </label>
+        </div>
+        {selected.size > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-primary">{selected.size.toLocaleString("bn-BD")} টি নির্বাচিত</span>
+            <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
+              <X className="h-3.5 w-3.5" /> বাতিল
+            </Button>
+            <Button size="sm" onClick={() => printSelected("print")}>
+              <Printer className="h-3.5 w-3.5" /> রসিদ প্রিন্ট
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => printSelected("download")}>
+              <Download className="h-3.5 w-3.5" /> PDF সেভ
+            </Button>
+          </div>
+        )}
+      </Card>
+
       {loading ? (
         <p className="p-6 text-center text-sm text-muted-foreground">লোড হচ্ছে...</p>
       ) : filtered.length === 0 ? (
@@ -591,6 +656,21 @@ function TaxPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs">
               <tr>
+                <th className="w-8 p-2 text-center">
+                  <button
+                    onClick={() => {
+                      const allIds = filtered.map((r) => r.id);
+                      const allSelected = allIds.every((id) => selected.has(id));
+                      setSelected(allSelected ? new Set() : new Set(allIds));
+                    }}
+                    aria-label="select all"
+                    title={filtered.every((r) => selected.has(r.id)) ? "সব নির্বাচন বাতিল" : "সব নির্বাচন"}
+                  >
+                    {filtered.length > 0 && filtered.every((r) => selected.has(r.id))
+                      ? <CheckSquare className="h-4 w-4 text-primary" />
+                      : <Square className="h-4 w-4 text-muted-foreground" />}
+                  </button>
+                </th>
                 <th className="whitespace-nowrap p-2 text-center">ক্রমিক নং</th>
                 <th className="whitespace-nowrap p-2 text-left">করদাতার নাম</th>
                 <th className="whitespace-nowrap p-2 text-left">পিতার নাম</th>
@@ -607,8 +687,16 @@ function TaxPage() {
             <tbody>
               {filtered.map((r, idx) => {
                 const yd = (r.yearly_dues ?? {}) as Record<string, number>;
+                const isSel = selected.has(r.id);
                 return (
-                  <tr key={r.id} className="border-t hover:bg-muted/30">
+                  <tr key={r.id} className={`border-t hover:bg-muted/30 ${isSel ? "bg-primary/5" : ""}`}>
+                    <td className="p-2 text-center">
+                      <button onClick={() => toggleSelected(r.id)} aria-label="select row">
+                        {isSel
+                          ? <CheckSquare className="h-4 w-4 text-primary" />
+                          : <Square className="h-4 w-4 text-muted-foreground" />}
+                      </button>
+                    </td>
                     <td className="p-2 text-center">{(r.serial_no ?? idx + 1).toLocaleString("bn-BD")}</td>
                     <td className="p-2 font-medium">{r.taxpayer_name || "—"}</td>
                     <td className="p-2">{r.father_name || "—"}</td>
@@ -625,8 +713,11 @@ function TaxPage() {
                     ))}
                     <td className="p-2">
                       <div className="flex gap-1">
-                        <button onClick={() => printTaxReceipt(r)} className="rounded p-1 text-primary hover:bg-primary/10" aria-label="receipt print" title="রসিদ প্রিন্ট">
+                        <button onClick={() => printOne(r, "print")} className="rounded p-1 text-primary hover:bg-primary/10" aria-label="print" title="রসিদ প্রিন্ট">
                           <Printer className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => printOne(r, "download")} className="rounded p-1 hover:bg-accent" aria-label="download pdf" title="PDF সেভ">
+                          <Download className="h-4 w-4" />
                         </button>
                         <button onClick={() => startEdit(r)} className="rounded p-1 hover:bg-accent" aria-label="edit" title="এডিট">
                           <Pencil className="h-4 w-4" />
