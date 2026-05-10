@@ -312,7 +312,8 @@ export function AnalyticsDashboard() {
                     formatter={(v: number) => bn(v)}
                     contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }}
                   />
-                  <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                    onClick={(d: any) => openDrill({ kind: "birth", ward: d?.name }, `ওয়ার্ড ${d?.name} — জন্ম নিবন্ধন`)} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
