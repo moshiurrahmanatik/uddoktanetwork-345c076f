@@ -42,6 +42,7 @@ export function AppSidebar() {
 
   const accountItems = [
     ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
+    ...(user && !isAdmin ? [{ to: "/recharge", label: "রিচার্জ ও রেফারেল", icon: Wallet }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
     { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle },
     { to: "/settings", label: "সেটিংস", icon: Settings },
