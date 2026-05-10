@@ -21,6 +21,7 @@ type CustomerHit = { id: string; name: string; phone: string | null; nid: string
 type BirthHit = { id: string; name: string | null; brn: string | null; father_name: string | null };
 type VoterHit = { id: string; name: string | null; nid: string | null; father_name: string | null };
 type TaxHit = { id: string; taxpayer_name: string | null; holding_no: string | null; mobile: string | null };
+type AppHit = { id: string; applicant_name: string; applicant_phone: string | null; applicant_nid: string | null; app_type: string; tracking_no: string | null; status: string };
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
