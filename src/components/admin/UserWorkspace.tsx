@@ -95,11 +95,11 @@ export function UserWorkspace({ userId, label }: { userId: string; label?: strin
 
         {/* Content */}
         <div className="p-4 md:max-h-[70vh] md:overflow-y-auto">
-          <ContentBrowser
+          <FeatureBrowser
             key={active.k + userId}
             filterUserId={userId}
-            lockedTable={active.table}
-            title={active.label}
+            table={active.table}
+            fallbackTitle={active.label}
           />
         </div>
       </div>
