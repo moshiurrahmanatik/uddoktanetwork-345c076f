@@ -574,15 +574,6 @@ function TaxPage() {
             </tbody>
           </table>
         </div>
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       )}
 
       <p className="flex items-center gap-2 rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
