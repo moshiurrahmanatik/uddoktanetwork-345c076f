@@ -170,10 +170,14 @@ export function AnalyticsDashboard() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`} />
-        <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success" />
-        <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger" />
-        <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স" />
+        <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`}
+          onClick={() => openDrill({ kind: "tax", status: "all" }, "সকল ট্যাক্স রেকর্ড")} />
+        <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success"
+          onClick={() => openDrill({ kind: "tax", status: "paid" }, "আদায়কৃত ট্যাক্স")} />
+        <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger"
+          onClick={() => openDrill({ kind: "tax", status: "due" }, "বকেয়া করদাতা")} />
+        <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স"
+          onClick={() => openDrill({ kind: "voter" }, "সকল ভোটার")} />
       </div>
 
       {/* Collection progress bar */}
