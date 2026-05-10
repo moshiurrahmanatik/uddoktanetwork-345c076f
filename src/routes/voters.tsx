@@ -25,6 +25,7 @@ import {
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import { printVoter } from "@/lib/print-record";
+import { previewVoterCertificate } from "@/lib/cert-presets";
 import { ingestExcel, ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";
