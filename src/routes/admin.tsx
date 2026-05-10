@@ -20,6 +20,18 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "সুপার এডমিন প্যানেল" }] }),
   component: AdminPage,
+  errorComponent: ({ error, reset }) => (
+    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950 text-slate-100">
+      <div className="max-w-md rounded-xl border border-red-500/40 bg-red-500/10 p-5 text-sm">
+        <div className="font-semibold mb-2">এডমিন প্যানেল লোড করা যায়নি</div>
+        <div className="text-red-200 break-words mb-3">
+          {error instanceof Response ? `${error.status} ${error.statusText}` : (error as Error)?.message || String(error)}
+        </div>
+        <button onClick={() => reset()} className="rounded-md bg-white/10 px-3 py-1.5 hover:bg-white/20 mr-2">আবার চেষ্টা</button>
+        <Link to="/" className="rounded-md bg-white/10 px-3 py-1.5 hover:bg-white/20 inline-block">হোম</Link>
+      </div>
+    </div>
+  ),
 });
 
 type Stats = { users: number; pending: number; uploads: number; records: number };

@@ -21,7 +21,18 @@ export function AdminOverview() {
   const [refreshKey, setRefreshKey] = useState(0);
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-overview", refreshKey],
-    queryFn: () => fn(),
+    queryFn: async () => {
+      try {
+        return await fn();
+      } catch (e) {
+        if (e instanceof Response) {
+          const msg = await e.text().catch(() => e.statusText || "Request failed");
+          throw new Error(`${e.status}: ${msg || e.statusText}`);
+        }
+        throw e;
+      }
+    },
+    retry: false,
   });
 
   if (isLoading) {
