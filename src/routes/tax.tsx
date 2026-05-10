@@ -49,6 +49,12 @@ function TaxPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
+  const [advName, setAdvName] = useState("");
+  const [advFather, setAdvFather] = useState("");
+  const [advAddress, setAdvAddress] = useState("");
+  const [advHolding, setAdvHolding] = useState("");
+  const [advMobile, setAdvMobile] = useState("");
+  const [showAdv, setShowAdv] = useState(false);
   const [wardFilter, setWardFilter] = useState("");
   const [showOnlyDue, setShowOnlyDue] = useState(false);
   const [form, setForm] = useState(empty);
@@ -71,22 +77,72 @@ function TaxPage() {
     reload();
   }, []);
 
+  const { debounced: dQ } = useDebouncedValue(q, 250);
+  const { debounced: dName } = useDebouncedValue(advName, 250);
+  const { debounced: dFather } = useDebouncedValue(advFather, 250);
+  const { debounced: dAddress } = useDebouncedValue(advAddress, 250);
+  const { debounced: dHolding } = useDebouncedValue(advHolding, 250);
+  const { debounced: dMobile } = useDebouncedValue(advMobile, 250);
+
   const filtered = useMemo(() => {
-    const ql = q.trim().toLowerCase();
-    return records.filter((r) => {
-      if (wardFilter && r.ward !== wardFilter) return false;
-      if (showOnlyDue && (r.due_amount ?? 0) <= 0) return false;
-      if (!ql) return true;
-      return (
-        (r.taxpayer_name ?? "").toLowerCase().includes(ql) ||
-        (r.holding_no ?? "").toLowerCase().includes(ql) ||
-        (r.father_name ?? "").toLowerCase().includes(ql) ||
-        (r.mobile ?? "").includes(ql) ||
-        (r.nid ?? "").includes(ql) ||
-        (r.address ?? "").toLowerCase().includes(ql)
-      );
-    });
-  }, [records, q, wardFilter, showOnlyDue]);
+    const hasAdv = !!(dName || dFather || dAddress || dHolding || dMobile);
+    const gq = dQ.trim();
+    return records
+      .map((r) => {
+        if (wardFilter && r.ward !== wardFilter) return null;
+        if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
+        let score = 0;
+        if (hasAdv) {
+          if (dName) {
+            const s = scoreName(dName, r.taxpayer_name ?? "");
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dFather) {
+            const s = scoreName(dFather, r.father_name ?? "");
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dAddress) {
+            const s = scoreField(dAddress, r.address ?? "");
+            if (s === 0) return null;
+            score += s;
+          }
+          if (dHolding) {
+            const nq = normalizeText(dHolding).replace(/\D/g, "");
+            const nc = normalizeText(r.holding_no ?? "").replace(/\D/g, "");
+            if (!nc || !nc.includes(nq)) return null;
+            score += 40;
+          }
+          if (dMobile) {
+            const nq = normalizeText(dMobile).replace(/\D/g, "");
+            const nc = normalizeText((r.mobile ?? "") + (r.nid ?? "")).replace(/\D/g, "");
+            if (!nc.includes(nq)) return null;
+            score += 30;
+          }
+        }
+        if (gq) {
+          const ns = scoreName(gq, r.taxpayer_name ?? "");
+          const fs = scoreField(gq, r.father_name ?? "");
+          const as_ = scoreField(gq, r.address ?? "");
+          const nq = normalizeText(gq);
+          const idHit =
+            normalizeText(r.holding_no ?? "").includes(nq) ||
+            normalizeText(r.mobile ?? "").includes(nq) ||
+            normalizeText(r.nid ?? "").includes(nq)
+              ? 25
+              : 0;
+          const total = ns + fs + as_ + idHit;
+          if (total === 0) return null;
+          score += total;
+        }
+        return { r, score };
+      })
+      .filter((x): x is { r: TaxRecord; score: number } => !!x)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.r);
+  }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue]);
+
 
   const totals = useMemo(() => {
     const t = filtered.reduce(
