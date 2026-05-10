@@ -78,11 +78,21 @@ export function DashboardCustomize({
     [next[i], next[j]] = [next[j], next[i]];
     onChange(next);
   };
+  const reorder = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= config.length || to >= config.length) return;
+    const next = [...config];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    onChange(next);
+  };
   const toggle = (i: number) => {
     const next = config.map((w, k) => (k === i ? { ...w, visible: !w.visible } : w));
     onChange(next);
   };
   const reset = () => onChange(DEFAULT_CONFIG);
+
+  const dragIndex = useRef<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -90,7 +100,7 @@ export function DashboardCustomize({
         <SheetHeader>
           <SheetTitle>ড্যাশবোর্ড কাস্টমাইজ করুন</SheetTitle>
           <SheetDescription>
-            উইজেট লুকান, দেখান অথবা পুনঃসাজান। পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।
+            উইজেট টেনে সাজান, লুকান বা দেখান। পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।
           </SheetDescription>
         </SheetHeader>
 
@@ -105,8 +115,36 @@ export function DashboardCustomize({
 
         <ul className="mt-3 divide-y rounded-xl border">
           {config.map((w, i) => (
-            <li key={w.id} className="flex items-center gap-2 p-3">
-              <div className="flex flex-col gap-1">
+            <li
+              key={w.id}
+              draggable
+              onDragStart={(e) => {
+                dragIndex.current = i;
+                e.dataTransfer.effectAllowed = "move";
+                try { e.dataTransfer.setData("text/plain", String(i)); } catch {}
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (overIndex !== i) setOverIndex(i);
+              }}
+              onDragLeave={() => { if (overIndex === i) setOverIndex(null); }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const from = dragIndex.current ?? Number(e.dataTransfer.getData("text/plain"));
+                reorder(from, i);
+                dragIndex.current = null;
+                setOverIndex(null);
+              }}
+              onDragEnd={() => { dragIndex.current = null; setOverIndex(null); }}
+              className={`flex items-center gap-2 p-3 transition-colors ${
+                overIndex === i ? "bg-primary/10" : ""
+              }`}
+            >
+              <span className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing" aria-label="টেনে সাজান">
+                <GripVertical className="h-4 w-4" />
+              </span>
+              <div className="flex flex-col gap-1 sm:hidden">
                 <button
                   disabled={i === 0}
                   onClick={() => move(i, -1)}
