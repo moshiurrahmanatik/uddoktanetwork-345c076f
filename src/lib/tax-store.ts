@@ -40,8 +40,8 @@ const FIELD_HINTS: Record<keyof Omit<TaxRecord, "id" | "created_at" | "raw" | "u
   mobile: ["mobile", "phone", "মোবাইল", "ফোন", "নম্বর"],
   nid: ["nid", "nationalid", "জাতীয়পরিচয়", "জাতীয়", "এনআইডি"],
   total_tax: ["totaltax", "মোটকর", "ধার্য", "totalamount", "ধার্যকৃতকর", "demand", "বার্ষিককর", "বার্ষিক", "annualtax"],
-  paid_amount: ["paid", "জমা", "আদায়", "received", "collection"],
-  due_amount: ["due", "বকেয়া", "balance", "অবশিষ্ট", "অনাদায়"],
+  paid_amount: ["paidamount", "জমা", "received", "collection", "পরিশোধ", "আদায়কৃত"],
+  due_amount: ["due", "বকেয়া", "balance", "অবশিষ্ট", "অনাদায়", "বাকি", "অপরিশোধিত", "arrear"],
   year: ["year", "সাল", "অর্থবছর", "fy", "fiscal"],
   notes: ["note", "মন্তব্য", "remark"],
 };
@@ -126,8 +126,12 @@ export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
       const dueRaw = pick(row, FIELD_HINTS.due_amount);
       const total = num(totalRaw);
       const paid = num(paidRaw);
-      // If due column has a value use it; otherwise only compute if paid recorded.
-      const due = dueRaw ? num(dueRaw) : paidRaw ? Math.max(0, total - paid) : 0;
+      // Due priority: explicit due column → total - paid → total (when nothing paid recorded)
+      const due = dueRaw
+        ? num(dueRaw)
+        : paidRaw
+        ? Math.max(0, total - paid)
+        : total;
 
       const rec: Partial<TaxRecord> = {
         holding_no: pick(row, FIELD_HINTS.holding_no) || null,
