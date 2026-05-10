@@ -12,6 +12,8 @@ import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
 import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { GovServicesAdmin } from "@/components/admin/GovServicesAdmin";
+import { AuditLogFeed } from "@/components/admin/AuditLogFeed";
+import { WalletConsole } from "@/components/admin/WalletConsole";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { signOut } from "@/hooks/use-auth";
