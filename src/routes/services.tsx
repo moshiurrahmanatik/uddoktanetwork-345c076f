@@ -219,7 +219,7 @@ const CATEGORIES: Category[] = [
   {
     id: "social",
     title: "সমাজসেবা ও ভাতা",
-    icon: HandHeartIcon,
+    icon: HandHeart,
     color: "from-teal-500 to-emerald-600",
     services: [
       { name: "সমাজসেবা অধিদপ্তর", desc: "DSS — বয়স্ক/বিধবা ভাতা", url: "https://dss.gov.bd/", tags: ["allowance"] },
