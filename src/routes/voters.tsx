@@ -21,7 +21,11 @@ import {
   Printer,
   SlidersHorizontal,
   Sparkles,
+  UserPlus,
 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
 import { printVoter } from "@/lib/print-record";
