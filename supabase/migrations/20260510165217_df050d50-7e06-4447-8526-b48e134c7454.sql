@@ -1,0 +1,2 @@
+ALTER TABLE public.uploads DROP CONSTRAINT IF EXISTS uploads_kind_check;
+ALTER TABLE public.uploads ADD CONSTRAINT uploads_kind_check CHECK (kind = ANY (ARRAY['birth'::text, 'voter'::text, 'tax'::text]));
