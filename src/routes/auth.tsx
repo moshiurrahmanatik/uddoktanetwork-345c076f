@@ -323,6 +323,15 @@ function AuthPage() {
               </Field>
             )}
 
+            {mode === "signup" && (
+              <Field label="রেফারেল কোড (ঐচ্ছিক)" icon={<Zap className="h-4 w-4" />}>
+                <input type="text" autoComplete="off" value={referralCode}
+                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                  placeholder="যেমন: A1B2C3D4" maxLength={16}
+                  className={inputCls} />
+              </Field>
+            )}
+
             {mode !== "forgot" && (
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
