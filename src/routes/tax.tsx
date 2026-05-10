@@ -168,11 +168,17 @@ function TaxPage() {
 
   const onUpload = async (f: File) => {
     setBusy(true);
+    setUploadProgress({ name: f.name, pct: 5, processed: 0, total: 0, done: false });
     try {
-      const res = await ingestTaxExcel(f);
+      const res = await ingestTaxExcel(f, (p) => {
+        const pct = p.total > 0 ? Math.round((p.processed / p.total) * 100) : (p.stage === "parse" ? 15 : 5);
+        setUploadProgress({ name: f.name, pct, processed: p.processed, total: p.total, done: p.stage === "done" });
+      });
+      setUploadProgress({ name: f.name, pct: 100, processed: res.count, total: res.count, done: true });
       toast.success(`${res.count.toLocaleString("bn-BD")} টি রেকর্ড আপলোড হয়েছে`);
       await reload();
     } catch (e) {
+      setUploadProgress((u) => u ? { ...u, error: (e as Error).message } : null);
       toast.error("আপলোড ব্যর্থ: " + (e as Error).message);
     } finally {
       setBusy(false);
