@@ -22,7 +22,7 @@ export const Route = createFileRoute("/citizen/$nid")({
 type Voter = {
   id: string; name: string | null; nid: string | null; father_name: string | null;
   mother_name: string | null; date_of_birth: string | null; address: string | null;
-  ward: string | null; area: string | null; occupation: string | null; serial: string | null;
+  area: string | null; occupation: string | null; serial: string | null;
 };
 type Birth = {
   id: string; name: string | null; brn: string | null; father_name: string | null;
@@ -183,7 +183,7 @@ function CitizenProfile() {
                 <Row k="পিতা/স্বামী" val={v.father_name} />
                 <Row k="মাতা" val={v.mother_name} />
                 <Row k="জন্মতারিখ" val={v.date_of_birth} />
-                <Row k="ওয়ার্ড / এলাকা" val={[v.ward, v.area].filter(Boolean).join(" / ")} />
+                <Row k="এলাকা" val={v.area} />
                 <Row k="ঠিকানা" val={v.address} />
                 <Row k="পেশা" val={v.occupation} />
                 <Row k="ক্রমিক" val={v.serial} mono />
