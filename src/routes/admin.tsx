@@ -68,6 +68,7 @@ function AdminPage() {
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [page, setPage] = useState(1);
   const [tab, setTab] = useState<TabKey>("users");
+  const [navOpen, setNavOpen] = useState(false);
 
   const [confirmAction, setConfirmAction] = useState<{ kind: ActionKind; profile: Profile } | null>(null);
   const [confirmNotes, setConfirmNotes] = useState("");
