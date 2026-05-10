@@ -109,35 +109,82 @@ function ServicesPage() {
     });
   };
 
+  const saveCustom = (rec: CustomLink) => {
+    if (!rec.name.trim() || !rec.url.trim()) {
+      toast.error("নাম ও URL আবশ্যক");
+      return;
+    }
+    let url = rec.url.trim();
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    setCustoms((prev) => {
+      const exists = prev.some((x) => x.id === rec.id);
+      const next = exists
+        ? prev.map((x) => (x.id === rec.id ? { ...rec, url } : x))
+        : [...prev, { ...rec, url, id: rec.id || crypto.randomUUID() }];
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+      return next;
+    });
+    toast.success(rec.id ? "আপডেট হয়েছে" : "যোগ হয়েছে");
+    setEditorOpen(false);
+    setEditing(null);
+  };
+
+  const removeCustom = (id: string) => {
+    if (!confirm("এই ওয়েবসাইটটি মুছে ফেলবেন?")) return;
+    setCustoms((prev) => {
+      const next = prev.filter((x) => x.id !== id);
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  // Merge custom links into the services list as a synthetic "custom" category
+  const allServices = useMemo<Service[]>(() => {
+    const mapped: Service[] = customs.map((c) => ({
+      id: `custom:${c.id}`,
+      category_id: "custom",
+      category_title: "আমার ওয়েবসাইট",
+      category_icon: "Bookmark",
+      category_color: "from-fuchsia-500 to-pink-600",
+      name: c.name,
+      description: c.description || null,
+      url: c.url,
+      tags: ["custom"],
+      sort_order: 0,
+      active: true,
+    }));
+    return [...services, ...mapped];
+  }, [services, customs]);
+
   const categories = useMemo(() => {
     const map = new Map<string, { id: string; title: string; icon: string; color: string; count: number }>();
-    services.forEach((s) => {
+    allServices.forEach((s) => {
       const cur = map.get(s.category_id);
       if (cur) cur.count++;
       else map.set(s.category_id, {
         id: s.category_id, title: s.category_title, icon: s.category_icon, color: s.category_color, count: 1,
       });
     });
-    return Array.from(map.values());
-  }, [services]);
+    return Array.from(map.values()).sort((a, b) => catRank(a.id) - catRank(b.id));
+  }, [allServices]);
 
   const q = search.trim().toLowerCase();
 
   const searchHits = useMemo(() => {
     if (!q) return [];
-    return services
+    return allServices
       .filter((s) => [s.name, s.description || "", s.category_title, ...(s.tags || [])].join(" ").toLowerCase().includes(q))
       .slice(0, 14);
-  }, [q, services]);
+  }, [q, allServices]);
 
   const visible = useMemo(() => {
-    let list = services;
+    let list = allServices;
     if (activeCat !== "all") list = list.filter((s) => s.category_id === activeCat);
     if (q) list = list.filter((s) =>
       [s.name, s.description || "", s.category_title, ...(s.tags || [])].join(" ").toLowerCase().includes(q),
     );
     return list;
-  }, [services, activeCat, q]);
+  }, [allServices, activeCat, q]);
 
   const visibleGrouped = useMemo(() => {
     const map = new Map<string, { cat: typeof categories[0]; items: Service[] }>();
@@ -148,14 +195,14 @@ function ServicesPage() {
       }
       map.get(s.category_id)!.items.push(s);
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).sort((a, b) => catRank(a.cat.id) - catRank(b.cat.id));
   }, [visible, categories]);
 
   const favServices = useMemo(() => {
     const map = new Map<string, Service>();
-    services.forEach((s) => map.set(s.url, s));
+    allServices.forEach((s) => map.set(s.url, s));
     return favs.map((u) => map.get(u)).filter(Boolean) as Service[];
-  }, [favs, services]);
+  }, [favs, allServices]);
 
   return (
     <div className="relative space-y-6 pb-10">
