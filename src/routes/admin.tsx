@@ -323,6 +323,12 @@ function AdminPage() {
             {tab === "recharge" && (
               <PanelCard><RechargeRequests /></PanelCard>
             )}
+            {tab === "wallet" && (
+              <PanelCard><WalletConsole /></PanelCard>
+            )}
+            {tab === "audit" && (
+              <PanelCard><AuditLogFeed /></PanelCard>
+            )}
             {tab === "services" && (
               <PanelCard><GovServicesAdmin /></PanelCard>
             )}
