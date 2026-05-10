@@ -147,6 +147,31 @@ function CitizenProfile() {
               {(voters[0]?.occupation) && <span>পেশা: {voters[0].occupation}</span>}
               {(taxes[0]?.mobile) && <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> {taxes[0].mobile}</span>}
             </div>
+
+            {/* Government certificate print actions */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                disabled={!primary}
+                onClick={() => primary && previewCitizenshipCertificate({
+                  name: primary.name, nid: nid, father_name: primary.father_name,
+                  mother_name: primary.mother_name, date_of_birth: primary.date_of_birth,
+                  address: primary.address,
+                  ward: (primary as any)?.ward || undefined,
+                  occupation: voters[0]?.occupation || undefined,
+                })}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary-foreground/15 px-3 py-1.5 text-xs font-medium backdrop-blur transition hover:bg-primary-foreground/25 disabled:opacity-50"
+              >
+                <FileBadge2 className="h-3.5 w-3.5" /> নাগরিকত্ব সনদ প্রিন্ট
+              </button>
+              {births[0] && (
+                <button
+                  onClick={() => previewBirthCertificate(births[0])}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary-foreground/15 px-3 py-1.5 text-xs font-medium backdrop-blur transition hover:bg-primary-foreground/25"
+                >
+                  <Printer className="h-3.5 w-3.5" /> জন্ম সনদ প্রিন্ট
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
