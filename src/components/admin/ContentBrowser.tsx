@@ -271,7 +271,7 @@ export function ContentBrowser({ filterUserId, lockedTable, title }: Props) {
                             ><Save className="h-3.5 w-3.5" /></button>
                             <button
                               onClick={() => setEditing(null)}
-                              className="rounded bg-muted p-1.5 text-foreground hover:bg-slate-600"
+                              className="rounded bg-muted p-1.5 text-foreground hover:bg-muted/70"
                               title="বাতিল"
                             ><X className="h-3.5 w-3.5" /></button>
                           </>

@@ -127,7 +127,7 @@ export function AdminOverview() {
 
 function Tile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-gradient-to-br from-slate-900 to-slate-900/40 p-4">
+    <div className="rounded-2xl border border-border bg-gradient-to-br from-card to-muted p-4">
       <div className="flex items-center gap-2 text-muted-foreground">
         {icon}
         <span className="text-xs">{label}</span>
