@@ -296,6 +296,7 @@ function AdminPage() {
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "services" && <PanelCard><GovServicesAdmin /></PanelCard>}
           {tab === "settings" && <PanelCard><HolidaySettings /></PanelCard>}
+          {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
 
           {tab === "users" && (
             <PanelCard>
