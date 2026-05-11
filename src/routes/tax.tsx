@@ -712,7 +712,11 @@ function TaxPage() {
       ) : filtered.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 p-8 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">কোনো রেকর্ড নেই। Excel আপলোড করুন বা ম্যানুয়ালি যোগ করুন।</p>
+          <p className="text-sm text-muted-foreground">
+            {filteredState.hasSearch || filteredState.hasBaseFilters
+              ? "আপনার সার্চ বা ফিল্টারের সাথে মিলে কোনো রেকর্ড পাওয়া যায়নি।"
+              : "কোনো রেকর্ড নেই। Excel আপলোড করুন বা ম্যানুয়ালি যোগ করুন।"}
+          </p>
         </Card>
       ) : (
         <div className="overflow-auto rounded-lg border">
