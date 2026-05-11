@@ -298,14 +298,20 @@ function TaxPage() {
         return b.score - a.score;
       });
 
+    const tierMap = new Map<string, "exact" | "partial">();
+    scored.forEach((x) => {
+      if (x.tier === "exact" || x.tier === "partial") tierMap.set(x.r.id, x.tier);
+    });
     return {
       records: scored.map((x) => x.r),
+      tierMap,
       hasSearch,
       hasBaseFilters: !!(fileFilter || wardFilter || showOnlyDue),
     };
   }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue, fileFilter]);
 
   const filtered = filteredState.records;
+  const tierMap = filteredState.tierMap;
 
 
   const totals = useMemo(() => {
