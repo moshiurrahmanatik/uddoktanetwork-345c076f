@@ -267,8 +267,10 @@ function TaxPage() {
             normalizeText(r.nid ?? "").includes(normalizeText(gq))
               ? 30
               : 0;
+          // Require a meaningful signal from at least one field — not just a weak fuzzy bleed across many fields.
+          const bestSignal = Math.max(nameScore, fatherScore, addressScore, wardScore, idHit);
+          if (bestSignal < 12) return null;
           const total = nameScore + fatherScore + addressScore + wardScore + idHit;
-          if (total === 0) return null;
           score += total;
           const isExact =
             eqText(gq, r.taxpayer_name ?? "") ||
@@ -296,14 +298,20 @@ function TaxPage() {
         return b.score - a.score;
       });
 
+    const tierMap = new Map<string, "exact" | "partial">();
+    scored.forEach((x) => {
+      if (x.tier === "exact" || x.tier === "partial") tierMap.set(x.r.id, x.tier);
+    });
     return {
       records: scored.map((x) => x.r),
+      tierMap,
       hasSearch,
       hasBaseFilters: !!(fileFilter || wardFilter || showOnlyDue),
     };
   }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue, fileFilter]);
 
   const filtered = filteredState.records;
+  const tierMap = filteredState.tierMap;
 
 
   const totals = useMemo(() => {
@@ -901,8 +909,9 @@ function TaxPage() {
               {filtered.map((r, idx) => {
                 const yd = (r.yearly_dues ?? {}) as Record<string, number>;
                 const isSel = selected.has(r.id);
+                const tier = tierMap.get(r.id);
                 return (
-                  <tr key={r.id} className={`border-t hover:bg-muted/30 ${isSel ? "bg-primary/5" : ""}`}>
+                  <tr key={r.id} className={`border-t hover:bg-muted/30 ${isSel ? "bg-primary/5" : ""} ${tier === "exact" ? "bg-emerald-500/5" : ""}`}>
                     <td className="p-2 text-center">
                       <button onClick={() => toggleSelected(r.id)} aria-label="select row">
                         {isSel
@@ -911,7 +920,17 @@ function TaxPage() {
                       </button>
                     </td>
                     <td className="p-2 text-center">{(r.serial_no ?? idx + 1).toLocaleString("bn-BD")}</td>
-                    <td className="p-2 font-medium">{r.taxpayer_name || "—"}</td>
+                    <td className="p-2 font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{r.taxpayer_name || "—"}</span>
+                        {tier === "exact" && (
+                          <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">হুবহু মিল</span>
+                        )}
+                        {tier === "partial" && (
+                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400">আংশিক মিল</span>
+                        )}
+                      </div>
+                    </td>
                     <td className="p-2">{r.father_name || "—"}</td>
                     <td className="p-2">{r.address || "—"}</td>
                     <td className="p-2">{r.holding_no || "—"}</td>
