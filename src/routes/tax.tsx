@@ -588,7 +588,7 @@ function TaxPage() {
           >
             <option value="">সব ওয়ার্ড</option>
             {wards.map((w) => (
-              <option key={w} value={w}>ওয়ার্ড {w}</option>
+              <option key={w.value} value={w.value}>{w.label}</option>
             ))}
           </select>
           <label className="inline-flex items-center gap-2 text-sm">
