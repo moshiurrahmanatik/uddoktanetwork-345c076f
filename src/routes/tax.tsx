@@ -170,15 +170,15 @@ function TaxPage() {
     reloadSummary();
   }, []);
 
-  // Whenever the ward selection changes, fetch only that ward's rows.
+  // Whenever the ward selection changes, clear stale state and fetch fresh rows.
   useEffect(() => {
+    // Clear previous ward's data immediately so old results don't leak in
+    setRecords([]);
+    setSelected(new Set());
     if (wardFilter === "__all__") {
       reloadRecords(null);
     } else if (wardFilter) {
       reloadRecords(wardFilter);
-    } else {
-      setRecords([]);
-      setSelected(new Set());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardFilter]);
