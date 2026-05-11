@@ -88,9 +88,9 @@ export function TextImportDialog({
   const reset = () => { setText(""); setRecords(null); };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+    <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={onClose}>
       <div
-        className="w-full max-w-2xl rounded-2xl bg-card p-4 shadow-2xl  sm:p-6"
+        className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-4 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
