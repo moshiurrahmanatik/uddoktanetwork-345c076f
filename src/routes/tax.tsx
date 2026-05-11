@@ -848,9 +848,9 @@ function TaxPage() {
         )}
       </Card>
 
-      {loading ? (
+      {loading || loadingRecords ? (
         <p className="p-6 text-center text-sm text-muted-foreground">লোড হচ্ছে...</p>
-      ) : filtered.length === 0 ? (
+      ) : !wardFilter && wardSummary.length > 0 ? null : filtered.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 p-8 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
