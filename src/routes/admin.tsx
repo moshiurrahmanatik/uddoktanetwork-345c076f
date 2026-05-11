@@ -39,7 +39,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services";
+type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services" | "branding";
 
 const PAGE_SIZE = 10;
 
@@ -51,6 +51,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "audit", label: "অডিট লগ", icon: Activity },
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
   { k: "services", label: "সরকারি সেবা", icon: Globe },
+  { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
