@@ -7,7 +7,39 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/hooks/use-theme";
 
 if (typeof window !== "undefined") {
-  import("@/integrations/supabase/server-fn-fetch.client").then((m) => m.installServerFnAuthFetch());
+  (async () => {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const w = window as unknown as { __serverFnAuthPatched?: boolean };
+    if (w.__serverFnAuthPatched) return;
+    w.__serverFnAuthPatched = true;
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      try {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+              ? input.toString()
+              : (input as Request).url;
+        if (url && url.includes("/_serverFn/")) {
+          const { data } = await supabase.auth.getSession();
+          const token = data.session?.access_token;
+          if (token) {
+            const headers = new Headers(
+              init?.headers ?? (input instanceof Request ? input.headers : undefined),
+            );
+            if (!headers.has("authorization")) {
+              headers.set("authorization", `Bearer ${token}`);
+            }
+            return originalFetch(input, { ...init, headers });
+          }
+        }
+      } catch {
+        // fall through
+      }
+      return originalFetch(input, init);
+    };
+  })();
 }
 
 if (typeof window !== "undefined") {
