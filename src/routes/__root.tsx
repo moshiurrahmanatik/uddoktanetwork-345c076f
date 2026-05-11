@@ -9,6 +9,23 @@ import { installServerFnAuthFetch } from "@/integrations/supabase/server-fn-fetc
 
 if (typeof window !== "undefined") installServerFnAuthFetch();
 
+if (typeof window !== "undefined") {
+  const root = document.documentElement;
+  const setViewportVars = () => {
+    const viewport = window.visualViewport;
+    root.style.setProperty("--visual-viewport-top", `${viewport?.offsetTop ?? 0}px`);
+    root.style.setProperty("--visual-viewport-left", `${viewport?.offsetLeft ?? 0}px`);
+    root.style.setProperty("--visual-viewport-width", `${viewport?.width ?? window.innerWidth}px`);
+    root.style.setProperty("--visual-viewport-height", `${viewport?.height ?? window.innerHeight}px`);
+  };
+
+  setViewportVars();
+  window.addEventListener("resize", setViewportVars, { passive: true });
+  window.addEventListener("scroll", setViewportVars, { passive: true });
+  window.visualViewport?.addEventListener("resize", setViewportVars, { passive: true });
+  window.visualViewport?.addEventListener("scroll", setViewportVars, { passive: true });
+}
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
