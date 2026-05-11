@@ -20,6 +20,7 @@ import {
   ingestTaxExcel,
   listTaxRecords,
   listTaxUploads,
+  listTaxWardSummary,
   deleteTaxUpload,
   addTaxRecord,
   addTaxRecordsManual,
@@ -27,8 +28,10 @@ import {
   deleteTaxRecord,
   type TaxRecord,
   type TaxUploadRecord,
+  type TaxWardSummary,
 } from "@/lib/tax-store";
 import { UploadSections } from "@/components/UploadSections";
+import { MapPin, Check } from "lucide-react";
 
 export const Route = createFileRoute("/tax")({
   head: () => ({
