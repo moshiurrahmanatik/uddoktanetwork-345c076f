@@ -155,8 +155,8 @@ export function QrDistributeModal({ program, items, onClose, onChanged }: Props)
   const done = items.filter((b) => b.distributed).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-2 sm:p-4" onClick={() => { stop(); onClose(); }}>
-      <div className="my-auto max-h-[calc(100vh-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="vv-fixed vv-overlay-center z-50 overflow-y-auto bg-black/70 p-2 sm:p-4" onClick={() => { stop(); onClose(); }}>
+      <div className="my-auto max-h-[calc(var(--visual-viewport-height)-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-bold flex items-center gap-2"><Camera className="h-5 w-5 text-primary" /> QR স্ক্যান করে বিতরণ</h3>
           <button onClick={() => { stop(); onClose(); }} className="rounded-md p-1.5 hover:bg-muted"><X className="h-4 w-4" /></button>

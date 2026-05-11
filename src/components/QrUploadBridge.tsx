@@ -111,8 +111,8 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-sm rounded-2xl bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/60" onClick={() => setOpen(false)}>
+          <div className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-bold inline-flex items-center gap-1.5"><Smartphone className="h-4 w-4 text-primary" /> ফোন থেকে আপলোড</h3>
               <button onClick={() => setOpen(false)} className="rounded-md p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
