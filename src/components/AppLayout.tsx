@@ -1,6 +1,5 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
-import udcLogo from "@/assets/udc-logo.png";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -13,6 +12,7 @@ import { WalletGate } from "@/components/WalletGate";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
+import { useBranding } from "@/lib/branding";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
