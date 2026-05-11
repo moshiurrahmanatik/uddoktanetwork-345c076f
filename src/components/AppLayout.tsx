@@ -64,7 +64,7 @@ export function AppLayout() {
         </main>
 
         <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
-          <p>উদ্যোক্তা ব্যবস্থাপনা</p>
+          <p>{branding.siteName}</p>
         </footer>
 
         <BottomNav />
