@@ -298,23 +298,82 @@ export async function addTaxRecordsManual(
   return { count: valid.length, uploadId: up.id };
 }
 
-export async function listTaxRecords(): Promise<TaxRecord[]> {
+// Normalize a ward value to its bare digit form (matches UI logic).
+function wardKey(s: string | null | undefined): string {
+  const bn = "০১২৩৪৫৬৭৮৯";
+  let en = "";
+  for (const ch of String(s ?? "")) {
+    const i = bn.indexOf(ch);
+    en += i >= 0 ? "0123456789"[i] : ch;
+  }
+  const m = en.match(/(\d+)/);
+  return m ? String(parseInt(m[1], 10)) : (s ?? "").toString().trim();
+}
+
+export async function listTaxRecords(opts?: { ward?: string | null }): Promise<TaxRecord[]> {
   const all: TaxRecord[] = [];
   const PAGE = 1000;
   let from = 0;
+  const targetWard = opts?.ward ? wardKey(opts.ward) : null;
   while (true) {
-    const { data, error } = await supabase
+    let q = supabase
       .from("tax_records")
       .select("*")
       .order("created_at", { ascending: false })
       .range(from, from + PAGE - 1);
+    const { data, error } = await q;
     if (error) throw error;
-    const batch = (data ?? []) as TaxRecord[];
+    let batch = (data ?? []) as TaxRecord[];
+    if (targetWard) batch = batch.filter((r) => wardKey(r.ward) === targetWard);
     all.push(...batch);
-    if (batch.length < PAGE) break;
+    if (((data ?? []).length) < PAGE) break;
     from += PAGE;
   }
   return all;
+}
+
+export type TaxWardSummary = {
+  key: string;       // normalized digit, e.g. "1"
+  label: string;     // "ওয়ার্ড ১"
+  count: number;
+  totalTax: number;
+  paid: number;
+  due: number;
+};
+
+// Lightweight ward summary — pulls only ward+amount columns and aggregates client-side.
+export async function listTaxWardSummary(): Promise<TaxWardSummary[]> {
+  const PAGE = 1000;
+  let from = 0;
+  const map = new Map<string, TaxWardSummary>();
+  while (true) {
+    const { data, error } = await supabase
+      .from("tax_records")
+      .select("ward,total_tax,paid_amount,due_amount")
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    const batch = data ?? [];
+    for (const r of batch) {
+      const key = wardKey((r as { ward: string | null }).ward) || "-";
+      const cur = map.get(key) ?? {
+        key,
+        label: /^\d+$/.test(key) ? `ওয়ার্ড ${key.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)])}` : key,
+        count: 0, totalTax: 0, paid: 0, due: 0,
+      };
+      cur.count += 1;
+      cur.totalTax += Number((r as { total_tax: number }).total_tax) || 0;
+      cur.paid += Number((r as { paid_amount: number }).paid_amount) || 0;
+      cur.due += Number((r as { due_amount: number }).due_amount) || 0;
+      map.set(key, cur);
+    }
+    if (batch.length < PAGE) break;
+    from += PAGE;
+  }
+  return Array.from(map.values()).sort((a, b) => {
+    const an = /^\d+$/.test(a.key) ? Number(a.key) : Infinity;
+    const bn = /^\d+$/.test(b.key) ? Number(b.key) : Infinity;
+    return an - bn;
+  });
 }
 
 export type TaxUploadRecord = {
