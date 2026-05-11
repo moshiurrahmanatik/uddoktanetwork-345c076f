@@ -21,6 +21,7 @@ export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { user } = useAuth();
   const { isAdmin } = useProfile();
+  const branding = useBranding();
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
 
