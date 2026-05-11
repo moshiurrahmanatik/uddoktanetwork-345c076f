@@ -163,27 +163,32 @@ function TaxPage() {
 
         let score = 0;
         const tiers: number[] = [];
-        const classify = (value: number, max: number) => (value >= max * 0.85 ? 2 : 1);
         const queryDigits = normalizeText(gq).replace(/\D/g, "");
+        const eqText = (a: string, b: string) => normalizeText(a) === normalizeText(b) && normalizeText(a).length > 0;
+        const eqDigits = (a: string, b: string) => {
+          const da = normalizeText(a).replace(/\D/g, "");
+          const db = normalizeText(b).replace(/\D/g, "");
+          return da.length > 0 && da === db;
+        };
 
         if (hasAdv) {
           if (dName) {
             const s = scoreName(dName, r.taxpayer_name ?? "");
             if (s === 0) return null;
             score += s;
-            tiers.push(classify(s, 100));
+            tiers.push(eqText(dName, r.taxpayer_name ?? "") ? 2 : 1);
           }
           if (dFather) {
             const s = scoreName(dFather, r.father_name ?? "");
             if (s === 0) return null;
             score += s;
-            tiers.push(classify(s, 100));
+            tiers.push(eqText(dFather, r.father_name ?? "") ? 2 : 1);
           }
           if (dAddress) {
             const s = Math.max(scoreField(dAddress, r.address ?? ""), scoreField(dAddress, formatWardLabel(r.ward)));
             if (s === 0) return null;
             score += s;
-            tiers.push(s >= 60 ? 2 : 1);
+            tiers.push(eqText(dAddress, r.address ?? "") ? 2 : 1);
           }
           if (dHolding) {
             const nq = normalizeText(dHolding).replace(/\D/g, "");
@@ -194,10 +199,11 @@ function TaxPage() {
           }
           if (dMobile) {
             const nq = normalizeText(dMobile).replace(/\D/g, "");
-            const nc = normalizeText(`${r.mobile ?? ""} ${r.nid ?? ""}`).replace(/\D/g, "");
-            if (!nq || !nc.includes(nq)) return null;
+            const mc = normalizeText(r.mobile ?? "").replace(/\D/g, "");
+            const nidc = normalizeText(r.nid ?? "").replace(/\D/g, "");
+            if (!nq || !(mc.includes(nq) || nidc.includes(nq))) return null;
             score += 30;
-            tiers.push(nc === nq ? 2 : 1);
+            tiers.push(mc === nq || nidc === nq ? 2 : 1);
           }
         }
 
@@ -219,7 +225,18 @@ function TaxPage() {
           const total = nameScore + fatherScore + addressScore + wardScore + idHit;
           if (total === 0) return null;
           score += total;
-          tiers.push(nameScore >= 85 || idHit > 0 ? 2 : 1);
+          const isExact =
+            eqText(gq, r.taxpayer_name ?? "") ||
+            eqText(gq, r.father_name ?? "") ||
+            eqText(gq, r.address ?? "") ||
+            eqText(gq, formatWardLabel(r.ward)) ||
+            eqText(gq, r.ward ?? "") ||
+            (queryDigits.length > 0 &&
+              (queryDigits === holdingDigits || queryDigits === mobileDigits || queryDigits === nidDigits)) ||
+            eqDigits(gq, r.holding_no ?? "") ||
+            eqDigits(gq, r.mobile ?? "") ||
+            eqDigits(gq, r.nid ?? "");
+          tiers.push(isExact ? 2 : 1);
         }
 
         let tier: ScoredRecord["tier"] = "none";
