@@ -442,7 +442,7 @@ function AdminPage() {
       </div>
 
       {preview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm" onClick={() => setPreview(null)}>
+        <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/80 backdrop-blur-sm" onClick={() => setPreview(null)}>
           <div className="max-h-full max-w-3xl overflow-auto rounded-2xl border border-border bg-card p-2 shadow-glow">
             <img src={preview.url} alt={preview.name} className="max-h-[80vh] w-auto rounded-xl" />
           </div>
@@ -629,7 +629,7 @@ function ConfirmModal({
   const showNotes = action.kind === "rejected" || action.kind === "banned";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm" onClick={onCancel}>
+    <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/70 backdrop-blur-sm" onClick={onCancel}>
       <div
         className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-glow"
         onClick={(e) => e.stopPropagation()}

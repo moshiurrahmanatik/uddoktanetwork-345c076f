@@ -474,7 +474,7 @@ function RecordModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
+    <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/70 backdrop-blur-sm">
       <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl">
         <div className="flex items-center justify-between border-b border-border bg-card px-5 py-3">
           <div>

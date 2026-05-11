@@ -169,7 +169,7 @@ export function RechargeRequests() {
       {preview && (
         <div
           onClick={() => setPreview(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+          className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/80 backdrop-blur-sm"
         >
           <img src={preview} alt="proof" className="max-h-[90vh] max-w-full rounded-lg border border-border" />
         </div>
@@ -178,7 +178,7 @@ export function RechargeRequests() {
       {rejecting && (
         <div
           onClick={() => setRejecting(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm"
+          className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/70 backdrop-blur-sm"
         >
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-glow">
             <h3 className="text-base font-bold">প্রত্যাখ্যানের কারণ</h3>
