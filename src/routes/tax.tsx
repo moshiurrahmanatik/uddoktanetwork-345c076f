@@ -315,22 +315,14 @@ function TaxPage() {
     return t;
   }, [filtered]);
 
-  const wards = useMemo(() => {
-    const map = new Map<string, string>();
-    records.forEach((r) => {
-      const key = normalizeWardValue(r.ward);
-      if (!key || map.has(key)) return;
-      map.set(key, formatWardLabel(r.ward));
-    });
-    return Array.from(map.entries())
-      .sort(([a], [b]) => {
-        const an = /^\d+$/.test(a) ? Number(a) : Number.POSITIVE_INFINITY;
-        const bn = /^\d+$/.test(b) ? Number(b) : Number.POSITIVE_INFINITY;
-        if (an !== bn) return an - bn;
-        return a.localeCompare(b, "bn");
-      })
-      .map(([value, label]) => ({ value, label }));
-  }, [records]);
+  const wards = useMemo(
+    () => wardSummary.map((w) => ({ value: w.key, label: w.label })),
+    [wardSummary],
+  );
+  const totalAllRecords = useMemo(
+    () => wardSummary.reduce((s, w) => s + w.count, 0),
+    [wardSummary],
+  );
 
   // Collect distinct fiscal-year columns across filtered set, sorted ascending
   const yearCols = useMemo(() => {
