@@ -477,6 +477,12 @@ function TaxPage() {
   };
 
   const fmt = (n: number) => "৳ " + (Number(n) || 0).toLocaleString("bn-BD");
+  const fmtCompact = (n: number) => {
+    const v = Number(n) || 0;
+    if (v >= 100000) return "৳" + toBnDigits((v / 100000).toFixed(1)) + "লা";
+    if (v >= 1000) return "৳" + toBnDigits((v / 1000).toFixed(1)) + "হা";
+    return "৳" + toBnDigits(String(Math.round(v)));
+  };
 
   return (
     <div className="container mx-auto max-w-7xl space-y-4 p-4">
