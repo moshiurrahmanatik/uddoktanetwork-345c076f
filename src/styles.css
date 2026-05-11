@@ -63,6 +63,10 @@
 
 :root {
   --radius: 0.75rem;
+  --visual-viewport-top: 0px;
+  --visual-viewport-left: 0px;
+  --visual-viewport-width: 100vw;
+  --visual-viewport-height: 100dvh;
 
   /* Soft off-white background like reference */
   --background: oklch(0.98 0.005 150);
@@ -168,6 +172,29 @@
 /* সংখ্যাগুলোতেও সাইটের মূল ফন্ট ব্যবহার হবে — মনোস্পেস নয়।
    utilities লেয়ারে রাখা হয়েছে যাতে Tailwind-এর `.font-mono` ইউটিলিটিকে ওভাররাইড করতে পারে। */
 @layer utilities {
+  .vv-fixed {
+    position: fixed;
+    top: var(--visual-viewport-top);
+    left: var(--visual-viewport-left);
+    width: var(--visual-viewport-width);
+    height: var(--visual-viewport-height);
+  }
+
+  .vv-overlay-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .vv-modal-pad {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 1rem);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    padding-left: calc(env(safe-area-inset-left, 0px) + 1rem);
+  }
+
   .font-mono,
   code,
   kbd,

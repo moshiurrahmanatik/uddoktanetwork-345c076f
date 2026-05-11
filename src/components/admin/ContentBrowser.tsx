@@ -347,7 +347,7 @@ function CreateModal({
   const fields = columns.length > 0 ? columns : ["name", "value"];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/60">
       <div className="w-full max-w-lg rounded-2xl border border-border bg-background p-5 text-foreground shadow-2xl">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">নতুন {table}</h3>

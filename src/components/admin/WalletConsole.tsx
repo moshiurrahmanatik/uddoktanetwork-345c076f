@@ -285,7 +285,7 @@ function AdjustModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-3 backdrop-blur-sm" onClick={onClose}>
+    <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/70 backdrop-blur-sm" onClick={onClose}>
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-glow" onClick={(e) => e.stopPropagation()}>
         <div className="border-b border-border bg-muted/40 px-5 py-3">
           <h3 className="text-sm font-semibold">ওয়ালেট সমন্বয়</h3>
