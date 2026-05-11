@@ -149,66 +149,94 @@ function TaxPage() {
   const { debounced: dHolding } = useDebouncedValue(advHolding, 250);
   const { debounced: dMobile } = useDebouncedValue(advMobile, 250);
 
-  const filtered = useMemo(() => {
+  type ScoredRecord = { r: TaxRecord; score: number; tier: "exact" | "partial" | "none" };
+
+  const filteredState = useMemo(() => {
     const hasAdv = !!(dName || dFather || dAddress || dHolding || dMobile);
     const gq = dQ.trim();
-    return records
-      .map((r) => {
+    const hasSearch = hasAdv || !!gq;
+    const scored = records
+      .map<ScoredRecord | null>((r) => {
         if (fileFilter && r.source_file !== fileFilter) return null;
         if (wardFilter && normalizeWardValue(r.ward) !== wardFilter) return null;
         if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
+
         let score = 0;
+        const tiers: number[] = [];
+        const classify = (value: number, max: number) => (value >= max * 0.85 ? 2 : 1);
+        const queryDigits = normalizeText(gq).replace(/\D/g, "");
+
         if (hasAdv) {
           if (dName) {
             const s = scoreName(dName, r.taxpayer_name ?? "");
             if (s === 0) return null;
             score += s;
+            tiers.push(classify(s, 100));
           }
           if (dFather) {
             const s = scoreName(dFather, r.father_name ?? "");
             if (s === 0) return null;
             score += s;
+            tiers.push(classify(s, 100));
           }
           if (dAddress) {
-            const s = scoreField(dAddress, r.address ?? "");
+            const s = Math.max(scoreField(dAddress, r.address ?? ""), scoreField(dAddress, formatWardLabel(r.ward)));
             if (s === 0) return null;
             score += s;
+            tiers.push(s >= 60 ? 2 : 1);
           }
           if (dHolding) {
             const nq = normalizeText(dHolding).replace(/\D/g, "");
             const nc = normalizeText(r.holding_no ?? "").replace(/\D/g, "");
-            if (!nc || !nc.includes(nq)) return null;
+            if (!nq || !nc || !nc.includes(nq)) return null;
             score += 40;
+            tiers.push(nc === nq ? 2 : 1);
           }
           if (dMobile) {
             const nq = normalizeText(dMobile).replace(/\D/g, "");
-            const nc = normalizeText((r.mobile ?? "") + (r.nid ?? "")).replace(/\D/g, "");
-            if (!nc.includes(nq)) return null;
+            const nc = normalizeText(`${r.mobile ?? ""} ${r.nid ?? ""}`).replace(/\D/g, "");
+            if (!nq || !nc.includes(nq)) return null;
             score += 30;
+            tiers.push(nc === nq ? 2 : 1);
           }
         }
+
         if (gq) {
-          const ns = scoreName(gq, r.taxpayer_name ?? "");
-          const fs = scoreField(gq, r.father_name ?? "");
-          const as_ = scoreField(gq, r.address ?? "");
-          const ws = scoreField(gq, formatWardLabel(r.ward));
-          const nq = normalizeText(gq);
+          const nameScore = scoreName(gq, r.taxpayer_name ?? "");
+          const fatherScore = Math.max(scoreField(gq, r.father_name ?? ""), scoreName(gq, r.father_name ?? ""));
+          const addressScore = Math.max(scoreField(gq, r.address ?? ""), scoreField(gq, formatWardLabel(r.ward)));
+          const wardScore = Math.max(scoreField(gq, formatWardLabel(r.ward)), scoreField(gq, r.ward ?? ""));
+          const holdingDigits = normalizeText(r.holding_no ?? "").replace(/\D/g, "");
+          const mobileDigits = normalizeText(r.mobile ?? "").replace(/\D/g, "");
+          const nidDigits = normalizeText(r.nid ?? "").replace(/\D/g, "");
           const idHit =
-            normalizeText(r.holding_no ?? "").includes(nq) ||
-            normalizeText(r.mobile ?? "").includes(nq) ||
-            normalizeText(r.nid ?? "").includes(nq)
-              ? 25
+            (queryDigits && [holdingDigits, mobileDigits, nidDigits].some((value) => value.includes(queryDigits))) ||
+            normalizeText(r.holding_no ?? "").includes(normalizeText(gq)) ||
+            normalizeText(r.mobile ?? "").includes(normalizeText(gq)) ||
+            normalizeText(r.nid ?? "").includes(normalizeText(gq))
+              ? 30
               : 0;
-          const total = ns + fs + as_ + ws + idHit;
+          const total = nameScore + fatherScore + addressScore + wardScore + idHit;
           if (total === 0) return null;
           score += total;
+          tiers.push(nameScore >= 85 || idHit > 0 ? 2 : 1);
         }
-        return { r, score };
+
+        let tier: ScoredRecord["tier"] = "none";
+        if (tiers.length > 0) tier = tiers.every((t) => t === 2) ? "exact" : "partial";
+        return { r, score, tier };
       })
-      .filter((x): x is { r: TaxRecord; score: number } => !!x)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.r);
+      .filter((x): x is ScoredRecord => x !== null)
+      .sort((a, b) => b.score - a.score);
+
+    return {
+      records: scored.map((x) => x.r),
+      hasSearch,
+      hasBaseFilters: !!(fileFilter || wardFilter || showOnlyDue),
+    };
   }, [records, dQ, dName, dFather, dAddress, dHolding, dMobile, wardFilter, showOnlyDue, fileFilter]);
+
+  const filtered = filteredState.records;
 
 
   const totals = useMemo(() => {
@@ -684,7 +712,11 @@ function TaxPage() {
       ) : filtered.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 p-8 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">কোনো রেকর্ড নেই। Excel আপলোড করুন বা ম্যানুয়ালি যোগ করুন।</p>
+          <p className="text-sm text-muted-foreground">
+            {filteredState.hasSearch || filteredState.hasBaseFilters
+              ? "আপনার সার্চ বা ফিল্টারের সাথে মিলে কোনো রেকর্ড পাওয়া যায়নি।"
+              : "কোনো রেকর্ড নেই। Excel আপলোড করুন বা ম্যানুয়ালি যোগ করুন।"}
+          </p>
         </Card>
       ) : (
         <div className="overflow-auto rounded-lg border">
