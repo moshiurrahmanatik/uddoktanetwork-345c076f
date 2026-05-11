@@ -788,7 +788,7 @@ function BirthDetailModal({ record, onClose }: { record: BirthRecord; onClose: (
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl "
         onClick={(e) => e.stopPropagation()}
       >
         <div

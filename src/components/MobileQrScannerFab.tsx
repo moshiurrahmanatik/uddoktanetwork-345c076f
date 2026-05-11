@@ -142,7 +142,7 @@ export function MobileQrScannerFab() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-t-2xl bg-card p-4 shadow-2xl sm:rounded-2xl"
+            className="w-full max-w-md rounded-2xl bg-card p-4 shadow-2xl "
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">

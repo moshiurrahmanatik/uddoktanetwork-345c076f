@@ -90,7 +90,7 @@ export function TextImportDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
-        className="w-full max-w-2xl rounded-t-2xl bg-card p-4 shadow-2xl sm:rounded-2xl sm:p-6"
+        className="w-full max-w-2xl rounded-2xl bg-card p-4 shadow-2xl  sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
