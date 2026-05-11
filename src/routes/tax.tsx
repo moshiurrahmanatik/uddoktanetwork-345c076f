@@ -576,6 +576,86 @@ function TaxPage() {
         itemLabel="রেকর্ড"
       />
 
+      {wardSummary.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-2 text-base font-semibold">
+              <MapPin className="h-4 w-4 text-primary" /> ওয়ার্ড নির্বাচন
+              <span className="text-xs font-normal text-muted-foreground">
+                ({totalAllRecords.toLocaleString("bn-BD")} টি রেকর্ড)
+              </span>
+            </h2>
+            {wardFilter && (
+              <button
+                onClick={() => setWardFilter("")}
+                className="inline-flex items-center gap-1 rounded-full border border-input bg-background px-3 py-1 text-xs font-medium hover:bg-accent"
+              >
+                <X className="h-3 w-3" /> নির্বাচন বাতিল
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <button
+              onClick={() => setWardFilter("__all__")}
+              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                wardFilter === "__all__"
+                  ? "border-primary bg-primary/10 shadow-card"
+                  : "border-border bg-card hover:border-primary/60 hover:bg-accent/40"
+              }`}
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                <MapPin className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">সব ওয়ার্ড</p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {totalAllRecords.toLocaleString("bn-BD")} টি রেকর্ড
+                </p>
+              </div>
+              {wardFilter === "__all__" && <Check className="h-4 w-4 text-primary" />}
+            </button>
+            {wardSummary.map((w) => {
+              const active = wardFilter === w.key;
+              return (
+                <button
+                  key={w.key}
+                  onClick={() => setWardFilter(active ? "" : w.key)}
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                    active
+                      ? "border-primary bg-primary/10 shadow-card"
+                      : "border-border bg-card hover:border-primary/60 hover:bg-accent/40"
+                  }`}
+                >
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                      active ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                    }`}
+                  >
+                    <MapPin className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{w.label}</p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      {w.count.toLocaleString("bn-BD")} টি · বকেয়া {fmtCompact(w.due)}
+                    </p>
+                  </div>
+                  {active && <Check className="h-4 w-4 text-primary" />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {!wardFilter && wardSummary.length > 0 && (
+        <Card className="flex flex-col items-center gap-2 p-8 text-center">
+          <MapPin className="h-10 w-10 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            উপরে একটি ওয়ার্ড সিলেক্ট করুন — তারপর সার্চ ও রেকর্ড দেখা যাবে। দ্রুত লোড করার জন্য একসাথে সব ওয়ার্ডের ডেটা আনা হয় না।
+          </p>
+        </Card>
+      )}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-3">
           <p className="text-xs text-muted-foreground">মোট রেকর্ড</p>
