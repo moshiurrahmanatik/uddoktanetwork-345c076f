@@ -228,9 +228,10 @@ function AdminPage() {
         <div className="ml-auto flex items-center gap-2">
           <Link
             to="/dashboard"
-            className="hidden items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs hover:bg-muted sm:inline-flex"
+            className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 sm:px-3"
+            title="ইউজার প্যানেলে যান"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
+            <LayoutGrid className="h-3.5 w-3.5" /> <span className="hidden xs:inline sm:inline">ইউজার প্যানেল</span>
           </Link>
           <button
             onClick={() => signOut()}
