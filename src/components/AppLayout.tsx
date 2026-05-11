@@ -33,8 +33,8 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 glass px-3 sm:px-4">
           <SidebarTrigger className="h-9 w-9" />
           <Link to="/" className="flex items-center gap-2">
-            <img src={udcLogo} alt="UDC Management" className="h-8 w-8 object-contain" width={32} height={32} />
-            <span className="hidden text-sm font-bold sm:inline sm:text-base">উদ্যোক্তা ব্যবস্থাপনা</span>
+            <img src={branding.logoUrl} alt={branding.siteName} className="h-8 w-8 object-contain" width={32} height={32} />
+            <span className="hidden text-sm font-bold sm:inline sm:text-base">{branding.siteName}</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
