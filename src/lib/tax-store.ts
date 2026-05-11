@@ -321,6 +321,11 @@ export async function listTaxRecords(opts?: { ward?: string | null }): Promise<T
       .select("*")
       .order("created_at", { ascending: false })
       .range(from, from + PAGE - 1);
+    // Server-side narrow if a ward digit is provided
+    if (targetWard && /^\d+$/.test(targetWard)) {
+      const bnDigit = targetWard.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+      q = q.or(`ward.eq.${targetWard},ward.ilike.%${targetWard}%,ward.ilike.%${bnDigit}%`);
+    }
     const { data, error } = await q;
     if (error) throw error;
     let batch = (data ?? []) as TaxRecord[];
