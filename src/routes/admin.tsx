@@ -5,7 +5,7 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid,
 } from "lucide-react";
 import { signOut } from "@/hooks/use-auth";
 import { AdminOverview } from "@/components/admin/AdminOverview";
@@ -15,6 +15,7 @@ import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { GovServicesAdmin } from "@/components/admin/GovServicesAdmin";
 import { AuditLogFeed } from "@/components/admin/AuditLogFeed";
 import { WalletConsole } from "@/components/admin/WalletConsole";
+import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { toast } from "sonner";
