@@ -16,6 +16,7 @@ import { useBranding } from "@/lib/branding";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
+  const branding = useBranding();
   const isAdminRoute = path.startsWith("/admin");
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /></ConfirmDialogProvider>);
 
