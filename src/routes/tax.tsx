@@ -227,7 +227,12 @@ function TaxPage() {
         return { r, score, tier };
       })
       .filter((x): x is ScoredRecord => x !== null)
-      .sort((a, b) => b.score - a.score);
+      .sort((a, b) => {
+        const tierRank = (t: ScoredRecord["tier"]) => (t === "exact" ? 2 : t === "partial" ? 1 : 0);
+        const d = tierRank(b.tier) - tierRank(a.tier);
+        if (d !== 0) return d;
+        return b.score - a.score;
+      });
 
     return {
       records: scored.map((x) => x.r),
