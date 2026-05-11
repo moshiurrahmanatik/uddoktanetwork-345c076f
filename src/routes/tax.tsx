@@ -199,7 +199,7 @@ function TaxPage() {
     const scored = records
       .map<ScoredRecord | null>((r) => {
         if (fileFilter && r.source_file !== fileFilter) return null;
-        if (wardFilter && normalizeWardValue(r.ward) !== wardFilter) return null;
+        if (wardFilter && wardFilter !== "__all__" && normalizeWardValue(r.ward) !== wardFilter) return null;
         if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
 
         let score = 0;
