@@ -84,8 +84,10 @@ function formatWardLabel(value: string | null | undefined) {
 function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
   const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
+  const [wardSummary, setWardSummary] = useState<TaxWardSummary[]>([]);
   const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingRecords, setLoadingRecords] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string; stage?: string } | null>(null);
   const [showTextImport, setShowTextImport] = useState(false);
@@ -128,11 +130,12 @@ function TaxPage() {
     printTaxReceipt(list, { paperWidth, showYearlyDues, mode });
   };
 
-  const reload = async () => {
+  // Fast initial load: only ward summary + uploads list (no full record set).
+  const reloadSummary = async () => {
     setLoading(true);
     try {
-      const [recs, ups] = await Promise.all([listTaxRecords(), listTaxUploads()]);
-      setRecords(recs);
+      const [ws, ups] = await Promise.all([listTaxWardSummary(), listTaxUploads()]);
+      setWardSummary(ws);
       setUploads(ups);
     } catch (e) {
       toast.error((e as Error).message);
@@ -141,9 +144,44 @@ function TaxPage() {
     }
   };
 
+  // Records load: only when a ward is selected OR user explicitly opens "all"
+  const reloadRecords = async (ward: string | null) => {
+    setLoadingRecords(true);
+    try {
+      const recs = await listTaxRecords({ ward });
+      setRecords(recs);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setLoadingRecords(false);
+    }
+  };
+
+  const reload = async () => {
+    await reloadSummary();
+    if (wardFilter !== "" || wardSummary.length === 0) {
+      await reloadRecords(wardFilter || null);
+    } else {
+      setRecords([]);
+    }
+  };
+
   useEffect(() => {
-    reload();
+    reloadSummary();
   }, []);
+
+  // Whenever the ward selection changes, fetch only that ward's rows.
+  useEffect(() => {
+    if (wardFilter === "__all__") {
+      reloadRecords(null);
+    } else if (wardFilter) {
+      reloadRecords(wardFilter);
+    } else {
+      setRecords([]);
+      setSelected(new Set());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wardFilter]);
 
   const { debounced: dQ } = useDebouncedValue(q, 250);
   const { debounced: dName } = useDebouncedValue(advName, 250);
