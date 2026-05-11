@@ -145,15 +145,19 @@ function TaxPage() {
   };
 
   // Records load: only when a ward is selected OR user explicitly opens "all"
+  const reloadReqIdRef = useRef(0);
   const reloadRecords = async (ward: string | null) => {
+    const reqId = ++reloadReqIdRef.current;
     setLoadingRecords(true);
     try {
       const recs = await listTaxRecords({ ward });
+      // Ignore stale responses if a newer request started
+      if (reqId !== reloadReqIdRef.current) return;
       setRecords(recs);
     } catch (e) {
-      toast.error((e as Error).message);
+      if (reqId === reloadReqIdRef.current) toast.error((e as Error).message);
     } finally {
-      setLoadingRecords(false);
+      if (reqId === reloadReqIdRef.current) setLoadingRecords(false);
     }
   };
 
@@ -170,15 +174,15 @@ function TaxPage() {
     reloadSummary();
   }, []);
 
-  // Whenever the ward selection changes, fetch only that ward's rows.
+  // Whenever the ward selection changes, clear stale state and fetch fresh rows.
   useEffect(() => {
+    // Clear previous ward's data immediately so old results don't leak in
+    setRecords([]);
+    setSelected(new Set());
     if (wardFilter === "__all__") {
       reloadRecords(null);
     } else if (wardFilter) {
       reloadRecords(wardFilter);
-    } else {
-      setRecords([]);
-      setSelected(new Set());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardFilter]);
