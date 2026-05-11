@@ -5,7 +5,7 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid,
 } from "lucide-react";
 import { signOut } from "@/hooks/use-auth";
 import { AdminOverview } from "@/components/admin/AdminOverview";
@@ -15,6 +15,7 @@ import { HolidaySettings } from "@/components/admin/HolidaySettings";
 import { GovServicesAdmin } from "@/components/admin/GovServicesAdmin";
 import { AuditLogFeed } from "@/components/admin/AuditLogFeed";
 import { WalletConsole } from "@/components/admin/WalletConsole";
+import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services";
+type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services" | "branding";
 
 const PAGE_SIZE = 10;
 
@@ -50,6 +51,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "audit", label: "অডিট লগ", icon: Activity },
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
   { k: "services", label: "সরকারি সেবা", icon: Globe },
+  { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
@@ -226,9 +228,10 @@ function AdminPage() {
         <div className="ml-auto flex items-center gap-2">
           <Link
             to="/dashboard"
-            className="hidden items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs hover:bg-muted sm:inline-flex"
+            className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 sm:px-3"
+            title="ইউজার প্যানেলে যান"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
+            <LayoutGrid className="h-3.5 w-3.5" /> <span className="hidden xs:inline sm:inline">ইউজার প্যানেল</span>
           </Link>
           <button
             onClick={() => signOut()}
@@ -293,6 +296,7 @@ function AdminPage() {
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "services" && <PanelCard><GovServicesAdmin /></PanelCard>}
           {tab === "settings" && <PanelCard><HolidaySettings /></PanelCard>}
+          {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
 
           {tab === "users" && (
             <PanelCard>

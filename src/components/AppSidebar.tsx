@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { useBranding } from "@/lib/branding";
 import {
   Sidebar,
   SidebarContent,
@@ -20,6 +21,7 @@ export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { user } = useAuth();
   const { isAdmin } = useProfile();
+  const branding = useBranding();
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
 
@@ -62,12 +64,16 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
         <Link to="/" onClick={close} className="flex items-center gap-2 px-2 py-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <FileText className="h-5 w-5" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary text-primary-foreground">
+            {branding.logoUrl ? (
+              <img src={branding.logoUrl} alt={branding.siteName} className="h-full w-full object-contain" />
+            ) : (
+              <FileText className="h-5 w-5" />
+            )}
           </div>
           {!collapsed && (
             <div className="flex flex-col overflow-hidden">
-              <span className="truncate text-sm font-bold leading-tight">উদ্যোক্তা ব্যবস্থাপনা</span>
+              <span className="truncate text-sm font-bold leading-tight">{branding.siteName}</span>
               <span className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
                 <MapPin className="h-3 w-3" /> বাংলাদেশ
               </span>

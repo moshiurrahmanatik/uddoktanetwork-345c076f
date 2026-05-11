@@ -1,6 +1,5 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
-import udcLogo from "@/assets/udc-logo.png";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -13,9 +12,11 @@ import { WalletGate } from "@/components/WalletGate";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
+import { useBranding } from "@/lib/branding";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
+  const branding = useBranding();
   const isAdminRoute = path.startsWith("/admin");
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /></ConfirmDialogProvider>);
 
@@ -32,8 +33,8 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 glass px-3 sm:px-4">
           <SidebarTrigger className="h-9 w-9" />
           <Link to="/" className="flex items-center gap-2">
-            <img src={udcLogo} alt="UDC Management" className="h-8 w-8 object-contain" width={32} height={32} />
-            <span className="hidden text-sm font-bold sm:inline sm:text-base">উদ্যোক্তা ব্যবস্থাপনা</span>
+            <img src={branding.logoUrl} alt={branding.siteName} className="h-8 w-8 object-contain" width={32} height={32} />
+            <span className="hidden text-sm font-bold sm:inline sm:text-base">{branding.siteName}</span>
           </Link>
 
           <div className="ml-auto flex items-center gap-1">
@@ -63,7 +64,7 @@ export function AppLayout() {
         </main>
 
         <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
-          <p>উদ্যোক্তা ব্যবস্থাপনা</p>
+          <p>{branding.siteName}</p>
         </footer>
 
         <BottomNav />
