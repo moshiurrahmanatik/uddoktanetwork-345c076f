@@ -55,6 +55,29 @@ const empty = {
   notes: "",
 };
 
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+function toBnDigits(value: string) {
+  return value.replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
+}
+
+function normalizeWardValue(value: string | null | undefined) {
+  const normalized = normalizeText(value ?? "")
+    .replace(/(?:ward|ওয়ার্ড)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const digits = normalized.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  return digits || normalized;
+}
+
+function formatWardLabel(value: string | null | undefined) {
+  const raw = (value ?? "").trim();
+  const key = normalizeWardValue(raw);
+  if (!key) return raw;
+  if (/^\d+$/.test(key)) return `ওয়ার্ড ${toBnDigits(key)}`;
+  return raw || key;
+}
+
 function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
   const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
@@ -132,7 +155,7 @@ function TaxPage() {
     return records
       .map((r) => {
         if (fileFilter && r.source_file !== fileFilter) return null;
-        if (wardFilter && r.ward !== wardFilter) return null;
+        if (wardFilter && normalizeWardValue(r.ward) !== wardFilter) return null;
         if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
         let score = 0;
         if (hasAdv) {
@@ -168,6 +191,7 @@ function TaxPage() {
           const ns = scoreName(gq, r.taxpayer_name ?? "");
           const fs = scoreField(gq, r.father_name ?? "");
           const as_ = scoreField(gq, r.address ?? "");
+          const ws = scoreField(gq, formatWardLabel(r.ward));
           const nq = normalizeText(gq);
           const idHit =
             normalizeText(r.holding_no ?? "").includes(nq) ||
@@ -175,7 +199,7 @@ function TaxPage() {
             normalizeText(r.nid ?? "").includes(nq)
               ? 25
               : 0;
-          const total = ns + fs + as_ + idHit;
+          const total = ns + fs + as_ + ws + idHit;
           if (total === 0) return null;
           score += total;
         }
@@ -201,9 +225,20 @@ function TaxPage() {
   }, [filtered]);
 
   const wards = useMemo(() => {
-    const s = new Set<string>();
-    records.forEach((r) => r.ward && s.add(r.ward));
-    return Array.from(s).sort();
+    const map = new Map<string, string>();
+    records.forEach((r) => {
+      const key = normalizeWardValue(r.ward);
+      if (!key || map.has(key)) return;
+      map.set(key, formatWardLabel(r.ward));
+    });
+    return Array.from(map.entries())
+      .sort(([a], [b]) => {
+        const an = /^\d+$/.test(a) ? Number(a) : Number.POSITIVE_INFINITY;
+        const bn = /^\d+$/.test(b) ? Number(b) : Number.POSITIVE_INFINITY;
+        if (an !== bn) return an - bn;
+        return a.localeCompare(b, "bn");
+      })
+      .map(([value, label]) => ({ value, label }));
   }, [records]);
 
   // Collect distinct fiscal-year columns across filtered set, sorted ascending
