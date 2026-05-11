@@ -267,8 +267,10 @@ function TaxPage() {
             normalizeText(r.nid ?? "").includes(normalizeText(gq))
               ? 30
               : 0;
+          // Require a meaningful signal from at least one field — not just a weak fuzzy bleed across many fields.
+          const bestSignal = Math.max(nameScore, fatherScore, addressScore, wardScore, idHit);
+          if (bestSignal < 12) return null;
           const total = nameScore + fatherScore + addressScore + wardScore + idHit;
-          if (total === 0) return null;
           score += total;
           const isExact =
             eqText(gq, r.taxpayer_name ?? "") ||
