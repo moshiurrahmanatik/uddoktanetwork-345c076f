@@ -20,6 +20,7 @@ import {
   ingestTaxExcel,
   listTaxRecords,
   listTaxUploads,
+  listTaxWardSummary,
   deleteTaxUpload,
   addTaxRecord,
   addTaxRecordsManual,
@@ -27,8 +28,10 @@ import {
   deleteTaxRecord,
   type TaxRecord,
   type TaxUploadRecord,
+  type TaxWardSummary,
 } from "@/lib/tax-store";
 import { UploadSections } from "@/components/UploadSections";
+import { MapPin, Check } from "lucide-react";
 
 export const Route = createFileRoute("/tax")({
   head: () => ({
@@ -81,8 +84,10 @@ function formatWardLabel(value: string | null | undefined) {
 function TaxPage() {
   const [records, setRecords] = useState<TaxRecord[]>([]);
   const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
+  const [wardSummary, setWardSummary] = useState<TaxWardSummary[]>([]);
   const [fileFilter, setFileFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingRecords, setLoadingRecords] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number; processed: number; total: number; done: boolean; error?: string; stage?: string } | null>(null);
   const [showTextImport, setShowTextImport] = useState(false);
@@ -125,11 +130,12 @@ function TaxPage() {
     printTaxReceipt(list, { paperWidth, showYearlyDues, mode });
   };
 
-  const reload = async () => {
+  // Fast initial load: only ward summary + uploads list (no full record set).
+  const reloadSummary = async () => {
     setLoading(true);
     try {
-      const [recs, ups] = await Promise.all([listTaxRecords(), listTaxUploads()]);
-      setRecords(recs);
+      const [ws, ups] = await Promise.all([listTaxWardSummary(), listTaxUploads()]);
+      setWardSummary(ws);
       setUploads(ups);
     } catch (e) {
       toast.error((e as Error).message);
@@ -138,9 +144,44 @@ function TaxPage() {
     }
   };
 
+  // Records load: only when a ward is selected OR user explicitly opens "all"
+  const reloadRecords = async (ward: string | null) => {
+    setLoadingRecords(true);
+    try {
+      const recs = await listTaxRecords({ ward });
+      setRecords(recs);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setLoadingRecords(false);
+    }
+  };
+
+  const reload = async () => {
+    await reloadSummary();
+    if (wardFilter !== "" || wardSummary.length === 0) {
+      await reloadRecords(wardFilter || null);
+    } else {
+      setRecords([]);
+    }
+  };
+
   useEffect(() => {
-    reload();
+    reloadSummary();
   }, []);
+
+  // Whenever the ward selection changes, fetch only that ward's rows.
+  useEffect(() => {
+    if (wardFilter === "__all__") {
+      reloadRecords(null);
+    } else if (wardFilter) {
+      reloadRecords(wardFilter);
+    } else {
+      setRecords([]);
+      setSelected(new Set());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wardFilter]);
 
   const { debounced: dQ } = useDebouncedValue(q, 250);
   const { debounced: dName } = useDebouncedValue(advName, 250);
@@ -158,7 +199,7 @@ function TaxPage() {
     const scored = records
       .map<ScoredRecord | null>((r) => {
         if (fileFilter && r.source_file !== fileFilter) return null;
-        if (wardFilter && normalizeWardValue(r.ward) !== wardFilter) return null;
+        if (wardFilter && wardFilter !== "__all__" && normalizeWardValue(r.ward) !== wardFilter) return null;
         if (showOnlyDue && (r.due_amount ?? 0) <= 0) return null;
 
         let score = 0;
@@ -274,22 +315,14 @@ function TaxPage() {
     return t;
   }, [filtered]);
 
-  const wards = useMemo(() => {
-    const map = new Map<string, string>();
-    records.forEach((r) => {
-      const key = normalizeWardValue(r.ward);
-      if (!key || map.has(key)) return;
-      map.set(key, formatWardLabel(r.ward));
-    });
-    return Array.from(map.entries())
-      .sort(([a], [b]) => {
-        const an = /^\d+$/.test(a) ? Number(a) : Number.POSITIVE_INFINITY;
-        const bn = /^\d+$/.test(b) ? Number(b) : Number.POSITIVE_INFINITY;
-        if (an !== bn) return an - bn;
-        return a.localeCompare(b, "bn");
-      })
-      .map(([value, label]) => ({ value, label }));
-  }, [records]);
+  const wards = useMemo(
+    () => wardSummary.map((w) => ({ value: w.key, label: w.label })),
+    [wardSummary],
+  );
+  const totalAllRecords = useMemo(
+    () => wardSummary.reduce((s, w) => s + w.count, 0),
+    [wardSummary],
+  );
 
   // Collect distinct fiscal-year columns across filtered set, sorted ascending
   const yearCols = useMemo(() => {
@@ -444,6 +477,12 @@ function TaxPage() {
   };
 
   const fmt = (n: number) => "৳ " + (Number(n) || 0).toLocaleString("bn-BD");
+  const fmtCompact = (n: number) => {
+    const v = Number(n) || 0;
+    if (v >= 100000) return "৳" + toBnDigits((v / 100000).toFixed(1)) + "লা";
+    if (v >= 1000) return "৳" + toBnDigits((v / 1000).toFixed(1)) + "হা";
+    return "৳" + toBnDigits(String(Math.round(v)));
+  };
 
   return (
     <div className="container mx-auto max-w-7xl space-y-4 p-4">
@@ -543,6 +582,86 @@ function TaxPage() {
         itemLabel="রেকর্ড"
       />
 
+      {wardSummary.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-2 text-base font-semibold">
+              <MapPin className="h-4 w-4 text-primary" /> ওয়ার্ড নির্বাচন
+              <span className="text-xs font-normal text-muted-foreground">
+                ({totalAllRecords.toLocaleString("bn-BD")} টি রেকর্ড)
+              </span>
+            </h2>
+            {wardFilter && (
+              <button
+                onClick={() => setWardFilter("")}
+                className="inline-flex items-center gap-1 rounded-full border border-input bg-background px-3 py-1 text-xs font-medium hover:bg-accent"
+              >
+                <X className="h-3 w-3" /> নির্বাচন বাতিল
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <button
+              onClick={() => setWardFilter("__all__")}
+              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                wardFilter === "__all__"
+                  ? "border-primary bg-primary/10 shadow-card"
+                  : "border-border bg-card hover:border-primary/60 hover:bg-accent/40"
+              }`}
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                <MapPin className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">সব ওয়ার্ড</p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {totalAllRecords.toLocaleString("bn-BD")} টি রেকর্ড
+                </p>
+              </div>
+              {wardFilter === "__all__" && <Check className="h-4 w-4 text-primary" />}
+            </button>
+            {wardSummary.map((w) => {
+              const active = wardFilter === w.key;
+              return (
+                <button
+                  key={w.key}
+                  onClick={() => setWardFilter(active ? "" : w.key)}
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                    active
+                      ? "border-primary bg-primary/10 shadow-card"
+                      : "border-border bg-card hover:border-primary/60 hover:bg-accent/40"
+                  }`}
+                >
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                      active ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                    }`}
+                  >
+                    <MapPin className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{w.label}</p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      {w.count.toLocaleString("bn-BD")} টি · বকেয়া {fmtCompact(w.due)}
+                    </p>
+                  </div>
+                  {active && <Check className="h-4 w-4 text-primary" />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {!wardFilter && wardSummary.length > 0 && (
+        <Card className="flex flex-col items-center gap-2 p-8 text-center">
+          <MapPin className="h-10 w-10 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            উপরে একটি ওয়ার্ড সিলেক্ট করুন — তারপর সার্চ ও রেকর্ড দেখা যাবে। দ্রুত লোড করার জন্য একসাথে সব ওয়ার্ডের ডেটা আনা হয় না।
+          </p>
+        </Card>
+      )}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-3">
           <p className="text-xs text-muted-foreground">মোট রেকর্ড</p>
@@ -636,7 +755,8 @@ function TaxPage() {
             value={wardFilter}
             onChange={(e) => setWardFilter(e.target.value)}
           >
-            <option value="">সব ওয়ার্ড</option>
+            <option value="">— ওয়ার্ড সিলেক্ট করুন —</option>
+            <option value="__all__">সব ওয়ার্ড</option>
             {wards.map((w) => (
               <option key={w.value} value={w.value}>{w.label}</option>
             ))}
@@ -729,9 +849,9 @@ function TaxPage() {
         )}
       </Card>
 
-      {loading ? (
+      {loading || loadingRecords ? (
         <p className="p-6 text-center text-sm text-muted-foreground">লোড হচ্ছে...</p>
-      ) : filtered.length === 0 ? (
+      ) : !wardFilter && wardSummary.length > 0 ? null : filtered.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 p-8 text-center">
           <FileSpreadsheet className="h-10 w-10 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
