@@ -220,19 +220,35 @@ function VotersPage() {
             score += s;
           }
         }
-        if (q) {
-          const matches =
-            v.name.toLowerCase().includes(q) ||
-            v.nameBn.includes(qRaw) ||
-            v.nid.includes(q) ||
-            v.fatherHusbandName.toLowerCase().includes(q) ||
-            v.fatherHusbandNameBn.includes(qRaw) ||
-            v.address.toLowerCase().includes(q) ||
-            v.addressBn.includes(qRaw) ||
-            v.area.toLowerCase().includes(q) ||
-            v.dateOfBirth.includes(q);
-          if (!matches) return null;
-          score += 30;
+        if (qRaw) {
+          const nameScore = Math.max(
+            scoreName(qRaw, v.name),
+            scoreName(qRaw, v.nameBn)
+          );
+          const fatherScore = Math.max(
+            scoreField(qRaw, v.fatherHusbandName),
+            scoreField(qRaw, v.fatherHusbandNameBn)
+          );
+          const motherScore = Math.max(
+            scoreField(qRaw, v.motherName ?? ""),
+            scoreField(qRaw, v.motherNameBn ?? "")
+          );
+          const addressScore = Math.max(
+            scoreField(qRaw, v.address),
+            scoreField(qRaw, v.addressBn)
+          );
+          const nq = normalizeText(qRaw);
+          const nqDigits = nq.replace(/\D/g, "");
+          const ncNid = normalizeText(v.nid).replace(/\D/g, "");
+          const idHit =
+            (nqDigits && ncNid.includes(nqDigits)) ||
+            normalizeText(v.area).includes(nq) ||
+            normalizeText(v.dateOfBirth).includes(nq)
+              ? 30
+              : 0;
+          const total = nameScore + fatherScore + motherScore + addressScore + idHit;
+          if (total === 0) return null;
+          score += total;
         }
         return { v, score };
       })
