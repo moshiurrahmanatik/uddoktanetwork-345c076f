@@ -325,8 +325,8 @@ function EditMetaModal({ program, onClose, onSaved }: { program: VgfProgram; onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-card p-5 shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={onClose}>
+      <div className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h3 className="mb-4 text-base font-bold">কর্মসূচি সম্পাদনা</h3>
         <div className="space-y-3">
           <div><label className="mb-1 block text-sm font-medium">নাম</label>

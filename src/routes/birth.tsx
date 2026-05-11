@@ -784,11 +784,11 @@ function AdvField({
 function BirthDetailModal({ record, onClose }: { record: BirthRecord; onClose: () => void }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/60"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl "
+        className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div
