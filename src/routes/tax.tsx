@@ -755,7 +755,8 @@ function TaxPage() {
             value={wardFilter}
             onChange={(e) => setWardFilter(e.target.value)}
           >
-            <option value="">সব ওয়ার্ড</option>
+            <option value="">— ওয়ার্ড সিলেক্ট করুন —</option>
+            <option value="__all__">সব ওয়ার্ড</option>
             {wards.map((w) => (
               <option key={w.value} value={w.value}>{w.label}</option>
             ))}
