@@ -31,8 +31,70 @@ export function NotificationBell() {
   const [items, setItems] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
+  const [detail, setDetail] = useState<Notification | null>(null);
+  const [related, setRelated] = useState<RelatedData>(null);
+  const [relatedLoading, setRelatedLoading] = useState(false);
 
   const unread = items.filter((n) => !n.read_at).length;
+
+  const markOne = async (id: string) => {
+    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
+  };
+
+  const fetchRelated = async (n: Notification) => {
+    setRelated(null);
+    if (!n.link) return;
+    setRelatedLoading(true);
+    try {
+      const citizenMatch = n.link.match(/^\/citizen\/([^/?#]+)/);
+      if (citizenMatch) {
+        const nid = decodeURIComponent(citizenMatch[1]);
+        const { data } = await supabase
+          .from("voter_records")
+          .select("name,father_name,mother_name,nid,date_of_birth,address,area,occupation")
+          .eq("nid", nid)
+          .maybeSingle();
+        if (data) { setRelated({ kind: "voter", data }); return; }
+      }
+      if (n.link.startsWith("/applications")) {
+        const { data } = await supabase
+          .from("applications")
+          .select("id,applicant_name,app_type,custom_type,status,customer_fee,paid,created_at,tracking_no")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "application", data }); return; }
+      }
+      if (n.link.startsWith("/recharge")) {
+        const { data } = await supabase
+          .from("recharge_requests")
+          .select("amount,status,method,reference,admin_notes,created_at,reviewed_at")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "recharge", data }); return; }
+      }
+      if (n.link.startsWith("/storage-upgrade")) {
+        const { data } = await supabase
+          .from("storage_upgrade_requests")
+          .select("requested_mb,approved_mb,status,reason,admin_notes,created_at,reviewed_at,current_limit_mb")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "storage", data }); return; }
+      }
+      if (n.link.startsWith("/upload") || n.link.startsWith("/m/upload")) {
+        const { data } = await supabase
+          .from("uploads")
+          .select("file_name,kind,record_count,area,uploaded_at")
+          .order("uploaded_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "upload", data }); return; }
+      }
+    } finally {
+      setRelatedLoading(false);
+    }
+  };
+
+  const openDetail = (n: Notification) => {
+    setDetail(n);
+    setOpen(false);
+    if (!n.read_at) void markOne(n.id);
+    void fetchRelated(n);
+  };
 
   const load = async () => {
     if (!user) return;
