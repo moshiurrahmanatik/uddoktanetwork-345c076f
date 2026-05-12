@@ -74,6 +74,7 @@ function ProductsPage() {
     setLoading(false);
   };
   useEffect(() => { if (user) load(); }, [user]);
+  useEffect(() => { if (!showProducts && tab === "product") setTab("service"); }, [showProducts, tab, setTab]);
 
   const seedServices = async () => {
     if (!user) return;
