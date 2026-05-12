@@ -169,9 +169,16 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
   const addProduct = (id: string) => {
     const p = products.find((x) => x.id === id);
     if (!p) return;
-    setCart((c) => [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }]);
+    setCart((c) => {
+      const idx = c.findIndex((it) => it.product_id === p.id);
+      if (idx >= 0) return c.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1 } : it);
+      return [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }];
+    });
     setProductPick("");
   };
+
+  const services = products.filter((p) => p.kind === "service");
+  const stockProducts = products.filter((p) => p.kind !== "service");
   const addCustom = () => {
     if (!customName.trim() || !customPrice) return;
     setCart((c) => [...c, { product_id: null, product_name: customName.trim(), quantity: Number(customQty) || 1, unit_price: Number(customPrice) || 0 }]);
