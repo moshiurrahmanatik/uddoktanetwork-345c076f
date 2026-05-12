@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LogIn, UserPlus, Mail, Lock, Eye, EyeOff, ArrowLeft, Phone, User as UserIcon,
   ShieldCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, Check,
-  Fingerprint, Zap,
+  Fingerprint, Zap, Building2, Store,
 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/auth")({
 
 type Mode = "login" | "signup" | "forgot";
 type LoginBy = "phone" | "email";
+type AccountType = "udyokta" | "shop";
 
 const phoneSchema = z.string().trim().regex(/^(?:\+?88)?01[3-9]\d{8}$/, {
   message: "সঠিক বাংলাদেশি মোবাইল নাম্বার দিন (১১ ডিজিট, 01 দিয়ে শুরু)",
@@ -66,6 +67,7 @@ function AuthPage() {
     return (new URLSearchParams(window.location.search).get("ref") || "").toUpperCase();
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [accountType, setAccountType] = useState<AccountType>("udyokta");
   const [capsOn, setCapsOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,11 +76,16 @@ function AuthPage() {
   const routeByRole = async (uid: string) => {
     if (redirectingRef.current) return;
     redirectingRef.current = true;
-    const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", uid);
-    if (error) { redirectingRef.current = false; throw error; }
-    const isAdmin = !!data?.some((r) => r.role === "admin");
+    const [{ data: rolesData, error: rolesErr }, { data: prof }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase.from("profiles").select("account_type").eq("user_id", uid).maybeSingle(),
+    ]);
+    if (rolesErr) { redirectingRef.current = false; throw rolesErr; }
+    const isAdmin = !!rolesData?.some((r) => r.role === "admin");
+    const isShop = (prof as any)?.account_type === "shop";
     toast.success(isAdmin ? "স্বাগতম, সুপার এডমিন" : "স্বাগতম! ড্যাশবোর্ডে নিয়ে যাচ্ছি…");
-    await navigate({ to: isAdmin ? "/admin" : "/dashboard", replace: true });
+    const target = isAdmin ? "/admin" : isShop ? "/shop" : "/dashboard";
+    await navigate({ to: target, replace: true });
   };
 
   useEffect(() => {
@@ -142,7 +149,7 @@ function AuthPage() {
           email: authEmail, password: passParsed.data,
           options: {
             emailRedirectTo: `${window.location.origin}/dashboard`,
-            data: { phone: ph, real_email: realEmail, full_name: nameOk.data, referral_code: referralCode.trim() || null },
+            data: { phone: ph, real_email: realEmail, full_name: nameOk.data, referral_code: referralCode.trim() || null, account_type: accountType },
           },
         });
         if (error) throw error;
@@ -287,6 +294,34 @@ function AuthPage() {
           )}
 
           <form onSubmit={submit} className="space-y-3.5" noValidate>
+            {mode === "signup" && (
+              <div>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-white/50">অ্যাকাউন্টের ধরন</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setAccountType("udyokta")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "udyokta"
+                        ? "border-emerald-400/60 bg-emerald-500/10 text-white shadow-lg shadow-emerald-500/10"
+                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80"
+                    }`}>
+                    <Building2 className="h-5 w-5" />
+                    <span className="font-semibold">উদ্যোক্তা</span>
+                    <span className="text-[10px] text-white/50">ইউনিয়ন/পৌরসভা</span>
+                  </button>
+                  <button type="button" onClick={() => setAccountType("shop")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "shop"
+                        ? "border-indigo-400/60 bg-indigo-500/10 text-white shadow-lg shadow-indigo-500/10"
+                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80"
+                    }`}>
+                    <Store className="h-5 w-5" />
+                    <span className="font-semibold">দোকানদার</span>
+                    <span className="text-[10px] text-white/50">কম্পিউটার দোকান</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {mode === "signup" && (
               <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
                 <input type="text" required autoComplete="name" value={fullName}
