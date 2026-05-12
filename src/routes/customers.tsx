@@ -33,6 +33,7 @@ type CustomerRow = {
   nid: string | null;
   birth_reg: string | null;
   area: string | null;
+  father_name: string | null;
   notes: string | null;
   active?: boolean;
 };
