@@ -27,8 +27,12 @@ function HomePage() {
   const birthFiles = useBirthStore((s) => s.uploads.length);
   const voterCount = useVoterStore((s) => s.voters.length);
   const voterFiles = useVoterStore((s) => s.uploads.length);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { profile, loading: profileLoading } = useProfile();
+
+  if (!authLoading && !user) {
+    return <GuestLanding />;
+  }
 
   if (user && !profileLoading && profile?.account_type === "shop") {
     return <Navigate to="/shop" replace />;
