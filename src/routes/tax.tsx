@@ -140,8 +140,8 @@ function HighlightDigits({ text, query }: { text: string | null | undefined; que
   return <mark className={cls}>{value}</mark>;
 }
 
+function TaxPage() {
 
-  const [records, setRecords] = useState<TaxRecord[]>([]);
   const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
   const [wardSummary, setWardSummary] = useState<TaxWardSummary[]>([]);
   const [fileFilter, setFileFilter] = useState<string | null>(null);
