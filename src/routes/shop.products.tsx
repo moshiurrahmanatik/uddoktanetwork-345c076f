@@ -48,7 +48,7 @@ function ProductsPage() {
   const filtered = items.filter((p) => {
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q);
+    return p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q) || (p.barcode ?? "").toLowerCase().includes(q);
   });
 
   const remove = async (id: string) => {
