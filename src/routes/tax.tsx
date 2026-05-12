@@ -373,6 +373,11 @@ function TaxPage() {
   const filtered = filteredState.records;
   const tierMap = filteredState.tierMap;
 
+  const nameTokens = useMemo(() => buildQueryTokens(dQ, dName), [dQ, dName]);
+  const fatherTokens = useMemo(() => buildQueryTokens(dQ, dFather), [dQ, dFather]);
+  const addressTokens = useMemo(() => buildQueryTokens(dQ, dAddress), [dQ, dAddress]);
+  const holdingQuery = (dHolding || dQ || "").trim();
+
 
   const totals = useMemo(() => {
     const t = filtered.reduce(
