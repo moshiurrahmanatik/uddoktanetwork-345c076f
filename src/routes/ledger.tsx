@@ -483,37 +483,42 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
   );
 }
 
-function ExpenseDialog({ onClose, onSaved, date }: { onClose: () => void; onSaved: () => void; date: string }) {
+function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
-  const [label, setLabel] = useState("");
-  const [amount, setAmount] = useState(0);
-  const [notes, setNotes] = useState("");
+  const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [label, setLabel] = useState(editing?.label ?? "");
+  const [amount, setAmount] = useState(Number(editing?.expense_amount ?? 0));
+  const [notes, setNotes] = useState(editing?.notes ?? "");
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     if (!user) return;
     if (!label.trim() || amount <= 0) return toast.error("খরচের নাম ও পরিমাণ দিন");
     setSaving(true);
-    const { error } = await supabase.from("ledger_entries").insert({
-      user_id: user.id,
-      entry_date: date,
-      kind: "expense",
+    const payload = {
+      entry_date: entryDate,
       label: label.trim(),
       expense_amount: amount,
       notes: notes.trim() || null,
-      paid: true,
-    });
+    };
+    const { error } = editing
+      ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
+      : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "expense", paid: true });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("খরচ যোগ হয়েছে");
+    toast.success(editing ? "আপডেট হয়েছে" : "খরচ যোগ হয়েছে");
     onSaved(); onClose();
   };
 
   return (
     <DialogContent className="max-w-md">
-      <DialogHeader><DialogTitle>খরচ যোগ করুন</DialogTitle></DialogHeader>
+      <DialogHeader><DialogTitle>{editing ? "খরচ এডিট করুন" : "খরচ যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
+          <Label>তারিখ *</Label>
+          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
+        </div>
           <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
           <div className="flex flex-wrap gap-1.5">
             {["কাগজ", "কালি", "বিদ্যুৎ বিল", "ইন্টারনেট", "যাতায়াত", "অন্যান্য"].map((q) => (
