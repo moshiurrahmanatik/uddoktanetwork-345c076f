@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { Loader2, Send, Upload as UploadIcon } from "lucide-react";
+import { Loader2, Send, Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Profile } from "@/hooks/use-profile";
-import { QrUploadBridge } from "@/components/QrUploadBridge";
-import { toast } from "sonner";
 
 export function ApplyForm({
   profile,
@@ -16,9 +14,11 @@ export function ApplyForm({
   const { user } = useAuth();
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
-  const [method, setMethod] = useState(profile?.payment_method ?? "bKash");
-  const [reference, setReference] = useState(profile?.payment_reference ?? "");
-  const [file, setFile] = useState<File | null>(null);
+  const [orgName, setOrgName] = useState(profile?.org_name ?? "");
+  const [orgUnion, setOrgUnion] = useState(profile?.org_union ?? "");
+  const [orgUpazila, setOrgUpazila] = useState(profile?.org_upazila ?? "");
+  const [orgDistrict, setOrgDistrict] = useState(profile?.org_district ?? "");
+  const [address, setAddress] = useState(profile?.address ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -26,31 +26,26 @@ export function ApplyForm({
     e.preventDefault();
     if (!user) return;
     setErr(null);
+    if (!orgName.trim()) {
+      setErr("প্রতিষ্ঠানের নাম দিন");
+      return;
+    }
     setBusy(true);
     try {
-      let screenshotUrl = profile?.payment_screenshot_url ?? null;
-      if (file) {
-        const ext = file.name.split(".").pop() || "jpg";
-        const path = `${user.id}/${Date.now()}.${ext}`;
-        const up = await supabase.storage.from("payment-proofs").upload(path, file, {
-          upsert: true,
-          contentType: file.type,
-        });
-        if (up.error) throw up.error;
-        screenshotUrl = path;
-      }
       const { error } = await supabase
         .from("profiles")
         .update({
           full_name: fullName.trim(),
           phone: phone.trim(),
-          payment_method: method,
-          payment_reference: reference.trim(),
-          payment_screenshot_url: screenshotUrl,
+          org_name: orgName.trim(),
+          org_union: orgUnion.trim() || null,
+          org_upazila: orgUpazila.trim() || null,
+          org_district: orgDistrict.trim() || null,
+          address: address.trim() || null,
           status: "pending",
           submitted_at: new Date().toISOString(),
           notes: null,
-        })
+        } as any)
         .eq("user_id", user.id);
       if (error) throw error;
       onSubmitted();
@@ -66,66 +61,42 @@ export function ApplyForm({
       onSubmit={submit}
       className="mx-auto max-w-lg space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card"
     >
-      <div>
-        <h2 className="text-xl font-bold">অ্যাকাউন্ট অনুমোদনের আবেদন</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          ওয়েবসাইট ব্যবহার করতে এডমিনের অনুমোদন প্রয়োজন। এককালীন ফি bKash/Nagad-এ পাঠিয়ে নিচের তথ্য দিন।
-        </p>
+      <div className="flex items-start gap-3">
+        <div className="icon-tile h-10 w-10 shrink-0"><Building2 className="h-5 w-5" /></div>
+        <div>
+          <h2 className="text-xl font-bold">অ্যাকাউন্ট ভেরিফিকেশন</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            আপনি যে ইউনিয়ন/পৌরসভা/সিটি কর্পোরেশনে কাজ করেন তার তথ্য দিন। সুপার এডমিন যাচাই করে অনুমোদন দিবেন। <strong>কোনো পেমেন্ট লাগবে না।</strong>
+          </p>
+        </div>
       </div>
 
       <Field label="পূর্ণ নাম" value={fullName} onChange={setFullName} required />
       <Field label="মোবাইল নম্বর" value={phone} onChange={setPhone} required type="tel" />
 
-      <div>
-        <label className="text-sm font-medium">পেমেন্ট মাধ্যম</label>
-        <select
-          value={method}
-          onChange={(e) => setMethod(e.target.value)}
-          className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
-        >
-          <option value="bKash">bKash</option>
-          <option value="Nagad">Nagad</option>
-          <option value="Rocket">Rocket</option>
-          <option value="Other">অন্যান্য</option>
-        </select>
-      </div>
-
       <Field
-        label="ট্রানজ্যাকশন আইডি / রেফারেন্স"
-        value={reference}
-        onChange={setReference}
+        label="প্রতিষ্ঠানের নাম"
+        value={orgName}
+        onChange={setOrgName}
         required
+        placeholder="যেমন: ৩নং অমুক ইউনিয়ন পরিষদ / অমুক পৌরসভা"
       />
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="ইউনিয়ন (যদি থাকে)" value={orgUnion} onChange={setOrgUnion} />
+        <Field label="উপজেলা" value={orgUpazila} onChange={setOrgUpazila} />
+      </div>
+      <Field label="জেলা" value={orgDistrict} onChange={setOrgDistrict} />
+
       <div>
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">পেমেন্ট স্ক্রিনশট</label>
-          <QrUploadBridge
-            purpose="payment_proof"
-            label="ফোন থেকে"
-            onUploaded={async (url) => {
-              try {
-                const res = await fetch(url);
-                const blob = await res.blob();
-                const f = new File([blob], `pay-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
-                setFile(f);
-                toast.success("ফোন থেকে ছবি গৃহীত হয়েছে");
-              } catch { toast.error("ছবি লোড করা যায়নি"); }
-            }}
-          />
-        </div>
-        <label className="mt-1 flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input bg-background hover:border-primary">
-          <UploadIcon className="h-5 w-5 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">
-            {file ? file.name : profile?.payment_screenshot_url ? "স্ক্রিনশট পরিবর্তন করুন (ঐচ্ছিক)" : "ছবি বেছে নিন"}
-          </span>
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
-        </label>
+        <label className="text-sm font-medium">ঠিকানা (ঐচ্ছিক)</label>
+        <textarea
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          rows={2}
+          className="mt-1 w-full rounded-lg border border-input bg-background p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
+          placeholder="পরিষদ ভবনের ঠিকানা"
+        />
       </div>
 
       {err && <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{err}</p>}
@@ -136,7 +107,7 @@ export function ApplyForm({
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-50"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        আবেদন জমা দিন
+        ভেরিফিকেশনের জন্য জমা দিন
       </button>
     </form>
   );
@@ -148,12 +119,14 @@ function Field({
   onChange,
   required,
   type = "text",
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   required?: boolean;
   type?: string;
+  placeholder?: string;
 }) {
   return (
     <div>
@@ -162,6 +135,7 @@ function Field({
         type={type}
         value={value}
         required={required}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20"
       />

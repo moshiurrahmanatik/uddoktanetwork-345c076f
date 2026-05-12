@@ -35,8 +35,12 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   if (isAdmin) return <>{children}</>;
 
   const status = profile?.status ?? "pending";
+  const isShop = profile?.account_type === "shop";
 
   if (status === "approved") return <>{children}</>;
+
+  // Shop accounts are auto-approved at signup; if any old shop is still pending, let them through.
+  if (isShop && status !== "banned") return <>{children}</>;
 
   if (status === "banned") {
     return (
@@ -55,8 +59,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
         <StatusCard
           icon={<ShieldAlert className="h-7 w-7" />}
           tone="destructive"
-          title="আবেদন প্রত্যাখ্যাত"
-          msg={profile?.notes || "আপনার আবেদন গ্রহণ করা হয়নি। সঠিক তথ্য দিয়ে আবার চেষ্টা করুন।"}
+          title="ভেরিফিকেশন প্রত্যাখ্যাত"
+          msg={profile?.notes || "আপনার ভেরিফিকেশন গ্রহণ করা হয়নি। সঠিক তথ্য দিয়ে আবার চেষ্টা করুন।"}
         />
         <ApplyForm profile={profile} onSubmitted={refresh} />
       </div>
@@ -69,8 +73,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
       <StatusCard
         icon={<Clock className="h-7 w-7" />}
         tone="warning"
-        title="আবেদন পর্যালোচনাধীন"
-        msg="আপনার আবেদন এডমিনের কাছে পাঠানো হয়েছে। অনুমোদনের জন্য অপেক্ষা করুন।"
+        title="ভেরিফিকেশন পর্যালোচনাধীন"
+        msg="আপনার তথ্য সুপার এডমিনের কাছে পাঠানো হয়েছে। অনুমোদনের জন্য অপেক্ষা করুন।"
       />
     );
   }
