@@ -151,10 +151,6 @@ export function NotificationBell() {
     };
   }, [open]);
 
-  const markOne = async (id: string) => {
-    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
-  };
-
   const markAll = async () => {
     if (!user || unread === 0) return;
     await supabase
