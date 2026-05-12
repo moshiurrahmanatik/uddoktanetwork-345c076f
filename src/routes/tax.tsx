@@ -81,7 +81,66 @@ function formatWardLabel(value: string | null | undefined) {
   return raw || key;
 }
 
-function TaxPage() {
+// ---------- Highlight helpers (match হাইলাইট) ----------
+function buildQueryTokens(...queries: string[]): string[] {
+  const set = new Set<string>();
+  for (const q of queries) {
+    if (!q) continue;
+    for (const t of stripHonorifics(tokenize(q))) {
+      if (t.length >= 2) set.add(t);
+    }
+  }
+  return [...set];
+}
+
+function normWord(w: string): string {
+  return normalizeText(w).replace(/[ঃ:.]/g, "");
+}
+
+function Highlight({ text, tokens }: { text: string | null | undefined; tokens: string[] }) {
+  const value = (text ?? "").toString();
+  if (!value) return <>—</>;
+  if (!tokens.length) return <>{value}</>;
+  const parts = value.split(/(\s+)/);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (!part) return null;
+        if (/^\s+$/.test(part)) return <span key={i}>{part}</span>;
+        const np = normWord(part);
+        if (!np) return <span key={i}>{part}</span>;
+        let hit: "exact" | "partial" | null = null;
+        for (const t of tokens) {
+          if (np === t) { hit = "exact"; break; }
+          if (np.includes(t) || t.includes(np)) { if (!hit) hit = "partial"; continue; }
+          const tol = Math.max(t.length, np.length) >= 6 ? 2 : 1;
+          if (editDistance(np, t, tol) <= tol) { if (!hit) hit = "partial"; }
+        }
+        if (hit === "exact")
+          return <mark key={i} className="rounded bg-emerald-500/30 px-0.5 font-bold text-emerald-900 dark:text-emerald-200">{part}</mark>;
+        if (hit === "partial")
+          return <mark key={i} className="rounded bg-amber-500/25 px-0.5 font-semibold text-amber-900 dark:text-amber-200">{part}</mark>;
+        return <span key={i}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+function HighlightDigits({ text, query }: { text: string | null | undefined; query: string }) {
+  const value = (text ?? "").toString();
+  if (!value) return <>—</>;
+  const qd = normalizeText(query).replace(/\D/g, "");
+  if (!qd) return <>{value}</>;
+  const vd = normalizeText(value).replace(/\D/g, "");
+  if (!vd.includes(qd)) return <>{value}</>;
+  const exact = vd === qd;
+  const cls = exact
+    ? "rounded bg-emerald-500/30 px-0.5 font-bold text-emerald-900 dark:text-emerald-200"
+    : "rounded bg-amber-500/25 px-0.5 font-semibold text-amber-900 dark:text-amber-200";
+  return <mark className={cls}>{value}</mark>;
+}
+
+
   const [records, setRecords] = useState<TaxRecord[]>([]);
   const [uploads, setUploads] = useState<TaxUploadRecord[]>([]);
   const [wardSummary, setWardSummary] = useState<TaxWardSummary[]>([]);
