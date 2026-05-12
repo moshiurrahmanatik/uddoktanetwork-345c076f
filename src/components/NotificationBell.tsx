@@ -350,6 +350,10 @@ export function NotificationBell() {
                       {related.kind === "application" && <><FileText className="h-3.5 w-3.5" /> আবেদন তথ্য</>}
                       {related.kind === "recharge" && <><Info className="h-3.5 w-3.5" /> রিচার্জ অনুরোধ</>}
                       {related.kind === "storage" && <><Info className="h-3.5 w-3.5" /> স্টোরেজ অনুরোধ</>}
+                      {related.kind === "shop_sale" && <><FileText className="h-3.5 w-3.5" /> সাম্প্রতিক বিক্রয়</>}
+                      {related.kind === "shop_product" && <><FileText className="h-3.5 w-3.5" /> পণ্য তথ্য</>}
+                      {related.kind === "shop_expense" && <><FileText className="h-3.5 w-3.5" /> খরচ তথ্য</>}
+                      {related.kind === "shop_supplier" && <><UserIcon className="h-3.5 w-3.5" /> সরবরাহকারী</>}
                     </div>
                     <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1">
                       {Object.entries(related.data as Record<string, any>)
