@@ -97,15 +97,26 @@ function CustomersPage() {
     const qDigits = query.replace(/\D/g, "");
     if (!q && !qDigits) return customers;
     return customers.filter((c) => {
-      if (qDigits) {
-        if ((c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
-        if ((c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
-        if ((c.birth_reg || "").replace(/\D/g, "").includes(qDigits)) return true;
+      const phone = (c.phone || "").replace(/\D/g, "");
+      const nid = (c.nid || "").replace(/\D/g, "");
+      const birth = (c.birth_reg || "").replace(/\D/g, "");
+      const name = normalizeText(c.name);
+      switch (searchMode) {
+        case "name":
+          return q ? name.includes(q) : false;
+        case "phone":
+          return qDigits ? phone.includes(qDigits) : false;
+        case "nid":
+          return qDigits ? nid.includes(qDigits) : false;
+        case "birth":
+          return qDigits ? birth.includes(qDigits) : false;
+        default:
+          if (qDigits && (phone.includes(qDigits) || nid.includes(qDigits) || birth.includes(qDigits))) return true;
+          if (q && name.includes(q)) return true;
+          return false;
       }
-      if (q && normalizeText(c.name).includes(q)) return true;
-      return false;
     });
-  }, [customers, query]);
+  }, [customers, query, searchMode]);
 
   const noMatch = !loading && query.trim().length > 0 && filtered.length === 0;
 
