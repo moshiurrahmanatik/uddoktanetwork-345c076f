@@ -62,6 +62,7 @@ function ProductsPage() {
   const [items, setItems] = useState<Product[]>([]);
   const [query, setQuery] = usePersistentState("shop.products.q", "");
   const [tab, setTab] = usePersistentState<Kind>("shop.products.tab", "service");
+  const [showProducts, setShowProducts] = usePersistentState<boolean>("shop.products.showProducts", false);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,6 +74,7 @@ function ProductsPage() {
     setLoading(false);
   };
   useEffect(() => { if (user) load(); }, [user]);
+  useEffect(() => { if (!showProducts && tab === "product") setTab("service"); }, [showProducts, tab, setTab]);
 
   const seedServices = async () => {
     if (!user) return;
@@ -117,8 +119,10 @@ function ProductsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">পণ্য ও সেবা</h1>
-          <p className="text-sm text-muted-foreground">{serviceCount} সেবা · {productCount} পণ্য</p>
+          <h1 className="text-2xl font-bold">{showProducts ? "পণ্য ও সেবা" : "সেবা"}</h1>
+          <p className="text-sm text-muted-foreground">
+            {serviceCount} সেবা{showProducts ? ` · ${productCount} পণ্য` : ""}
+          </p>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
           <DialogTrigger asChild>
@@ -130,18 +134,35 @@ function ProductsPage() {
               userId={user?.id ?? ""}
               initial={editing}
               defaultKind={tab}
+              allowProduct={showProducts}
               onSaved={() => { setOpen(false); setEditing(null); load(); }}
             />
           </DialogContent>
         </Dialog>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)}>
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="service"><Wrench className="h-4 w-4 mr-1" /> সেবা ({serviceCount})</TabsTrigger>
-          <TabsTrigger value="product"><Package className="h-4 w-4 mr-1" /> পণ্য ({productCount})</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Package className="h-3.5 w-3.5" />
+          <span>কাগজ/কলম/পেনড্রাইভের মতো পণ্যও বিক্রি করেন?</span>
+        </div>
+        <Button
+          size="sm"
+          variant={showProducts ? "secondary" : "outline"}
+          onClick={() => setShowProducts(!showProducts)}
+        >
+          {showProducts ? "পণ্য লুকান" : "পণ্য চালু করুন"}
+        </Button>
+      </div>
+
+      {showProducts && (
+        <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="service"><Wrench className="h-4 w-4 mr-1" /> সেবা ({serviceCount})</TabsTrigger>
+            <TabsTrigger value="product"><Package className="h-4 w-4 mr-1" /> পণ্য ({productCount})</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
 
       {tab === "service" && serviceCount === 0 && (
         <Card className="p-4 bg-primary/5 border-primary/30">
@@ -197,7 +218,7 @@ function ProductsPage() {
   );
 }
 
-function ProductForm({ userId, initial, defaultKind, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; onSaved: () => void }) {
+function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; onSaved: () => void }) {
   const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
@@ -238,16 +259,18 @@ function ProductForm({ userId, initial, defaultKind, onSaved }: { userId: string
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setKind("service")}
-          className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
-          <Wrench className="h-4 w-4" /> সেবা
-        </button>
-        <button type="button" onClick={() => setKind("product")}
-          className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${!isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
-          <Package className="h-4 w-4" /> পণ্য
-        </button>
-      </div>
+      {allowProduct && (
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => setKind("service")}
+            className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+            <Wrench className="h-4 w-4" /> সেবা
+          </button>
+          <button type="button" onClick={() => setKind("product")}
+            className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${!isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+            <Package className="h-4 w-4" /> পণ্য
+          </button>
+        </div>
+      )}
       <div>
         <label className="text-xs font-medium">{isService ? "সেবার নাম *" : "পণ্যের নাম *"}</label>
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={isService ? "যেমন: ফটোকপি (সাদাকালো)" : "যেমন: A4 কাগজ"} />
