@@ -437,6 +437,7 @@ function NewCustomerDialog({
         phone: phone.trim() || null,
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
+        area: area.trim() || null,
         notes: notes.trim() || null,
       })
       .select()
