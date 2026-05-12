@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight, Printer,
+  Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight, Printer, Pencil,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -64,6 +64,8 @@ function LedgerPage() {
   const [loading, setLoading] = useState(true);
   const [openService, setOpenService] = useState(false);
   const [openExpense, setOpenExpense] = useState(false);
+  const [editingService, setEditingService] = useState<LedgerEntry | null>(null);
+  const [editingExpense, setEditingExpense] = useState<LedgerEntry | null>(null);
 
   const load = async () => {
     if (!user) return;
@@ -278,6 +280,9 @@ function LedgerPage() {
                 <button onClick={() => printReceipt(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="রসিদ প্রিন্ট (QR সহ)">
                   <Printer className="h-4 w-4" />
                 </button>
+                <button onClick={() => setEditingService(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="এডিট">
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button onClick={() => removeEntry(e.id)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -302,6 +307,9 @@ function LedgerPage() {
                   {e.notes && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{e.notes}</div>}
                 </div>
                 <div className="shrink-0 text-sm font-bold text-amber-600 dark:text-amber-400">−{bnTk(Number(e.expense_amount))}</div>
+                <button onClick={() => setEditingExpense(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="এডিট">
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button onClick={() => removeEntry(e.id)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -310,6 +318,28 @@ function LedgerPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Edit dialogs */}
+      <Dialog open={!!editingService} onOpenChange={(v) => !v && setEditingService(null)}>
+        {editingService && (
+          <ServiceDialog
+            onClose={() => setEditingService(null)}
+            onSaved={load}
+            date={date}
+            editing={editingService}
+          />
+        )}
+      </Dialog>
+      <Dialog open={!!editingExpense} onOpenChange={(v) => !v && setEditingExpense(null)}>
+        {editingExpense && (
+          <ExpenseDialog
+            onClose={() => setEditingExpense(null)}
+            onSaved={load}
+            date={date}
+            editing={editingExpense}
+          />
+        )}
+      </Dialog>
     </div>
   );
 }
@@ -345,16 +375,16 @@ function SummaryTile({ label, value, icon, tone }: {
   );
 }
 
-function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSaved: () => void; date: string }) {
+function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
-  const [entryDate, setEntryDate] = useState(date);
-  const [label, setLabel] = useState("");
-  const [qty, setQty] = useState(1);
-  const [customer, setCustomer] = useState(0);
-  const [govt, setGovt] = useState(0);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [paid, setPaid] = useState(true);
+  const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [label, setLabel] = useState(editing?.label ?? "");
+  const [qty, setQty] = useState(editing?.quantity ?? 1);
+  const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
+  const [govt, setGovt] = useState(Number(editing?.govt_fee ?? 0));
+  const [name, setName] = useState(editing?.customer_name ?? "");
+  const [phone, setPhone] = useState(editing?.customer_phone ?? "");
+  const [paid, setPaid] = useState(editing?.paid ?? true);
   const [saving, setSaving] = useState(false);
 
   const pickQuick = (s: typeof QUICK_SERVICES[number]) => {
@@ -366,10 +396,8 @@ function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSave
     if (!label.trim()) return toast.error("সেবার নাম লিখুন");
     setSaving(true);
     const due = paid ? 0 : customer * qty;
-    const { error } = await supabase.from("ledger_entries").insert({
-      user_id: user.id,
+    const payload = {
       entry_date: entryDate,
-      kind: "service",
       label: label.trim(),
       quantity: qty,
       customer_fee: customer,
@@ -377,28 +405,38 @@ function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSave
       customer_name: name.trim() || null,
       customer_phone: phone.trim() || null,
       paid, due_amount: due,
-    });
+    };
+    const { error } = editing
+      ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
+      : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "service" });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("সেবা যোগ হয়েছে");
+    toast.success(editing ? "আপডেট হয়েছে" : "সেবা যোগ হয়েছে");
     onSaved(); onClose();
   };
 
   return (
     <DialogContent className="max-w-md">
-      <DialogHeader><DialogTitle>সেবা যোগ করুন</DialogTitle></DialogHeader>
+      <DialogHeader><DialogTitle>{editing ? "সেবা এডিট করুন" : "সেবা যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_SERVICES.map((s) => (
-              <button key={s.label} type="button" onClick={() => pickQuick(s)}
-                className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <Label>তারিখ *</Label>
+          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
         </div>
+        {!editing && (
+          <div>
+            <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_SERVICES.map((s) => (
+                <button key={s.label} type="button" onClick={() => pickQuick(s)}
+                  className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div>
           <Label>সেবার নাম *</Label>
           <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="যেমন: জন্মনিবন্ধন" />
@@ -445,47 +483,55 @@ function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSave
   );
 }
 
-function ExpenseDialog({ onClose, onSaved, date }: { onClose: () => void; onSaved: () => void; date: string }) {
+function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
-  const [label, setLabel] = useState("");
-  const [amount, setAmount] = useState(0);
-  const [notes, setNotes] = useState("");
+  const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [label, setLabel] = useState(editing?.label ?? "");
+  const [amount, setAmount] = useState(Number(editing?.expense_amount ?? 0));
+  const [notes, setNotes] = useState(editing?.notes ?? "");
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     if (!user) return;
     if (!label.trim() || amount <= 0) return toast.error("খরচের নাম ও পরিমাণ দিন");
     setSaving(true);
-    const { error } = await supabase.from("ledger_entries").insert({
-      user_id: user.id,
-      entry_date: date,
-      kind: "expense",
+    const payload = {
+      entry_date: entryDate,
       label: label.trim(),
       expense_amount: amount,
       notes: notes.trim() || null,
-      paid: true,
-    });
+    };
+    const { error } = editing
+      ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
+      : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "expense", paid: true });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("খরচ যোগ হয়েছে");
+    toast.success(editing ? "আপডেট হয়েছে" : "খরচ যোগ হয়েছে");
     onSaved(); onClose();
   };
 
   return (
     <DialogContent className="max-w-md">
-      <DialogHeader><DialogTitle>খরচ যোগ করুন</DialogTitle></DialogHeader>
+      <DialogHeader><DialogTitle>{editing ? "খরচ এডিট করুন" : "খরচ যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {["কাগজ", "কালি", "বিদ্যুৎ বিল", "ইন্টারনেট", "যাতায়াত", "অন্যান্য"].map((q) => (
-              <button key={q} type="button" onClick={() => setLabel(q)}
-                className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
-                {q}
-              </button>
-            ))}
-          </div>
+          <Label>তারিখ *</Label>
+          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
         </div>
+        {!editing && (
+          <div>
+            <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {["কাগজ", "কালি", "বিদ্যুৎ বিল", "ইন্টারনেট", "যাতায়াত", "অন্যান্য"].map((q) => (
+                <button key={q} type="button" onClick={() => setLabel(q)}
+                  className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div>
           <Label>খরচের নাম *</Label>
           <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="যেমন: A4 কাগজ" />

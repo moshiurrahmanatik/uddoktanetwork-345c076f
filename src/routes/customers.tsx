@@ -29,6 +29,7 @@ type CustomerRow = {
   name: string;
   phone: string | null;
   nid: string | null;
+  birth_reg: string | null;
   notes: string | null;
   active?: boolean;
 };
@@ -98,6 +99,7 @@ function CustomersPage() {
       if (qDigits) {
         if ((c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
         if ((c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+        if ((c.birth_reg || "").replace(/\D/g, "").includes(qDigits)) return true;
       }
       if (q && normalizeText(c.name).includes(q)) return true;
       return false;
@@ -242,6 +244,7 @@ function NewCustomerDialog({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [nid, setNid] = useState("");
+  const [birthReg, setBirthReg] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
@@ -252,6 +255,7 @@ function NewCustomerDialog({
       setName(prefillName);
       setPhone("");
       setNid("");
+      setBirthReg("");
       setNotes("");
       setScanOpen(false);
       setDuplicate(null);
@@ -322,6 +326,7 @@ function NewCustomerDialog({
         name: name.trim(),
         phone: phone.trim() || null,
         nid: nid.trim() || null,
+        birth_reg: birthReg.trim() || null,
         notes: notes.trim() || null,
       })
       .select()
@@ -409,9 +414,13 @@ function NewCustomerDialog({
                   <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
                 </div>
                 <div>
-                  <Label>NID / জন্ম নিবন্ধন</Label>
-                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+                  <Label>NID</Label>
+                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
                 </div>
+              </div>
+              <div>
+                <Label>জন্ম নিবন্ধন নম্বর</Label>
+                <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
               </div>
               <div>
                 <Label>মন্তব্য</Label>
@@ -445,6 +454,7 @@ function CustomerDetailModal({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [nid, setNid] = useState("");
+  const [birthReg, setBirthReg] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -454,6 +464,7 @@ function CustomerDetailModal({
       setName(customer.name || "");
       setPhone(customer.phone || "");
       setNid(customer.nid || "");
+      setBirthReg(customer.birth_reg || "");
       setNotes(customer.notes || "");
       setEditing(false);
     }
@@ -471,6 +482,7 @@ function CustomerDetailModal({
         name: name.trim(),
         phone: phone.trim() || null,
         nid: nid.trim() || null,
+        birth_reg: birthReg.trim() || null,
         notes: notes.trim() || null,
       })
       .eq("id", customer.id);
@@ -581,8 +593,12 @@ function CustomerDetailModal({
               </div>
               <div>
                 <Label>NID</Label>
-                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
               </div>
+            </div>
+            <div>
+              <Label>জন্ম নিবন্ধন নম্বর</Label>
+              <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
             </div>
             <div>
               <Label>মন্তব্য</Label>
@@ -593,7 +609,8 @@ function CustomerDetailModal({
           <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3 text-sm">
             <Row label="নাম" value={customer.name} />
             <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
-            <Row label="NID / জন্ম নিবন্ধন" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            <Row label="NID" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            <Row label="জন্ম নিবন্ধন" value={customer.birth_reg || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
             {customer.notes && <Row label="মন্তব্য" value={customer.notes} />}
           </div>
         )}
