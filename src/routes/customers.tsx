@@ -593,8 +593,12 @@ function CustomerDetailModal({
               </div>
               <div>
                 <Label>NID</Label>
-                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
               </div>
+            </div>
+            <div>
+              <Label>জন্ম নিবন্ধন নম্বর</Label>
+              <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
             </div>
             <div>
               <Label>মন্তব্য</Label>
@@ -605,7 +609,8 @@ function CustomerDetailModal({
           <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3 text-sm">
             <Row label="নাম" value={customer.name} />
             <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
-            <Row label="NID / জন্ম নিবন্ধন" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            <Row label="NID" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            <Row label="জন্ম নিবন্ধন" value={customer.birth_reg || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
             {customer.notes && <Row label="মন্তব্য" value={customer.notes} />}
           </div>
         )}
