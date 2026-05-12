@@ -6,7 +6,7 @@ import { TextImportDialog } from "@/components/TextImportDialog";
 import { extractTextFromPdf } from "@/lib/voter-store";
 
 import { supabase } from "@/integrations/supabase/client";
-import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
+import { scoreName, scoreField, normalizeText, tokenize, editDistance, stripHonorifics } from "@/lib/fuzzy-match";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
@@ -79,6 +79,65 @@ function formatWardLabel(value: string | null | undefined) {
   if (!key) return raw;
   if (/^\d+$/.test(key)) return `ওয়ার্ড ${toBnDigits(key)}`;
   return raw || key;
+}
+
+// ---------- Highlight helpers (match হাইলাইট) ----------
+function buildQueryTokens(...queries: string[]): string[] {
+  const set = new Set<string>();
+  for (const q of queries) {
+    if (!q) continue;
+    for (const t of stripHonorifics(tokenize(q))) {
+      if (t.length >= 2) set.add(t);
+    }
+  }
+  return [...set];
+}
+
+function normWord(w: string): string {
+  return normalizeText(w).replace(/[ঃ:.]/g, "");
+}
+
+function Highlight({ text, tokens }: { text: string | null | undefined; tokens: string[] }) {
+  const value = (text ?? "").toString();
+  if (!value) return <>—</>;
+  if (!tokens.length) return <>{value}</>;
+  const parts = value.split(/(\s+)/);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (!part) return null;
+        if (/^\s+$/.test(part)) return <span key={i}>{part}</span>;
+        const np = normWord(part);
+        if (!np) return <span key={i}>{part}</span>;
+        let hit: "exact" | "partial" | null = null;
+        for (const t of tokens) {
+          if (np === t) { hit = "exact"; break; }
+          if (np.includes(t) || t.includes(np)) { if (!hit) hit = "partial"; continue; }
+          const tol = Math.max(t.length, np.length) >= 6 ? 2 : 1;
+          if (editDistance(np, t, tol) <= tol) { if (!hit) hit = "partial"; }
+        }
+        if (hit === "exact")
+          return <mark key={i} className="rounded bg-emerald-500/30 px-0.5 font-bold text-emerald-900 dark:text-emerald-200">{part}</mark>;
+        if (hit === "partial")
+          return <mark key={i} className="rounded bg-amber-500/25 px-0.5 font-semibold text-amber-900 dark:text-amber-200">{part}</mark>;
+        return <span key={i}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+function HighlightDigits({ text, query }: { text: string | null | undefined; query: string }) {
+  const value = (text ?? "").toString();
+  if (!value) return <>—</>;
+  const qd = normalizeText(query).replace(/\D/g, "");
+  if (!qd) return <>{value}</>;
+  const vd = normalizeText(value).replace(/\D/g, "");
+  if (!vd.includes(qd)) return <>{value}</>;
+  const exact = vd === qd;
+  const cls = exact
+    ? "rounded bg-emerald-500/30 px-0.5 font-bold text-emerald-900 dark:text-emerald-200"
+    : "rounded bg-amber-500/25 px-0.5 font-semibold text-amber-900 dark:text-amber-200";
+  return <mark className={cls}>{value}</mark>;
 }
 
 function TaxPage() {
@@ -313,6 +372,11 @@ function TaxPage() {
 
   const filtered = filteredState.records;
   const tierMap = filteredState.tierMap;
+
+  const nameTokens = useMemo(() => buildQueryTokens(dQ, dName), [dQ, dName]);
+  const fatherTokens = useMemo(() => buildQueryTokens(dQ, dFather), [dQ, dFather]);
+  const addressTokens = useMemo(() => buildQueryTokens(dQ, dAddress), [dQ, dAddress]);
+  const holdingQuery = (dHolding || dQ || "").trim();
 
 
   const totals = useMemo(() => {
@@ -926,7 +990,7 @@ function TaxPage() {
                     <td className="p-2 text-center">{(r.serial_no ?? idx + 1).toLocaleString("bn-BD")}</td>
                     <td className="p-2 font-medium">
                       <div className="flex items-center gap-2">
-                        <span>{r.taxpayer_name || "—"}</span>
+                        <span><Highlight text={r.taxpayer_name} tokens={nameTokens} /></span>
                         {tier === "exact" && (
                           <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">হুবহু মিল</span>
                         )}
@@ -935,9 +999,9 @@ function TaxPage() {
                         )}
                       </div>
                     </td>
-                    <td className="p-2">{r.father_name || "—"}</td>
-                    <td className="p-2">{r.address || "—"}</td>
-                    <td className="p-2">{r.holding_no || "—"}</td>
+                    <td className="p-2"><Highlight text={r.father_name} tokens={fatherTokens} /></td>
+                    <td className="p-2"><Highlight text={r.address} tokens={addressTokens} /></td>
+                    <td className="p-2"><HighlightDigits text={r.holding_no} query={holdingQuery} /></td>
                     <td className="p-2 text-right">{fmt(r.total_tax)}</td>
                     <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
                       {fmt(r.due_amount)}
