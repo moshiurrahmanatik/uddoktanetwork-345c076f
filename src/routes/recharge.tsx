@@ -28,7 +28,7 @@ function RechargePage() {
   const [amount, setAmount] = useState<string>("100");
   const [method, setMethod] = useState("bKash");
   const [reference, setReference] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  
   const [submitting, setSubmitting] = useState(false);
 
   const [history, setHistory] = useState<RechargeRequest[]>([]);
