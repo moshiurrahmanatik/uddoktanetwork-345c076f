@@ -10,7 +10,9 @@ import {
 } from "lucide-react";
 import { AdsSettings } from "@/components/admin/AdsSettings";
 import { signOut } from "@/hooks/use-auth";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
+import { FeedbackManagement } from "@/components/admin/FeedbackManagement";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
 import { HolidaySettings } from "@/components/admin/HolidaySettings";
@@ -40,25 +42,27 @@ export const Route = createFileRoute("/admin")({
 });
 
 type Stats = { users: number; pending: number; uploads: number; records: number };
-type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
+type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback";
 
 const PAGE_SIZE = 10;
 
 const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { k: "dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
   { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: UsersIcon },
-  { k: "overview", label: "সিস্টেম ওভারভিউ", icon: LayoutDashboard },
-  { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
-  { k: "audit", label: "অডিট লগ", icon: Activity },
-  { k: "storage", label: "স্টোরেজ মনিটর", icon: Database },
+  { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
+  { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
+  { k: "storage", label: "স্টোরেজ মনিটর", icon: Database },
+  { k: "audit", label: "অডিট লগ", icon: Activity },
+  { k: "overview", label: "সিস্টেম ওভারভিউ", icon: LayoutGrid },
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
   { k: "services", label: "সরকারি সেবা", icon: Globe },
   { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
-  { k: "ads", label: "বিজ্ঞাপন (AdSense)", icon: Megaphone },
+  { k: "ads", label: "বিজ্ঞাপন", icon: Megaphone },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
@@ -72,12 +76,11 @@ function AdminPage() {
 
   const [search, setSearch] = usePersistentState<string>("admin.search", "");
   const [statusFilter, setStatusFilter] = usePersistentState<"all" | AccountStatus>("admin.statusFilter", "all");
-  const [methodFilter, setMethodFilter] = usePersistentState<string>("admin.methodFilter", "all");
   const [typeFilter, setTypeFilter] = usePersistentState<"all" | "udyokta" | "shop">("admin.typeFilter", "all");
   const [sortKey, setSortKey] = usePersistentState<SortKey>("admin.sortKey", "submitted_at");
   const [sortDir, setSortDir] = usePersistentState<SortDir>("admin.sortDir", "desc");
   const [page, setPage] = useState(1);
-  const [tab, setTab] = usePersistentState<TabKey>("admin.tab", "users");
+  const [tab, setTab] = usePersistentState<TabKey>("admin.tab", "dashboard");
   const [navOpen, setNavOpen] = useState(false);
 
   const [confirmAction, setConfirmAction] = useState<{ kind: ActionKind; profile: Profile } | null>(null);
@@ -114,27 +117,19 @@ function AdminPage() {
     if (isAdmin) { load(); loadStats(); }
   }, [isAdmin, load, loadStats]);
 
-  const methods = useMemo(() => {
-    const set = new Set<string>();
-    rows.forEach((r) => r.payment_method && set.add(r.payment_method));
-    return Array.from(set).sort();
-  }, [rows]);
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
-      if (methodFilter !== "all" && (r.payment_method ?? "") !== methodFilter) return false;
       if (typeFilter !== "all" && (r.account_type ?? "udyokta") !== typeFilter) return false;
       if (!q) return true;
       return (
         (r.full_name ?? "").toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
-        (r.phone ?? "").toLowerCase().includes(q) ||
-        (r.payment_reference ?? "").toLowerCase().includes(q)
+        (r.phone ?? "").toLowerCase().includes(q)
       );
     });
-  }, [rows, search, statusFilter, methodFilter, typeFilter]);
+  }, [rows, search, statusFilter, typeFilter]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
@@ -150,7 +145,7 @@ function AdminPage() {
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   useEffect(() => { if (page > totalPages) setPage(1); }, [totalPages, page]);
   const pageRows = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  useEffect(() => { setPage(1); }, [search, statusFilter, methodFilter, typeFilter]);
+  useEffect(() => { setPage(1); }, [search, statusFilter, typeFilter]);
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(sortDir === "asc" ? "desc" : "asc");
@@ -335,13 +330,13 @@ function AdminPage() {
               </div>
 
               {/* Filters */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="relative sm:col-span-2">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="নাম, ইমেইল, ফোন বা রেফারেন্সে সার্চ…"
+                    placeholder="নাম, ইমেইল বা ফোনে সার্চ…"
                     className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary"
                   />
                 </div>
@@ -356,18 +351,10 @@ function AdminPage() {
                   <option value="rejected">প্রত্যাখ্যাত</option>
                   <option value="banned">ব্যানড</option>
                 </select>
-                <select
-                  value={methodFilter}
-                  onChange={(e) => setMethodFilter(e.target.value)}
-                  className="h-11 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-                >
-                  <option value="all">সব পেমেন্ট মাধ্যম</option>
-                  {methods.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
               </div>
 
               <div className="mt-3 text-xs text-muted-foreground">
-                মোট {sorted.length.toLocaleString("bn-BD")} জন · পৃষ্ঠা {page}/{totalPages}
+                মোট {sorted.length.toLocaleString("bn-BD")} জন · পৃষ্ঠা {page}/{totalPages} · অনুমোদন ফ্রি
               </div>
 
               {/* Desktop table */}
@@ -378,16 +365,15 @@ function AdminPage() {
                       <Th label="নাম" k="full_name" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <Th label="ইমেইল" k="email" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <Th label="স্ট্যাটাস" k="status" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
-                      <Th label="পেমেন্ট" k="payment_method" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <Th label="জমা" k="submitted_at" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <th className="px-3 py-2.5 text-right">অ্যাকশন</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {loading ? (
-                      <tr><td colSpan={6} className="p-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" /></td></tr>
+                      <tr><td colSpan={5} className="p-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" /></td></tr>
                     ) : pageRows.length === 0 ? (
-                      <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">কোনো ইউজার পাওয়া যায়নি।</td></tr>
+                      <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">কোনো ইউজার পাওয়া যায়নি।</td></tr>
                     ) : (
                       pageRows.map((p) => (
                         <tr key={p.id} className="hover:bg-muted/40">
@@ -405,15 +391,11 @@ function AdminPage() {
                           </td>
                           <td className="px-3 py-3 align-top text-muted-foreground">{p.email}</td>
                           <td className="px-3 py-3 align-top"><StatusBadge status={p.status} /></td>
-                          <td className="px-3 py-3 align-top">
-                            <div>{p.payment_method || "—"}</div>
-                            <code className="text-[11px] text-primary">{p.payment_reference || ""}</code>
-                          </td>
                           <td className="px-3 py-3 align-top text-[11px] text-muted-foreground">
                             {p.submitted_at ? new Date(p.submitted_at).toLocaleString("bn-BD") : "—"}
                           </td>
                           <td className="px-3 py-3 align-top">
-                            <UserActions p={p} busyId={busyId} viewProof={viewProof} askConfirm={askConfirm} />
+                            <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
                           </td>
                         </tr>
                       ))
@@ -445,15 +427,10 @@ function AdminPage() {
                           </div>
                           <div className="truncate text-xs text-muted-foreground">{p.email}</div>
                           <div className="mt-1 text-[11px] text-muted-foreground">📞 {p.phone || "—"}</div>
-                          {p.payment_method && (
-                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
-                              {p.payment_method} · <code>{p.payment_reference}</code>
-                            </div>
-                          )}
                         </div>
                       </div>
                       <div className="mt-3 flex flex-wrap justify-end gap-1.5 border-t border-border pt-3">
-                        <UserActions p={p} busyId={busyId} viewProof={viewProof} askConfirm={askConfirm} />
+                        <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
                       </div>
                     </div>
                   ))
@@ -584,11 +561,10 @@ function Avatar({ name }: { name: string }) {
 }
 
 function UserActions({
-  p, busyId, viewProof, askConfirm,
+  p, busyId, askConfirm,
 }: {
   p: Profile;
   busyId: string | null;
-  viewProof: (p: Profile) => void;
   askConfirm: (k: ActionKind, p: Profile) => void;
 }) {
   return (
@@ -601,9 +577,6 @@ function UserActions({
       >
         <Briefcase className="h-3.5 w-3.5" /> ওয়ার্কস্পেস
       </Link>
-      {p.payment_screenshot_url && (
-        <IconBtn onClick={() => viewProof(p)} title="স্ক্রিনশট"><Eye className="h-3.5 w-3.5" /></IconBtn>
-      )}
       {p.status !== "approved" && (
         <IconBtn tone="success" disabled={busyId === p.id} onClick={() => askConfirm("approved", p)} title="অনুমোদন">
           <Check className="h-3.5 w-3.5" />
