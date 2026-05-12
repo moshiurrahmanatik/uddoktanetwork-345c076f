@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Upload, Search, FileSpreadsheet, FileText, Keyboard, ShieldCheck, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn } from "lucide-react";
+import { ArrowLeft, BookOpen, Upload, Search, Keyboard, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn, Wallet, ClipboardList, ScanLine, Receipt, HandHeart, Store, Layers } from "lucide-react";
 import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
+import { TutorialVideos } from "@/components/TutorialVideos";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
