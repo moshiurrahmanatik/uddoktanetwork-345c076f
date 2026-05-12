@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { HardDrive, Trash2, AlertTriangle, Loader2 } from "lucide-react";
+import { HardDrive, Trash2, AlertTriangle, Loader2, FileSpreadsheet, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useStorageStatus, formatBytes } from "@/hooks/use-storage-quota";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
