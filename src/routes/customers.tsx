@@ -96,14 +96,30 @@ function CustomersPage() {
     return map;
   }, [customers, apps]);
 
+  const areas = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of customers) {
+      const a = (c.area || "").trim();
+      if (a) set.add(a);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "bn"));
+  }, [customers]);
+
   const filtered = useMemo(() => {
     const q = normalizeText(query);
-    const qDigits = query.replace(/\D/g, "");
-    if (!q && !qDigits) return customers;
+    const qDigits = digitsOnly(query);
+    const areaPick = areaFilter;
     return customers.filter((c) => {
-      const phone = (c.phone || "").replace(/\D/g, "");
-      const nid = (c.nid || "").replace(/\D/g, "");
-      const birth = (c.birth_reg || "").replace(/\D/g, "");
+      if (areaPick !== "all") {
+        const ca = (c.area || "").trim();
+        if (areaPick === "__none__") {
+          if (ca) return false;
+        } else if (ca !== areaPick) return false;
+      }
+      if (!q && !qDigits) return true;
+      const phone = digitsOnly(c.phone || "");
+      const nid = digitsOnly(c.nid || "");
+      const birth = digitsOnly(c.birth_reg || "");
       const name = normalizeText(c.name);
       switch (searchMode) {
         case "name":
@@ -120,9 +136,9 @@ function CustomersPage() {
           return false;
       }
     });
-  }, [customers, query, searchMode]);
+  }, [customers, query, searchMode, areaFilter]);
 
-  const noMatch = !loading && query.trim().length > 0 && filtered.length === 0;
+  const noMatch = !loading && (query.trim().length > 0 || areaFilter !== "all") && filtered.length === 0;
 
   return (
     <div className="container max-w-5xl py-6 space-y-6">
