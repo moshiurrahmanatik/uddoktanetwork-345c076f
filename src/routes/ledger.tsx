@@ -518,17 +518,19 @@ function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
           <Label>তারিখ *</Label>
           <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
           <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
-        </div>
-          <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {["কাগজ", "কালি", "বিদ্যুৎ বিল", "ইন্টারনেট", "যাতায়াত", "অন্যান্য"].map((q) => (
-              <button key={q} type="button" onClick={() => setLabel(q)}
-                className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
-                {q}
-              </button>
-            ))}
+        {!editing && (
+          <div>
+            <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {["কাগজ", "কালি", "বিদ্যুৎ বিল", "ইন্টারনেট", "যাতায়াত", "অন্যান্য"].map((q) => (
+                <button key={q} type="button" onClick={() => setLabel(q)}
+                  className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div>
           <Label>খরচের নাম *</Label>
           <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="যেমন: A4 কাগজ" />
