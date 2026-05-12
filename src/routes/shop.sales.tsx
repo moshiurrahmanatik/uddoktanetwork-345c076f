@@ -120,9 +120,14 @@ function SalesPage() {
                     {Number(s.due) > 0 && <span className="text-rose-600">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
                   </div>
                 </div>
-                <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
-                  <Trash2 className="h-4 w-4 text-rose-500" />
-                </Button>
+                <div className="flex flex-col gap-1">
+                  <Button size="icon" variant="ghost" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
+                    <Printer className="h-4 w-4" />
+                  </Button>
+                  <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
+                    <Trash2 className="h-4 w-4 text-rose-500" />
+                  </Button>
+                </div>
               </div>
             </Card>
           ))}
