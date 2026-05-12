@@ -303,6 +303,28 @@ function AdminPage() {
 
           {tab === "users" && (
             <PanelCard>
+              {/* Account type quick tabs */}
+              <div className="mb-3 inline-flex rounded-xl border border-border bg-muted/40 p-1">
+                {([
+                  { k: "all", label: "সবাই", icon: UsersIcon },
+                  { k: "udyokta", label: "উদ্যোক্তা", icon: Building2 },
+                  { k: "shop", label: "দোকানদার", icon: Store },
+                ] as const).map((t) => (
+                  <button
+                    key={t.k}
+                    onClick={() => setTypeFilter(t.k)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      typeFilter === t.k ? "bg-primary text-primary-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <t.icon className="h-3.5 w-3.5" /> {t.label}
+                    <span className="ml-1 rounded-full bg-background/30 px-1.5 text-[10px]">
+                      {t.k === "all" ? rows.length : rows.filter((r) => (r.account_type ?? "udyokta") === t.k).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
               {/* Filters */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="relative sm:col-span-2">
