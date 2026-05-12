@@ -426,15 +426,10 @@ function AdminPage() {
                           </div>
                           <div className="truncate text-xs text-muted-foreground">{p.email}</div>
                           <div className="mt-1 text-[11px] text-muted-foreground">📞 {p.phone || "—"}</div>
-                          {p.payment_method && (
-                            <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
-                              {p.payment_method} · <code>{p.payment_reference}</code>
-                            </div>
-                          )}
                         </div>
                       </div>
                       <div className="mt-3 flex flex-wrap justify-end gap-1.5 border-t border-border pt-3">
-                        <UserActions p={p} busyId={busyId} viewProof={viewProof} askConfirm={askConfirm} />
+                        <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
                       </div>
                     </div>
                   ))
