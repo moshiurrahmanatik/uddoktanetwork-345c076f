@@ -367,6 +367,9 @@ function GuestLanding() {
             <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
               <BookOpen className="h-4 w-4" /> কী কী আছে দেখুন
             </a>
+            <a href="#demo" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+              <Sparkles className="h-4 w-4" /> লাইভ ডেমো
+            </a>
             <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
               প্রশ্নোত্তর
             </a>
