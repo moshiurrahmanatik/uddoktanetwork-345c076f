@@ -370,10 +370,10 @@ function AuthPage() {
             )}
 
             {mode === "signup" && (
-              <Field label="রেফারেল কোড (ঐচ্ছিক)" icon={<Zap className="h-4 w-4" />}>
-                <input type="text" autoComplete="off" value={referralCode}
-                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                  placeholder="যেমন: A1B2C3D4" maxLength={16}
+              <Field label="রেফারেল কোড (ঐচ্ছিক) — মোবাইল নাম্বার" icon={<Zap className="h-4 w-4" />}>
+                <input type="tel" inputMode="numeric" autoComplete="off" value={referralCode}
+                  onChange={(e) => setReferralCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="রেফারকারীর মোবাইল (যেমন: 01XXXXXXXXX)" maxLength={14}
                   className={inputCls} />
               </Field>
             )}
