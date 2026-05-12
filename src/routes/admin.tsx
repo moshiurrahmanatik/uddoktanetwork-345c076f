@@ -6,8 +6,9 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone,
 } from "lucide-react";
+import { AdsSettings } from "@/components/admin/AdsSettings";
 import { signOut } from "@/hooks/use-auth";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
@@ -40,7 +41,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services" | "branding";
+type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "settings" | "services" | "branding" | "ads";
 
 const PAGE_SIZE = 10;
 
@@ -53,6 +54,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
   { k: "services", label: "সরকারি সেবা", icon: Globe },
   { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
+  { k: "ads", label: "বিজ্ঞাপন (AdSense)", icon: Megaphone },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
@@ -300,6 +302,7 @@ function AdminPage() {
           {tab === "services" && <PanelCard><GovServicesAdmin /></PanelCard>}
           {tab === "settings" && <PanelCard><HolidaySettings /></PanelCard>}
           {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
+          {tab === "ads" && <PanelCard><AdsSettings /></PanelCard>}
 
           {tab === "users" && (
             <PanelCard>
