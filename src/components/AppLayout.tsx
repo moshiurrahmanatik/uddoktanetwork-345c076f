@@ -16,6 +16,7 @@ import { Search } from "lucide-react";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { useBranding } from "@/lib/branding";
 import { useAuth } from "@/hooks/use-auth";
+import { AdSlot } from "@/components/AdSlot";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -51,7 +52,9 @@ export function AppLayout() {
             </div>
           </header>
           <main className="flex-1">
+            <div className="mx-auto w-full max-w-6xl px-4"><AdSlot placement="header" /></div>
             <Outlet />
+            <div className="mx-auto w-full max-w-6xl px-4"><AdSlot placement="footer" /></div>
           </main>
           <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
             <p>© {new Date().getFullYear()} {branding.siteName}</p>
@@ -97,7 +100,9 @@ export function AppLayout() {
         
         <main className="flex-1 pb-20 md:pb-0">
           <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
+            <AdSlot placement="header" />
             <WalletGate><Outlet /></WalletGate>
+            <AdSlot placement="footer" />
           </div>
         </main>
 
