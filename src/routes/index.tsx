@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,6 +27,11 @@ function HomePage() {
   const voterCount = useVoterStore((s) => s.voters.length);
   const voterFiles = useVoterStore((s) => s.uploads.length);
   const { user } = useAuth();
+  const { profile, loading: profileLoading } = useProfile();
+
+  if (user && !profileLoading && profile?.account_type === "shop") {
+    return <Navigate to="/shop" replace />;
+  }
 
   return (
     <div className="space-y-8">

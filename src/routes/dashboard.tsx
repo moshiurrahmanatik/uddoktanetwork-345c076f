@@ -20,6 +20,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   const { profile, isAdmin, refresh } = useProfile();
+  const isShop = profile?.account_type === "shop";
 
   return (
     <div className="space-y-6">
@@ -43,13 +44,29 @@ function DashboardPage() {
         )}
       </div>
 
-      <section>
-        <h2 className="mb-3 text-base font-semibold">আপলোড ও সার্চ</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Card to="/birth" icon={<BabyIcon className="h-6 w-6" />} title="জন্ম নিবন্ধন" desc="Excel আপলোড ও সার্চ" />
-          <Card to="/voters" icon={<Users className="h-6 w-6" />} title="ভোটার তালিকা" desc="PDF আপলোড ও সার্চ" />
-        </div>
-      </section>
+      {!isShop && (
+        <section>
+          <h2 className="mb-3 text-base font-semibold">আপলোড ও সার্চ</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Card to="/birth" icon={<BabyIcon className="h-6 w-6" />} title="জন্ম নিবন্ধন" desc="Excel আপলোড ও সার্চ" />
+            <Card to="/voters" icon={<Users className="h-6 w-6" />} title="ভোটার তালিকা" desc="PDF আপলোড ও সার্চ" />
+          </div>
+        </section>
+      )}
+
+      {isShop && (
+        <section>
+          <Link to="/shop" className="card-premium flex items-center justify-between p-4">
+            <div className="flex items-center gap-3">
+              <div className="icon-tile h-10 w-10"><LayoutDashboard className="h-5 w-5" /></div>
+              <div>
+                <div className="font-semibold">দোকান ড্যাশবোর্ড</div>
+                <p className="text-xs text-muted-foreground">আজকের বেচাকেনা, স্টক ও খরচ</p>
+              </div>
+            </div>
+          </Link>
+        </section>
+      )}
 
       <section>
         <div className="mb-3 flex items-center justify-between">
