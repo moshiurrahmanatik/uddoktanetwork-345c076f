@@ -6,7 +6,7 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store,
 } from "lucide-react";
 import { signOut } from "@/hooks/use-auth";
 import { AdminOverview } from "@/components/admin/AdminOverview";
