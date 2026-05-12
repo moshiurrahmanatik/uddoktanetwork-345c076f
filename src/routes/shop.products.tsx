@@ -144,6 +144,7 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
       sell_price: Number(sellPrice) || 0,
       stock: Number(stock) || 0,
       min_stock: Number(minStock) || 0,
+      barcode: barcode.trim() || null,
     };
     const { error } = initial
       ? await supabase.from("shop_products").update(payload).eq("id", initial.id)
