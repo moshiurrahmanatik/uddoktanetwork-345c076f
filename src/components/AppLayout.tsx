@@ -20,6 +20,7 @@ import { useBranding } from "@/lib/branding";
 import { useAuth } from "@/hooks/use-auth";
 import { AdSlot } from "@/components/AdSlot";
 import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
+import { DateTimeBadge } from "@/components/DateTimeBadge";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -27,7 +28,7 @@ export function AppLayout() {
   const { user, loading: authLoading } = useAuth();
   useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
-  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><AnimationDebugBadge /></ConfirmDialogProvider>);
+  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><div className="fixed bottom-3 right-3 z-40"><DateTimeBadge /></div><AnimationDebugBadge /></ConfirmDialogProvider>);
 
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
@@ -60,7 +61,10 @@ export function AppLayout() {
             <div className="mx-auto w-full max-w-6xl px-4"><AdSlot placement="footer" /></div>
           </main>
           <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
-            <p>© {new Date().getFullYear()} {branding.siteName}</p>
+            <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-2 px-4">
+              <DateTimeBadge />
+              <p>© {new Date().getFullYear()} {branding.siteName}</p>
+            </div>
           </footer>
           <AnimationDebugBadge />
         </div>
@@ -123,8 +127,14 @@ export function AppLayout() {
         </main>
 
         <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
-          <p>{branding.siteName}</p>
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-4">
+            <DateTimeBadge />
+            <p>{branding.siteName}</p>
+          </div>
         </footer>
+        <div className="fixed bottom-20 right-3 z-30 md:hidden">
+          <DateTimeBadge />
+        </div>
 
         <BottomNav />
         <MobileQrScannerFab />
