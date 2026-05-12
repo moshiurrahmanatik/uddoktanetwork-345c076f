@@ -50,7 +50,14 @@ function HomePage() {
     return <GuestLanding />;
   }
 
-  if (user && !profileLoading && profile?.account_type === "shop") {
+  // Wait until both auth and profile are resolved before rendering the
+  // udyokta home — otherwise shop users briefly see the udyokta dashboard
+  // before being redirected to /shop.
+  if (authLoading || (user && profileLoading)) {
+    return <PageSpinner label="লোড হচ্ছে…" />;
+  }
+
+  if (user && profile?.account_type === "shop") {
     return <Navigate to="/shop" replace />;
   }
 
