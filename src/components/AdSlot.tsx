@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useAdsConfig, ensureAdsenseScript, type AdsConfig } from "@/lib/use-ads-config";
+import { useAdsConfig, ensureAdsenseScript, type AdsConfig, type AdBanner } from "@/lib/use-ads-config";
 import { useProfile } from "@/hooks/use-profile";
 
 type Placement = "header" | "footer" | "sidebar" | "inline";
@@ -15,12 +15,12 @@ declare global {
   }
 }
 
-function pickSlot(cfg: AdsConfig, placement: Placement) {
+function pickSlot(cfg: AdsConfig, placement: Placement): { slot: string; custom: string; banner: AdBanner } {
   switch (placement) {
-    case "header": return { slot: cfg.slot_header, custom: cfg.custom_html_header };
-    case "footer": return { slot: cfg.slot_footer, custom: cfg.custom_html_footer };
-    case "sidebar": return { slot: cfg.slot_sidebar, custom: "" };
-    case "inline": return { slot: cfg.slot_inline, custom: "" };
+    case "header": return { slot: cfg.slot_header, custom: cfg.custom_html_header, banner: cfg.banner_header };
+    case "footer": return { slot: cfg.slot_footer, custom: cfg.custom_html_footer, banner: cfg.banner_footer };
+    case "sidebar": return { slot: cfg.slot_sidebar, custom: "", banner: cfg.banner_sidebar };
+    case "inline": return { slot: cfg.slot_inline, custom: "", banner: cfg.banner_inline };
   }
 }
 
