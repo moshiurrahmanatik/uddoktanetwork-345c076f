@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { usePersistentState } from "@/hooks/use-persistent-state";
 import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
