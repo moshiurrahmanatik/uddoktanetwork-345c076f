@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
-  Wallet as WalletIcon, ArrowLeft, Loader2, Upload, Copy, Check,
-  Share2, Gift, History, AlertCircle, CheckCircle2, XCircle, Clock,
+  Wallet as WalletIcon, ArrowLeft, Loader2, Upload,
+  History, CheckCircle2, XCircle, Clock, Gift,
 } from "lucide-react";
 import { toast } from "sonner";
 import { digitsOnly } from "@/lib/utils";
@@ -10,7 +10,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
-  getMyReferralStats,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
 
