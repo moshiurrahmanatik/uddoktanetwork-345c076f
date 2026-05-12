@@ -414,9 +414,13 @@ function NewCustomerDialog({
                   <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
                 </div>
                 <div>
-                  <Label>NID / জন্ম নিবন্ধন</Label>
-                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" />
+                  <Label>NID</Label>
+                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
                 </div>
+              </div>
+              <div>
+                <Label>জন্ম নিবন্ধন নম্বর</Label>
+                <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
               </div>
               <div>
                 <Label>মন্তব্য</Label>
