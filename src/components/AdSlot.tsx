@@ -31,7 +31,7 @@ export function AdSlot({ placement, className }: AdSlotProps) {
   const pushedRef = useRef(false);
 
   useEffect(() => {
-    if (!cfg?.enabled || !cfg.adsense_client) return;
+    if (!cfg?.enabled || cfg.test_mode || !cfg.adsense_client) return;
     const { slot } = pickSlot(cfg, placement);
     if (!slot || pushedRef.current) return;
     ensureAdsenseScript(cfg.adsense_client);
@@ -44,9 +44,25 @@ export function AdSlot({ placement, className }: AdSlotProps) {
   }, [cfg, placement]);
 
   if (!cfg?.enabled) return null;
-  if (cfg.hide_for_admin && isAdmin) return null;
+  if (cfg.hide_for_admin && isAdmin && !cfg.test_mode) return null;
 
   const { slot, custom } = pickSlot(cfg, placement);
+
+  // Test mode: render a clearly-marked placeholder so admins can verify layout
+  // without serving real ads.
+  if (cfg.test_mode) {
+    const hasCustom = !!(custom && custom.trim());
+    const hasSlot = !!(cfg.adsense_client && slot);
+    return (
+      <AdPreviewBox
+        placement={placement}
+        className={className}
+        status={hasCustom ? "custom" : hasSlot ? "adsense" : "missing"}
+        slot={slot}
+        client={cfg.adsense_client}
+      />
+    );
+  }
 
   if (custom && custom.trim()) {
     return (
@@ -74,3 +90,53 @@ export function AdSlot({ placement, className }: AdSlotProps) {
     </div>
   );
 }
+
+function AdPreviewBox({
+  placement,
+  className,
+  status,
+  slot,
+  client,
+}: {
+  placement: Placement;
+  className?: string;
+  status: "custom" | "adsense" | "missing";
+  slot: string;
+  client: string;
+}) {
+  const labelMap: Record<Placement, string> = {
+    header: "হেডার বিজ্ঞাপন",
+    footer: "ফুটার বিজ্ঞাপন",
+    sidebar: "সাইডবার বিজ্ঞাপন",
+    inline: "ইন-পেজ বিজ্ঞাপন",
+  };
+  const tone =
+    status === "missing"
+      ? "border-destructive/40 bg-destructive/5 text-destructive"
+      : "border-primary/40 bg-primary/5 text-primary";
+  const statusText =
+    status === "custom"
+      ? "Custom HTML"
+      : status === "adsense"
+      ? `AdSense • ${client} / ${slot}`
+      : "Slot ID দেওয়া হয়নি";
+  return (
+    <div
+      data-ad-placement={placement}
+      data-ad-test
+      className={
+        className ??
+        `my-3 w-full rounded-lg border-2 border-dashed p-4 text-center ${tone}`
+      }
+    >
+      <div className="text-xs font-bold uppercase tracking-wide opacity-70">
+        TEST MODE • {labelMap[placement]}
+      </div>
+      <div className="mt-1 text-[11px] opacity-80 break-all">{statusText}</div>
+      <div className="mt-2 text-[10px] opacity-60">
+        এটি শুধু এডমিন প্রিভিউ — সাধারণ ভিজিটর এই বক্স দেখবেন না।
+      </div>
+    </div>
+  );
+}
+
