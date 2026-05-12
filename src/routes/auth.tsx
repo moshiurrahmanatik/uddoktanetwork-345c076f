@@ -330,6 +330,8 @@ function AuthPage() {
             {mode === "signup" && (
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-[11px] leading-relaxed text-muted-foreground">
                 <span className="font-semibold text-foreground">নোট:</span> অ্যাপ ব্যবহারের জন্য প্রতিদিন একবার <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ আপনার ব্যালেন্স থেকে কাটা হবে। সাইন-আপের পর রিচার্জ করে শুরু করুন।
+              </div>
+            )}
 
             {mode === "signup" && (
               <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
