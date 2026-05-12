@@ -295,6 +295,34 @@ function AuthPage() {
 
           <form onSubmit={submit} className="space-y-3.5" noValidate>
             {mode === "signup" && (
+              <div>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-white/50">অ্যাকাউন্টের ধরন</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setAccountType("udyokta")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "udyokta"
+                        ? "border-emerald-400/60 bg-emerald-500/10 text-white shadow-lg shadow-emerald-500/10"
+                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80"
+                    }`}>
+                    <Building2 className="h-5 w-5" />
+                    <span className="font-semibold">উদ্যোক্তা</span>
+                    <span className="text-[10px] text-white/50">ইউনিয়ন/পৌরসভা</span>
+                  </button>
+                  <button type="button" onClick={() => setAccountType("shop")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "shop"
+                        ? "border-indigo-400/60 bg-indigo-500/10 text-white shadow-lg shadow-indigo-500/10"
+                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80"
+                    }`}>
+                    <Store className="h-5 w-5" />
+                    <span className="font-semibold">দোকানদার</span>
+                    <span className="text-[10px] text-white/50">কম্পিউটার দোকান</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mode === "signup" && (
               <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
                 <input type="text" required autoComplete="name" value={fullName}
                   onChange={(e) => setFullName(e.target.value)} placeholder="যেমন: রহিম উদ্দিন"
