@@ -9,6 +9,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { NotificationBell } from "@/components/NotificationBell";
+import { BalanceBadge } from "@/components/BalanceBadge";
 import { BottomNav } from "@/components/BottomNav";
 import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
 import { WalletGate } from "@/components/WalletGate";
