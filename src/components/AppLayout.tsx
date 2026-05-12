@@ -127,8 +127,14 @@ export function AppLayout() {
         </main>
 
         <footer className="hidden border-t border-border bg-background py-6 text-center text-xs text-muted-foreground md:block">
-          <p>{branding.siteName}</p>
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-4">
+            <DateTimeBadge />
+            <p>{branding.siteName}</p>
+          </div>
         </footer>
+        <div className="fixed bottom-20 right-3 z-30 md:hidden">
+          <DateTimeBadge />
+        </div>
 
         <BottomNav />
         <MobileQrScannerFab />
