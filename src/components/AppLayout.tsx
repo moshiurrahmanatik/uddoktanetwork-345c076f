@@ -28,7 +28,7 @@ export function AppLayout() {
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><AnimationDebugBadge /></ConfirmDialogProvider>);
 
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
-  if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
+  if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
 
   // Guest landing: clean public layout for non-authenticated visitors on the home page
   const isGuestLanding = !authLoading && !user && path === "/";
