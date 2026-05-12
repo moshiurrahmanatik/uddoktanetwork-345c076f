@@ -76,16 +76,16 @@ function VotersPage() {
   const { q: initialQ } = Route.useSearch();
   const voters = useVoterStore((s) => s.voters);
   const uploads = useVoterStore((s) => s.uploads);
-  const [query, setQuery] = useState(initialQ ?? "");
-  const [advName, setAdvName] = useState("");
-  const [advFather, setAdvFather] = useState("");
-  const [advMother, setAdvMother] = useState("");
-  const [advDob, setAdvDob] = useState("");
-  const [advNid, setAdvNid] = useState("");
-  const [advAddress, setAdvAddress] = useState("");
-  const [showAdv, setShowAdv] = useState(false);
-  const [areaFilter, setAreaFilter] = useState<string>("all");
-  const [fileFilter, setFileFilter] = useState<string | null>(null);
+  const [query, setQuery] = usePersistentState<string>("voters.query", initialQ ?? "");
+  const [advName, setAdvName] = usePersistentState<string>("voters.advName", "");
+  const [advFather, setAdvFather] = usePersistentState<string>("voters.advFather", "");
+  const [advMother, setAdvMother] = usePersistentState<string>("voters.advMother", "");
+  const [advDob, setAdvDob] = usePersistentState<string>("voters.advDob", "");
+  const [advNid, setAdvNid] = usePersistentState<string>("voters.advNid", "");
+  const [advAddress, setAdvAddress] = usePersistentState<string>("voters.advAddress", "");
+  const [showAdv, setShowAdv] = usePersistentState<boolean>("voters.showAdv", false);
+  const [areaFilter, setAreaFilter] = usePersistentState<string>("voters.areaFilter", "all");
+  const [fileFilter, setFileFilter] = usePersistentState<string | null>("voters.fileFilter", null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Voter | null>(null);
 
