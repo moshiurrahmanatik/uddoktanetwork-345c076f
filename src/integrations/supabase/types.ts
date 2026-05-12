@@ -543,6 +543,10 @@ export type Database = {
           full_name: string | null
           id: string
           notes: string | null
+          org_district: string | null
+          org_name: string | null
+          org_union: string | null
+          org_upazila: string | null
           payment_method: string | null
           payment_reference: string | null
           payment_screenshot_url: string | null
@@ -564,6 +568,10 @@ export type Database = {
           full_name?: string | null
           id?: string
           notes?: string | null
+          org_district?: string | null
+          org_name?: string | null
+          org_union?: string | null
+          org_upazila?: string | null
           payment_method?: string | null
           payment_reference?: string | null
           payment_screenshot_url?: string | null
@@ -585,6 +593,10 @@ export type Database = {
           full_name?: string | null
           id?: string
           notes?: string | null
+          org_district?: string | null
+          org_name?: string | null
+          org_union?: string | null
+          org_upazila?: string | null
           payment_method?: string | null
           payment_reference?: string | null
           payment_screenshot_url?: string | null
