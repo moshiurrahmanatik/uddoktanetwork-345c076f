@@ -235,6 +235,7 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       <Button onClick={save} disabled={busy || cart.length === 0} className="w-full">
         {busy ? "সংরক্ষণ…" : "বিক্রয় সংরক্ষণ"}
       </Button>
+      <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={addByBarcode} title="পণ্য স্ক্যান করুন" />
     </div>
   );
 }
