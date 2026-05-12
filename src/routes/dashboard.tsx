@@ -31,7 +31,7 @@ function DashboardPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold">স্বাগতম, {profile?.full_name || profile?.email || "ইউজার"}!</h1>
-            <p className="text-sm opacity-90">উদ্যোক্তা ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড</p>
+            <p className="text-sm opacity-90">{isShop ? "দোকান ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড" : "উদ্যোক্তা ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড"}</p>
           </div>
         </div>
         {isAdmin && (
