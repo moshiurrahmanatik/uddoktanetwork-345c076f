@@ -560,6 +560,10 @@ function GuestLanding() {
           ))}
         </div>
       </section>
+      {/* ========== INSTALL APP CTA ========== */}
+      <section className="mx-auto max-w-6xl px-4">
+        <InstallAppCard />
+      </section>
 
       {/* ========== INTERACTIVE DEMO SLIDER ========== */}
       <FeatureDemoSlider />
