@@ -291,10 +291,13 @@ button, a, input, textarea, select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.animate-spin):not(.animate-marquee):not(.motion-safe-keep),
+  *::before, *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+  .animate-spin { animation: spin 0.8s linear infinite !important; }
+  .animate-marquee { animation: marquee 30s linear infinite !important; }
   html { scroll-behavior: auto; }
 }
 
