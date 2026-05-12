@@ -180,7 +180,12 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       </div>
 
       <Card className="p-3 space-y-2">
-        <p className="text-xs font-semibold">আইটেম যোগ করুন</p>
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold">আইটেম যোগ করুন</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => setScanOpen(true)}>
+            <ScanLine className="h-4 w-4 mr-1" /> বারকোড স্ক্যান
+          </Button>
+        </div>
         {products.length > 0 && (
           <select value={productPick} onChange={(e) => addProduct(e.target.value)}
             className="w-full h-9 rounded-md border bg-background px-2 text-sm">
