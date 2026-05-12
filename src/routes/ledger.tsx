@@ -375,16 +375,16 @@ function SummaryTile({ label, value, icon, tone }: {
   );
 }
 
-function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSaved: () => void; date: string }) {
+function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
-  const [entryDate, setEntryDate] = useState(date);
-  const [label, setLabel] = useState("");
-  const [qty, setQty] = useState(1);
-  const [customer, setCustomer] = useState(0);
-  const [govt, setGovt] = useState(0);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [paid, setPaid] = useState(true);
+  const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [label, setLabel] = useState(editing?.label ?? "");
+  const [qty, setQty] = useState(editing?.quantity ?? 1);
+  const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
+  const [govt, setGovt] = useState(Number(editing?.govt_fee ?? 0));
+  const [name, setName] = useState(editing?.customer_name ?? "");
+  const [phone, setPhone] = useState(editing?.customer_phone ?? "");
+  const [paid, setPaid] = useState(editing?.paid ?? true);
   const [saving, setSaving] = useState(false);
 
   const pickQuick = (s: typeof QUICK_SERVICES[number]) => {
@@ -396,10 +396,8 @@ function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSave
     if (!label.trim()) return toast.error("সেবার নাম লিখুন");
     setSaving(true);
     const due = paid ? 0 : customer * qty;
-    const { error } = await supabase.from("ledger_entries").insert({
-      user_id: user.id,
+    const payload = {
       entry_date: entryDate,
-      kind: "service",
       label: label.trim(),
       quantity: qty,
       customer_fee: customer,
@@ -407,28 +405,38 @@ function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSave
       customer_name: name.trim() || null,
       customer_phone: phone.trim() || null,
       paid, due_amount: due,
-    });
+    };
+    const { error } = editing
+      ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
+      : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "service" });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("সেবা যোগ হয়েছে");
+    toast.success(editing ? "আপডেট হয়েছে" : "সেবা যোগ হয়েছে");
     onSaved(); onClose();
   };
 
   return (
     <DialogContent className="max-w-md">
-      <DialogHeader><DialogTitle>সেবা যোগ করুন</DialogTitle></DialogHeader>
+      <DialogHeader><DialogTitle>{editing ? "সেবা এডিট করুন" : "সেবা যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_SERVICES.map((s) => (
-              <button key={s.label} type="button" onClick={() => pickQuick(s)}
-                className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <Label>তারিখ *</Label>
+          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
         </div>
+        {!editing && (
+          <div>
+            <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_SERVICES.map((s) => (
+                <button key={s.label} type="button" onClick={() => pickQuick(s)}
+                  className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs hover:border-primary hover:bg-primary/10">
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div>
           <Label>সেবার নাম *</Label>
           <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="যেমন: জন্মনিবন্ধন" />
