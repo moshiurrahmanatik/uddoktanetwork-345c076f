@@ -104,7 +104,43 @@ function HelpPage() {
         </ol>
       </section>
 
-      {/* Features */}
+      {/* Video Tutorials */}
+      <TutorialVideos />
+
+      {/* Feature Manuals (per-feature step by step) */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <BookOpen className="h-5 w-5 text-primary" /> ফিচার ম্যানুয়াল — কীভাবে কাজ করে
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FEATURE_MANUALS.map((m) => (
+            <details key={m.title} className="group rounded-xl border border-border bg-background/50 p-3 open:bg-background">
+              <summary className="flex cursor-pointer items-center gap-3">
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${m.color} text-white`}>
+                  <m.icon className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-sm font-semibold">{m.title}</div>
+                  <div className="text-[11px] text-muted-foreground">{m.subtitle}</div>
+                </div>
+                <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
+              </summary>
+              <ol className="mt-3 space-y-1.5 border-t border-border pt-3 pl-1 text-xs text-muted-foreground">
+                {m.steps.map((s, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span className="font-bold text-primary">{i + 1}.</span> <span>{s}</span>
+                  </li>
+                ))}
+              </ol>
+              <Link to={m.to} className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline">
+                এখনই ব্যবহার করুন <ChevronRight className="h-3 w-3" />
+              </Link>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Quick feature shortcuts */}
       <section className="grid gap-4 md:grid-cols-2">
         {features.map((f) => (
           <Link
