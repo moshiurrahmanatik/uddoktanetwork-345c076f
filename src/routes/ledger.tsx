@@ -307,6 +307,9 @@ function LedgerPage() {
                   {e.notes && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{e.notes}</div>}
                 </div>
                 <div className="shrink-0 text-sm font-bold text-amber-600 dark:text-amber-400">−{bnTk(Number(e.expense_amount))}</div>
+                <button onClick={() => setEditingExpense(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="এডিট">
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button onClick={() => removeEntry(e.id)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
