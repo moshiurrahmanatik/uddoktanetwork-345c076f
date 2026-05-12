@@ -28,7 +28,7 @@ export function AppLayout() {
   const { user, loading: authLoading } = useAuth();
   useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
-  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><AnimationDebugBadge /></ConfirmDialogProvider>);
+  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><div className="fixed bottom-3 right-3 z-40"><DateTimeBadge /></div><AnimationDebugBadge /></ConfirmDialogProvider>);
 
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
