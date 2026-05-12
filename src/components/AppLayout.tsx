@@ -17,6 +17,7 @@ import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { useBranding } from "@/lib/branding";
 import { useAuth } from "@/hooks/use-auth";
 import { AdSlot } from "@/components/AdSlot";
+import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -24,10 +25,10 @@ export function AppLayout() {
   const { user, loading: authLoading } = useAuth();
   useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
-  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /></ConfirmDialogProvider>);
+  if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><AnimationDebugBadge /></ConfirmDialogProvider>);
 
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
-  if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
+  if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
 
   // Guest landing: clean public layout for non-authenticated visitors on the home page
   const isGuestLanding = !authLoading && !user && path === "/";
@@ -59,6 +60,7 @@ export function AppLayout() {
           <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
             <p>© {new Date().getFullYear()} {branding.siteName}</p>
           </footer>
+          <AnimationDebugBadge />
         </div>
       </ConfirmDialogProvider>
     );
@@ -112,6 +114,7 @@ export function AppLayout() {
 
         <BottomNav />
         <MobileQrScannerFab />
+        <AnimationDebugBadge />
       </div>
     </SidebarProvider>
     </ConfirmDialogProvider>
