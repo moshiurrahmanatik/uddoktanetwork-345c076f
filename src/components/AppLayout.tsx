@@ -9,6 +9,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { NotificationBell } from "@/components/NotificationBell";
+import { BalanceBadge } from "@/components/BalanceBadge";
 import { BottomNav } from "@/components/BottomNav";
 import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
 import { WalletGate } from "@/components/WalletGate";
@@ -84,6 +85,18 @@ export function AppLayout() {
           <div className="ml-auto flex items-center gap-1">
             <Button
               variant="outline"
+              size="icon"
+              className="h-9 w-9 sm:hidden"
+              aria-label="খুঁজুন"
+              onClick={() => {
+                const ev = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true });
+                window.dispatchEvent(ev);
+              }}
+            >
+              <Search className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
               size="sm"
               className="hidden h-9 gap-2 px-3 text-xs text-muted-foreground sm:flex"
               onClick={() => {
@@ -95,6 +108,7 @@ export function AppLayout() {
               খুঁজুন...
               <kbd className="ml-2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">⌘K</kbd>
             </Button>
+            <BalanceBadge />
             <ThemeToggle />
             <NotificationBell />
             <UserMenu />
