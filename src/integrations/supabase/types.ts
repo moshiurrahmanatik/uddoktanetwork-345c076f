@@ -722,6 +722,7 @@ export type Database = {
           cost_price: number
           created_at: string
           id: string
+          kind: string
           min_stock: number
           name: string
           notes: string | null
@@ -738,6 +739,7 @@ export type Database = {
           cost_price?: number
           created_at?: string
           id?: string
+          kind?: string
           min_stock?: number
           name: string
           notes?: string | null
@@ -754,6 +756,7 @@ export type Database = {
           cost_price?: number
           created_at?: string
           id?: string
+          kind?: string
           min_stock?: number
           name?: string
           notes?: string | null

@@ -20,7 +20,7 @@ type Sale = {
   id: string; sale_date: string; customer_name: string | null; customer_phone: string | null;
   total: number; paid: number; due: number; payment_method: string | null;
 };
-type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null };
+type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null; kind: "product" | "service"; category: string | null };
 type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number };
 
 function SalesPage() {
@@ -36,7 +36,7 @@ function SalesPage() {
     setLoading(true);
     const [s, p] = await Promise.all([
       supabase.from("shop_sales").select("*").order("created_at", { ascending: false }).limit(100),
-      supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode").eq("active", true).order("name"),
+      supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode,kind,category").eq("active", true).order("name"),
     ]);
     setSales((s.data as Sale[]) ?? []);
     setProducts((p.data as Product[]) ?? []);
@@ -169,9 +169,16 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
   const addProduct = (id: string) => {
     const p = products.find((x) => x.id === id);
     if (!p) return;
-    setCart((c) => [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }]);
+    setCart((c) => {
+      const idx = c.findIndex((it) => it.product_id === p.id);
+      if (idx >= 0) return c.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1 } : it);
+      return [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }];
+    });
     setProductPick("");
   };
+
+  const services = products.filter((p) => p.kind === "service");
+  const stockProducts = products.filter((p) => p.kind !== "service");
   const addCustom = () => {
     if (!customName.trim() || !customPrice) return;
     setCart((c) => [...c, { product_id: null, product_name: customName.trim(), quantity: Number(customQty) || 1, unit_price: Number(customPrice) || 0 }]);
@@ -233,20 +240,40 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold">আইটেম যোগ করুন</p>
           <Button type="button" size="sm" variant="outline" onClick={() => setScanOpen(true)}>
-            <ScanLine className="h-4 w-4 mr-1" /> বারকোড স্ক্যান
+            <ScanLine className="h-4 w-4 mr-1" /> বারকোড
           </Button>
         </div>
-        {products.length > 0 && (
+
+        {services.length > 0 && (
+          <div>
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">দ্রুত সেবা</p>
+            <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto">
+              {services.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => addProduct(s.id)}
+                  className="text-left rounded-md border bg-card hover:border-primary hover:bg-primary/5 px-2 py-1.5"
+                >
+                  <p className="text-xs font-medium leading-tight truncate">{s.name}</p>
+                  <p className="text-[10px] text-muted-foreground">৳{s.sell_price}{s.unit ? ` / ${s.unit}` : ""}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {stockProducts.length > 0 && (
           <select value={productPick} onChange={(e) => addProduct(e.target.value)}
             className="w-full h-9 rounded-md border bg-background px-2 text-sm">
             <option value="">— তালিকা থেকে পণ্য বাছুন —</option>
-            {products.map((p) => (
+            {stockProducts.map((p) => (
               <option key={p.id} value={p.id}>{p.name} (স্টক: {p.stock}) — ৳{p.sell_price}</option>
             ))}
           </select>
         )}
         <div className="flex gap-1">
-          <Input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="কাস্টম সেবা/পণ্য" className="flex-1" />
+          <Input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="কাস্টম আইটেম" className="flex-1" />
           <Input value={customQty} onChange={(e) => setCustomQty(e.target.value)} placeholder="পরিমাণ" type="number" className="w-20" />
           <Input value={customPrice} onChange={(e) => setCustomPrice(e.target.value)} placeholder="দাম" type="number" className="w-24" />
           <Button size="sm" onClick={addCustom}><Plus className="h-4 w-4" /></Button>

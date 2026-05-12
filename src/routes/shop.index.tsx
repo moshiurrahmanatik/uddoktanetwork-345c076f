@@ -17,7 +17,7 @@ export const Route = createFileRoute("/shop/")({
 
 function ShopDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ todaySale: 0, todayExpense: 0, dueTotal: 0, lowStock: 0, productCount: 0, supplierCount: 0 });
+  const [stats, setStats] = useState({ todaySale: 0, todayExpense: 0, dueTotal: 0, lowStock: 0, productCount: 0, serviceCount: 0, supplierCount: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,14 +28,21 @@ function ShopDashboard() {
         supabase.from("shop_sales").select("total,due").eq("sale_date", today),
         supabase.from("shop_expenses").select("amount").eq("expense_date", today),
         supabase.from("shop_sales").select("due").gt("due", 0),
-        supabase.from("shop_products").select("id,stock,min_stock").eq("active", true),
+        supabase.from("shop_products").select("id,stock,min_stock,kind").eq("active", true),
         supabase.from("shop_suppliers").select("id"),
       ]);
       const todaySale = (sales.data ?? []).reduce((s, r: any) => s + Number(r.total || 0), 0);
       const todayExpense = (expenses.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0);
       const dueTotal = (dues.data ?? []).reduce((s, r: any) => s + Number(r.due || 0), 0);
-      const lowStock = (products.data ?? []).filter((p: any) => Number(p.stock) <= Number(p.min_stock)).length;
-      setStats({ todaySale, todayExpense, dueTotal, lowStock, productCount: products.data?.length ?? 0, supplierCount: suppliers.data?.length ?? 0 });
+      const allProducts = (products.data ?? []) as any[];
+      const stockOnly = allProducts.filter((p) => (p.kind ?? "product") === "product");
+      const lowStock = stockOnly.filter((p) => Number(p.stock) <= Number(p.min_stock)).length;
+      setStats({
+        todaySale, todayExpense, dueTotal, lowStock,
+        productCount: stockOnly.length,
+        serviceCount: allProducts.filter((p) => p.kind === "service").length,
+        supplierCount: suppliers.data?.length ?? 0,
+      });
       setLoading(false);
     })();
   }, [user]);
@@ -44,9 +51,9 @@ function ShopDashboard() {
     { to: "/shop/sales", label: "আজকের বিক্রি", value: `৳ ${stats.todaySale.toLocaleString("bn-BD")}`, icon: ShoppingCart, color: "from-emerald-500 to-emerald-600" },
     { to: "/shop/expenses", label: "আজকের খরচ", value: `৳ ${stats.todayExpense.toLocaleString("bn-BD")}`, icon: TrendingDown, color: "from-rose-500 to-rose-600" },
     { to: "/shop/sales", label: "মোট বাকি", value: `৳ ${stats.dueTotal.toLocaleString("bn-BD")}`, icon: Wallet, color: "from-amber-500 to-amber-600" },
+    { to: "/shop/products", label: "সেবা", value: stats.serviceCount.toString(), icon: Package, color: "from-violet-500 to-violet-600" },
     { to: "/shop/products", label: "পণ্য", value: stats.productCount.toString(), icon: Package, color: "from-indigo-500 to-indigo-600" },
-    { to: "/shop/products", label: "লো-স্টক অ্যালার্ট", value: stats.lowStock.toString(), icon: AlertTriangle, color: "from-orange-500 to-orange-600" },
-    { to: "/shop/suppliers", label: "সাপ্লাইয়ার", value: stats.supplierCount.toString(), icon: Truck, color: "from-sky-500 to-sky-600" },
+    { to: "/shop/products", label: "লো-স্টক", value: stats.lowStock.toString(), icon: AlertTriangle, color: "from-orange-500 to-orange-600" },
   ];
 
   const profit = stats.todaySale - stats.todayExpense;
@@ -89,7 +96,7 @@ function ShopDashboard() {
         <p className="font-semibold mb-2">দ্রুত অ্যাকশন</p>
         <div className="flex flex-wrap gap-2">
           <Link to="/shop/sales" className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">+ নতুন বিক্রি</Link>
-          <Link to="/shop/products" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ পণ্য যোগ করুন</Link>
+          <Link to="/shop/products" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ সেবা / পণ্য</Link>
           <Link to="/shop/expenses" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ খরচ যোগ করুন</Link>
           <Link to="/shop/reports" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted inline-flex items-center gap-1"><BarChart3 className="h-4 w-4" /> রিপোর্ট</Link>
         </div>

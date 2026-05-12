@@ -6,15 +6,18 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, AlertTriangle, Search, ScanLine } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus, Pencil, Trash2, AlertTriangle, Search, ScanLine, Sparkles, Wrench, Package } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 
 export const Route = createFileRoute("/shop/products")({
-  head: () => ({ meta: [{ title: "পণ্য ও স্টক — দোকান" }] }),
+  head: () => ({ meta: [{ title: "পণ্য ও সেবা — দোকান" }] }),
   component: ProductsPage,
 });
+
+type Kind = "product" | "service";
 
 type Product = {
   id: string;
@@ -27,12 +30,38 @@ type Product = {
   min_stock: number;
   active: boolean;
   barcode: string | null;
+  kind: Kind;
 };
+
+// Common computer-shop services that owners can seed in one click
+const COMMON_SERVICES: { name: string; category: string; unit: string; sell_price: number }[] = [
+  { name: "ফটোকপি (সাদাকালো)", category: "ফটোকপি", unit: "পৃষ্ঠা", sell_price: 2 },
+  { name: "ফটোকপি (রঙিন)", category: "ফটোকপি", unit: "পৃষ্ঠা", sell_price: 10 },
+  { name: "প্রিন্ট (সাদাকালো)", category: "প্রিন্ট", unit: "পৃষ্ঠা", sell_price: 3 },
+  { name: "প্রিন্ট (রঙিন)", category: "প্রিন্ট", unit: "পৃষ্ঠা", sell_price: 15 },
+  { name: "স্ক্যান", category: "স্ক্যান", unit: "পৃষ্ঠা", sell_price: 5 },
+  { name: "ল্যামিনেশন A4", category: "ল্যামিনেশন", unit: "টি", sell_price: 30 },
+  { name: "ল্যামিনেশন NID/কার্ড", category: "ল্যামিনেশন", unit: "টি", sell_price: 20 },
+  { name: "ছবি প্রিন্ট (পাসপোর্ট)", category: "ছবি", unit: "কপি", sell_price: 30 },
+  { name: "টাইপিং / কম্পোজ", category: "টাইপিং", unit: "পৃষ্ঠা", sell_price: 30 },
+  { name: "অনলাইন NID আবেদন", category: "অনলাইন সেবা", unit: "টি", sell_price: 100 },
+  { name: "জন্ম নিবন্ধন আবেদন", category: "অনলাইন সেবা", unit: "টি", sell_price: 100 },
+  { name: "পাসপোর্ট আবেদন", category: "অনলাইন সেবা", unit: "টি", sell_price: 200 },
+  { name: "ট্রেড লাইসেন্স আবেদন", category: "অনলাইন সেবা", unit: "টি", sell_price: 150 },
+  { name: "চাকরির আবেদন", category: "অনলাইন সেবা", unit: "টি", sell_price: 50 },
+  { name: "ফর্ম পূরণ", category: "অনলাইন সেবা", unit: "টি", sell_price: 30 },
+  { name: "বিকাশ ক্যাশ-আউট", category: "মোবাইল ব্যাংকিং", unit: "টি", sell_price: 0 },
+  { name: "নগদ ক্যাশ-আউট", category: "মোবাইল ব্যাংকিং", unit: "টি", sell_price: 0 },
+  { name: "মোবাইল রিচার্জ", category: "মোবাইল ব্যাংকিং", unit: "টি", sell_price: 0 },
+  { name: "ইমেইল / ডাউনলোড", category: "অনলাইন সেবা", unit: "টি", sell_price: 20 },
+  { name: "বায়োডাটা / সিভি", category: "টাইপিং", unit: "টি", sell_price: 100 },
+];
 
 function ProductsPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<Product[]>([]);
   const [query, setQuery] = usePersistentState("shop.products.q", "");
+  const [tab, setTab] = usePersistentState<Kind>("shop.products.tab", "service");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,14 +74,40 @@ function ProductsPage() {
   };
   useEffect(() => { if (user) load(); }, [user]);
 
+  const seedServices = async () => {
+    if (!user) return;
+    if (!confirm(`${COMMON_SERVICES.length}টি কমন সেবা যোগ করবেন? (ইতিমধ্যে থাকা একই নামের সেবা স্কিপ করা হবে)`)) return;
+    const existingNames = new Set(items.filter((i) => i.kind === "service").map((i) => i.name));
+    const toInsert = COMMON_SERVICES.filter((s) => !existingNames.has(s.name)).map((s) => ({
+      user_id: user.id,
+      name: s.name,
+      category: s.category,
+      unit: s.unit,
+      cost_price: 0,
+      sell_price: s.sell_price,
+      stock: 0,
+      min_stock: 0,
+      kind: "service" as const,
+    }));
+    if (toInsert.length === 0) return toast.info("সব সেবা ইতিমধ্যে আছে");
+    const { error } = await supabase.from("shop_products").insert(toInsert);
+    if (error) return toast.error(error.message);
+    toast.success(`${toInsert.length}টি সেবা যোগ হয়েছে`);
+    load();
+  };
+
   const filtered = items.filter((p) => {
+    if ((p.kind ?? "product") !== tab) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q) || (p.barcode ?? "").toLowerCase().includes(q);
   });
 
+  const productCount = items.filter((i) => (i.kind ?? "product") === "product").length;
+  const serviceCount = items.filter((i) => i.kind === "service").length;
+
   const remove = async (id: string) => {
-    if (!confirm("এই পণ্যটি মুছে ফেলবেন?")) return;
+    if (!confirm("মুছে ফেলবেন?")) return;
     const { error } = await supabase.from("shop_products").delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("মুছে ফেলা হয়েছে"); load();
@@ -62,34 +117,56 @@ function ProductsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">পণ্য ও স্টক</h1>
-          <p className="text-sm text-muted-foreground">{items.length} টি পণ্য</p>
+          <h1 className="text-2xl font-bold">পণ্য ও সেবা</h1>
+          <p className="text-sm text-muted-foreground">{serviceCount} সেবা · {productCount} পণ্য</p>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
           <DialogTrigger asChild>
-            <Button onClick={() => setEditing(null)}><Plus className="h-4 w-4 mr-1" /> পণ্য</Button>
+            <Button onClick={() => setEditing(null)}><Plus className="h-4 w-4 mr-1" /> নতুন</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>{editing ? "পণ্য সম্পাদনা" : "নতুন পণ্য"}</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{editing ? "সম্পাদনা" : tab === "service" ? "নতুন সেবা" : "নতুন পণ্য"}</DialogTitle></DialogHeader>
             <ProductForm
               userId={user?.id ?? ""}
               initial={editing}
+              defaultKind={tab}
               onSaved={() => { setOpen(false); setEditing(null); load(); }}
             />
           </DialogContent>
         </Dialog>
       </div>
 
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)}>
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="service"><Wrench className="h-4 w-4 mr-1" /> সেবা ({serviceCount})</TabsTrigger>
+          <TabsTrigger value="product"><Package className="h-4 w-4 mr-1" /> পণ্য ({productCount})</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {tab === "service" && serviceCount === 0 && (
+        <Card className="p-4 bg-primary/5 border-primary/30">
+          <div className="flex items-start gap-3">
+            <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-semibold text-sm">কম্পিউটার দোকানের সব কমন সেবা এক ক্লিকে</p>
+              <p className="text-xs text-muted-foreground">ফটোকপি, প্রিন্ট, স্ক্যান, ল্যামিনেশন, অনলাইন NID/জন্ম-নিবন্ধন/পাসপোর্ট, বিকাশ-নগদ, টাইপিং — সব রেডি।</p>
+              <Button size="sm" className="mt-2" onClick={seedServices}>{COMMON_SERVICES.length}টি সেবা যোগ করুন</Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="পণ্য খুঁজুন…" className="pl-9" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tab === "service" ? "সেবা খুঁজুন…" : "পণ্য খুঁজুন…"} className="pl-9" />
       </div>
 
       {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (
         <div className="space-y-2">
-          {filtered.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">কোনো পণ্য নেই। প্রথম পণ্য যোগ করুন।</p>}
+          {filtered.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">কিছু নেই।</p>}
           {filtered.map((p) => {
-            const low = Number(p.stock) <= Number(p.min_stock);
+            const isService = p.kind === "service";
+            const low = !isService && Number(p.stock) <= Number(p.min_stock);
             return (
               <Card key={p.id} className="p-3">
                 <div className="flex items-start justify-between gap-2">
@@ -101,9 +178,9 @@ function ProductsPage() {
                     {p.category && <p className="text-xs text-muted-foreground">{p.category}</p>}
                     {p.barcode && <p className="text-[10px] font-mono text-muted-foreground">⌗ {p.barcode}</p>}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                      <span>স্টক: <b>{Number(p.stock).toLocaleString("bn-BD")} {p.unit}</b></span>
-                      <span>কেনা: ৳{Number(p.cost_price).toLocaleString("bn-BD")}</span>
-                      <span>বিক্রি: <b>৳{Number(p.sell_price).toLocaleString("bn-BD")}</b></span>
+                      {!isService && <span>স্টক: <b>{Number(p.stock).toLocaleString("bn-BD")} {p.unit}</b></span>}
+                      {!isService && <span>কেনা: ৳{Number(p.cost_price).toLocaleString("bn-BD")}</span>}
+                      <span>{isService ? "ফি" : "বিক্রি"}: <b>৳{Number(p.sell_price).toLocaleString("bn-BD")}</b>{isService && p.unit ? ` / ${p.unit}` : ""}</span>
                     </div>
                   </div>
                   <div className="flex gap-1">
@@ -120,10 +197,11 @@ function ProductsPage() {
   );
 }
 
-function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Product | null; onSaved: () => void }) {
+function ProductForm({ userId, initial, defaultKind, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; onSaved: () => void }) {
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
-  const [unit, setUnit] = useState(initial?.unit ?? "pcs");
+  const [unit, setUnit] = useState(initial?.unit ?? (defaultKind === "service" ? "টি" : "pcs"));
   const [costPrice, setCostPrice] = useState(initial?.cost_price.toString() ?? "0");
   const [sellPrice, setSellPrice] = useState(initial?.sell_price.toString() ?? "0");
   const [stock, setStock] = useState(initial?.stock.toString() ?? "0");
@@ -132,19 +210,22 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
   const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const isService = kind === "service";
+
   const save = async () => {
-    if (!name.trim()) return toast.error("পণ্যের নাম দিন");
+    if (!name.trim()) return toast.error("নাম দিন");
     setBusy(true);
     const payload = {
       user_id: userId,
       name: name.trim(),
       category: category.trim() || null,
-      unit: unit.trim() || "pcs",
-      cost_price: Number(costPrice) || 0,
+      unit: unit.trim() || (isService ? "টি" : "pcs"),
+      cost_price: isService ? 0 : (Number(costPrice) || 0),
       sell_price: Number(sellPrice) || 0,
-      stock: Number(stock) || 0,
-      min_stock: Number(minStock) || 0,
-      barcode: barcode.trim() || null,
+      stock: isService ? 0 : (Number(stock) || 0),
+      min_stock: isService ? 0 : (Number(minStock) || 0),
+      barcode: isService ? null : (barcode.trim() || null),
+      kind,
     };
     const { error } = initial
       ? await supabase.from("shop_products").update(payload).eq("id", initial.id)
@@ -157,51 +238,69 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
 
   return (
     <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setKind("service")}
+          className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+          <Wrench className="h-4 w-4" /> সেবা
+        </button>
+        <button type="button" onClick={() => setKind("product")}
+          className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${!isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+          <Package className="h-4 w-4" /> পণ্য
+        </button>
+      </div>
       <div>
-        <label className="text-xs font-medium">পণ্যের নাম *</label>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="যেমন: A4 কাগজ" />
+        <label className="text-xs font-medium">{isService ? "সেবার নাম *" : "পণ্যের নাম *"}</label>
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={isService ? "যেমন: ফটোকপি (সাদাকালো)" : "যেমন: A4 কাগজ"} />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="text-xs font-medium">ক্যাটাগরি</label>
-          <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="কাগজ" />
+          <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder={isService ? "ফটোকপি / প্রিন্ট" : "কাগজ"} />
         </div>
         <div>
-          <label className="text-xs font-medium">ইউনিট</label>
-          <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="pcs / kg / pack" />
+          <label className="text-xs font-medium">{isService ? "ইউনিট" : "ইউনিট"}</label>
+          <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={isService ? "পৃষ্ঠা / টি" : "pcs / kg"} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className="text-xs font-medium">কেনার দাম</label>
-          <Input type="number" value={costPrice} onChange={(e) => setCostPrice(e.target.value)} />
-        </div>
-        <div>
-          <label className="text-xs font-medium">বিক্রয় দাম</label>
+        {!isService && (
+          <div>
+            <label className="text-xs font-medium">কেনার দাম</label>
+            <Input type="number" value={costPrice} onChange={(e) => setCostPrice(e.target.value)} />
+          </div>
+        )}
+        <div className={isService ? "col-span-2" : ""}>
+          <label className="text-xs font-medium">{isService ? "ফি / প্রতি ইউনিট" : "বিক্রয় দাম"}</label>
           <Input type="number" value={sellPrice} onChange={(e) => setSellPrice(e.target.value)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className="text-xs font-medium">বর্তমান স্টক</label>
-          <Input type="number" value={stock} onChange={(e) => setStock(e.target.value)} />
-        </div>
-        <div>
-          <label className="text-xs font-medium">মিনিমাম স্টক (অ্যালার্টের জন্য)</label>
-          <Input type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
-        </div>
-      </div>
-      <div>
-        <label className="text-xs font-medium">বারকোড</label>
-        <div className="flex gap-1">
-          <Input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="স্ক্যান করুন বা টাইপ করুন" />
-          <Button type="button" size="icon" variant="outline" onClick={() => setScanOpen(true)} title="স্ক্যান">
-            <ScanLine className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      {!isService && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-xs font-medium">বর্তমান স্টক</label>
+              <Input type="number" value={stock} onChange={(e) => setStock(e.target.value)} />
+            </div>
+            <div>
+              <label className="text-xs font-medium">মিনিমাম স্টক</label>
+              <Input type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-medium">বারকোড</label>
+            <div className="flex gap-1">
+              <Input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="স্ক্যান বা টাইপ" />
+              <Button type="button" size="icon" variant="outline" onClick={() => setScanOpen(true)}>
+                <ScanLine className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
       <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}</Button>
-      <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={(c) => { setBarcode(c); toast.success(`স্ক্যান: ${c}`); }} />
+      {!isService && (
+        <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={(c) => { setBarcode(c); toast.success(`স্ক্যান: ${c}`); }} />
+      )}
     </div>
   );
 }
