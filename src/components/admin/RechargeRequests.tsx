@@ -14,7 +14,7 @@ export function RechargeRequests() {
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
-  const [preview, setPreview] = useState<string | null>(null);
+  const [_unused, _setUnused] = useState<null>(null);
   const [rejecting, setRejecting] = useState<{ id: string; notes: string } | null>(null);
 
   const load = async () => {
