@@ -348,19 +348,24 @@ function NewCustomerDialog({
   const { user } = useAuth();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [nid, setNid] = useState("");
-  const [birthReg, setBirthReg] = useState("");
+  const [nid, setNidRaw] = useState("");
+  const [birthReg, setBirthRegRaw] = useState("");
+  const [area, setArea] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
   const [duplicate, setDuplicate] = useState<CustomerRow | null>(null);
+  const setNid = (v: string) => setNidRaw(digitsOnly(v).slice(0, 17));
+  const setBirthReg = (v: string) => setBirthRegRaw(digitsOnly(v).slice(0, 17));
+  const setPhoneClean = (v: string) => setPhone(digitsOnly(v).slice(0, 14));
 
   useEffect(() => {
     if (open) {
       setName(prefillName);
       setPhone("");
-      setNid("");
-      setBirthReg("");
+      setNidRaw("");
+      setBirthRegRaw("");
+      setArea("");
       setNotes("");
       setScanOpen(false);
       setDuplicate(null);
