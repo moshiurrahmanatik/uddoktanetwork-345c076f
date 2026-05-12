@@ -244,6 +244,7 @@ function NewCustomerDialog({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [nid, setNid] = useState("");
+  const [birthReg, setBirthReg] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
@@ -254,6 +255,7 @@ function NewCustomerDialog({
       setName(prefillName);
       setPhone("");
       setNid("");
+      setBirthReg("");
       setNotes("");
       setScanOpen(false);
       setDuplicate(null);
