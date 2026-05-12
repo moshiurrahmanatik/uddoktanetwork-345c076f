@@ -359,23 +359,24 @@ function GuestLanding() {
     <div className="w-full overflow-hidden">
       {/* ========== HERO ========== */}
       <section className="relative isolate overflow-hidden">
-        {/* Background layers */}
+        {/* Background layers — softer, cleaner */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-background to-primary/5" />
-        <div aria-hidden className="grid-bg absolute inset-0 -z-10" />
-        <div aria-hidden className="animate-orb absolute -top-32 -left-24 -z-10 h-[420px] w-[420px] rounded-full bg-primary/30 blur-3xl" />
-        <div aria-hidden className="animate-orb-rev absolute -top-24 right-[-120px] -z-10 h-[460px] w-[460px] rounded-full bg-fuchsia-500/20 blur-3xl" />
-        <div aria-hidden className="absolute bottom-[-200px] left-1/2 -z-10 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-sky-500/15 blur-3xl" />
+        <div aria-hidden className="absolute inset-0 -z-10 opacity-40 sm:opacity-100 [background-image:linear-gradient(to_right,color-mix(in_oklab,var(--foreground)_5%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--foreground)_5%,transparent)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+        {/* Soft aurora — moved farther from text, lighter on mobile */}
+        <div aria-hidden className="animate-orb absolute -top-40 -left-40 -z-10 h-[360px] w-[360px] rounded-full bg-primary/15 blur-3xl sm:bg-primary/25" />
+        <div aria-hidden className="animate-orb-rev absolute -top-32 right-[-160px] -z-10 h-[400px] w-[400px] rounded-full bg-fuchsia-500/10 blur-3xl sm:bg-fuchsia-500/20" />
+        <div aria-hidden className="absolute bottom-[-220px] left-1/2 -z-10 h-[460px] w-[640px] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl sm:bg-sky-500/15" />
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-12 lg:gap-12 lg:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:gap-10 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-4 lg:py-28">
           {/* Left: copy */}
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 text-[1.75rem] font-extrabold leading-[1.25] tracking-tight sm:mt-5 sm:text-4xl sm:leading-[1.2] md:text-5xl lg:text-6xl lg:leading-[1.1]">
               উদ্যোক্তা ও কম্পিউটার দোকানের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:text-lg">
               হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR ও বেচাকেনা — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
             </p>
 
