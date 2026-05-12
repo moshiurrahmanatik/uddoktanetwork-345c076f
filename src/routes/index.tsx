@@ -368,14 +368,23 @@ function GuestLanding() {
 
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-12 lg:gap-12 lg:py-28">
           {/* Left: copy */}
-          <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
+          <div className="relative lg:col-span-7">
+            {/* Readability scrim — keeps the grid/orb background visible but boosts text contrast */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 rounded-[2rem] bg-background/55 backdrop-blur-md sm:-inset-x-10 sm:-inset-y-10 sm:bg-background/45 dark:bg-background/55"
+              style={{
+                maskImage: "radial-gradient(ellipse at 30% 40%, black 55%, transparent 85%)",
+                WebkitMaskImage: "radial-gradient(ellipse at 30% 40%, black 55%, transparent 85%)",
+              }}
+            />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-card/80 px-3 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               উদ্যোক্তা ও কম্পিউটার দোকানের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="mt-5 max-w-xl text-base font-medium text-foreground/85 sm:text-lg">
               হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR ও বেচাকেনা — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
             </p>
 
@@ -384,12 +393,12 @@ function GuestLanding() {
                 <LogIn className="h-4 w-4" /> বিনামূল্যে শুরু করুন
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <a href="#demo" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold shadow-card hover:border-primary hover:text-primary">
+              <a href="#demo" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card/90 px-6 py-3.5 text-sm font-semibold shadow-card backdrop-blur hover:border-primary hover:text-primary">
                 <Sparkles className="h-4 w-4" /> লাইভ ডেমো দেখুন
               </a>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-foreground/75">
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> সম্পূর্ণ বাংলায়</span>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> মোবাইল ফ্রেন্ডলি</span>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> নিরাপদ ক্লাউড ব্যাকআপ</span>
