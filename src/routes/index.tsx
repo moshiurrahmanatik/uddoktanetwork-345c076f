@@ -1,4 +1,6 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail } from "lucide-react";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
