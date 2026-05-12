@@ -62,6 +62,7 @@ function ProductsPage() {
   const [items, setItems] = useState<Product[]>([]);
   const [query, setQuery] = usePersistentState("shop.products.q", "");
   const [tab, setTab] = usePersistentState<Kind>("shop.products.tab", "service");
+  const [showProducts, setShowProducts] = usePersistentState<boolean>("shop.products.showProducts", false);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
