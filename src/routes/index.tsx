@@ -576,26 +576,19 @@ function GuestLanding() {
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
-            { icon: BookOpen, title: "সহায়তা গাইড", desc: "ধাপে ধাপে কিভাবে ব্যবহার করবেন", to: "/help", cta: "খুলুন", external: false },
-            { icon: LifeBuoy, title: "সাপোর্ট পান", desc: "সমস্যা রিপোর্ট বা পরামর্শ পাঠান", href: "/help#feedback", cta: "ফিডব্যাক দিন", external: true },
-            { icon: Mail, title: "যোগাযোগ করুন", desc: "ইমেইলে কাস্টম সমাধান পান", href: "mailto:support@uddoktamanagement.app", cta: "ইমেইল করুন", external: true },
-          ].map((c) => {
-            const inner = (
-              <>
-                <div className="icon-tile mb-3 h-14 w-14"><c.icon className="h-7 w-7" /></div>
-                <div className="text-base font-bold">{c.title}</div>
-                <p className="mt-1 text-xs text-muted-foreground">{c.desc}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                  {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </span>
-              </>
-            );
-            return c.external ? (
-              <a key={c.title} href={c.href} className="card-premium group flex flex-col items-center p-6 text-center">{inner}</a>
-            ) : (
-              <Link key={c.title} to={c.to!} className="card-premium group flex flex-col items-center p-6 text-center">{inner}</Link>
-            );
-          })}
+            { icon: BookOpen, title: "প্রশ্নোত্তর", desc: "সাধারণ প্রশ্নের দ্রুত উত্তর পান", href: "#faq", cta: "দেখুন" },
+            { icon: LifeBuoy, title: "সাপোর্ট পান", desc: "সমস্যা রিপোর্ট বা পরামর্শ পাঠান", href: "mailto:support@uddoktamanagement.app?subject=সাপোর্ট", cta: "মেসেজ পাঠান" },
+            { icon: Mail, title: "যোগাযোগ করুন", desc: "ইমেইলে কাস্টম সমাধান পান", href: "mailto:support@uddoktamanagement.app", cta: "ইমেইল করুন" },
+          ].map((c) => (
+            <a key={c.title} href={c.href} className="card-premium group flex flex-col items-center p-6 text-center">
+              <div className="icon-tile mb-3 h-14 w-14"><c.icon className="h-7 w-7" /></div>
+              <div className="text-base font-bold">{c.title}</div>
+              <p className="mt-1 text-xs text-muted-foreground">{c.desc}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </a>
+          ))}
         </div>
       </section>
 
@@ -640,9 +633,9 @@ function GuestLanding() {
                 <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/help" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
-                <BookOpen className="h-4 w-4" /> সহায়তা গাইড
-              </Link>
+              <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+                <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
+              </a>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
               <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
