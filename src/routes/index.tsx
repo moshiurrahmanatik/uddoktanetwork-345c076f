@@ -409,6 +409,47 @@ function GuestLanding() {
         </div>
       </section>
 
+      {/* Interactive Demo Slider */}
+      <FeatureDemoSlider />
+
+      {/* Support / Contact CTA */}
+      <section id="support" className="mx-auto max-w-5xl px-4 py-12">
+        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">সাহায্য ও যোগাযোগ</h2>
+        <p className="mb-8 text-center text-sm text-muted-foreground">যেকোনো প্রশ্ন বা সমস্যায় আমরা পাশে আছি</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Link to="/help" className="card-premium group flex flex-col items-center p-6 text-center">
+            <div className="icon-tile mb-3 h-14 w-14"><BookOpen className="h-7 w-7" /></div>
+            <div className="text-base font-bold">সহায়তা গাইড</div>
+            <p className="mt-1 text-xs text-muted-foreground">ধাপে ধাপে কিভাবে ব্যবহার করবেন — ভিডিও ও স্ক্রিনশটসহ</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              খুলুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </Link>
+          <a
+            href="/help#feedback"
+            className="card-premium group flex flex-col items-center p-6 text-center"
+          >
+            <div className="icon-tile mb-3 h-14 w-14"><LifeBuoy className="h-7 w-7" /></div>
+            <div className="text-base font-bold">সাপোর্ট পান</div>
+            <p className="mt-1 text-xs text-muted-foreground">সমস্যা রিপোর্ট করুন বা পরামর্শ পাঠান — দ্রুত উত্তর দেব</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              ফিডব্যাক দিন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
+          <a
+            href="mailto:support@uddoktamanagement.app"
+            className="card-premium group flex flex-col items-center p-6 text-center"
+          >
+            <div className="icon-tile mb-3 h-14 w-14"><Mail className="h-7 w-7" /></div>
+            <div className="text-base font-bold">যোগাযোগ করুন</div>
+            <p className="mt-1 text-xs text-muted-foreground">ইমেইলে যোগাযোগ — কাস্টম সমাধান বা ব্যবসায়িক জিজ্ঞাসা</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              ইমেইল করুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-3xl px-4 py-12">
         <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">সাধারণ প্রশ্নোত্তর</h2>
