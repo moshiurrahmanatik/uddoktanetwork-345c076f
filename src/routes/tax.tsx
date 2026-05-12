@@ -999,9 +999,9 @@ function TaxPage() {
                         )}
                       </div>
                     </td>
-                    <td className="p-2">{r.father_name || "—"}</td>
-                    <td className="p-2">{r.address || "—"}</td>
-                    <td className="p-2">{r.holding_no || "—"}</td>
+                    <td className="p-2"><Highlight text={r.father_name} tokens={fatherTokens} /></td>
+                    <td className="p-2"><Highlight text={r.address} tokens={addressTokens} /></td>
+                    <td className="p-2"><HighlightDigits text={r.holding_no} query={holdingQuery} /></td>
                     <td className="p-2 text-right">{fmt(r.total_tax)}</td>
                     <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
                       {fmt(r.due_amount)}
