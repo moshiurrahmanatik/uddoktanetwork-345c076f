@@ -311,3 +311,104 @@ function MiniStat({ label, value, icon }: { label: string; value: number; icon: 
     </div>
   );
 }
+
+function GuestLanding() {
+  const branding = useBranding();
+  const features = [
+    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় হিসাব।" },
+    { icon: ClipboardList, title: "আবেদন ট্র্যাকিং", desc: "জন্মনিবন্ধন, NID, সনদ — ৬ ধাপের অগ্রগতি এক জায়গায়।" },
+    { icon: BabyIcon, title: "জন্ম নিবন্ধন", desc: "Excel আপলোড করে দ্রুত অনুসন্ধান, OCR ও ব্যাচ স্ক্যান।" },
+    { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, পিতা-মাতা ও ঠিকানা খুঁজুন।" },
+    { icon: HandHeart, title: "ভি.জি.এফ কর্মসূচি", desc: "ত্রাণ বিতরণ, সুবিধাভোগী ও QR বিতরণ ব্যবস্থাপনা।" },
+    { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "NID, পাসপোর্ট, ভূমি, কর — এক ক্লিকে অফিসিয়াল পোর্টাল।" },
+    { icon: ScanLine, title: "NID OCR স্ক্যানার", desc: "ছবি থেকে অটোমেটিক NID তথ্য — ৯৯% সঠিকতা।" },
+    { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।" },
+  ];
+
+  const audience = [
+    { icon: Sparkles, label: "উদ্যোক্তা / UDC", desc: "ইউনিয়ন ডিজিটাল সেন্টারের সম্পূর্ণ ব্যবস্থাপনা" },
+    { icon: Store, label: "কম্পিউটার দোকান", desc: "সেবা ও পণ্যভিত্তিক বেচাকেনা ও স্টক" },
+  ];
+
+  return (
+    <div className="w-full">
+      {/* Hero */}
+      <section className="hero-mesh relative overflow-hidden">
+        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 py-16 text-center sm:py-24">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" /> {branding.siteName}
+          </span>
+          <h1 className="max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            উদ্যোক্তা ও কম্পিউটার দোকানের সম্পূর্ণ ব্যবস্থাপনা
+          </h1>
+          <p className="max-w-2xl text-sm opacity-90 sm:text-lg">
+            হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ, NID OCR ও বেচাকেনা — সবকিছু এক প্ল্যাটফর্মে, বাংলায়।
+          </p>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-elegant">
+              <LogIn className="h-4 w-4" /> বিনামূল্যে শুরু করুন
+            </Link>
+            <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+              <BookOpen className="h-4 w-4" /> কী কী আছে দেখুন
+            </a>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
+            <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> সম্পূর্ণ বাংলায়</span>
+            <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> মোবাইল ফ্রেন্ডলি</span>
+            <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> নিরাপদ ক্লাউড ব্যাকআপ</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Audience */}
+      <section className="mx-auto max-w-5xl px-4 py-12">
+        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">কার জন্য?</h2>
+        <p className="mb-8 text-center text-sm text-muted-foreground">আপনার অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {audience.map((a) => (
+            <div key={a.label} className="card-premium p-6 text-center">
+              <div className="icon-tile mx-auto mb-3 h-14 w-14"><a.icon className="h-7 w-7" /></div>
+              <div className="text-lg font-bold">{a.label}</div>
+              <p className="mt-1 text-sm text-muted-foreground">{a.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-5xl px-4 py-12">
+        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">প্ল্যাটফর্মে কী কী আছে?</h2>
+        <p className="mb-8 text-center text-sm text-muted-foreground">দৈনন্দিন প্রয়োজনের সব সেবা — এক জায়গায়</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f) => (
+            <div key={f.title} className="card-premium p-5">
+              <div className="icon-tile mb-3 h-12 w-12"><f.icon className="h-6 w-6" /></div>
+              <div className="text-base font-bold">{f.title}</div>
+              <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-5xl px-4 py-12">
+        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-10 text-center shadow-glow sm:px-10 sm:py-14">
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="text-2xl font-bold sm:text-3xl">আজই শুরু করুন</h2>
+            <p className="mt-2 text-sm opacity-90 sm:text-base">
+              অ্যাকাউন্ট খুলুন — অনুমোদনের পর সম্পূর্ণ প্ল্যাটফর্ম ব্যবহার করুন।
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-elegant">
+                <LogIn className="h-4 w-4" /> লগইন / সাইন-আপ
+              </Link>
+              <Link to="/help" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+                <BookOpen className="h-4 w-4" /> সহায়তা গাইড
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
