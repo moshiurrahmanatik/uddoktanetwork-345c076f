@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
+import { digitsOnly } from "@/lib/utils";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
