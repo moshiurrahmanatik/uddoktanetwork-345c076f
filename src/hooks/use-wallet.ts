@@ -27,21 +27,48 @@ export function useWallet() {
     (async () => {
       if (!user) { setWallet(null); setLoading(false); return; }
       // Charge daily fee once per session
+      let didCharge = false;
       if (!isAdmin && !charged.has(user.id)) {
         charged.add(user.id);
         const res = await chargeDailyFee();
-        if (mounted && res?.charged) setChargedToday(true);
+        if (mounted && res?.charged) {
+          setChargedToday(true);
+          didCharge = true;
+        }
       }
       const w = await getMyWallet(user.id);
       if (mounted) {
         setWallet(w);
         setLoading(false);
-        if (!isAdmin && w && !notified.has(user.id)) {
-          notified.add(user.id);
-          if (w.balance < 2) {
-            toast.error(`ব্যালেন্স শেষ (৳${w.balance.toFixed(2)}) — রিচার্জ করুন`, { duration: 6000 });
-          } else if (w.balance < 10) {
-            toast.warning(`কম ব্যালেন্স: ৳${w.balance.toFixed(2)} — শীঘ্রই রিচার্জ করুন`, { duration: 5000 });
+        if (!isAdmin && w) {
+          // Charge deducted notification — once per session per day
+          if (didCharge) {
+            toast.success(
+              `আজকের দৈনিক ফি ৳২ কাটা হয়েছে • নতুন ব্যালেন্স: ৳${w.balance.toFixed(2)}`,
+              {
+                duration: 6000,
+                description: "প্রতিদিন অ্যাপ ব্যবহার চালিয়ে যেতে ৳২ করে কাটে।",
+                action: { label: "রিচার্জ", onClick: () => { window.location.href = "/recharge"; } },
+              }
+            );
+          }
+          // Low / empty balance alerts — once per session
+          if (!notified.has(user.id)) {
+            notified.add(user.id);
+            if (w.balance < 2) {
+              toast.error(`ব্যালেন্স শেষ (৳${w.balance.toFixed(2)})`, {
+                duration: 8000,
+                description: "অ্যাপ ব্যবহার চালিয়ে যেতে এখনই রিচার্জ করুন।",
+                action: { label: "রিচার্জ করুন", onClick: () => { window.location.href = "/recharge"; } },
+              });
+            } else if (w.balance < 10) {
+              const days = Math.floor(w.balance / 2);
+              toast.warning(`কম ব্যালেন্স: ৳${w.balance.toFixed(2)} (≈${days} দিন বাকি)`, {
+                duration: 6000,
+                description: "শীঘ্রই রিচার্জ করুন যাতে সেবা বন্ধ না হয়।",
+                action: { label: "রিচার্জ", onClick: () => { window.location.href = "/recharge"; } },
+              });
+            }
           }
         }
       }
