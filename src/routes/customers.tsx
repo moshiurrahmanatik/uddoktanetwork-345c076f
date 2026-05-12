@@ -304,6 +304,11 @@ function CustomersPage() {
                     {c.name}
                     {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
                   </div>
+                  {c.father_name && (
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      পিতা: {c.father_name}
+                    </div>
+                  )}
                   <div className="text-xs text-muted-foreground flex items-center gap-2 truncate">
                     {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>}
                     {c.phone && <span>•</span>}
