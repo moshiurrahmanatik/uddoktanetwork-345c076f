@@ -286,9 +286,32 @@ function StorageInner() {
                 </Badge>
               </div>
               {pct >= 80 && (
-                <div className="flex gap-2 items-start rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/30 p-3 text-sm">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p>স্টোরেজ পূর্ণ হওয়ার কাছাকাছি। নিচের পুরনো বছরের ডাটা মুছে স্থান খালি করুন।</p>
+                <div className="space-y-2">
+                  <div className="flex gap-2 items-start rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/30 p-3 text-sm">
+                    <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                    <p>স্টোরেজ পূর্ণ হওয়ার কাছাকাছি। নিচের পুরনো বছরের ডাটা মুছে স্থান খালি করুন, অথবা সুপার এডমিনের কাছে আপগ্রেড অনুরোধ পাঠান।</p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full"
+                    onClick={async () => {
+                      const { data: { user } } = await supabase.auth.getUser();
+                      if (!user) return toast.error("লগইন প্রয়োজন");
+                      const { error } = await supabase.from("feedback").insert({
+                        user_id: user.id,
+                        email: user.email,
+                        category: "other",
+                        subject: "স্টোরেজ আপগ্রেড অনুরোধ",
+                        message: `বর্তমান ব্যবহার: ${formatBytes(status.used_bytes)} / ${status.limit_mb} MB (${pct}%)। দয়া করে কোটা বাড়িয়ে দিন।`,
+                        page_url: "/storage",
+                      });
+                      if (error) toast.error(error.message);
+                      else toast.success("আপগ্রেড অনুরোধ পাঠানো হয়েছে — সুপার এডমিন রিভিউ করবেন");
+                    }}
+                  >
+                    স্টোরেজ আপগ্রেডের অনুরোধ পাঠান
+                  </Button>
                 </div>
               )}
             </>
