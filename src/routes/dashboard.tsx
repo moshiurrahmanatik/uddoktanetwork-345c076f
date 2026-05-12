@@ -4,6 +4,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ApplyForm } from "@/components/ApplyForm";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
+import { StorageMeter } from "@/components/StorageMeter";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -47,6 +48,7 @@ function DashboardPage() {
       </div>
 
       <DailyChargeNotice />
+      <StorageMeter />
 
       {!isShop && (
         <section>

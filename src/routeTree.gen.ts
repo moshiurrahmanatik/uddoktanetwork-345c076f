@@ -13,6 +13,7 @@ import { Route as VotersRouteImport } from './routes/voters'
 import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as TaxRouteImport } from './routes/tax'
+import { Route as StorageRouteImport } from './routes/storage'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -73,6 +74,11 @@ const UploadRoute = UploadRouteImport.update({
 const TaxRoute = TaxRouteImport.update({
   id: '/tax',
   path: '/tax',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StorageRoute = StorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -306,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/storage': typeof StorageRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/storage': typeof StorageRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/storage': typeof StorageRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/services'
     | '/settings'
+    | '/storage'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -497,6 +507,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/services'
     | '/settings'
+    | '/storage'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -544,6 +555,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/services'
     | '/settings'
+    | '/storage'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -592,6 +604,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
   SettingsRoute: typeof SettingsRoute
+  StorageRoute: typeof StorageRoute
   TaxRoute: typeof TaxRoute
   UploadRoute: typeof UploadRoute
   VgfRoute: typeof VgfRoute
@@ -642,6 +655,13 @@ declare module '@tanstack/react-router' {
       path: '/tax'
       fullPath: '/tax'
       preLoaderRoute: typeof TaxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/storage': {
+      id: '/storage'
+      path: '/storage'
+      fullPath: '/storage'
+      preLoaderRoute: typeof StorageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -969,6 +989,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
   SettingsRoute: SettingsRoute,
+  StorageRoute: StorageRoute,
   TaxRoute: TaxRoute,
   UploadRoute: UploadRoute,
   VgfRoute: VgfRoute,

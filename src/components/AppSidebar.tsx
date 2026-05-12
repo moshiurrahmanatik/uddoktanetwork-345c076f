@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive } from "lucide-react";
+import { StorageMeter } from "@/components/StorageMeter";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useBranding } from "@/lib/branding";
@@ -72,6 +73,7 @@ export function AppSidebar() {
     ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
     ...(user && !isAdmin ? [{ to: "/recharge", label: "রিচার্জ ও রেফারেল", icon: Wallet }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
+    ...(user && !isAdmin ? [{ to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive }] : []),
     { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle },
     { to: "/settings", label: "সেটিংস", icon: Settings },
     { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2 },
@@ -138,6 +140,9 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
+        {user && !isAdmin && !collapsed && (
+          <div className="px-2 pb-2"><StorageMeter compact /></div>
+        )}
         <SidebarMenu>
           {user ? (
             <SidebarMenuItem>

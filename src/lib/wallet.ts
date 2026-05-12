@@ -93,6 +93,14 @@ export async function createRechargeRequest(input: {
 }
 
 export async function uploadRechargeScreenshot(userId: string, file: File): Promise<string> {
+  // Quota check before upload
+  const { data: q } = await supabase.rpc("check_storage_quota", { _size_bytes: file.size });
+  const quota = q as { ok: boolean; error?: string; limit_mb?: number; max_mb?: number } | null;
+  if (quota && !quota.ok) {
+    if (quota.error === "file_too_large") throw new Error(`ফাইল খুব বড় — সর্বোচ্চ ${quota.max_mb}MB`);
+    if (quota.error === "quota_exceeded") throw new Error(`স্টোরেজ পূর্ণ (সীমা ${quota.limit_mb}MB)। পুরনো ফাইল মুছুন।`);
+    throw new Error("স্টোরেজ চেক ব্যর্থ");
+  }
   const ext = file.name.split(".").pop() || "jpg";
   const path = `${userId}/recharge-${Date.now()}.${ext}`;
   const { error } = await supabase.storage.from("payment-proofs").upload(path, file, {
@@ -100,6 +108,8 @@ export async function uploadRechargeScreenshot(userId: string, file: File): Prom
     cacheControl: "3600",
   });
   if (error) throw error;
+  // Recalc usage
+  await supabase.rpc("recalc_user_storage", { _user_id: userId });
   return path;
 }
 
