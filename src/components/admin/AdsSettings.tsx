@@ -77,6 +77,21 @@ export function AdsSettings() {
         />
       </label>
 
+      <label className="flex items-center justify-between rounded-xl border-2 border-dashed border-amber-500/50 bg-amber-500/10 p-4">
+        <div>
+          <div className="text-sm font-semibold text-amber-700 dark:text-amber-300">টেস্ট / প্রিভিউ মোড</div>
+          <div className="text-xs text-amber-700/80 dark:text-amber-300/80">
+            চালু থাকলে রিয়েল বিজ্ঞাপনের বদলে প্রতিটি স্লটে চিহ্নিত প্লেসহোল্ডার বক্স দেখাবে — লেআউট যাচাই করতে সুবিধা হবে। AdSense ইম্প্রেশন গণনা হবে না।
+          </div>
+        </div>
+        <input
+          type="checkbox"
+          checked={cfg.test_mode}
+          onChange={(e) => update("test_mode", e.target.checked)}
+          className="h-5 w-5 accent-amber-500"
+        />
+      </label>
+
       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="text-sm font-bold">Google AdSense</div>
