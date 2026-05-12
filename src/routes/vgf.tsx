@@ -31,8 +31,8 @@ function VgfPage() {
   const [programs, setPrograms] = useState<VgfProgram[]>([]);
   const [stats, setStats] = useState<Record<string, Stats>>({});
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | ProgramStatus>("all");
+  const [query, setQuery] = usePersistentState<string>("vgf.query", "");
+  const [statusFilter, setStatusFilter] = usePersistentState<"all" | ProgramStatus>("vgf.statusFilter", "all");
 
   useEffect(() => {
     if (!user) return;
