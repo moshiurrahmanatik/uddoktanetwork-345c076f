@@ -70,11 +70,6 @@ export function RechargeRequests() {
     }
   };
 
-  const viewScreenshot = async (path: string) => {
-    const url = await getRechargeScreenshotUrl(path);
-    if (url) setPreview(url);
-    else toast.error("স্ক্রিনশট লোড করা যায়নি");
-  };
 
   return (
     <div className="space-y-4">
