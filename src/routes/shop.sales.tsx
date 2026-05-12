@@ -138,7 +138,7 @@ function SalesPage() {
   );
 }
 
-function NewSaleForm({ userId, products, onSaved }: { userId: string; products: Product[]; onSaved: () => void }) {
+function NewSaleForm({ userId, products, onSaved }: { userId: string; products: Product[]; onSaved: (receipt?: ReceiptData) => void }) {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
