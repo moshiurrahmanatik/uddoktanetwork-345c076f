@@ -1,6 +1,6 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { FileText } from "lucide-react";
+import { FileText, LogIn } from "lucide-react";
 import { startReminderLoop } from "@/lib/reminders";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -15,16 +15,51 @@ import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { useBranding } from "@/lib/branding";
+import { useAuth } from "@/hooks/use-auth";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const branding = useBranding();
+  const { user, loading: authLoading } = useAuth();
   useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /></ConfirmDialogProvider>);
 
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /></>);
+
+  // Guest landing: clean public layout for non-authenticated visitors on the home page
+  const isGuestLanding = !authLoading && !user && path === "/";
+  if (isGuestLanding) {
+    return (
+      <ConfirmDialogProvider>
+        <RouteLoader />
+        <div className="flex min-h-screen w-full flex-col bg-background">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 glass px-3 sm:px-6">
+            <Link to="/" className="flex items-center gap-2">
+              <img src={branding.logoUrl} alt={branding.siteName} className="h-8 w-8 object-contain" width={32} height={32} />
+              <span className="text-sm font-bold sm:text-base">{branding.siteName}</span>
+            </Link>
+            <div className="ml-auto flex items-center gap-2">
+              <ThemeToggle />
+              <Link
+                to="/auth"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-card hover:opacity-90 sm:text-sm"
+              >
+                <LogIn className="h-4 w-4" /> লগইন
+              </Link>
+            </div>
+          </header>
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
+            <p>© {new Date().getFullYear()} {branding.siteName}</p>
+          </footer>
+        </div>
+      </ConfirmDialogProvider>
+    );
+  }
 
   return (
     <ConfirmDialogProvider>
