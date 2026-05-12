@@ -23,6 +23,10 @@ type RelatedData =
   | { kind: "application"; data: any }
   | { kind: "recharge"; data: any }
   | { kind: "storage"; data: any }
+  | { kind: "shop_sale"; data: any }
+  | { kind: "shop_product"; data: any }
+  | { kind: "shop_expense"; data: any }
+  | { kind: "shop_supplier"; data: any }
   | null;
 
 export function NotificationBell() {
@@ -83,6 +87,35 @@ export function NotificationBell() {
           .select("file_name,kind,record_count,area,uploaded_at")
           .order("uploaded_at", { ascending: false }).limit(1).maybeSingle();
         if (data) { setRelated({ kind: "upload", data }); return; }
+      }
+      // Shop account links
+      if (n.link.startsWith("/shop/sales") || n.link.startsWith("/shop/dues")) {
+        const { data } = await supabase
+          .from("shop_sales")
+          .select("customer_name,customer_phone,total,paid,due,payment_method,sale_date,created_at")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_sale", data }); return; }
+      }
+      if (n.link.startsWith("/shop/products")) {
+        const { data } = await supabase
+          .from("shop_products")
+          .select("name,category,unit,sell_price,cost_price,stock,min_stock,active")
+          .order("updated_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_product", data }); return; }
+      }
+      if (n.link.startsWith("/shop/expenses")) {
+        const { data } = await supabase
+          .from("shop_expenses")
+          .select("category,description,amount,expense_date,created_at")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_expense", data }); return; }
+      }
+      if (n.link.startsWith("/shop/suppliers")) {
+        const { data } = await supabase
+          .from("shop_suppliers")
+          .select("name,phone,address,due_amount,notes")
+          .order("updated_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_supplier", data }); return; }
       }
     } finally {
       setRelatedLoading(false);
@@ -317,6 +350,10 @@ export function NotificationBell() {
                       {related.kind === "application" && <><FileText className="h-3.5 w-3.5" /> আবেদন তথ্য</>}
                       {related.kind === "recharge" && <><Info className="h-3.5 w-3.5" /> রিচার্জ অনুরোধ</>}
                       {related.kind === "storage" && <><Info className="h-3.5 w-3.5" /> স্টোরেজ অনুরোধ</>}
+                      {related.kind === "shop_sale" && <><FileText className="h-3.5 w-3.5" /> সাম্প্রতিক বিক্রয়</>}
+                      {related.kind === "shop_product" && <><FileText className="h-3.5 w-3.5" /> পণ্য তথ্য</>}
+                      {related.kind === "shop_expense" && <><FileText className="h-3.5 w-3.5" /> খরচ তথ্য</>}
+                      {related.kind === "shop_supplier" && <><UserIcon className="h-3.5 w-3.5" /> সরবরাহকারী</>}
                     </div>
                     <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1">
                       {Object.entries(related.data as Record<string, any>)
