@@ -158,21 +158,44 @@ function CustomersPage() {
       </header>
 
       <div className="space-y-2">
-        <div className="relative">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              searchMode === "name" ? "নাম দিয়ে খুঁজুন…" :
-              searchMode === "phone" ? "মোবাইল নম্বর দিয়ে খুঁজুন…" :
-              searchMode === "nid" ? "NID নম্বর দিয়ে খুঁজুন…" :
-              searchMode === "birth" ? "জন্ম নিবন্ধন নম্বর দিয়ে খুঁজুন…" :
-              "নাম / মোবাইল / NID / জন্ম নিবন্ধন দিয়ে সার্চ…"
-            }
-            className="pl-9 h-11"
-            inputMode={searchMode === "name" || searchMode === "all" ? "search" : "numeric"}
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                searchMode === "name" ? "নাম দিয়ে খুঁজুন…" :
+                searchMode === "phone" ? "মোবাইল নম্বর দিয়ে খুঁজুন…" :
+                searchMode === "nid" ? "NID নম্বর দিয়ে খুঁজুন…" :
+                searchMode === "birth" ? "জন্ম নিবন্ধন নম্বর দিয়ে খুঁজুন…" :
+                "নাম / মোবাইল / NID / জন্ম নিবন্ধন দিয়ে সার্চ…"
+              }
+              className="pl-9 h-11"
+              inputMode={searchMode === "name" || searchMode === "all" ? "search" : "numeric"}
+            />
+          </div>
+          {(query || searchMode !== "all" || areaFilter !== "all") && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                setSearchMode("all");
+                setAreaFilter("all");
+                try {
+                  localStorage.removeItem("lv_state:customers.query");
+                  localStorage.removeItem("lv_state:customers.searchMode");
+                  localStorage.removeItem("lv_state:customers.areaFilter");
+                } catch { /* ignore */ }
+                toast.success("ফিল্টার রিসেট হয়েছে");
+              }}
+              className="gap-1 h-11 shrink-0"
+            >
+              <RotateCcw className="h-4 w-4" /> রিসেট
+            </Button>
+          )}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {([
