@@ -72,6 +72,18 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [rememberMe, setRememberMe] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    const v = localStorage.getItem("auth_remember");
+    return v === null ? true : v === "1";
+  });
+
+  const persistRemember = (v: boolean) => {
+    try {
+      localStorage.setItem("auth_remember", v ? "1" : "0");
+      sessionStorage.setItem("auth_session_alive", "1");
+    } catch { /* ignore */ }
+  };
 
   const routeByRole = async (uid: string) => {
     if (redirectingRef.current) return;
@@ -110,6 +122,7 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null); setInfo(null); setBusy(true);
+    persistRemember(rememberMe);
     try {
       if (mode === "forgot") {
         let target = email.trim();
@@ -412,6 +425,19 @@ function AuthPage() {
                   </div>
                 )}
               </div>
+            )}
+
+            {mode === "login" && (
+              <label className="flex cursor-pointer select-none items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition hover:border-border">
+                <span className="flex items-center gap-2.5">
+                  <span className={`relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${rememberMe ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+                    {rememberMe && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                  <span className="text-xs font-medium text-foreground">আমাকে মনে রাখুন</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground">পরেরবারেও লগইন থাকবে</span>
+                <input type="checkbox" className="sr-only" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+              </label>
             )}
 
             {error && (
