@@ -6,7 +6,7 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store,
 } from "lucide-react";
 import { signOut } from "@/hooks/use-auth";
 import { AdminOverview } from "@/components/admin/AdminOverview";
@@ -67,6 +67,7 @@ function AdminPage() {
   const [search, setSearch] = usePersistentState<string>("admin.search", "");
   const [statusFilter, setStatusFilter] = usePersistentState<"all" | AccountStatus>("admin.statusFilter", "all");
   const [methodFilter, setMethodFilter] = usePersistentState<string>("admin.methodFilter", "all");
+  const [typeFilter, setTypeFilter] = usePersistentState<"all" | "udyokta" | "shop">("admin.typeFilter", "all");
   const [sortKey, setSortKey] = usePersistentState<SortKey>("admin.sortKey", "submitted_at");
   const [sortDir, setSortDir] = usePersistentState<SortDir>("admin.sortDir", "desc");
   const [page, setPage] = useState(1);
@@ -118,6 +119,7 @@ function AdminPage() {
     return rows.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (methodFilter !== "all" && (r.payment_method ?? "") !== methodFilter) return false;
+      if (typeFilter !== "all" && (r.account_type ?? "udyokta") !== typeFilter) return false;
       if (!q) return true;
       return (
         (r.full_name ?? "").toLowerCase().includes(q) ||
@@ -126,7 +128,7 @@ function AdminPage() {
         (r.payment_reference ?? "").toLowerCase().includes(q)
       );
     });
-  }, [rows, search, statusFilter, methodFilter]);
+  }, [rows, search, statusFilter, methodFilter, typeFilter]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
@@ -142,7 +144,7 @@ function AdminPage() {
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   useEffect(() => { if (page > totalPages) setPage(1); }, [totalPages, page]);
   const pageRows = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  useEffect(() => { setPage(1); }, [search, statusFilter, methodFilter]);
+  useEffect(() => { setPage(1); }, [search, statusFilter, methodFilter, typeFilter]);
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(sortDir === "asc" ? "desc" : "asc");
@@ -301,6 +303,28 @@ function AdminPage() {
 
           {tab === "users" && (
             <PanelCard>
+              {/* Account type quick tabs */}
+              <div className="mb-3 inline-flex rounded-xl border border-border bg-muted/40 p-1">
+                {([
+                  { k: "all", label: "সবাই", icon: UsersIcon },
+                  { k: "udyokta", label: "উদ্যোক্তা", icon: Building2 },
+                  { k: "shop", label: "দোকানদার", icon: Store },
+                ] as const).map((t) => (
+                  <button
+                    key={t.k}
+                    onClick={() => setTypeFilter(t.k)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      typeFilter === t.k ? "bg-primary text-primary-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <t.icon className="h-3.5 w-3.5" /> {t.label}
+                    <span className="ml-1 rounded-full bg-background/30 px-1.5 text-[10px]">
+                      {t.k === "all" ? rows.length : rows.filter((r) => (r.account_type ?? "udyokta") === t.k).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
               {/* Filters */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="relative sm:col-span-2">
@@ -362,7 +386,10 @@ function AdminPage() {
                             <div className="flex items-center gap-2">
                               <Avatar name={p.full_name || p.email || "?"} />
                               <div className="min-w-0">
-                                <div className="truncate font-semibold">{p.full_name || "—"}</div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="truncate font-semibold">{p.full_name || "—"}</span>
+                                  <TypeBadge type={p.account_type} />
+                                </div>
                                 <div className="text-[11px] text-muted-foreground">📞 {p.phone || "—"}</div>
                               </div>
                             </div>
@@ -401,7 +428,10 @@ function AdminPage() {
                         <Avatar name={p.full_name || p.email || "?"} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <div className="truncate font-semibold">{p.full_name || "—"}</div>
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate font-semibold">{p.full_name || "—"}</span>
+                              <TypeBadge type={p.account_type} />
+                            </div>
                             <StatusBadge status={p.status} />
                           </div>
                           <div className="truncate text-xs text-muted-foreground">{p.email}</div>
@@ -517,6 +547,21 @@ function StatCard({
       <div className="mt-3 text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
       <div className="mt-0.5 text-2xl font-bold sm:text-3xl">{value.toLocaleString("bn-BD")}</div>
     </div>
+  );
+}
+
+function TypeBadge({ type }: { type?: string | null }) {
+  const isShop = type === "shop";
+  const Icon = isShop ? Store : Building2;
+  return (
+    <span
+      title={isShop ? "দোকানদার" : "উদ্যোক্তা"}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+        isShop ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-sky-500/15 text-sky-700 dark:text-sky-400"
+      }`}
+    >
+      <Icon className="h-2.5 w-2.5" /> {isShop ? "দোকান" : "উদ্যোক্তা"}
+    </span>
   );
 }
 
