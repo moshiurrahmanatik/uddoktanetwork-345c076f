@@ -133,6 +133,7 @@ function SalesPage() {
           ))}
         </div>
       )}
+      <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
     </div>
   );
 }
