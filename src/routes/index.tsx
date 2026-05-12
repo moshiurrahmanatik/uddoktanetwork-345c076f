@@ -330,141 +330,289 @@ function MiniStat({ label, value, icon }: { label: string; value: number; icon: 
 
 function GuestLanding() {
   const branding = useBranding();
-  const features = [
-    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় হিসাব।" },
-    { icon: ClipboardList, title: "আবেদন ট্র্যাকিং", desc: "জন্মনিবন্ধন, NID, সনদ — ৬ ধাপের অগ্রগতি এক জায়গায়।" },
-    { icon: BabyIcon, title: "জন্ম নিবন্ধন", desc: "Excel আপলোড করে দ্রুত অনুসন্ধান, OCR ও ব্যাচ স্ক্যান।" },
-    { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, পিতা-মাতা ও ঠিকানা খুঁজুন।" },
-    { icon: HandHeart, title: "ভি.জি.এফ কর্মসূচি", desc: "ত্রাণ বিতরণ, সুবিধাভোগী ও QR বিতরণ ব্যবস্থাপনা।" },
-    { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "NID, পাসপোর্ট, ভূমি, কর — এক ক্লিকে অফিসিয়াল পোর্টাল।" },
-    { icon: ScanLine, title: "NID OCR স্ক্যানার", desc: "ছবি থেকে অটোমেটিক NID তথ্য — ৯৯% সঠিকতা।" },
-    { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।" },
+
+  const bento = [
+    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় সারাংশ।", grad: "from-emerald-500 to-teal-600", span: "sm:col-span-2" },
+    { icon: ScanLine, title: "NID OCR", desc: "ছবি থেকে অটোমেটিক NID তথ্য — ৯৯% সঠিকতা।", grad: "from-blue-500 to-indigo-600" },
+    { icon: BabyIcon, title: "জন্ম নিবন্ধন", desc: "Excel আপলোড → তাৎক্ষণিক সার্চ ও OCR।", grad: "from-pink-500 to-rose-600" },
+    { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, ঠিকানা খুঁজুন।", grad: "from-violet-500 to-fuchsia-600" },
+    { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600", span: "sm:col-span-2" },
+    { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।", grad: "from-cyan-500 to-sky-600" },
+    { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "এক ক্লিকে অফিসিয়াল পোর্টালে যান।", grad: "from-slate-600 to-zinc-700" },
   ];
 
-  const audience = [
-    { icon: Sparkles, label: "উদ্যোক্তা / UDC", desc: "ইউনিয়ন ডিজিটাল সেন্টারের সম্পূর্ণ ব্যবস্থাপনা" },
-    { icon: Store, label: "কম্পিউটার দোকান", desc: "সেবা ও পণ্যভিত্তিক বেচাকেনা ও স্টক" },
+  const steps = [
+    { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ করুন — উদ্যোক্তা বা কম্পিউটার দোকান।" },
+    { n: "২", title: "ডেটা যোগ করুন", desc: "Excel/PDF আপলোড বা NID স্ক্যান — সেকেন্ডে প্রস্তুত।" },
+    { n: "৩", title: "প্রতিদিন ব্যবহার করুন", desc: "সেবা দিন, হিসাব রাখুন, রিপোর্ট দেখুন — সব এক জায়গায়।" },
   ];
+
+  const testimonials = [
+    { name: "মোঃ রফিকুল ইসলাম", role: "উদ্যোক্তা, রংপুর", quote: "আগে খাতায় হিসাব রাখতাম, এখন এক ক্লিকে দিনশেষের রিপোর্ট পাই। জীবন সহজ হয়ে গেছে।" },
+    { name: "সাবিনা আক্তার", role: "UDC, কুমিল্লা", quote: "জন্ম নিবন্ধন সার্চ আগে ঘণ্টা লাগত — এখন ৫ সেকেন্ডে পাই। গ্রাহক খুশি।" },
+    { name: "জাহিদ হাসান", role: "কম্পিউটার দোকান, ঢাকা", quote: "ফটোকপি, প্রিন্ট, NID আবেদন — সব সেবার আলাদা হিসাব। মাস শেষে আয় পরিষ্কার।" },
+  ];
+
+  const trustLogos = ["UDC", "ইউনিয়ন পরিষদ", "জন্ম নিবন্ধন", "NID সেবা", "ভূমি অফিস", "পাসপোর্ট", "NBR", "বিদ্যুৎ", "স্বাস্থ্য", "পুলিশ"];
 
   return (
-    <div className="w-full">
-      {/* Hero */}
-      <section className="hero-mesh relative overflow-hidden">
-        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 py-16 text-center sm:py-24">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5" /> {branding.siteName}
+    <div className="w-full overflow-hidden">
+      {/* ========== HERO ========== */}
+      <section className="relative isolate overflow-hidden">
+        {/* Background layers */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-background to-primary/5" />
+        <div aria-hidden className="grid-bg absolute inset-0 -z-10" />
+        <div aria-hidden className="animate-orb absolute -top-32 -left-24 -z-10 h-[420px] w-[420px] rounded-full bg-primary/30 blur-3xl" />
+        <div aria-hidden className="animate-orb-rev absolute -top-24 right-[-120px] -z-10 h-[460px] w-[460px] rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div aria-hidden className="absolute bottom-[-200px] left-1/2 -z-10 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-sky-500/15 blur-3xl" />
+
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-12 lg:gap-12 lg:py-28">
+          {/* Left: copy */}
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
+            </span>
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+              উদ্যোক্তা ও কম্পিউটার দোকানের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR ও বেচাকেনা — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/auth" className="btn-shine group inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold shadow-elegant">
+                <LogIn className="h-4 w-4" /> বিনামূল্যে শুরু করুন
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a href="#demo" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold shadow-card hover:border-primary hover:text-primary">
+                <Sparkles className="h-4 w-4" /> লাইভ ডেমো দেখুন
+              </a>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> সম্পূর্ণ বাংলায়</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> মোবাইল ফ্রেন্ডলি</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> নিরাপদ ক্লাউড ব্যাকআপ</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> ক্রেডিট কার্ড লাগে না</span>
+            </div>
+
+            {/* Mini stats */}
+            <div className="mt-9 grid grid-cols-3 gap-3 sm:max-w-md">
+              {[
+                ["৫০০০+", "সক্রিয় ব্যবহারকারী"],
+                ["৭০+", "সরকারি সেবা"],
+                ["৯৯%", "OCR সঠিকতা"],
+              ].map(([v, l]) => (
+                <div key={l} className="rounded-xl border border-border bg-card/60 p-3 backdrop-blur">
+                  <div className="font-mono text-xl font-extrabold text-primary sm:text-2xl">{v}</div>
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: floating preview mock */}
+          <div className="relative lg:col-span-5">
+            <div className="animate-float-y relative mx-auto max-w-md">
+              {/* Glow */}
+              <div aria-hidden className="absolute -inset-6 rounded-3xl bg-gradient-to-br from-primary/40 via-primary-glow/30 to-fuchsia-500/30 opacity-60 blur-2xl" />
+              {/* Window */}
+              <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-elegant">
+                <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                  <span className="ml-2 truncate text-[10px] text-muted-foreground">{branding.siteName} — ড্যাশবোর্ড</span>
+                </div>
+                <div className="space-y-3 p-4">
+                  <div className="rounded-xl bg-gradient-to-br from-emerald-500/15 to-teal-500/10 p-3.5">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">আজকের নিট আয়</div>
+                    <div className="mt-0.5 font-mono text-2xl font-extrabold text-emerald-600">৳ ৪,২৫০</div>
+                    <div className="mt-1 text-[10px] text-emerald-600/80">▲ গতকালের চেয়ে ১২% বেশি</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[["আবেদন", "১২", "from-blue-500 to-indigo-500"], ["সেবা", "২৮", "from-pink-500 to-rose-500"], ["গ্রাহক", "৪৫", "from-amber-500 to-orange-500"]].map(([k, v, g]) => (
+                      <div key={k} className="rounded-lg border border-border bg-background p-2">
+                        <div className={`h-1 w-full rounded-full bg-gradient-to-r ${g}`} />
+                        <div className="mt-1.5 text-[10px] text-muted-foreground">{k}</div>
+                        <div className="font-mono text-sm font-bold">{v}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="space-y-1.5">
+                    {[["জন্ম নিবন্ধন সার্চ", "✓"], ["NID OCR — মোঃ করিম", "✓"], ["ফটোকপি — ৪০ পেজ", "৳ ৮০"]].map(([t, s]) => (
+                      <div key={t} className="flex items-center justify-between rounded-lg bg-background px-2.5 py-1.5 text-[11px]">
+                        <span className="truncate">{t}</span>
+                        <span className="font-mono text-primary">{s}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating chips */}
+              <div className="absolute -left-6 top-16 hidden rounded-xl border border-border bg-card px-3 py-2 shadow-elegant sm:block">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/15 text-blue-600"><ScanLine className="h-3.5 w-3.5" /></span>
+                  <div>
+                    <div className="font-semibold">NID স্ক্যান হচ্ছে…</div>
+                    <div className="text-[10px] text-muted-foreground">৯৯% সঠিকতা</div>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -right-6 bottom-10 hidden rounded-xl border border-border bg-card px-3 py-2 shadow-elegant sm:block">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600"><CheckCircle2 className="h-3.5 w-3.5" /></span>
+                  <div>
+                    <div className="font-semibold">নতুন সেবা যোগ</div>
+                    <div className="text-[10px] text-muted-foreground">এইমাত্র সংরক্ষিত</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Trust marquee */}
+        <div className="relative border-y border-border/60 bg-card/40 py-4 backdrop-blur">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent" />
+          <div className="overflow-hidden">
+            <div className="animate-marquee flex w-max gap-10 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {[...trustLogos, ...trustLogos].map((t, i) => (
+                <span key={i} className="inline-flex items-center gap-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========== HOW IT WORKS ========== */}
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <Zap className="h-3.5 w-3.5" /> ৩ ধাপে শুরু
           </span>
-          <h1 className="max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-            উদ্যোক্তা ও কম্পিউটার দোকানের সম্পূর্ণ ব্যবস্থাপনা
-          </h1>
-          <p className="max-w-2xl text-sm opacity-90 sm:text-lg">
-            হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ, NID OCR ও বেচাকেনা — সবকিছু এক প্ল্যাটফর্মে, বাংলায়।
-          </p>
-          <div className="mt-2 flex flex-wrap justify-center gap-2">
-            <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-elegant">
-              <LogIn className="h-4 w-4" /> বিনামূল্যে শুরু করুন
-            </Link>
-            <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
-              <BookOpen className="h-4 w-4" /> কী কী আছে দেখুন
-            </a>
-            <a href="#demo" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
-              <Sparkles className="h-4 w-4" /> লাইভ ডেমো
-            </a>
-            <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
-              প্রশ্নোত্তর
-            </a>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
-            <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> সম্পূর্ণ বাংলায়</span>
-            <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> মোবাইল ফ্রেন্ডলি</span>
-            <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> নিরাপদ ক্লাউড ব্যাকআপ</span>
-          </div>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কত সহজে শুরু করবেন?</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">কোনো ইনস্টলেশন নেই, কোনো জটিলতা নেই — শুধু সাইনআপ আর কাজ শুরু।</p>
         </div>
-      </section>
 
-      {/* Audience */}
-      <section className="mx-auto max-w-5xl px-4 py-12">
-        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">কার জন্য?</h2>
-        <p className="mb-8 text-center text-sm text-muted-foreground">আপনার অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে</p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {audience.map((a) => (
-            <div key={a.label} className="card-premium p-6 text-center">
-              <div className="icon-tile mx-auto mb-3 h-14 w-14"><a.icon className="h-7 w-7" /></div>
-              <div className="text-lg font-bold">{a.label}</div>
-              <p className="mt-1 text-sm text-muted-foreground">{a.desc}</p>
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <div key={s.n} className="card-premium relative p-6 sm:p-7">
+              <div className="absolute right-5 top-5 font-mono text-5xl font-black text-primary/10">{s.n}</div>
+              <div className="icon-tile mb-4 h-12 w-12 text-lg font-bold">{s.n}</div>
+              <div className="text-lg font-bold">{s.title}</div>
+              <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
+              {i < steps.length - 1 && (
+                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary md:block" />
+              )}
             </div>
           ))}
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="mx-auto max-w-5xl px-4 py-12">
-        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">প্ল্যাটফর্মে কী কী আছে?</h2>
-        <p className="mb-8 text-center text-sm text-muted-foreground">দৈনন্দিন প্রয়োজনের সব সেবা — এক জায়গায়</p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <div key={f.title} className="card-premium p-5">
-              <div className="icon-tile mb-3 h-12 w-12"><f.icon className="h-6 w-6" /></div>
-              <div className="text-base font-bold">{f.title}</div>
-              <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
+      {/* ========== BENTO FEATURES ========== */}
+      <section id="features" className="relative mx-auto max-w-6xl px-4 py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <Sparkles className="h-3.5 w-3.5" /> ফিচার
+          </span>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">দৈনন্দিন প্রয়োজনের সব ফিচার</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">একটিমাত্র প্ল্যাটফর্মে — আর আলাদা সফটওয়্যারের ঝামেলা নেই।</p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {bento.map((b) => (
+            <div key={b.title} className={`bento-tile group p-6 ${b.span ?? ""}`}>
+              <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${b.grad} text-white shadow-md transition-transform group-hover:scale-110`}>
+                <b.icon className="h-6 w-6" />
+              </div>
+              <div className="text-lg font-bold">{b.title}</div>
+              <p className="mt-1.5 text-sm text-muted-foreground">{b.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Interactive Demo Slider */}
+      {/* ========== INTERACTIVE DEMO SLIDER ========== */}
       <FeatureDemoSlider />
 
-      {/* Support / Contact CTA */}
-      <section id="support" className="mx-auto max-w-5xl px-4 py-12">
-        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">সাহায্য ও যোগাযোগ</h2>
-        <p className="mb-8 text-center text-sm text-muted-foreground">যেকোনো প্রশ্ন বা সমস্যায় আমরা পাশে আছি</p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Link to="/help" className="card-premium group flex flex-col items-center p-6 text-center">
-            <div className="icon-tile mb-3 h-14 w-14"><BookOpen className="h-7 w-7" /></div>
-            <div className="text-base font-bold">সহায়তা গাইড</div>
-            <p className="mt-1 text-xs text-muted-foreground">ধাপে ধাপে কিভাবে ব্যবহার করবেন — ভিডিও ও স্ক্রিনশটসহ</p>
-            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-              খুলুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </Link>
-          <a
-            href="/help#feedback"
-            className="card-premium group flex flex-col items-center p-6 text-center"
-          >
-            <div className="icon-tile mb-3 h-14 w-14"><LifeBuoy className="h-7 w-7" /></div>
-            <div className="text-base font-bold">সাপোর্ট পান</div>
-            <p className="mt-1 text-xs text-muted-foreground">সমস্যা রিপোর্ট করুন বা পরামর্শ পাঠান — দ্রুত উত্তর দেব</p>
-            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-              ফিডব্যাক দিন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </a>
-          <a
-            href="mailto:support@uddoktamanagement.app"
-            className="card-premium group flex flex-col items-center p-6 text-center"
-          >
-            <div className="icon-tile mb-3 h-14 w-14"><Mail className="h-7 w-7" /></div>
-            <div className="text-base font-bold">যোগাযোগ করুন</div>
-            <p className="mt-1 text-xs text-muted-foreground">ইমেইলে যোগাযোগ — কাস্টম সমাধান বা ব্যবসায়িক জিজ্ঞাসা</p>
-            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-              ইমেইল করুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </a>
+      {/* ========== TESTIMONIALS ========== */}
+      <section className="relative mx-auto max-w-6xl px-4 py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <MessageCircle className="h-3.5 w-3.5" /> ব্যবহারকারীদের কথা
+          </span>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">যাঁরা ইতিমধ্যে ব্যবহার করছেন</h2>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {testimonials.map((t) => (
+            <figure key={t.name} className="card-premium flex flex-col p-6">
+              <div className="text-5xl leading-none text-primary/30">“</div>
+              <blockquote className="-mt-2 text-sm text-foreground/90">{t.quote}</blockquote>
+              <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-sm font-bold text-primary-foreground">
+                  {t.name.slice(0, 1)}
+                </div>
+                <div>
+                  <div className="text-sm font-bold">{t.name}</div>
+                  <div className="text-xs text-muted-foreground">{t.role}</div>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl px-4 py-12">
-        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">সাধারণ প্রশ্নোত্তর</h2>
-        <p className="mb-8 text-center text-sm text-muted-foreground">দ্রুত উত্তর পেতে নিচের প্রশ্নগুলো দেখুন</p>
-        <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-card">
+      {/* ========== SUPPORT / CONTACT ========== */}
+      <section id="support" className="mx-auto max-w-6xl px-4 py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold sm:text-4xl">সাহায্য ও যোগাযোগ</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">যেকোনো প্রশ্ন বা সমস্যায় আমরা পাশে আছি</p>
+        </div>
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {[
+            { icon: BookOpen, title: "সহায়তা গাইড", desc: "ধাপে ধাপে কিভাবে ব্যবহার করবেন", to: "/help", cta: "খুলুন", external: false },
+            { icon: LifeBuoy, title: "সাপোর্ট পান", desc: "সমস্যা রিপোর্ট বা পরামর্শ পাঠান", href: "/help#feedback", cta: "ফিডব্যাক দিন", external: true },
+            { icon: Mail, title: "যোগাযোগ করুন", desc: "ইমেইলে কাস্টম সমাধান পান", href: "mailto:support@uddoktamanagement.app", cta: "ইমেইল করুন", external: true },
+          ].map((c) => {
+            const inner = (
+              <>
+                <div className="icon-tile mb-3 h-14 w-14"><c.icon className="h-7 w-7" /></div>
+                <div className="text-base font-bold">{c.title}</div>
+                <p className="mt-1 text-xs text-muted-foreground">{c.desc}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                  {c.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </>
+            );
+            return c.external ? (
+              <a key={c.title} href={c.href} className="card-premium group flex flex-col items-center p-6 text-center">{inner}</a>
+            ) : (
+              <Link key={c.title} to={c.to!} className="card-premium group flex flex-col items-center p-6 text-center">{inner}</Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ========== FAQ ========== */}
+      <section id="faq" className="mx-auto max-w-3xl px-4 py-20">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold sm:text-4xl">সাধারণ প্রশ্নোত্তর</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">দ্রুত উত্তর পেতে নিচের প্রশ্নগুলো দেখুন</p>
+        </div>
+        <div className="mt-10 divide-y divide-border rounded-2xl border border-border bg-card shadow-card">
           {[
             { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
             { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
             { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "দুই ধরনের — উদ্যোক্তা / UDC এবং কম্পিউটার দোকান। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
             { q: "মোবাইল থেকে ব্যবহার করা যাবে?", a: "হ্যাঁ — সম্পূর্ণ মোবাইল ফ্রেন্ডলি। ফোন, ট্যাবলেট ও কম্পিউটার — সব জায়গায় চলবে।" },
             { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।" },
-            { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন। কিছু ফিচার অ্যাডমিন অনুমোদন সাপেক্ষ হতে পারে।" },
+            { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন।" },
           ].map((f, i) => (
             <details key={i} className="group p-5">
               <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold sm:text-base">
@@ -475,26 +623,31 @@ function GuestLanding() {
             </details>
           ))}
         </div>
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          আরও প্রশ্ন? <Link to="/help" className="font-semibold text-primary hover:underline">সহায়তা গাইডে</Link> দেখুন।
-        </p>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-5xl px-4 py-12">
-        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-10 text-center shadow-glow sm:px-10 sm:py-14">
+      {/* ========== FINAL CTA ========== */}
+      <section className="mx-auto max-w-6xl px-4 pb-24">
+        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20">
+          <div aria-hidden className="animate-orb absolute -top-16 -left-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
+          <div aria-hidden className="animate-orb-rev absolute -bottom-20 -right-12 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl" />
           <div className="relative z-10 mx-auto max-w-2xl">
-            <h2 className="text-2xl font-bold sm:text-3xl">আজই শুরু করুন</h2>
-            <p className="mt-2 text-sm opacity-90 sm:text-base">
-              অ্যাকাউন্ট খুলুন — অনুমোদনের পর সম্পূর্ণ প্ল্যাটফর্ম ব্যবহার করুন।
+            <h2 className="text-3xl font-extrabold sm:text-4xl">আজই শুরু করুন — একদম বিনামূল্যে</h2>
+            <p className="mt-3 text-sm opacity-90 sm:text-base">
+              ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে। আপনিও যুক্ত হোন — মাত্র ১ মিনিটে।
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-elegant">
-                <LogIn className="h-4 w-4" /> লগইন / সাইন-আপ
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link to="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-bold text-foreground shadow-elegant hover:scale-[1.02] transition-transform">
+                <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/help" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+              <Link to="/help" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
                 <BookOpen className="h-4 w-4" /> সহায়তা গাইড
               </Link>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ১ মিনিটে সেটআপ</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> যেকোনো সময় বাতিল</span>
             </div>
           </div>
         </div>
