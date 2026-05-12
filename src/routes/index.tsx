@@ -8,6 +8,8 @@ import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useEffect, useState } from "react";
+import { PageSpinner } from "@/components/RouteLoader";
+import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
 const SITE_URL = "https://uddoktamanagement.lovable.app";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
