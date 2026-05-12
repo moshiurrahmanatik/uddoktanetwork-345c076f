@@ -149,7 +149,7 @@ function AuthPage() {
           email: authEmail, password: passParsed.data,
           options: {
             emailRedirectTo: `${window.location.origin}/dashboard`,
-            data: { phone: ph, real_email: realEmail, full_name: nameOk.data, referral_code: referralCode.trim() || null },
+            data: { phone: ph, real_email: realEmail, full_name: nameOk.data, referral_code: referralCode.trim() || null, account_type: accountType },
           },
         });
         if (error) throw error;
