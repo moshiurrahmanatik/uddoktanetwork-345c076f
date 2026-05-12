@@ -293,7 +293,7 @@ function AdminPage() {
               <h2 className="text-lg font-bold sm:text-xl">{activeTab.label}</h2>
             </div>
 
-          {tab === "dashboard" && <AdminDashboard onNavigate={(k) => selectTab(k as TabKey)} />}
+          {tab === "dashboard" && <AdminDashboard onJump={(k: string) => selectTab(k as TabKey)} />}
           {tab === "feedback" && <PanelCard><FeedbackManagement /></PanelCard>}
           {tab === "overview" && <PanelCard><AdminOverview /></PanelCard>}
           {tab === "content" && <PanelCard><ContentBrowser /></PanelCard>}
