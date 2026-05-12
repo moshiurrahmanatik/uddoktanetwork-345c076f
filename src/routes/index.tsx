@@ -367,7 +367,7 @@ function GuestLanding() {
         <div aria-hidden className="animate-orb-rev absolute -top-32 right-[-160px] -z-10 h-[400px] w-[400px] rounded-full bg-fuchsia-500/10 blur-3xl sm:bg-fuchsia-500/20" />
         <div aria-hidden className="absolute bottom-[-220px] left-1/2 -z-10 h-[460px] w-[640px] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl sm:bg-sky-500/15" />
 
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:gap-10 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-4 lg:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pt-4 pb-12 sm:gap-10 sm:px-8 sm:pt-8 sm:pb-20 lg:grid-cols-12 lg:gap-12 lg:px-4 lg:pt-12 lg:pb-28">
           {/* Left: copy */}
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
