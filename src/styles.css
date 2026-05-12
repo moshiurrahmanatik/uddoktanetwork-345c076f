@@ -470,6 +470,14 @@ button, a, input, textarea, select {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-12deg); }
+  30% { transform: rotate(10deg); }
+  45% { transform: rotate(-6deg); }
+  60% { transform: rotate(4deg); }
+  75% { transform: rotate(-2deg); }
+}
 .animate-orb       { animation: orb-float 14s ease-in-out infinite; }
 .animate-orb-rev   { animation: orb-float-2 18s ease-in-out infinite; }
 .animate-float-y   { animation: float-y 6s ease-in-out infinite; }
