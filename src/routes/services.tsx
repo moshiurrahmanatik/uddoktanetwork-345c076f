@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePersistentState } from "@/hooks/use-persistent-state";
 import {
   Search, Star, ExternalLink, Globe, IdCard, BabyIcon, Plane, Landmark,
   Receipt, ShieldCheck, GraduationCap, HeartPulse, Zap, Briefcase,
