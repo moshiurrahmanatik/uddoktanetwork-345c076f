@@ -37,6 +37,7 @@ import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
@@ -188,6 +189,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopIndexRoute = ShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsIndexRoute = ListsIndexRouteImport.update({
   id: '/lists/',
   path: '/lists/',
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
   '/lists/': typeof ListsIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesByTo {
@@ -317,6 +324,7 @@ export interface FileRoutesByTo {
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
   '/lists': typeof ListsIndexRoute
+  '/shop': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesById {
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
   '/lists/': typeof ListsIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRouteTypes {
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/vgf/$programId'
     | '/vgf/new'
     | '/lists/'
+    | '/shop/'
     | '/m/upload/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/vgf/$programId'
     | '/vgf/new'
     | '/lists'
+    | '/shop'
     | '/m/upload/$token'
   id:
     | '__root__'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/vgf_/$programId'
     | '/vgf_/new'
     | '/lists/'
+    | '/shop/'
     | '/m/upload/$token'
   fileRoutesById: FileRoutesById
 }
@@ -520,6 +532,7 @@ export interface RootRouteChildren {
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
   ListsIndexRoute: typeof ListsIndexRoute
+  ShopIndexRoute: typeof ShopIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
 }
 
@@ -721,6 +734,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/': {
+      id: '/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof ShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists/': {
       id: '/lists/'
       path: '/lists'
@@ -841,6 +861,7 @@ const rootRouteChildren: RootRouteChildren = {
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
   ListsIndexRoute: ListsIndexRoute,
+  ShopIndexRoute: ShopIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,
 }
 export const routeTree = rootRouteImport
