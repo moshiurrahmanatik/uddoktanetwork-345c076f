@@ -116,27 +116,19 @@ function AdminPage() {
     if (isAdmin) { load(); loadStats(); }
   }, [isAdmin, load, loadStats]);
 
-  const methods = useMemo(() => {
-    const set = new Set<string>();
-    rows.forEach((r) => r.payment_method && set.add(r.payment_method));
-    return Array.from(set).sort();
-  }, [rows]);
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
-      if (methodFilter !== "all" && (r.payment_method ?? "") !== methodFilter) return false;
       if (typeFilter !== "all" && (r.account_type ?? "udyokta") !== typeFilter) return false;
       if (!q) return true;
       return (
         (r.full_name ?? "").toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
-        (r.phone ?? "").toLowerCase().includes(q) ||
-        (r.payment_reference ?? "").toLowerCase().includes(q)
+        (r.phone ?? "").toLowerCase().includes(q)
       );
     });
-  }, [rows, search, statusFilter, methodFilter, typeFilter]);
+  }, [rows, search, statusFilter, typeFilter]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
@@ -152,7 +144,7 @@ function AdminPage() {
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   useEffect(() => { if (page > totalPages) setPage(1); }, [totalPages, page]);
   const pageRows = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  useEffect(() => { setPage(1); }, [search, statusFilter, methodFilter, typeFilter]);
+  useEffect(() => { setPage(1); }, [search, statusFilter, typeFilter]);
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(sortDir === "asc" ? "desc" : "asc");
