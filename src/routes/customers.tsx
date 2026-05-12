@@ -618,6 +618,7 @@ function CustomerDetailModal({
   const [nid, setNidRaw] = useState("");
   const [birthReg, setBirthRegRaw] = useState("");
   const [area, setArea] = useState("");
+  const [fatherName, setFatherName] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
