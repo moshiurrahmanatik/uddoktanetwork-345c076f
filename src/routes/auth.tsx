@@ -427,6 +427,19 @@ function AuthPage() {
               </div>
             )}
 
+            {mode === "login" && (
+              <label className="flex cursor-pointer select-none items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition hover:border-border">
+                <span className="flex items-center gap-2.5">
+                  <span className={`relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${rememberMe ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+                    {rememberMe && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                  <span className="text-xs font-medium text-foreground">আমাকে মনে রাখুন</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground">পরেরবারেও লগইন থাকবে</span>
+                <input type="checkbox" className="sr-only" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+              </label>
+            )}
+
             {error && (
               <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive animate-fade-in">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span>
