@@ -633,9 +633,9 @@ function GuestLanding() {
                 <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/help" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
-                <BookOpen className="h-4 w-4" /> সহায়তা গাইড
-              </Link>
+              <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+                <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
+              </a>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
               <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
