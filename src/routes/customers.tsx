@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
+import { digitsOnly } from "@/lib/utils";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
@@ -31,6 +32,7 @@ type CustomerRow = {
   phone: string | null;
   nid: string | null;
   birth_reg: string | null;
+  area: string | null;
   notes: string | null;
   active?: boolean;
 };
@@ -50,6 +52,7 @@ function CustomersPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = usePersistentState<string>("customers.query", "");
   const [searchMode, setSearchMode] = usePersistentState<"all" | "name" | "phone" | "nid" | "birth">("customers.searchMode", "all");
+  const [areaFilter, setAreaFilter] = usePersistentState<string>("customers.areaFilter", "all");
   const [openNew, setOpenNew] = useState(false);
   const [selected, setSelected] = useState<CustomerRow | null>(null);
 
@@ -93,14 +96,30 @@ function CustomersPage() {
     return map;
   }, [customers, apps]);
 
+  const areas = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of customers) {
+      const a = (c.area || "").trim();
+      if (a) set.add(a);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "bn"));
+  }, [customers]);
+
   const filtered = useMemo(() => {
     const q = normalizeText(query);
-    const qDigits = query.replace(/\D/g, "");
-    if (!q && !qDigits) return customers;
+    const qDigits = digitsOnly(query);
+    const areaPick = areaFilter;
     return customers.filter((c) => {
-      const phone = (c.phone || "").replace(/\D/g, "");
-      const nid = (c.nid || "").replace(/\D/g, "");
-      const birth = (c.birth_reg || "").replace(/\D/g, "");
+      if (areaPick !== "all") {
+        const ca = (c.area || "").trim();
+        if (areaPick === "__none__") {
+          if (ca) return false;
+        } else if (ca !== areaPick) return false;
+      }
+      if (!q && !qDigits) return true;
+      const phone = digitsOnly(c.phone || "");
+      const nid = digitsOnly(c.nid || "");
+      const birth = digitsOnly(c.birth_reg || "");
       const name = normalizeText(c.name);
       switch (searchMode) {
         case "name":
@@ -117,9 +136,9 @@ function CustomersPage() {
           return false;
       }
     });
-  }, [customers, query, searchMode]);
+  }, [customers, query, searchMode, areaFilter]);
 
-  const noMatch = !loading && query.trim().length > 0 && filtered.length === 0;
+  const noMatch = !loading && (query.trim().length > 0 || areaFilter !== "all") && filtered.length === 0;
 
   return (
     <div className="container max-w-5xl py-6 space-y-6">
@@ -176,6 +195,49 @@ function CustomersPage() {
             </button>
           ))}
         </div>
+        {(areas.length > 0 || areaFilter !== "all") && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
+              <Users className="h-3 w-3" /> এলাকা:
+            </span>
+            <button
+              type="button"
+              onClick={() => setAreaFilter("all")}
+              className={`rounded-full border px-3 py-1 text-xs transition ${
+                areaFilter === "all"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+              }`}
+            >
+              সব
+            </button>
+            {areas.map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => setAreaFilter(a)}
+                className={`rounded-full border px-3 py-1 text-xs transition ${
+                  areaFilter === a
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+                }`}
+              >
+                {a}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setAreaFilter("__none__")}
+              className={`rounded-full border px-3 py-1 text-xs transition ${
+                areaFilter === "__none__"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-dashed border-border bg-muted/30 hover:border-primary/50"
+              }`}
+            >
+              এলাকা নেই
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
@@ -286,19 +348,24 @@ function NewCustomerDialog({
   const { user } = useAuth();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [nid, setNid] = useState("");
-  const [birthReg, setBirthReg] = useState("");
+  const [nid, setNidRaw] = useState("");
+  const [birthReg, setBirthRegRaw] = useState("");
+  const [area, setArea] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
   const [duplicate, setDuplicate] = useState<CustomerRow | null>(null);
+  const setNid = (v: string) => setNidRaw(digitsOnly(v).slice(0, 17));
+  const setBirthReg = (v: string) => setBirthRegRaw(digitsOnly(v).slice(0, 17));
+  const setPhoneClean = (v: string) => setPhone(digitsOnly(v).slice(0, 14));
 
   useEffect(() => {
     if (open) {
       setName(prefillName);
       setPhone("");
-      setNid("");
-      setBirthReg("");
+      setNidRaw("");
+      setBirthRegRaw("");
+      setArea("");
       setNotes("");
       setScanOpen(false);
       setDuplicate(null);
@@ -370,6 +437,7 @@ function NewCustomerDialog({
         phone: phone.trim() || null,
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
+        area: area.trim() || null,
         notes: notes.trim() || null,
       })
       .select()
@@ -454,16 +522,30 @@ function NewCustomerDialog({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label>মোবাইল</Label>
-                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+                  <Input value={phone} onChange={(e) => setPhoneClean(e.target.value)} inputMode="tel" maxLength={14} placeholder="01XXXXXXXXX" />
                 </div>
                 <div>
                   <Label>NID</Label>
-                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
+                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১০/১৭ ডিজিট" />
                 </div>
               </div>
               <div>
                 <Label>জন্ম নিবন্ধন নম্বর</Label>
-                <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
+                <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১৭ ডিজিট" />
+              </div>
+              <div>
+                <Label>এলাকা</Label>
+                <Input
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  placeholder="ওয়ার্ড / গ্রাম / মহল্লা"
+                  list="customer-area-suggestions"
+                />
+                <datalist id="customer-area-suggestions">
+                  {existing.map((c) => c.area).filter((a, i, arr) => a && arr.indexOf(a) === i).map((a) => (
+                    <option key={a as string} value={a as string} />
+                  ))}
+                </datalist>
               </div>
               <div>
                 <Label>মন্তব্য</Label>
@@ -495,19 +577,24 @@ function CustomerDetailModal({
 }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [nid, setNid] = useState("");
-  const [birthReg, setBirthReg] = useState("");
+  const [phone, setPhoneRaw] = useState("");
+  const [nid, setNidRaw] = useState("");
+  const [birthReg, setBirthRegRaw] = useState("");
+  const [area, setArea] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const setPhone = (v: string) => setPhoneRaw(digitsOnly(v).slice(0, 14));
+  const setNid = (v: string) => setNidRaw(digitsOnly(v).slice(0, 17));
+  const setBirthReg = (v: string) => setBirthRegRaw(digitsOnly(v).slice(0, 17));
 
   useEffect(() => {
     if (customer) {
       setName(customer.name || "");
-      setPhone(customer.phone || "");
-      setNid(customer.nid || "");
-      setBirthReg(customer.birth_reg || "");
+      setPhoneRaw(digitsOnly(customer.phone || ""));
+      setNidRaw(digitsOnly(customer.nid || ""));
+      setBirthRegRaw(digitsOnly(customer.birth_reg || ""));
+      setArea(customer.area || "");
       setNotes(customer.notes || "");
       setEditing(false);
     }
@@ -526,6 +613,7 @@ function CustomerDetailModal({
         phone: phone.trim() || null,
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
+        area: area.trim() || null,
         notes: notes.trim() || null,
       })
       .eq("id", customer.id);
@@ -632,16 +720,20 @@ function CustomerDetailModal({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>মোবাইল</Label>
-                <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+                <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={14} />
               </div>
               <div>
                 <Label>NID</Label>
-                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
+                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১০/১৭ ডিজিট" />
               </div>
             </div>
             <div>
               <Label>জন্ম নিবন্ধন নম্বর</Label>
-              <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
+              <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১৭ ডিজিট" />
+            </div>
+            <div>
+              <Label>এলাকা</Label>
+              <Input value={area} onChange={(e) => setArea(e.target.value)} placeholder="ওয়ার্ড / গ্রাম / মহল্লা" />
             </div>
             <div>
               <Label>মন্তব্য</Label>
@@ -654,6 +746,7 @@ function CustomerDetailModal({
             <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
             <Row label="NID" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
             <Row label="জন্ম নিবন্ধন" value={customer.birth_reg || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            {customer.area && <Row label="এলাকা" value={customer.area} />}
             {customer.notes && <Row label="মন্তব্য" value={customer.notes} />}
           </div>
         )}
