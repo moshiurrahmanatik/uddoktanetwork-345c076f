@@ -66,6 +66,7 @@ function HomePage() {
 
   return (
     <div className="space-y-8">
+      <InstallAppCard />
       {/* Hero */}
       <section className="hero-mesh relative rounded-3xl px-6 py-10 shadow-glow sm:px-10 sm:py-14">
         <div className="relative z-10 max-w-2xl">
