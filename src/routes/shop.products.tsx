@@ -259,16 +259,18 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSave
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setKind("service")}
-          className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
-          <Wrench className="h-4 w-4" /> সেবা
-        </button>
-        <button type="button" onClick={() => setKind("product")}
-          className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${!isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
-          <Package className="h-4 w-4" /> পণ্য
-        </button>
-      </div>
+      {allowProduct && (
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => setKind("service")}
+            className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+            <Wrench className="h-4 w-4" /> সেবা
+          </button>
+          <button type="button" onClick={() => setKind("product")}
+            className={`rounded-lg border p-2 text-sm flex items-center justify-center gap-1 ${!isService ? "border-primary bg-primary/10 font-semibold" : ""}`}>
+            <Package className="h-4 w-4" /> পণ্য
+          </button>
+        </div>
+      )}
       <div>
         <label className="text-xs font-medium">{isService ? "সেবার নাম *" : "পণ্যের নাম *"}</label>
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={isService ? "যেমন: ফটোকপি (সাদাকালো)" : "যেমন: A4 কাগজ"} />
