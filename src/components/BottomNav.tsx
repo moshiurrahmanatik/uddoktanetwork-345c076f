@@ -1,17 +1,30 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Wallet, ClipboardList, BabyIcon, ScanLine } from "lucide-react";
+import { Home, Wallet, ClipboardList, BabyIcon, ScanLine, ShoppingCart, Package, TrendingDown, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useProfile } from "@/hooks/use-profile";
 
 export function BottomNav() {
   const path = useRouterState({ select: (r) => r.location.pathname });
+  const { profile } = useProfile();
+  const isShop = profile?.account_type === "shop";
 
-  const items = [
+  const udyoktaItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/ledger", label: "হিসাব", icon: Wallet },
     { to: "/applications", label: "আবেদন", icon: ClipboardList },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
     { to: "/voters", label: "এনআইডি কার্ড", icon: ScanLine },
   ];
+
+  const shopItems = [
+    { to: "/shop", label: "ড্যাশবোর্ড", icon: Home, exact: true },
+    { to: "/shop/sales", label: "বিক্রি", icon: ShoppingCart },
+    { to: "/shop/products", label: "পণ্য", icon: Package },
+    { to: "/shop/expenses", label: "খরচ", icon: TrendingDown },
+    { to: "/shop/reports", label: "রিপোর্ট", icon: BarChart3 },
+  ];
+
+  const items = isShop ? shopItems : udyoktaItems;
 
   const isActive = (p: string, exact = false) =>
     exact ? path === p : path === p || path.startsWith(p + "/");
