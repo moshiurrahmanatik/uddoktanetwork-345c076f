@@ -8,6 +8,8 @@ import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useEffect, useState } from "react";
+import { PageSpinner } from "@/components/RouteLoader";
+import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
 const SITE_URL = "https://uddoktamanagement.lovable.app";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
@@ -50,7 +52,14 @@ function HomePage() {
     return <GuestLanding />;
   }
 
-  if (user && !profileLoading && profile?.account_type === "shop") {
+  // Wait until both auth and profile are resolved before rendering the
+  // udyokta home — otherwise shop users briefly see the udyokta dashboard
+  // before being redirected to /shop.
+  if (authLoading || (user && profileLoading)) {
+    return <PageSpinner label="লোড হচ্ছে…" />;
+  }
+
+  if (user && profile?.account_type === "shop") {
     return <Navigate to="/shop" replace />;
   }
 

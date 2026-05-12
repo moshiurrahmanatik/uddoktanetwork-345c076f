@@ -54,4 +54,9 @@ export function useAuth() {
 
 export async function signOut() {
   await supabase.auth.signOut();
+  if (typeof window !== "undefined") {
+    // Hard navigate to the public home so we don't briefly render
+    // an authenticated layout while the session clears.
+    window.location.href = "/";
+  }
 }
