@@ -396,6 +396,7 @@ function NewCustomerDialog({
       setNidRaw("");
       setBirthRegRaw("");
       setArea("");
+      setFatherName("");
       setNotes("");
       setScanOpen(false);
       setDuplicate(null);
