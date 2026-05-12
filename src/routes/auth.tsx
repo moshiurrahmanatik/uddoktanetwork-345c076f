@@ -224,9 +224,9 @@ function AuthPage() {
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background text-foreground">
-      {/* Themed mesh background — matches guest landing */}
-      <div className="pointer-events-none absolute inset-0 -z-10 grid-bg">
+    <div className="relative flex min-h-[100svh] w-full flex-col bg-background text-foreground">
+      {/* Themed mesh background — fixed so it never causes scroll/overflow */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden grid-bg">
         <div
           className="animate-orb absolute -left-32 top-[-10rem] h-[34rem] w-[34rem] rounded-full opacity-60 blur-[120px]"
           style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 60%, transparent) 0%, transparent 70%)" }}
