@@ -233,16 +233,10 @@ function TaxPage() {
     reloadSummary();
   }, []);
 
-  // Whenever the ward selection changes, clear stale state and fetch fresh rows.
+  // Whenever the ward selection changes, clear stale state immediately for snappy UX.
   useEffect(() => {
-    // Clear previous ward's data immediately so old results don't leak in
     setRecords([]);
     setSelected(new Set());
-    if (wardFilter === "__all__") {
-      reloadRecords(null);
-    } else if (wardFilter) {
-      reloadRecords(wardFilter);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardFilter]);
 
@@ -252,7 +246,24 @@ function TaxPage() {
   const { debounced: dAddress, pending: pAddress } = useDebouncedValue(advAddress, 300);
   const { debounced: dHolding, pending: pHolding } = useDebouncedValue(advHolding, 300);
   const { debounced: dMobile, pending: pMobile } = useDebouncedValue(advMobile, 300);
-  const searchPending = pQ || pName || pFather || pAddress || pHolding || pMobile;
+  const { debounced: dWard, pending: pWard } = useDebouncedValue(wardFilter, 250);
+  const searchPending = pQ || pName || pFather || pAddress || pHolding || pMobile || pWard;
+
+  // Debounced ward fetch — only the latest ward selection triggers a reload,
+  // and reloadRecords ignores stale responses via reloadReqIdRef.
+  useEffect(() => {
+    if (dWard === "__all__") {
+      reloadRecords(null);
+    } else if (dWard) {
+      reloadRecords(dWard);
+    } else {
+      // No ward selected — cancel any in-flight response and clear loading.
+      reloadReqIdRef.current++;
+      setLoadingRecords(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dWard]);
+
 
   type ScoredRecord = { r: TaxRecord; score: number; tier: "exact" | "partial" | "none" };
 
@@ -823,15 +834,23 @@ function TaxPage() {
 
       <Card className="space-y-3 p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px] flex-1">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-8 pr-8" placeholder="নাম / হোল্ডিং / মোবাইল / NID..." value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
+            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="w-full pl-8 pr-9"
+              placeholder="নাম / হোল্ডিং / মোবাইল / NID..."
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
             {searchPending && (
-              <Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" aria-label="সার্চ হচ্ছে" />
+              <Loader2
+                className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground"
+                aria-label="সার্চ হচ্ছে"
+              />
             )}
           </div>
           <select
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto"
             value={wardFilter}
             onChange={(e) => setWardFilter(e.target.value)}
           >
