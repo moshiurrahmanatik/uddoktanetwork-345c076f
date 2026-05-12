@@ -46,7 +46,7 @@ const PIE_COLORS = ["var(--primary)", "#10b981", "#6366f1", "#f59e0b", "#ec4899"
 
 function ReportsPage() {
   const { user } = useAuth();
-  const [range, setRange] = useState<Range>("week");
+  const [range, setRange] = usePersistentState<Range>("reports.range", "week");
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [dueAll, setDueAll] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
