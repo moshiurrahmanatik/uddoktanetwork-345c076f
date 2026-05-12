@@ -61,7 +61,10 @@ export function AppLayout() {
             <div className="mx-auto w-full max-w-6xl px-4"><AdSlot placement="footer" /></div>
           </main>
           <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
-            <p>© {new Date().getFullYear()} {branding.siteName}</p>
+            <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-2 px-4">
+              <DateTimeBadge />
+              <p>© {new Date().getFullYear()} {branding.siteName}</p>
+            </div>
           </footer>
           <AnimationDebugBadge />
         </div>
