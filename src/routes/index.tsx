@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart } from "lucide-react";
+import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
