@@ -88,6 +88,35 @@ export function NotificationBell() {
           .order("uploaded_at", { ascending: false }).limit(1).maybeSingle();
         if (data) { setRelated({ kind: "upload", data }); return; }
       }
+      // Shop account links
+      if (n.link.startsWith("/shop/sales") || n.link.startsWith("/shop/dues")) {
+        const { data } = await supabase
+          .from("shop_sales")
+          .select("customer_name,customer_phone,total,paid,due,payment_method,sale_date,created_at")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_sale", data }); return; }
+      }
+      if (n.link.startsWith("/shop/products")) {
+        const { data } = await supabase
+          .from("shop_products")
+          .select("name,category,unit,sell_price,cost_price,stock,min_stock,active")
+          .order("updated_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_product", data }); return; }
+      }
+      if (n.link.startsWith("/shop/expenses")) {
+        const { data } = await supabase
+          .from("shop_expenses")
+          .select("category,description,amount,expense_date,created_at")
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_expense", data }); return; }
+      }
+      if (n.link.startsWith("/shop/suppliers")) {
+        const { data } = await supabase
+          .from("shop_suppliers")
+          .select("name,phone,address,due_amount,notes")
+          .order("updated_at", { ascending: false }).limit(1).maybeSingle();
+        if (data) { setRelated({ kind: "shop_supplier", data }); return; }
+      }
     } finally {
       setRelatedLoading(false);
     }
