@@ -204,7 +204,7 @@ const FEATURE_MANUALS: ManualEntry[] = [
   },
 ];
 
-
+function HelpPage() {
   return (
     <>
       <div id="manual-screen" className="space-y-8 animate-fade-in">
