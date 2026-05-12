@@ -57,32 +57,18 @@ function HomePage() {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <section className="hero-mesh relative overflow-hidden rounded-3xl px-5 py-8 shadow-glow sm:px-10 sm:py-14">
-        {/* keep beloved grid/box background */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg opacity-40" />
-        {/* readability scrim so text stays clear over the boxes */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(100deg, color-mix(in oklab, black 35%, transparent) 0%, color-mix(in oklab, black 15%, transparent) 55%, transparent 90%)",
-          }}
-        />
-        <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-primary-glow/30 blur-3xl animate-orb" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-primary/30 blur-3xl animate-orb-rev" />
-
+      <section className="hero-mesh relative rounded-3xl px-6 py-10 shadow-glow sm:px-10 sm:py-14">
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/30 bg-primary-foreground/15 px-3 py-1 text-[11px] font-medium backdrop-blur sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা ব্যবস্থাপনা
           </span>
-          <h1 className="mt-3 text-[22px] font-bold leading-[1.25] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] sm:mt-4 sm:text-4xl sm:leading-tight md:text-5xl">
+          <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             একটি প্ল্যাটফর্মে উদ্যোক্তার সকল ব্যবস্থাপনা
           </h1>
-          <p className="mt-2.5 max-w-xl text-[13px] leading-relaxed opacity-95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)] sm:mt-3 sm:text-base sm:leading-relaxed">
+          <p className="mt-2 text-sm opacity-90 sm:text-base">
             ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
           </p>
-          <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+          <div className="mt-6 flex flex-wrap gap-2">
             <Link to="/birth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant">
               শুরু করুন <ArrowRight className="h-4 w-4" />
             </Link>
