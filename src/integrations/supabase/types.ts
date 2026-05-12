@@ -303,6 +303,7 @@ export type Database = {
           area: string | null
           birth_reg: string | null
           created_at: string
+          father_name: string | null
           id: string
           name: string
           nid: string | null
@@ -316,6 +317,7 @@ export type Database = {
           area?: string | null
           birth_reg?: string | null
           created_at?: string
+          father_name?: string | null
           id?: string
           name: string
           nid?: string | null
@@ -329,6 +331,7 @@ export type Database = {
           area?: string | null
           birth_reg?: string | null
           created_at?: string
+          father_name?: string | null
           id?: string
           name?: string
           nid?: string | null

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
-import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink, Save, X } from "lucide-react";
+import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink, Save, X, RotateCcw } from "lucide-react";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
@@ -33,6 +33,7 @@ type CustomerRow = {
   nid: string | null;
   birth_reg: string | null;
   area: string | null;
+  father_name: string | null;
   notes: string | null;
   active?: boolean;
 };
@@ -157,21 +158,44 @@ function CustomersPage() {
       </header>
 
       <div className="space-y-2">
-        <div className="relative">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              searchMode === "name" ? "নাম দিয়ে খুঁজুন…" :
-              searchMode === "phone" ? "মোবাইল নম্বর দিয়ে খুঁজুন…" :
-              searchMode === "nid" ? "NID নম্বর দিয়ে খুঁজুন…" :
-              searchMode === "birth" ? "জন্ম নিবন্ধন নম্বর দিয়ে খুঁজুন…" :
-              "নাম / মোবাইল / NID / জন্ম নিবন্ধন দিয়ে সার্চ…"
-            }
-            className="pl-9 h-11"
-            inputMode={searchMode === "name" || searchMode === "all" ? "search" : "numeric"}
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                searchMode === "name" ? "নাম দিয়ে খুঁজুন…" :
+                searchMode === "phone" ? "মোবাইল নম্বর দিয়ে খুঁজুন…" :
+                searchMode === "nid" ? "NID নম্বর দিয়ে খুঁজুন…" :
+                searchMode === "birth" ? "জন্ম নিবন্ধন নম্বর দিয়ে খুঁজুন…" :
+                "নাম / মোবাইল / NID / জন্ম নিবন্ধন দিয়ে সার্চ…"
+              }
+              className="pl-9 h-11"
+              inputMode={searchMode === "name" || searchMode === "all" ? "search" : "numeric"}
+            />
+          </div>
+          {(query || searchMode !== "all" || areaFilter !== "all") && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                setSearchMode("all");
+                setAreaFilter("all");
+                try {
+                  localStorage.removeItem("lv_state:customers.query");
+                  localStorage.removeItem("lv_state:customers.searchMode");
+                  localStorage.removeItem("lv_state:customers.areaFilter");
+                } catch { /* ignore */ }
+                toast.success("ফিল্টার রিসেট হয়েছে");
+              }}
+              className="gap-1 h-11 shrink-0"
+            >
+              <RotateCcw className="h-4 w-4" /> রিসেট
+            </Button>
+          )}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {([
@@ -280,6 +304,11 @@ function CustomersPage() {
                     {c.name}
                     {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
                   </div>
+                  {c.father_name && (
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      পিতা: {c.father_name}
+                    </div>
+                  )}
                   <div className="text-xs text-muted-foreground flex items-center gap-2 truncate">
                     {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>}
                     {c.phone && <span>•</span>}
@@ -351,6 +380,7 @@ function NewCustomerDialog({
   const [nid, setNidRaw] = useState("");
   const [birthReg, setBirthRegRaw] = useState("");
   const [area, setArea] = useState("");
+  const [fatherName, setFatherName] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
@@ -366,6 +396,7 @@ function NewCustomerDialog({
       setNidRaw("");
       setBirthRegRaw("");
       setArea("");
+      setFatherName("");
       setNotes("");
       setScanOpen(false);
       setDuplicate(null);
@@ -402,7 +433,8 @@ function NewCustomerDialog({
   const applyScan = (r: NidScanResult) => {
     if (r.name) setName(r.name);
     if (r.nid) setNid(r.nid);
-    const extra = [r.parent_name && `পিতা/স্বামী: ${r.parent_name}`, r.date_of_birth && `জন্ম: ${r.date_of_birth}`, r.address && `ঠিকানা: ${r.address}`]
+    if (r.parent_name) setFatherName(r.parent_name);
+    const extra = [r.date_of_birth && `জন্ম: ${r.date_of_birth}`, r.address && `ঠিকানা: ${r.address}`]
       .filter(Boolean).join(" • ");
     if (extra) setNotes((prev) => prev ? `${prev}\n${extra}` : extra);
     setScanOpen(false);
@@ -438,6 +470,7 @@ function NewCustomerDialog({
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
         area: area.trim() || null,
+        father_name: fatherName.trim() || null,
         notes: notes.trim() || null,
       })
       .select()
@@ -519,6 +552,10 @@ function NewCustomerDialog({
                 <Label>নাম *</Label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
               </div>
+              <div>
+                <Label>পিতা/স্বামীর নাম</Label>
+                <Input value={fatherName} onChange={(e) => setFatherName(e.target.value)} placeholder="ঐচ্ছিক" />
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label>মোবাইল</Label>
@@ -581,6 +618,7 @@ function CustomerDetailModal({
   const [nid, setNidRaw] = useState("");
   const [birthReg, setBirthRegRaw] = useState("");
   const [area, setArea] = useState("");
+  const [fatherName, setFatherName] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -595,6 +633,7 @@ function CustomerDetailModal({
       setNidRaw(digitsOnly(customer.nid || ""));
       setBirthRegRaw(digitsOnly(customer.birth_reg || ""));
       setArea(customer.area || "");
+      setFatherName(customer.father_name || "");
       setNotes(customer.notes || "");
       setEditing(false);
     }
@@ -614,6 +653,7 @@ function CustomerDetailModal({
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
         area: area.trim() || null,
+        father_name: fatherName.trim() || null,
         notes: notes.trim() || null,
       })
       .eq("id", customer.id);
@@ -732,6 +772,10 @@ function CustomerDetailModal({
               <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১৭ ডিজিট" />
             </div>
             <div>
+              <Label>পিতা/স্বামীর নাম</Label>
+              <Input value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
+            </div>
+            <div>
               <Label>এলাকা</Label>
               <Input value={area} onChange={(e) => setArea(e.target.value)} placeholder="ওয়ার্ড / গ্রাম / মহল্লা" />
             </div>
@@ -743,6 +787,7 @@ function CustomerDetailModal({
         ) : (
           <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3 text-sm">
             <Row label="নাম" value={customer.name} />
+            {customer.father_name && <Row label="পিতা/স্বামী" value={customer.father_name} />}
             <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
             <Row label="NID" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
             <Row label="জন্ম নিবন্ধন" value={customer.birth_reg || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
