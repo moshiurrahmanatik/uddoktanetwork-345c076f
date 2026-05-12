@@ -44,6 +44,7 @@ import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
 import { Route as ShopSalesRouteImport } from './routes/shop.sales'
 import { Route as ShopProductsRouteImport } from './routes/shop.products'
+import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
@@ -226,6 +227,11 @@ const ShopProductsRoute = ShopProductsRouteImport.update({
   path: '/shop/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopExpensesRoute = ShopExpensesRouteImport.update({
+  id: '/shop/expenses',
+  path: '/shop/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsListIdRoute = ListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
@@ -291,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/sales': typeof ShopSalesRoute
   '/verify/$id': typeof VerifyIdRoute
@@ -334,6 +341,7 @@ export interface FileRoutesByTo {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/sales': typeof ShopSalesRoute
   '/verify/$id': typeof VerifyIdRoute
@@ -378,6 +386,7 @@ export interface FileRoutesById {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/sales': typeof ShopSalesRoute
   '/verify/$id': typeof VerifyIdRoute
@@ -423,6 +432,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/expenses'
     | '/shop/products'
     | '/shop/sales'
     | '/verify/$id'
@@ -466,6 +476,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/expenses'
     | '/shop/products'
     | '/shop/sales'
     | '/verify/$id'
@@ -509,6 +520,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/expenses'
     | '/shop/products'
     | '/shop/sales'
     | '/verify/$id'
@@ -552,6 +564,7 @@ export interface RootRouteChildren {
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
   ListsListIdRoute: typeof ListsListIdRoute
+  ShopExpensesRoute: typeof ShopExpensesRoute
   ShopProductsRoute: typeof ShopProductsRoute
   ShopSalesRoute: typeof ShopSalesRoute
   VerifyIdRoute: typeof VerifyIdRoute
@@ -809,6 +822,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/expenses': {
+      id: '/shop/expenses'
+      path: '/shop/expenses'
+      fullPath: '/shop/expenses'
+      preLoaderRoute: typeof ShopExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists/$listId': {
       id: '/lists/$listId'
       path: '/lists/$listId'
@@ -897,6 +917,7 @@ const rootRouteChildren: RootRouteChildren = {
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
   ListsListIdRoute: ListsListIdRoute,
+  ShopExpensesRoute: ShopExpensesRoute,
   ShopProductsRoute: ShopProductsRoute,
   ShopSalesRoute: ShopSalesRoute,
   VerifyIdRoute: VerifyIdRoute,
