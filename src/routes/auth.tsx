@@ -224,9 +224,9 @@ function AuthPage() {
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background text-foreground">
-      {/* Themed mesh background — matches guest landing */}
-      <div className="pointer-events-none absolute inset-0 -z-10 grid-bg">
+    <div className="relative flex min-h-[100svh] w-full flex-col bg-background text-foreground">
+      {/* Themed mesh background — fixed so it never causes scroll/overflow */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden grid-bg">
         <div
           className="animate-orb absolute -left-32 top-[-10rem] h-[34rem] w-[34rem] rounded-full opacity-60 blur-[120px]"
           style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 60%, transparent) 0%, transparent 70%)" }}
@@ -242,7 +242,7 @@ function AuthPage() {
       </div>
 
       {/* Top bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3">
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-5 py-3">
         <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
           হোমে ফিরুন
@@ -257,7 +257,7 @@ function AuthPage() {
       </header>
 
       {/* Center card */}
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-5 pb-8 pt-2">
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 sm:px-5">
         {/* Brand — compact */}
         <div className="mb-3 flex flex-col items-center text-center animate-fade-in">
           <div className="icon-tile h-11 w-11 sm:h-12 sm:w-12">
