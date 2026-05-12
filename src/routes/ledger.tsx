@@ -64,6 +64,8 @@ function LedgerPage() {
   const [loading, setLoading] = useState(true);
   const [openService, setOpenService] = useState(false);
   const [openExpense, setOpenExpense] = useState(false);
+  const [editingService, setEditingService] = useState<LedgerEntry | null>(null);
+  const [editingExpense, setEditingExpense] = useState<LedgerEntry | null>(null);
 
   const load = async () => {
     if (!user) return;
