@@ -71,7 +71,10 @@ export function AppSidebar() {
 
   const accountItems = [
     ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
-    ...(user && !isAdmin ? [{ to: "/recharge", label: "রিচার্জ ও রেফারেল", icon: Wallet }] : []),
+    ...(user && !isAdmin ? [
+      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet },
+      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart },
+    ] : []),
     ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
     ...(user && !isAdmin ? [{ to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive }] : []),
     { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle },
