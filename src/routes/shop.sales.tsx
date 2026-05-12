@@ -36,7 +36,7 @@ function SalesPage() {
     setLoading(true);
     const [s, p] = await Promise.all([
       supabase.from("shop_sales").select("*").order("created_at", { ascending: false }).limit(100),
-      supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode").eq("active", true).order("name"),
+      supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode,kind,category").eq("active", true).order("name"),
     ]);
     setSales((s.data as Sale[]) ?? []);
     setProducts((p.data as Product[]) ?? []);
