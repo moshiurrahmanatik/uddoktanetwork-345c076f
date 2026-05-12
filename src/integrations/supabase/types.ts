@@ -1110,6 +1110,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_storage_usage: {
+        Row: {
+          file_count: number
+          updated_at: string
+          used_bytes: number
+          user_id: string
+        }
+        Insert: {
+          file_count?: number
+          updated_at?: string
+          used_bytes?: number
+          user_id: string
+        }
+        Update: {
+          file_count?: number
+          updated_at?: string
+          used_bytes?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_wallets: {
         Row: {
           balance: number
@@ -1334,6 +1355,11 @@ export type Database = {
       approve_recharge: { Args: { _request_id: string }; Returns: Json }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
       charge_daily_fee: { Args: never; Returns: Json }
+      check_storage_quota: { Args: { _size_bytes: number }; Returns: Json }
+      delete_year_data: {
+        Args: { _tables?: string[]; _year: number }
+        Returns: Json
+      }
       find_user_for_staff: {
         Args: { p_query: string }
         Returns: {
@@ -1344,9 +1370,11 @@ export type Database = {
         }[]
       }
       gen_referral_code: { Args: never; Returns: string }
+      get_data_breakdown: { Args: never; Returns: Json }
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_my_role: { Args: never; Returns: string }
       get_receipt: { Args: { p_id: string }; Returns: Json }
+      get_storage_status: { Args: never; Returns: Json }
       get_tax_receipt: { Args: { p_id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -1360,6 +1388,7 @@ export type Database = {
         Args: { _owner_id: string; _user_id: string }
         Returns: boolean
       }
+      recalc_user_storage: { Args: { _user_id: string }; Returns: undefined }
       reject_recharge: {
         Args: { _notes?: string; _request_id: string }
         Returns: Json
