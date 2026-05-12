@@ -433,7 +433,8 @@ function NewCustomerDialog({
   const applyScan = (r: NidScanResult) => {
     if (r.name) setName(r.name);
     if (r.nid) setNid(r.nid);
-    const extra = [r.parent_name && `পিতা/স্বামী: ${r.parent_name}`, r.date_of_birth && `জন্ম: ${r.date_of_birth}`, r.address && `ঠিকানা: ${r.address}`]
+    if (r.parent_name) setFatherName(r.parent_name);
+    const extra = [r.date_of_birth && `জন্ম: ${r.date_of_birth}`, r.address && `ঠিকানা: ${r.address}`]
       .filter(Boolean).join(" • ");
     if (extra) setNotes((prev) => prev ? `${prev}\n${extra}` : extra);
     setScanOpen(false);
