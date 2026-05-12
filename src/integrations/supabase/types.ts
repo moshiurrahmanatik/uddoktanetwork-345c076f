@@ -300,6 +300,7 @@ export type Database = {
       customers: {
         Row: {
           active: boolean
+          area: string | null
           birth_reg: string | null
           created_at: string
           id: string
@@ -312,6 +313,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          area?: string | null
           birth_reg?: string | null
           created_at?: string
           id?: string
@@ -324,6 +326,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          area?: string | null
           birth_reg?: string | null
           created_at?: string
           id?: string
