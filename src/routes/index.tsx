@@ -770,85 +770,45 @@ function FeatureDemoSlider() {
     },
   ];
 
-  const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % slides.length), 4500);
-    return () => clearInterval(t);
-  }, [paused, slides.length]);
-
-  const go = (n: number) => setIdx((n + slides.length) % slides.length);
-  const active = slides[idx];
-
   return (
-    <section id="demo" className="mx-auto max-w-5xl px-4 py-12">
-      <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">লাইভ ফিচার ডেমো</h2>
-      <p className="mb-8 text-center text-sm text-muted-foreground">প্ল্যাটফর্মের মূল ফিচারগুলো ঝলক দেখুন</p>
+    <section id="demo" className="mx-auto max-w-6xl px-4 py-16">
+      <div className="mx-auto mb-10 max-w-2xl text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Sparkles className="h-3.5 w-3.5" /> লাইভ ডেমো
+        </span>
+        <h2 className="mt-4 text-3xl font-bold sm:text-4xl">লাইভ ফিচার ডেমো</h2>
+        <p className="mt-3 text-sm text-muted-foreground sm:text-base">প্ল্যাটফর্মের মূল ফিচারগুলোর ঝলক — সবগুলো একসাথে দেখুন</p>
+      </div>
 
-      <div
-        className="card-premium relative overflow-hidden p-0"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
-        <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
-          {/* Left: description */}
-          <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
-            <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${active.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
-              <active.icon className="h-3.5 w-3.5" /> {active.tag}
-            </div>
-            <h3 className="text-xl font-bold sm:text-2xl">{active.title}</h3>
-            <p className="text-sm text-muted-foreground">{active.desc}</p>
-            <Link to="/auth" className="btn-shine inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elegant">
-              <LogIn className="h-4 w-4" /> এখনই চেষ্টা করুন
-            </Link>
-          </div>
-
-          {/* Right: mock device */}
-          <div className="relative flex items-center justify-center bg-gradient-to-br from-muted/40 to-muted/10 p-6 sm:p-8">
-            <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-background shadow-elegant">
-              <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
-                <span className="ml-2 truncate text-[10px] text-muted-foreground">{active.tag}</span>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {slides.map((s) => (
+          <div key={s.tag} className="card-premium group flex h-full flex-col overflow-hidden p-0">
+            <div className="flex flex-col gap-3 p-5 sm:p-6">
+              <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${s.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
+                <s.icon className="h-3.5 w-3.5" /> {s.tag}
               </div>
-              <div key={idx} className="min-h-[220px] animate-fade-in">{active.mock}</div>
+              <h3 className="text-lg font-bold sm:text-xl">{s.title}</h3>
+              <p className="text-sm text-muted-foreground">{s.desc}</p>
+            </div>
+            <div className="mt-auto flex items-center justify-center bg-gradient-to-br from-muted/40 to-muted/10 p-4 sm:p-6">
+              <div className="w-full overflow-hidden rounded-2xl border border-border bg-background shadow-elegant">
+                <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                  <span className="ml-2 truncate text-[10px] text-muted-foreground">{s.tag}</span>
+                </div>
+                <div className="min-h-[200px]">{s.mock}</div>
+              </div>
             </div>
           </div>
-        </div>
+        ))}
+      </div>
 
-        {/* Controls */}
-        <div className="flex items-center justify-between border-t border-border bg-card/50 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => go(idx - 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-accent"
-            aria-label="আগের"
-          >
-            <ChevronLeft className="h-4 w-4" /> আগের
-          </button>
-          <div className="flex items-center gap-1.5">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`স্লাইড ${i + 1}`}
-                onClick={() => go(i)}
-                className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"}`}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => go(idx + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-accent"
-            aria-label="পরের"
-          >
-            পরের <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+      <div className="mt-8 flex justify-center">
+        <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
+          <LogIn className="h-4 w-4" /> এখনই চেষ্টা করুন <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </section>
   );
