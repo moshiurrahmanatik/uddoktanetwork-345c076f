@@ -121,6 +121,8 @@ export function AdminOverview() {
       <p className="text-[11px] text-muted-foreground">
         তৈরি: {new Date(data.generated_at).toLocaleString("bn-BD")}
       </p>
+
+      <CleanupPanel tables={data.tables.map((t) => t.table)} onDone={() => setRefreshKey((k) => k + 1)} />
     </div>
   );
 }
