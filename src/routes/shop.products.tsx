@@ -6,9 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, AlertTriangle, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, AlertTriangle, Search, ScanLine } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistentState } from "@/hooks/use-persistent-state";
+import { BarcodeScanner } from "@/components/BarcodeScanner";
 
 export const Route = createFileRoute("/shop/products")({
   head: () => ({ meta: [{ title: "পণ্য ও স্টক — দোকান" }] }),
@@ -25,6 +26,7 @@ type Product = {
   stock: number;
   min_stock: number;
   active: boolean;
+  barcode: string | null;
 };
 
 function ProductsPage() {
@@ -46,7 +48,7 @@ function ProductsPage() {
   const filtered = items.filter((p) => {
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q);
+    return p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q) || (p.barcode ?? "").toLowerCase().includes(q);
   });
 
   const remove = async (id: string) => {
@@ -97,6 +99,7 @@ function ProductsPage() {
                       {low && <span className="inline-flex items-center gap-1 text-[10px] bg-orange-500/15 text-orange-700 dark:text-orange-300 px-1.5 py-0.5 rounded"><AlertTriangle className="h-3 w-3" /> লো-স্টক</span>}
                     </div>
                     {p.category && <p className="text-xs text-muted-foreground">{p.category}</p>}
+                    {p.barcode && <p className="text-[10px] font-mono text-muted-foreground">⌗ {p.barcode}</p>}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
                       <span>স্টক: <b>{Number(p.stock).toLocaleString("bn-BD")} {p.unit}</b></span>
                       <span>কেনা: ৳{Number(p.cost_price).toLocaleString("bn-BD")}</span>
@@ -125,6 +128,8 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
   const [sellPrice, setSellPrice] = useState(initial?.sell_price.toString() ?? "0");
   const [stock, setStock] = useState(initial?.stock.toString() ?? "0");
   const [minStock, setMinStock] = useState(initial?.min_stock.toString() ?? "0");
+  const [barcode, setBarcode] = useState(initial?.barcode ?? "");
+  const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
@@ -139,6 +144,7 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
       sell_price: Number(sellPrice) || 0,
       stock: Number(stock) || 0,
       min_stock: Number(minStock) || 0,
+      barcode: barcode.trim() || null,
     };
     const { error } = initial
       ? await supabase.from("shop_products").update(payload).eq("id", initial.id)
@@ -185,7 +191,17 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
           <Input type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
         </div>
       </div>
+      <div>
+        <label className="text-xs font-medium">বারকোড</label>
+        <div className="flex gap-1">
+          <Input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="স্ক্যান করুন বা টাইপ করুন" />
+          <Button type="button" size="icon" variant="outline" onClick={() => setScanOpen(true)} title="স্ক্যান">
+            <ScanLine className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
       <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}</Button>
+      <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={(c) => { setBarcode(c); toast.success(`স্ক্যান: ${c}`); }} />
     </div>
   );
 }

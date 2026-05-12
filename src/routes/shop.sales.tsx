@@ -6,8 +6,9 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, ScanLine } from "lucide-react";
 import { toast } from "sonner";
+import { BarcodeScanner } from "@/components/BarcodeScanner";
 
 export const Route = createFileRoute("/shop/sales")({
   head: () => ({ meta: [{ title: "বেচাকেনা — দোকান" }] }),
@@ -18,7 +19,7 @@ type Sale = {
   id: string; sale_date: string; customer_name: string | null; customer_phone: string | null;
   total: number; paid: number; due: number; payment_method: string | null;
 };
-type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null };
+type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null };
 type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number };
 
 function SalesPage() {
@@ -32,7 +33,7 @@ function SalesPage() {
     setLoading(true);
     const [s, p] = await Promise.all([
       supabase.from("shop_sales").select("*").order("created_at", { ascending: false }).limit(100),
-      supabase.from("shop_products").select("id,name,sell_price,stock,unit").eq("active", true).order("name"),
+      supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode").eq("active", true).order("name"),
     ]);
     setSales((s.data as Sale[]) ?? []);
     setProducts((p.data as Product[]) ?? []);
@@ -112,6 +113,21 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
   const [customName, setCustomName] = useState("");
   const [customPrice, setCustomPrice] = useState("");
   const [customQty, setCustomQty] = useState("1");
+  const [scanOpen, setScanOpen] = useState(false);
+
+  const addByBarcode = (code: string) => {
+    const p = products.find((x) => (x.barcode ?? "").trim() === code.trim());
+    if (!p) {
+      toast.error(`বারকোডে কোনো পণ্য নেই: ${code}`);
+      return;
+    }
+    setCart((c) => {
+      const idx = c.findIndex((it) => it.product_id === p.id);
+      if (idx >= 0) return c.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1 } : it);
+      return [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }];
+    });
+    toast.success(`যোগ হলো: ${p.name}`);
+  };
 
   const addProduct = (id: string) => {
     const p = products.find((x) => x.id === id);
@@ -164,7 +180,12 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       </div>
 
       <Card className="p-3 space-y-2">
-        <p className="text-xs font-semibold">আইটেম যোগ করুন</p>
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold">আইটেম যোগ করুন</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => setScanOpen(true)}>
+            <ScanLine className="h-4 w-4 mr-1" /> বারকোড স্ক্যান
+          </Button>
+        </div>
         {products.length > 0 && (
           <select value={productPick} onChange={(e) => addProduct(e.target.value)}
             className="w-full h-9 rounded-md border bg-background px-2 text-sm">
@@ -214,6 +235,7 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       <Button onClick={save} disabled={busy || cart.length === 0} className="w-full">
         {busy ? "সংরক্ষণ…" : "বিক্রয় সংরক্ষণ"}
       </Button>
+      <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={addByBarcode} title="পণ্য স্ক্যান করুন" />
     </div>
   );
 }
