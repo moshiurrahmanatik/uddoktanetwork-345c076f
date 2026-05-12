@@ -43,19 +43,42 @@ export function RouteLoader() {
 
   if (!visible) return null;
 
+  const showCenter = progress < 100;
+
   return (
-    <div className="fixed left-0 right-0 top-0 z-[100] h-[3px] overflow-hidden bg-transparent">
-      <div
-        className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary shadow-[0_0_12px_hsl(var(--primary)/0.7)] transition-[width,opacity] duration-300 ease-out"
-        style={{
-          width: `${progress}%`,
-          opacity: progress >= 100 ? 0 : 1,
-          backgroundSize: "200% 100%",
-          animation: "shimmer-bar 1.6s linear infinite",
-        }}
-      />
-      <style>{`@keyframes shimmer-bar{0%{background-position:0% 0}100%{background-position:200% 0}}`}</style>
-    </div>
+    <>
+      <div className="fixed left-0 right-0 top-0 z-[100] h-[3px] overflow-hidden bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary shadow-[0_0_12px_hsl(var(--primary)/0.7)] transition-[width,opacity] duration-300 ease-out"
+          style={{
+            width: `${progress}%`,
+            opacity: progress >= 100 ? 0 : 1,
+            backgroundSize: "200% 100%",
+            animation: "shimmer-bar 1.6s linear infinite",
+          }}
+        />
+        <style>{`@keyframes shimmer-bar{0%{background-position:0% 0}100%{background-position:200% 0}}`}</style>
+      </div>
+
+      {showCenter && (
+        <div
+          className="pointer-events-none fixed inset-0 z-[99] flex items-center justify-center animate-fade-in"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="flex flex-col items-center gap-3 rounded-2xl glass px-6 py-5 shadow-elegant">
+            <div className="relative h-12 w-12">
+              <div className="absolute inset-0 rounded-full border-2 border-primary/15" />
+              <div
+                className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary border-r-primary/60"
+                style={{ animationDuration: "0.8s" }}
+              />
+            </div>
+            <p className="text-xs font-medium text-muted-foreground">লোড হচ্ছে…</p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
