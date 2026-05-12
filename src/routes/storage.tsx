@@ -235,30 +235,41 @@ function StorageInner() {
                       {isCurrent && <Badge variant="outline">চলতি বছর</Badge>}
                       <Badge variant="secondary">{total} রেকর্ড</Badge>
                     </div>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive" disabled={isCurrent || deletingYear === year}>
-                          {deletingYear === year ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                          <span className="ml-1">{year} মুছুন</span>
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>{year} সালের ডাটা মুছবেন?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            {year} সালের সকল রেকর্ড ({total}টি) স্থায়ীভাবে মুছে ফেলা হবে। এই কাজ ফিরিয়ে আনা যাবে না।
-                            <br /><br />
-                            <strong className="text-foreground">পরামর্শ:</strong> মুছে ফেলার আগে ব্যাকআপ পেজ থেকে CSV/PDF এক্সপোর্ট করে রাখুন।
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>বাতিল</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteYear(year)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                            হ্যাঁ, মুছুন
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" onClick={() => exportCsv(year)} disabled={exportingYear === year}>
+                        {exportingYear === year ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
+                        <span className="ml-1">CSV</span>
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => exportPdf(year)} disabled={exportingYear === year}>
+                        {exportingYear === year ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+                        <span className="ml-1">PDF</span>
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button size="sm" variant="destructive" disabled={isCurrent || deletingYear === year}>
+                            {deletingYear === year ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                            <span className="ml-1">{year} মুছুন</span>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>{year} সালের ডাটা মুছবেন?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {year} সালের সকল রেকর্ড ({total}টি) স্থায়ীভাবে মুছে ফেলা হবে। এই কাজ ফিরিয়ে আনা যাবে না।
+                              <br /><br />
+                              <strong className="text-foreground">পরামর্শ:</strong> মুছে ফেলার আগে উপরের CSV বা PDF বোতাম দিয়ে ব্যাকআপ ডাউনলোড করে রাখুন।
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>বাতিল</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteYear(year)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                              হ্যাঁ, মুছুন
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
                     {rows.map((r) => (
