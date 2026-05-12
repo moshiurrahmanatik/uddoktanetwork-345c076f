@@ -91,7 +91,11 @@ function SalesPage() {
             <NewSaleForm
               userId={user?.id ?? ""}
               products={products}
-              onSaved={() => { setOpen(false); load(); }}
+              onSaved={(receipt) => {
+                setOpen(false);
+                load();
+                if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+              }}
             />
           </DialogContent>
         </Dialog>
