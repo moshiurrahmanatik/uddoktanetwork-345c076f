@@ -6,9 +6,10 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone, CreditCard,
 } from "lucide-react";
 import { AdsSettings } from "@/components/admin/AdsSettings";
+import { PaymentSettings } from "@/components/admin/PaymentSettings";
 import { signOut } from "@/hooks/use-auth";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
@@ -46,7 +47,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials";
 
 const PAGE_SIZE = 10;
 
@@ -54,6 +55,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
   { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: UsersIcon },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
+  { k: "payment", label: "পেমেন্ট সেটিংস", icon: CreditCard },
   { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
   { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
@@ -300,6 +302,7 @@ function AdminPage() {
           {tab === "overview" && <PanelCard><AdminOverview /></PanelCard>}
           {tab === "content" && <PanelCard><ContentBrowser /></PanelCard>}
           {tab === "recharge" && <PanelCard><RechargeRequests /></PanelCard>}
+          {tab === "payment" && <PanelCard><PaymentSettings /></PanelCard>}
           {tab === "wallet" && <PanelCard><WalletConsole /></PanelCard>}
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "storage" && <PanelCard><StorageConsole /></PanelCard>}
