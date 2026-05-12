@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft, Sparkles, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { QrUploadBridge } from "@/components/QrUploadBridge";
+
 
 export type NidScanResult = {
   name?: string;
@@ -278,21 +278,6 @@ export function NidScanner({
         >
           <UploadIcon className="h-4 w-4" /> গ্যালারি
         </button>
-        <QrUploadBridge
-          purpose={qrPurpose}
-          label="ফোন থেকে"
-          onUploaded={async (url) => {
-            try {
-              const res = await fetch(url);
-              const blob = await res.blob();
-              const file = new File([blob], `nid-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
-              await accept(file, singleSide ? "front" : (front ? "back" : "front"));
-              toast.success("ফোন থেকে ছবি গৃহীত হয়েছে");
-            } catch (e: any) {
-              toast.error("ছবি লোড করা যায়নি");
-            }
-          }}
-        />
         {(front || back) && (
           <button onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-muted/50">
             <X className="h-4 w-4" /> রিসেট

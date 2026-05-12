@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Loader2, CheckCircle2, XCircle, Eye, Clock, RefreshCw } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import {
   adminListPendingRecharges, approveRecharge, rejectRecharge,
-  getRechargeScreenshotUrl, type RechargeRequest,
+  type RechargeRequest,
 } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -14,7 +14,7 @@ export function RechargeRequests() {
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
-  const [preview, setPreview] = useState<string | null>(null);
+  
   const [rejecting, setRejecting] = useState<{ id: string; notes: string } | null>(null);
 
   const load = async () => {
@@ -70,11 +70,6 @@ export function RechargeRequests() {
     }
   };
 
-  const viewScreenshot = async (path: string) => {
-    const url = await getRechargeScreenshotUrl(path);
-    if (url) setPreview(url);
-    else toast.error("স্ক্রিনশট লোড করা যায়নি");
-  };
 
   return (
     <div className="space-y-4">
@@ -137,12 +132,6 @@ export function RechargeRequests() {
                   </td>
                   <td className="px-2 py-2">
                     <div className="flex justify-end gap-1.5">
-                      {r.screenshot_url && (
-                        <button
-                          onClick={() => viewScreenshot(r.screenshot_url!)}
-                          className="rounded bg-primary/15 p-1.5 text-primary hover:bg-primary/25" title="স্ক্রিনশট"
-                        ><Eye className="h-3.5 w-3.5" /></button>
-                      )}
                       {r.status === "pending" && (
                         <>
                           <button
@@ -166,14 +155,6 @@ export function RechargeRequests() {
         )}
       </div>
 
-      {preview && (
-        <div
-          onClick={() => setPreview(null)}
-          className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/80 backdrop-blur-sm"
-        >
-          <img src={preview} alt="proof" className="max-h-[90vh] max-w-full rounded-lg border border-border" />
-        </div>
-      )}
 
       {rejecting && (
         <div

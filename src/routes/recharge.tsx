@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
-  uploadRechargeScreenshot, getMyReferralStats,
+  getMyReferralStats,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
 
@@ -28,7 +28,7 @@ function RechargePage() {
   const [amount, setAmount] = useState<string>("100");
   const [method, setMethod] = useState("bKash");
   const [reference, setReference] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  
   const [submitting, setSubmitting] = useState(false);
 
   const [history, setHistory] = useState<RechargeRequest[]>([]);
@@ -61,17 +61,15 @@ function RechargePage() {
     }
     setSubmitting(true);
     try {
-      let screenshot_url: string | null = null;
-      if (file) screenshot_url = await uploadRechargeScreenshot(user.id, file);
       await createRechargeRequest({
         user_id: user.id,
         amount: amt,
         method,
         reference: reference.trim(),
-        screenshot_url,
+        screenshot_url: null,
       });
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
-      setReference(""); setFile(null);
+      setReference("");
       const updated = await listMyRecharges(user.id);
       setHistory(updated as any);
     } catch (err: any) {
@@ -145,7 +143,7 @@ function RechargePage() {
           </h2>
           <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
             <strong>পেমেন্ট নাম্বার:</strong> 01XXXXXXXXX (Personal/Send Money) <br />
-            পেমেন্ট পাঠানোর পরে ট্রানজেকশন আইডি ও স্ক্রিনশট দিন।
+            পেমেন্ট পাঠানোর পরে ট্রানজেকশন আইডি দিয়ে আবেদন জমা দিন।
           </div>
 
           <div>
@@ -178,14 +176,6 @@ function RechargePage() {
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium">স্ক্রিনশট (ঐচ্ছিক)</label>
-            <input
-              type="file" accept="image/*"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary-foreground"
-            />
-          </div>
 
           <button
             type="submit" disabled={submitting}
