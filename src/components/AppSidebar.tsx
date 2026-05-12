@@ -143,9 +143,6 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
-        {user && !isAdmin && !collapsed && (
-          <div className="px-2 pb-2"><StorageMeter compact /></div>
-        )}
         <SidebarMenu>
           {user ? (
             <SidebarMenuItem>
