@@ -351,6 +351,9 @@ function GuestLanding() {
             <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
               <BookOpen className="h-4 w-4" /> কী কী আছে দেখুন
             </a>
+            <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 bg-primary-foreground/10 px-5 py-3 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+              প্রশ্নোত্তর
+            </a>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
             <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> সম্পূর্ণ বাংলায়</span>
