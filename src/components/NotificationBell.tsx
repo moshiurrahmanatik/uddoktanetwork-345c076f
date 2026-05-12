@@ -281,6 +281,70 @@ export function NotificationBell() {
           </div>
         </>
       )}
+
+      <Dialog open={!!detail} onOpenChange={(v) => { if (!v) { setDetail(null); setRelated(null); } }}>
+        <DialogContent className="max-w-md">
+          {detail && (
+            <>
+              <DialogHeader>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${dotColor(detail.type)}`} />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">
+                    <Tag className="h-3 w-3" /> {detail.type}
+                  </span>
+                </div>
+                <DialogTitle className="text-base leading-snug">{detail.title}</DialogTitle>
+              </DialogHeader>
+
+              <div className="space-y-3">
+                {detail.body && (
+                  <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap">
+                    {detail.body}
+                  </p>
+                )}
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {new Date(detail.created_at).toLocaleString("bn-BD")}
+                </div>
+
+                {relatedLoading ? (
+                  <div className="flex items-center justify-center py-3"><Loader2 className="h-4 w-4 animate-spin text-primary" /></div>
+                ) : related ? (
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs">
+                    <div className="mb-2 flex items-center gap-1.5 font-semibold text-primary">
+                      {related.kind === "voter" && <><UserIcon className="h-3.5 w-3.5" /> ভোটার তথ্য</>}
+                      {related.kind === "upload" && <><FileText className="h-3.5 w-3.5" /> আপলোড তথ্য</>}
+                      {related.kind === "application" && <><FileText className="h-3.5 w-3.5" /> আবেদন তথ্য</>}
+                      {related.kind === "recharge" && <><Info className="h-3.5 w-3.5" /> রিচার্জ অনুরোধ</>}
+                      {related.kind === "storage" && <><Info className="h-3.5 w-3.5" /> স্টোরেজ অনুরোধ</>}
+                    </div>
+                    <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1">
+                      {Object.entries(related.data as Record<string, any>)
+                        .filter(([, v]) => v !== null && v !== "" && v !== undefined)
+                        .map(([k, v]) => (
+                          <div key={k} className="contents">
+                            <dt className="text-muted-foreground">{k}</dt>
+                            <dd className="font-medium text-foreground">{String(v)}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                  </div>
+                ) : null}
+
+                {detail.link && (
+                  <Link
+                    to={detail.link as any}
+                    onClick={() => setDetail(null)}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+                  >
+                    <ExternalLink className="h-4 w-4" /> পেজে যান
+                  </Link>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
