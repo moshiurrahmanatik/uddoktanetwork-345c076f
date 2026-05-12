@@ -32,6 +32,7 @@ type CustomerRow = {
   phone: string | null;
   nid: string | null;
   birth_reg: string | null;
+  area: string | null;
   notes: string | null;
   active?: boolean;
 };
