@@ -155,6 +155,8 @@ export function AdsSettings() {
         </Field>
       </div>
 
+      <PreviewPanel cfg={cfg} />
+
       <div className="flex justify-end">
         <button
           onClick={save}
