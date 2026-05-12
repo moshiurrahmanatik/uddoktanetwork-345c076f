@@ -68,6 +68,7 @@ export function AppLayout() {
             </div>
           </footer>
           <AnimationDebugBadge />
+          <InstallAppPopup />
         </div>
       </ConfirmDialogProvider>
     );
