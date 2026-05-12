@@ -187,12 +187,13 @@ function TaxPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardFilter]);
 
-  const { debounced: dQ } = useDebouncedValue(q, 250);
-  const { debounced: dName } = useDebouncedValue(advName, 250);
-  const { debounced: dFather } = useDebouncedValue(advFather, 250);
-  const { debounced: dAddress } = useDebouncedValue(advAddress, 250);
-  const { debounced: dHolding } = useDebouncedValue(advHolding, 250);
-  const { debounced: dMobile } = useDebouncedValue(advMobile, 250);
+  const { debounced: dQ, pending: pQ } = useDebouncedValue(q, 300);
+  const { debounced: dName, pending: pName } = useDebouncedValue(advName, 300);
+  const { debounced: dFather, pending: pFather } = useDebouncedValue(advFather, 300);
+  const { debounced: dAddress, pending: pAddress } = useDebouncedValue(advAddress, 300);
+  const { debounced: dHolding, pending: pHolding } = useDebouncedValue(advHolding, 300);
+  const { debounced: dMobile, pending: pMobile } = useDebouncedValue(advMobile, 300);
+  const searchPending = pQ || pName || pFather || pAddress || pHolding || pMobile;
 
   type ScoredRecord = { r: TaxRecord; score: number; tier: "exact" | "partial" | "none" };
 
