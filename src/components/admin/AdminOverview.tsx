@@ -141,10 +141,7 @@ function Tile({ icon, label, value }: { icon: React.ReactNode; label: string; va
   );
 }
 
-import { useMemo } from "react";
-import { Trash2, AlertTriangle } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+// (helpers imported at top)
 
 // Tables admin can safely purge OLD records from (have created_at + RLS allows admin DELETE).
 const CLEANABLE_TABLES = [
