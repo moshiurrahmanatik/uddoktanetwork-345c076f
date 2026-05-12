@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Wallet as WalletIcon, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,13 @@ import { useWallet } from "@/hooks/use-wallet";
 export function BalanceBadge() {
   const { wallet, balance, loading, isAdmin } = useWallet();
   const [open, setOpen] = useState(false);
+
+  // Auto-hide balance after 4 seconds
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => setOpen(false), 4000);
+    return () => clearTimeout(t);
+  }, [open]);
 
   const low = !isAdmin && (wallet?.balance ?? 0) < 10;
   const empty = !isAdmin && (wallet?.balance ?? 0) < 2;
