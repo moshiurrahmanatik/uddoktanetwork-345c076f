@@ -545,9 +545,9 @@ function GuestLanding() {
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">একটিমাত্র প্ল্যাটফর্মে — আর আলাদা সফটওয়্যারের ঝামেলা নেই।</p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {bento.map((b) => (
-            <div key={b.title} className={`bento-tile group p-6 ${b.span ?? ""}`}>
+            <div key={b.title} className="bento-tile group flex h-full flex-col p-6">
               <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${b.grad} text-white shadow-md transition-transform group-hover:scale-110`}>
                 <b.icon className="h-6 w-6" />
               </div>
