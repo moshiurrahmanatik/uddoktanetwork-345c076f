@@ -99,6 +99,7 @@ function ProductsPage() {
                       {low && <span className="inline-flex items-center gap-1 text-[10px] bg-orange-500/15 text-orange-700 dark:text-orange-300 px-1.5 py-0.5 rounded"><AlertTriangle className="h-3 w-3" /> লো-স্টক</span>}
                     </div>
                     {p.category && <p className="text-xs text-muted-foreground">{p.category}</p>}
+                    {p.barcode && <p className="text-[10px] font-mono text-muted-foreground">⌗ {p.barcode}</p>}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
                       <span>স্টক: <b>{Number(p.stock).toLocaleString("bn-BD")} {p.unit}</b></span>
                       <span>কেনা: ৳{Number(p.cost_price).toLocaleString("bn-BD")}</span>
