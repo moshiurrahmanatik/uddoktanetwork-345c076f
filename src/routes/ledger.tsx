@@ -318,6 +318,28 @@ function LedgerPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Edit dialogs */}
+      <Dialog open={!!editingService} onOpenChange={(v) => !v && setEditingService(null)}>
+        {editingService && (
+          <ServiceDialog
+            onClose={() => setEditingService(null)}
+            onSaved={load}
+            date={date}
+            editing={editingService}
+          />
+        )}
+      </Dialog>
+      <Dialog open={!!editingExpense} onOpenChange={(v) => !v && setEditingExpense(null)}>
+        {editingExpense && (
+          <ExpenseDialog
+            onClose={() => setEditingExpense(null)}
+            onSaved={load}
+            date={date}
+            editing={editingExpense}
+          />
+        )}
+      </Dialog>
     </div>
   );
 }
