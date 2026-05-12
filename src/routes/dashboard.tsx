@@ -20,6 +20,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   const { profile, isAdmin, refresh } = useProfile();
+  const isShop = profile?.account_type === "shop";
 
   return (
     <div className="space-y-6">
