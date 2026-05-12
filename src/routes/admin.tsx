@@ -63,6 +63,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "services", label: "সরকারি সেবা", icon: Globe },
   { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
   { k: "ads", label: "বিজ্ঞাপন", icon: Megaphone },
+  { k: "tutorials", label: "টিউটোরিয়াল ভিডিও", icon: MessageSquare },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
