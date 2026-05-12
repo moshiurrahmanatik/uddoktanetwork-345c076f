@@ -990,7 +990,7 @@ function TaxPage() {
                     <td className="p-2 text-center">{(r.serial_no ?? idx + 1).toLocaleString("bn-BD")}</td>
                     <td className="p-2 font-medium">
                       <div className="flex items-center gap-2">
-                        <span>{r.taxpayer_name || "—"}</span>
+                        <span><Highlight text={r.taxpayer_name} tokens={nameTokens} /></span>
                         {tier === "exact" && (
                           <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">হুবহু মিল</span>
                         )}
