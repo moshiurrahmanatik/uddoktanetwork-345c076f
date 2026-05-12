@@ -454,6 +454,7 @@ function CustomerDetailModal({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [nid, setNid] = useState("");
+  const [birthReg, setBirthReg] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -463,6 +464,7 @@ function CustomerDetailModal({
       setName(customer.name || "");
       setPhone(customer.phone || "");
       setNid(customer.nid || "");
+      setBirthReg(customer.birth_reg || "");
       setNotes(customer.notes || "");
       setEditing(false);
     }
