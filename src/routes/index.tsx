@@ -390,6 +390,33 @@ function GuestLanding() {
         </div>
       </section>
 
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-3xl px-4 py-12">
+        <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">সাধারণ প্রশ্নোত্তর</h2>
+        <p className="mb-8 text-center text-sm text-muted-foreground">দ্রুত উত্তর পেতে নিচের প্রশ্নগুলো দেখুন</p>
+        <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-card">
+          {[
+            { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
+            { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
+            { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "দুই ধরনের — উদ্যোক্তা / UDC এবং কম্পিউটার দোকান। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
+            { q: "মোবাইল থেকে ব্যবহার করা যাবে?", a: "হ্যাঁ — সম্পূর্ণ মোবাইল ফ্রেন্ডলি। ফোন, ট্যাবলেট ও কম্পিউটার — সব জায়গায় চলবে।" },
+            { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।" },
+            { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন। কিছু ফিচার অ্যাডমিন অনুমোদন সাপেক্ষ হতে পারে।" },
+          ].map((f, i) => (
+            <details key={i} className="group p-5">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold sm:text-base">
+                {f.q}
+                <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform group-open:rotate-90" />
+              </summary>
+              <p className="mt-3 text-sm text-muted-foreground">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          আরও প্রশ্ন? <Link to="/help" className="font-semibold text-primary hover:underline">সহায়তা গাইডে</Link> দেখুন।
+        </p>
+      </section>
+
       {/* CTA */}
       <section className="mx-auto max-w-5xl px-4 py-12">
         <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-10 text-center shadow-glow sm:px-10 sm:py-14">
