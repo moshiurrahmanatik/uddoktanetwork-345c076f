@@ -329,13 +329,13 @@ function AdminPage() {
               </div>
 
               {/* Filters */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="relative sm:col-span-2">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="নাম, ইমেইল, ফোন বা রেফারেন্সে সার্চ…"
+                    placeholder="নাম, ইমেইল বা ফোনে সার্চ…"
                     className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary"
                   />
                 </div>
@@ -350,18 +350,10 @@ function AdminPage() {
                   <option value="rejected">প্রত্যাখ্যাত</option>
                   <option value="banned">ব্যানড</option>
                 </select>
-                <select
-                  value={methodFilter}
-                  onChange={(e) => setMethodFilter(e.target.value)}
-                  className="h-11 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-                >
-                  <option value="all">সব পেমেন্ট মাধ্যম</option>
-                  {methods.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
               </div>
 
               <div className="mt-3 text-xs text-muted-foreground">
-                মোট {sorted.length.toLocaleString("bn-BD")} জন · পৃষ্ঠা {page}/{totalPages}
+                মোট {sorted.length.toLocaleString("bn-BD")} জন · পৃষ্ঠা {page}/{totalPages} · অনুমোদন ফ্রি
               </div>
 
               {/* Desktop table */}
@@ -372,16 +364,15 @@ function AdminPage() {
                       <Th label="নাম" k="full_name" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <Th label="ইমেইল" k="email" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <Th label="স্ট্যাটাস" k="status" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
-                      <Th label="পেমেন্ট" k="payment_method" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <Th label="জমা" k="submitted_at" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
                       <th className="px-3 py-2.5 text-right">অ্যাকশন</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {loading ? (
-                      <tr><td colSpan={6} className="p-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" /></td></tr>
+                      <tr><td colSpan={5} className="p-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" /></td></tr>
                     ) : pageRows.length === 0 ? (
-                      <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">কোনো ইউজার পাওয়া যায়নি।</td></tr>
+                      <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">কোনো ইউজার পাওয়া যায়নি।</td></tr>
                     ) : (
                       pageRows.map((p) => (
                         <tr key={p.id} className="hover:bg-muted/40">
@@ -399,15 +390,11 @@ function AdminPage() {
                           </td>
                           <td className="px-3 py-3 align-top text-muted-foreground">{p.email}</td>
                           <td className="px-3 py-3 align-top"><StatusBadge status={p.status} /></td>
-                          <td className="px-3 py-3 align-top">
-                            <div>{p.payment_method || "—"}</div>
-                            <code className="text-[11px] text-primary">{p.payment_reference || ""}</code>
-                          </td>
                           <td className="px-3 py-3 align-top text-[11px] text-muted-foreground">
                             {p.submitted_at ? new Date(p.submitted_at).toLocaleString("bn-BD") : "—"}
                           </td>
                           <td className="px-3 py-3 align-top">
-                            <UserActions p={p} busyId={busyId} viewProof={viewProof} askConfirm={askConfirm} />
+                            <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
                           </td>
                         </tr>
                       ))
