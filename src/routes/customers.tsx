@@ -48,6 +48,7 @@ function CustomersPage() {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [searchMode, setSearchMode] = useState<"all" | "name" | "phone" | "nid" | "birth">("all");
   const [openNew, setOpenNew] = useState(false);
   const [selected, setSelected] = useState<CustomerRow | null>(null);
 
