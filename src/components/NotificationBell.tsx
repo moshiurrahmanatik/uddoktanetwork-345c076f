@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BellRing, CheckCheck, Trash2, Loader2, X } from "lucide-react";
+import { BellRing, CheckCheck, Trash2, Loader2, X, ExternalLink, Calendar, Tag, Info, FileText, User as UserIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Notification = {
   id: string;
@@ -15,6 +16,14 @@ type Notification = {
   read_at: string | null;
   created_at: string;
 };
+
+type RelatedData =
+  | { kind: "voter"; data: any }
+  | { kind: "upload"; data: any }
+  | { kind: "application"; data: any }
+  | { kind: "recharge"; data: any }
+  | { kind: "storage"; data: any }
+  | null;
 
 export function NotificationBell() {
   const { user } = useAuth();
