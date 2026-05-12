@@ -191,7 +191,17 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
           <Input type="number" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
         </div>
       </div>
+      <div>
+        <label className="text-xs font-medium">বারকোড</label>
+        <div className="flex gap-1">
+          <Input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="স্ক্যান করুন বা টাইপ করুন" />
+          <Button type="button" size="icon" variant="outline" onClick={() => setScanOpen(true)} title="স্ক্যান">
+            <ScanLine className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
       <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}</Button>
+      <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={(c) => { setBarcode(c); toast.success(`স্ক্যান: ${c}`); }} />
     </div>
   );
 }
