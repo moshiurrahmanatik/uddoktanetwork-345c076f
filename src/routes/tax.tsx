@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer, Download, CheckSquare, Square } from "lucide-react";
+import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer, Download, CheckSquare, Square, Loader2 } from "lucide-react";
 import { printTaxReceipt, type PaperWidth } from "@/lib/tax-receipt";
 import { TextImportDialog } from "@/components/TextImportDialog";
 import { extractTextFromPdf } from "@/lib/voter-store";
@@ -187,12 +187,13 @@ function TaxPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardFilter]);
 
-  const { debounced: dQ } = useDebouncedValue(q, 250);
-  const { debounced: dName } = useDebouncedValue(advName, 250);
-  const { debounced: dFather } = useDebouncedValue(advFather, 250);
-  const { debounced: dAddress } = useDebouncedValue(advAddress, 250);
-  const { debounced: dHolding } = useDebouncedValue(advHolding, 250);
-  const { debounced: dMobile } = useDebouncedValue(advMobile, 250);
+  const { debounced: dQ, pending: pQ } = useDebouncedValue(q, 300);
+  const { debounced: dName, pending: pName } = useDebouncedValue(advName, 300);
+  const { debounced: dFather, pending: pFather } = useDebouncedValue(advFather, 300);
+  const { debounced: dAddress, pending: pAddress } = useDebouncedValue(advAddress, 300);
+  const { debounced: dHolding, pending: pHolding } = useDebouncedValue(advHolding, 300);
+  const { debounced: dMobile, pending: pMobile } = useDebouncedValue(advMobile, 300);
+  const searchPending = pQ || pName || pFather || pAddress || pHolding || pMobile;
 
   type ScoredRecord = { r: TaxRecord; score: number; tier: "exact" | "partial" | "none" };
 
@@ -760,7 +761,10 @@ function TaxPage() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-8" placeholder="নাম / হোল্ডিং / মোবাইল / NID..." value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="pl-8 pr-8" placeholder="নাম / হোল্ডিং / মোবাইল / NID..." value={q} onChange={(e) => setQ(e.target.value)} />
+            {searchPending && (
+              <Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" aria-label="সার্চ হচ্ছে" />
+            )}
           </div>
           <select
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
