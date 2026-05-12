@@ -118,12 +118,14 @@ function AdPreviewBox({
   status,
   slot,
   client,
+  banner,
 }: {
   placement: Placement;
   className?: string;
-  status: "custom" | "adsense" | "missing";
+  status: "custom" | "banner" | "adsense" | "missing";
   slot: string;
   client: string;
+  banner: AdBanner;
 }) {
   const labelMap: Record<Placement, string> = {
     header: "হেডার বিজ্ঞাপন",
@@ -138,22 +140,27 @@ function AdPreviewBox({
   const statusText =
     status === "custom"
       ? "Custom HTML"
+      : status === "banner"
+      ? "ছবি / GIF বিজ্ঞাপন"
       : status === "adsense"
       ? `AdSense • ${client} / ${slot}`
-      : "Slot ID দেওয়া হয়নি";
+      : "Slot ID / ছবি দেওয়া হয়নি";
   return (
     <div
       data-ad-placement={placement}
       data-ad-test
       className={
         className ??
-        `my-3 w-full rounded-lg border-2 border-dashed p-4 text-center ${tone}`
+        `my-3 w-full rounded-lg border-2 border-dashed p-3 text-center ${tone}`
       }
     >
       <div className="text-xs font-bold uppercase tracking-wide opacity-70">
         TEST MODE • {labelMap[placement]}
       </div>
       <div className="mt-1 text-[11px] opacity-80 break-all">{statusText}</div>
+      {status === "banner" && banner.image_url && (
+        <img src={banner.image_url} alt={banner.alt || ""} className="mx-auto mt-2 max-h-40 rounded" />
+      )}
       <div className="mt-2 text-[10px] opacity-60">
         এটি শুধু এডমিন প্রিভিউ — সাধারণ ভিজিটর এই বক্স দেখবেন না।
       </div>
