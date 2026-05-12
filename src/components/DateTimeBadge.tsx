@@ -25,21 +25,23 @@ function format(d: Date) {
 }
 
 export function DateTimeBadge({ className = "" }: { className?: string }) {
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
+    setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-  const { dateLine, time } = format(now);
+  const formatted = now ? format(now) : null;
   return (
     <div
       className={`inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur-md ${className}`}
-      title={`${dateLine} • ${time}`}
+      title={formatted ? `${formatted.dateLine} • ${formatted.time}` : undefined}
+      suppressHydrationWarning
     >
       <Clock className="h-3.5 w-3.5 text-primary" strokeWidth={2.25} />
-      <span className="font-medium text-foreground">{dateLine}</span>
+      <span className="font-medium text-foreground" suppressHydrationWarning>{formatted?.dateLine ?? "\u00a0"}</span>
       <span className="hidden text-muted-foreground sm:inline">•</span>
-      <span className="hidden tabular-nums sm:inline">{time}</span>
+      <span className="hidden tabular-nums sm:inline" suppressHydrationWarning>{formatted?.time ?? "\u00a0"}</span>
     </div>
   );
 }

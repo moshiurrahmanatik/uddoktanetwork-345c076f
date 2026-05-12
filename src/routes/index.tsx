@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, ChevronLeft, ChevronRight, MessageCircle, LifeBuoy, Mail } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail } from "lucide-react";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
@@ -7,7 +7,6 @@ import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
-import { useEffect, useState } from "react";
 import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
@@ -341,13 +340,24 @@ function GuestLanding() {
   const branding = useBranding();
 
   const bento = [
-    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় সারাংশ।", grad: "from-emerald-500 to-teal-600", span: "sm:col-span-2" },
+    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় সারাংশ।", grad: "from-emerald-500 to-teal-600" },
     { icon: ScanLine, title: "NID OCR", desc: "ছবি থেকে অটোমেটিক NID তথ্য — ৯৯% সঠিকতা।", grad: "from-blue-500 to-indigo-600" },
     { icon: BabyIcon, title: "জন্ম নিবন্ধন", desc: "Excel আপলোড → তাৎক্ষণিক সার্চ ও OCR।", grad: "from-pink-500 to-rose-600" },
     { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, ঠিকানা খুঁজুন।", grad: "from-violet-500 to-fuchsia-600" },
-    { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600", span: "sm:col-span-2" },
+    { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600" },
     { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।", grad: "from-cyan-500 to-sky-600" },
     { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "এক ক্লিকে অফিসিয়াল পোর্টালে যান।", grad: "from-slate-600 to-zinc-700" },
+    { icon: ClipboardList, title: "আবেদন ট্র্যাকিং", desc: "জন্মনিবন্ধন, NID, সনদ — ৬ ধাপের অগ্রগতি।", grad: "from-indigo-500 to-blue-600" },
+    { icon: Receipt, title: "ট্যাক্স / কর", desc: "করদাতা, কর আদায় ও রসিদের পূর্ণ হিসাব।", grad: "from-emerald-500 to-green-600" },
+    { icon: ShoppingCart, title: "বেচাকেনা ও স্টক", desc: "পণ্য/সেবা, লো-স্টক অ্যালার্ট, বাকি গ্রাহক।", grad: "from-orange-500 to-red-600" },
+    { icon: Database, title: "কাস্টম তালিকা", desc: "অটোরিকশা, খেলোয়াড় — NID স্ক্যানে সদস্য যোগ।", grad: "from-fuchsia-500 to-pink-600" },
+    { icon: HeartPulse, title: "গ্রাহক ও সরবরাহকারী", desc: "যোগাযোগ, বাকি ও লেনদেনের ইতিহাস।", grad: "from-rose-500 to-pink-600" },
+    { icon: FileText, title: "নোটস ও রিমাইন্ডার", desc: "গুরুত্বপূর্ণ কাজ ও দিনক্ষণের নোটিফিকেশন।", grad: "from-yellow-500 to-amber-600" },
+    { icon: BookOpen, title: "রিপোর্ট ও বিশ্লেষণ", desc: "দিন/মাস/বছরের আয়-ব্যয় চার্ট ও PDF।", grad: "from-teal-500 to-cyan-600" },
+    { icon: Wallet, title: "ওয়ালেট ও রিচার্জ", desc: "ইন-অ্যাপ ব্যালেন্স, রিচার্জ ও লেনদেন লগ।", grad: "from-lime-500 to-emerald-600" },
+    { icon: ShieldCheck, title: "নিরাপদ ব্যাকআপ", desc: "ক্লাউড ব্যাকআপ ও Row-Level Security।", grad: "from-slate-600 to-gray-700" },
+    { icon: Sparkles, title: "রেফারাল প্রোগ্রাম", desc: "বন্ধু আনলে দু'জনের জন্যই বোনাস।", grad: "from-purple-500 to-violet-600" },
+    { icon: LifeBuoy, title: "ফিডব্যাক ও সাপোর্ট", desc: "সমস্যা রিপোর্ট ও সরাসরি সাহায্য।", grad: "from-sky-500 to-blue-600" },
   ];
 
   const steps = [
@@ -534,9 +544,9 @@ function GuestLanding() {
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">একটিমাত্র প্ল্যাটফর্মে — আর আলাদা সফটওয়্যারের ঝামেলা নেই।</p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {bento.map((b) => (
-            <div key={b.title} className={`bento-tile group p-6 ${b.span ?? ""}`}>
+            <div key={b.title} className="bento-tile group flex h-full flex-col p-6">
               <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${b.grad} text-white shadow-md transition-transform group-hover:scale-110`}>
                 <b.icon className="h-6 w-6" />
               </div>
@@ -759,85 +769,45 @@ function FeatureDemoSlider() {
     },
   ];
 
-  const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % slides.length), 4500);
-    return () => clearInterval(t);
-  }, [paused, slides.length]);
-
-  const go = (n: number) => setIdx((n + slides.length) % slides.length);
-  const active = slides[idx];
-
   return (
-    <section id="demo" className="mx-auto max-w-5xl px-4 py-12">
-      <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">লাইভ ফিচার ডেমো</h2>
-      <p className="mb-8 text-center text-sm text-muted-foreground">প্ল্যাটফর্মের মূল ফিচারগুলো ঝলক দেখুন</p>
+    <section id="demo" className="mx-auto max-w-6xl px-4 py-16">
+      <div className="mx-auto mb-10 max-w-2xl text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Sparkles className="h-3.5 w-3.5" /> লাইভ ডেমো
+        </span>
+        <h2 className="mt-4 text-3xl font-bold sm:text-4xl">লাইভ ফিচার ডেমো</h2>
+        <p className="mt-3 text-sm text-muted-foreground sm:text-base">প্ল্যাটফর্মের মূল ফিচারগুলোর ঝলক — সবগুলো একসাথে দেখুন</p>
+      </div>
 
-      <div
-        className="card-premium relative overflow-hidden p-0"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
-        <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
-          {/* Left: description */}
-          <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
-            <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${active.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
-              <active.icon className="h-3.5 w-3.5" /> {active.tag}
-            </div>
-            <h3 className="text-xl font-bold sm:text-2xl">{active.title}</h3>
-            <p className="text-sm text-muted-foreground">{active.desc}</p>
-            <Link to="/auth" className="btn-shine inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elegant">
-              <LogIn className="h-4 w-4" /> এখনই চেষ্টা করুন
-            </Link>
-          </div>
-
-          {/* Right: mock device */}
-          <div className="relative flex items-center justify-center bg-gradient-to-br from-muted/40 to-muted/10 p-6 sm:p-8">
-            <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-background shadow-elegant">
-              <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
-                <span className="ml-2 truncate text-[10px] text-muted-foreground">{active.tag}</span>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {slides.map((s) => (
+          <div key={s.tag} className="card-premium group flex h-full flex-col overflow-hidden p-0">
+            <div className="flex flex-col gap-3 p-5 sm:p-6">
+              <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${s.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
+                <s.icon className="h-3.5 w-3.5" /> {s.tag}
               </div>
-              <div key={idx} className="min-h-[220px] animate-fade-in">{active.mock}</div>
+              <h3 className="text-lg font-bold sm:text-xl">{s.title}</h3>
+              <p className="text-sm text-muted-foreground">{s.desc}</p>
+            </div>
+            <div className="mt-auto flex items-center justify-center bg-gradient-to-br from-muted/40 to-muted/10 p-4 sm:p-6">
+              <div className="w-full overflow-hidden rounded-2xl border border-border bg-background shadow-elegant">
+                <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                  <span className="ml-2 truncate text-[10px] text-muted-foreground">{s.tag}</span>
+                </div>
+                <div className="min-h-[200px]">{s.mock}</div>
+              </div>
             </div>
           </div>
-        </div>
+        ))}
+      </div>
 
-        {/* Controls */}
-        <div className="flex items-center justify-between border-t border-border bg-card/50 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => go(idx - 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-accent"
-            aria-label="আগের"
-          >
-            <ChevronLeft className="h-4 w-4" /> আগের
-          </button>
-          <div className="flex items-center gap-1.5">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`স্লাইড ${i + 1}`}
-                onClick={() => go(i)}
-                className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"}`}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => go(idx + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-accent"
-            aria-label="পরের"
-          >
-            পরের <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+      <div className="mt-8 flex justify-center">
+        <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
+          <LogIn className="h-4 w-4" /> এখনই চেষ্টা করুন <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </section>
   );
