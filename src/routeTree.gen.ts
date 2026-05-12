@@ -42,6 +42,7 @@ import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
+import { Route as ShopProductsRouteImport } from './routes/shop.products'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
@@ -214,6 +215,11 @@ const VerifyIdRoute = VerifyIdRouteImport.update({
   path: '/verify/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopProductsRoute = ShopProductsRouteImport.update({
+  id: '/shop/products',
+  path: '/shop/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsListIdRoute = ListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
@@ -279,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/products': typeof ShopProductsRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/products': typeof ShopProductsRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -362,6 +370,7 @@ export interface FileRoutesById {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/products': typeof ShopProductsRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
@@ -405,6 +414,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/products'
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -446,6 +456,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/products'
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -487,6 +498,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/products'
     | '/verify/$id'
     | '/vgf_/$programId'
     | '/vgf_/new'
@@ -528,6 +540,7 @@ export interface RootRouteChildren {
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
   ListsListIdRoute: typeof ListsListIdRoute
+  ShopProductsRoute: typeof ShopProductsRoute
   VerifyIdRoute: typeof VerifyIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
@@ -769,6 +782,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/products': {
+      id: '/shop/products'
+      path: '/shop/products'
+      fullPath: '/shop/products'
+      preLoaderRoute: typeof ShopProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists/$listId': {
       id: '/lists/$listId'
       path: '/lists/$listId'
@@ -857,6 +877,7 @@ const rootRouteChildren: RootRouteChildren = {
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
   ListsListIdRoute: ListsListIdRoute,
+  ShopProductsRoute: ShopProductsRoute,
   VerifyIdRoute: VerifyIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,

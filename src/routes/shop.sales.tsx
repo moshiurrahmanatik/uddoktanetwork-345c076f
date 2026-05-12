@@ -1,0 +1,219 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Plus, Trash2, X, ShoppingCart } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/shop/sales")({
+  head: () => ({ meta: [{ title: "বেচাকেনা — দোকান" }] }),
+  component: SalesPage,
+});
+
+type Sale = {
+  id: string; sale_date: string; customer_name: string | null; customer_phone: string | null;
+  total: number; paid: number; due: number; payment_method: string | null;
+};
+type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null };
+type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number };
+
+function SalesPage() {
+  const { user } = useAuth();
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    const [s, p] = await Promise.all([
+      supabase.from("shop_sales").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("shop_products").select("id,name,sell_price,stock,unit").eq("active", true).order("name"),
+    ]);
+    setSales((s.data as Sale[]) ?? []);
+    setProducts((p.data as Product[]) ?? []);
+    setLoading(false);
+  };
+  useEffect(() => { if (user) load(); }, [user]);
+
+  const remove = async (id: string) => {
+    if (!confirm("এই বিক্রয়টি মুছবেন? স্টক ফেরত যাবে।")) return;
+    const { error } = await supabase.from("shop_sales").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("মুছে ফেলা হয়েছে"); load();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">বেচাকেনা</h1>
+          <p className="text-sm text-muted-foreground">{sales.length} টি বিক্রয়</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button><Plus className="h-4 w-4 mr-1" /> নতুন বিক্রি</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
+            <NewSaleForm
+              userId={user?.id ?? ""}
+              products={products}
+              onSaved={() => { setOpen(false); load(); }}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (
+        <div className="space-y-2">
+          {sales.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">কোনো বিক্রয় নেই।</p>}
+          {sales.map((s) => (
+            <Card key={s.id} className="p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <ShoppingCart className="h-4 w-4 text-emerald-600" />
+                    <p className="font-semibold truncate">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+                  </div>
+                  {s.customer_phone && <p className="text-xs text-muted-foreground">{s.customer_phone}</p>}
+                  <p className="text-xs text-muted-foreground">{s.sale_date} • {s.payment_method}</p>
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
+                    <span>মোট: <b>৳{Number(s.total).toLocaleString("bn-BD")}</b></span>
+                    <span className="text-emerald-600">পরিশোধিত: ৳{Number(s.paid).toLocaleString("bn-BD")}</span>
+                    {Number(s.due) > 0 && <span className="text-rose-600">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
+                  </div>
+                </div>
+                <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
+                  <Trash2 className="h-4 w-4 text-rose-500" />
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NewSaleForm({ userId, products, onSaved }: { userId: string; products: Product[]; onSaved: () => void }) {
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [discount, setDiscount] = useState("0");
+  const [paid, setPaid] = useState("0");
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [busy, setBusy] = useState(false);
+  const [productPick, setProductPick] = useState("");
+  const [customName, setCustomName] = useState("");
+  const [customPrice, setCustomPrice] = useState("");
+  const [customQty, setCustomQty] = useState("1");
+
+  const addProduct = (id: string) => {
+    const p = products.find((x) => x.id === id);
+    if (!p) return;
+    setCart((c) => [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }]);
+    setProductPick("");
+  };
+  const addCustom = () => {
+    if (!customName.trim() || !customPrice) return;
+    setCart((c) => [...c, { product_id: null, product_name: customName.trim(), quantity: Number(customQty) || 1, unit_price: Number(customPrice) || 0 }]);
+    setCustomName(""); setCustomPrice(""); setCustomQty("1");
+  };
+  const updateItem = (i: number, patch: Partial<CartItem>) => {
+    setCart((c) => c.map((it, idx) => idx === i ? { ...it, ...patch } : it));
+  };
+  const remove = (i: number) => setCart((c) => c.filter((_, idx) => idx !== i));
+
+  const subtotal = cart.reduce((s, it) => s + it.quantity * it.unit_price, 0);
+  const total = subtotal - (Number(discount) || 0);
+  const due = total - (Number(paid) || 0);
+
+  const save = async () => {
+    if (cart.length === 0) return toast.error("কমপক্ষে একটি আইটেম যোগ করুন");
+    setBusy(true);
+    const { data: sale, error } = await supabase.from("shop_sales").insert({
+      user_id: userId,
+      customer_name: customerName.trim() || null,
+      customer_phone: customerPhone.trim() || null,
+      subtotal, discount: Number(discount) || 0, total, paid: Number(paid) || 0, due,
+      payment_method: paymentMethod,
+    }).select("id").single();
+    if (error || !sale) { setBusy(false); return toast.error(error?.message ?? "ব্যর্থ"); }
+    const items = cart.map((it) => ({
+      sale_id: sale.id, user_id: userId,
+      product_id: it.product_id, product_name: it.product_name,
+      quantity: it.quantity, unit_price: it.unit_price, line_total: it.quantity * it.unit_price,
+    }));
+    const { error: ie } = await supabase.from("shop_sale_items").insert(items);
+    setBusy(false);
+    if (ie) return toast.error(ie.message);
+    toast.success("বিক্রয় সংরক্ষিত");
+    onSaved();
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2">
+        <Input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="গ্রাহকের নাম" />
+        <Input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="ফোন" />
+      </div>
+
+      <Card className="p-3 space-y-2">
+        <p className="text-xs font-semibold">আইটেম যোগ করুন</p>
+        {products.length > 0 && (
+          <select value={productPick} onChange={(e) => addProduct(e.target.value)}
+            className="w-full h-9 rounded-md border bg-background px-2 text-sm">
+            <option value="">— তালিকা থেকে পণ্য বাছুন —</option>
+            {products.map((p) => (
+              <option key={p.id} value={p.id}>{p.name} (স্টক: {p.stock}) — ৳{p.sell_price}</option>
+            ))}
+          </select>
+        )}
+        <div className="flex gap-1">
+          <Input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="কাস্টম সেবা/পণ্য" className="flex-1" />
+          <Input value={customQty} onChange={(e) => setCustomQty(e.target.value)} placeholder="পরিমাণ" type="number" className="w-20" />
+          <Input value={customPrice} onChange={(e) => setCustomPrice(e.target.value)} placeholder="দাম" type="number" className="w-24" />
+          <Button size="sm" onClick={addCustom}><Plus className="h-4 w-4" /></Button>
+        </div>
+      </Card>
+
+      {cart.length > 0 && (
+        <Card className="p-2 space-y-1">
+          {cart.map((it, i) => (
+            <div key={i} className="flex items-center gap-1 text-sm">
+              <span className="flex-1 truncate">{it.product_name}</span>
+              <Input type="number" value={it.quantity} onChange={(e) => updateItem(i, { quantity: Number(e.target.value) || 0 })} className="w-16 h-8" />
+              <span>×</span>
+              <Input type="number" value={it.unit_price} onChange={(e) => updateItem(i, { unit_price: Number(e.target.value) || 0 })} className="w-20 h-8" />
+              <span className="w-20 text-right font-semibold">৳{(it.quantity * it.unit_price).toLocaleString("bn-BD")}</span>
+              <Button size="icon" variant="ghost" onClick={() => remove(i)}><X className="h-3 w-3" /></Button>
+            </div>
+          ))}
+        </Card>
+      )}
+
+      <div className="space-y-1 text-sm border-t pt-2">
+        <div className="flex justify-between"><span>সাবটোটাল</span><b>৳{subtotal.toLocaleString("bn-BD")}</b></div>
+        <div className="flex justify-between items-center gap-2"><span>ছাড়</span><Input type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} className="w-24 h-8 text-right" /></div>
+        <div className="flex justify-between text-base"><span>মোট</span><b>৳{total.toLocaleString("bn-BD")}</b></div>
+        <div className="flex justify-between items-center gap-2"><span>পরিশোধিত</span><Input type="number" value={paid} onChange={(e) => setPaid(e.target.value)} className="w-24 h-8 text-right" /></div>
+        <div className="flex justify-between"><span>বাকি</span><b className={due > 0 ? "text-rose-600" : "text-emerald-600"}>৳{due.toLocaleString("bn-BD")}</b></div>
+        <div className="flex gap-2 pt-1">
+          {["cash", "bkash", "nagad", "card"].map((m) => (
+            <button key={m} type="button" onClick={() => setPaymentMethod(m)}
+              className={`px-3 py-1 rounded-md text-xs ${paymentMethod === m ? "bg-primary text-primary-foreground" : "border"}`}>{m}</button>
+          ))}
+        </div>
+      </div>
+
+      <Button onClick={save} disabled={busy || cart.length === 0} className="w-full">
+        {busy ? "সংরক্ষণ…" : "বিক্রয় সংরক্ষণ"}
+      </Button>
+    </div>
+  );
+}
