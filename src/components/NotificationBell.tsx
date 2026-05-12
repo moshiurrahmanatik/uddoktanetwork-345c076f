@@ -117,13 +117,23 @@ export function NotificationBell() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="নোটিফিকেশন"
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background hover:bg-muted"
+        className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 ${
+          unread > 0
+            ? "border-primary/30 bg-primary/[0.06] text-primary shadow-[0_0_20px_-5px_hsl(var(--primary)/0.4)] hover:border-primary/50 hover:bg-primary/10"
+            : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground"
+        }`}
       >
-        <Bell className="h-4 w-4" />
+        <BellRing className={`h-[18px] w-[18px] ${unread > 0 ? "animate-[wiggle_1.5s_ease-in-out_infinite]" : ""}`} strokeWidth={2.25} />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-[18px] text-destructive-foreground">
-            {unread > 99 ? "99+" : unread}
-          </span>
+          <>
+            <span className="absolute right-1 top-1 inline-flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive" />
+            </span>
+            <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-[18px] text-destructive-foreground ring-2 ring-background">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          </>
         )}
       </button>
 
@@ -134,9 +144,9 @@ export function NotificationBell() {
           <div
             className="fixed inset-x-2 top-16 z-50 max-h-[80vh] overflow-hidden rounded-2xl border border-border bg-card shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
               <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4 text-primary" />
+                <BellRing className="h-4 w-4 text-primary" />
                 <h3 className="text-sm font-semibold">নোটিফিকেশন</h3>
                 {unread > 0 && (
                   <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
@@ -149,7 +159,7 @@ export function NotificationBell() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-xs">
+            <div className="flex items-center justify-between gap-2 px-3 pb-2 text-xs">
               <button
                 onClick={markAll}
                 disabled={unread === 0}
@@ -165,7 +175,6 @@ export function NotificationBell() {
                 <Trash2 className="h-3.5 w-3.5" /> সব মুছুন
               </button>
             </div>
-
             <div className="max-h-[55vh] overflow-y-auto sm:max-h-96">
               {loading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
