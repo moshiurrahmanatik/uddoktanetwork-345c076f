@@ -195,6 +195,49 @@ function CustomersPage() {
             </button>
           ))}
         </div>
+        {(areas.length > 0 || areaFilter !== "all") && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
+              <Users className="h-3 w-3" /> এলাকা:
+            </span>
+            <button
+              type="button"
+              onClick={() => setAreaFilter("all")}
+              className={`rounded-full border px-3 py-1 text-xs transition ${
+                areaFilter === "all"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+              }`}
+            >
+              সব
+            </button>
+            {areas.map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => setAreaFilter(a)}
+                className={`rounded-full border px-3 py-1 text-xs transition ${
+                  areaFilter === a
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+                }`}
+              >
+                {a}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setAreaFilter("__none__")}
+              className={`rounded-full border px-3 py-1 text-xs transition ${
+                areaFilter === "__none__"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-dashed border-border bg-muted/30 hover:border-primary/50"
+              }`}
+            >
+              এলাকা নেই
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
