@@ -1,5 +1,7 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { FileText } from "lucide-react";
+import { startReminderLoop } from "@/lib/reminders";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -17,6 +19,7 @@ import { useBranding } from "@/lib/branding";
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const branding = useBranding();
+  useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /></ConfirmDialogProvider>);
 
