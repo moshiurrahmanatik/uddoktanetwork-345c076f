@@ -13,6 +13,7 @@ import { signOut } from "@/hooks/use-auth";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { FeedbackManagement } from "@/components/admin/FeedbackManagement";
+import { TutorialsAdmin } from "@/components/admin/TutorialsAdmin";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
 import { HolidaySettings } from "@/components/admin/HolidaySettings";
