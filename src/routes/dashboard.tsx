@@ -22,6 +22,7 @@ export const Route = createFileRoute("/dashboard")({
 function DashboardPage() {
   const { profile, isAdmin, refresh } = useProfile();
   const isShop = profile?.account_type === "shop";
+  const showApply = !isAdmin && !isShop && profile?.status !== "approved";
 
   return (
     <div className="space-y-6">
