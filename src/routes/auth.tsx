@@ -64,7 +64,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [referralCode, setReferralCode] = useState(() => {
     if (typeof window === "undefined") return "";
-    return (new URLSearchParams(window.location.search).get("ref") || "").toUpperCase();
+    return (new URLSearchParams(window.location.search).get("ref") || "").replace(/\D/g, "");
   });
   const [showPassword, setShowPassword] = useState(false);
   const [accountType, setAccountType] = useState<AccountType>("udyokta");
