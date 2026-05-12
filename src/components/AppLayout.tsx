@@ -75,25 +75,25 @@ export function AppLayout() {
       <CommandPalette />
       <AppSidebar />
       <div className="flex min-h-screen w-full flex-1 flex-col bg-background">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 glass px-3 sm:px-4">
-          <SidebarTrigger className="h-9 w-9" />
-          <Link to="/" className="flex items-center gap-2">
-            <img src={branding.logoUrl} alt={branding.siteName} className="h-8 w-8 object-contain" width={32} height={32} />
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-1.5 border-b border-border/60 glass px-2 sm:gap-2 sm:px-4">
+          <SidebarTrigger className="h-10 w-10 shrink-0" />
+          <Link to="/" className="flex min-w-0 items-center gap-2">
+            <img src={branding.logoUrl} alt={branding.siteName} className="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8" width={32} height={32} />
             <span className="hidden text-sm font-bold sm:inline sm:text-base">{branding.siteName}</span>
           </Link>
 
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
-              className="h-9 w-9 sm:hidden"
+              className="h-10 w-10 sm:hidden"
               aria-label="খুঁজুন"
               onClick={() => {
                 const ev = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true });
                 window.dispatchEvent(ev);
               }}
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-5 w-5" />
             </Button>
             <Button
               variant="outline"
@@ -109,7 +109,7 @@ export function AppLayout() {
               <kbd className="ml-2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">⌘K</kbd>
             </Button>
             <BalanceBadge />
-            <ThemeToggle />
+            <div className="hidden sm:block"><ThemeToggle /></div>
             <NotificationBell />
             <UserMenu />
           </div>

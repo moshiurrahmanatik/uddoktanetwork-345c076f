@@ -21,11 +21,11 @@ export function BalanceBadge() {
         <Button
           variant="outline"
           size="sm"
-          className={`h-9 gap-1.5 px-2 sm:px-3 ${low ? "border-destructive/40 text-destructive" : ""}`}
+          className={`h-9 shrink-0 gap-1 rounded-full px-2.5 sm:px-3 ${low ? "border-destructive/40 text-destructive" : ""}`}
           aria-label="ব্যালেন্স দেখুন"
         >
           <WalletIcon className="h-4 w-4" />
-          <span className="text-xs font-semibold sm:text-sm">{display}</span>
+          <span className="text-xs font-semibold tabular-nums sm:text-sm">{display}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-4">
