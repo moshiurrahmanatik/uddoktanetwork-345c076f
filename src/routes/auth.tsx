@@ -76,11 +76,16 @@ function AuthPage() {
   const routeByRole = async (uid: string) => {
     if (redirectingRef.current) return;
     redirectingRef.current = true;
-    const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", uid);
-    if (error) { redirectingRef.current = false; throw error; }
-    const isAdmin = !!data?.some((r) => r.role === "admin");
+    const [{ data: rolesData, error: rolesErr }, { data: prof }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase.from("profiles").select("account_type").eq("user_id", uid).maybeSingle(),
+    ]);
+    if (rolesErr) { redirectingRef.current = false; throw rolesErr; }
+    const isAdmin = !!rolesData?.some((r) => r.role === "admin");
+    const isShop = (prof as any)?.account_type === "shop";
     toast.success(isAdmin ? "স্বাগতম, সুপার এডমিন" : "স্বাগতম! ড্যাশবোর্ডে নিয়ে যাচ্ছি…");
-    await navigate({ to: isAdmin ? "/admin" : "/dashboard", replace: true });
+    const target = isAdmin ? "/admin" : isShop ? "/shop" : "/dashboard";
+    await navigate({ to: target, replace: true });
   };
 
   useEffect(() => {
