@@ -23,6 +23,10 @@ type RelatedData =
   | { kind: "application"; data: any }
   | { kind: "recharge"; data: any }
   | { kind: "storage"; data: any }
+  | { kind: "shop_sale"; data: any }
+  | { kind: "shop_product"; data: any }
+  | { kind: "shop_expense"; data: any }
+  | { kind: "shop_supplier"; data: any }
   | null;
 
 export function NotificationBell() {
