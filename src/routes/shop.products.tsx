@@ -119,8 +119,10 @@ function ProductsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">পণ্য ও সেবা</h1>
-          <p className="text-sm text-muted-foreground">{serviceCount} সেবা · {productCount} পণ্য</p>
+          <h1 className="text-2xl font-bold">{showProducts ? "পণ্য ও সেবা" : "সেবা"}</h1>
+          <p className="text-sm text-muted-foreground">
+            {serviceCount} সেবা{showProducts ? ` · ${productCount} পণ্য` : ""}
+          </p>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
           <DialogTrigger asChild>
@@ -132,18 +134,35 @@ function ProductsPage() {
               userId={user?.id ?? ""}
               initial={editing}
               defaultKind={tab}
+              allowProduct={showProducts}
               onSaved={() => { setOpen(false); setEditing(null); load(); }}
             />
           </DialogContent>
         </Dialog>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)}>
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="service"><Wrench className="h-4 w-4 mr-1" /> সেবা ({serviceCount})</TabsTrigger>
-          <TabsTrigger value="product"><Package className="h-4 w-4 mr-1" /> পণ্য ({productCount})</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Package className="h-3.5 w-3.5" />
+          <span>কাগজ/কলম/পেনড্রাইভের মতো পণ্যও বিক্রি করেন?</span>
+        </div>
+        <Button
+          size="sm"
+          variant={showProducts ? "secondary" : "outline"}
+          onClick={() => setShowProducts(!showProducts)}
+        >
+          {showProducts ? "পণ্য লুকান" : "পণ্য চালু করুন"}
+        </Button>
+      </div>
+
+      {showProducts && (
+        <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="service"><Wrench className="h-4 w-4 mr-1" /> সেবা ({serviceCount})</TabsTrigger>
+            <TabsTrigger value="product"><Package className="h-4 w-4 mr-1" /> পণ্য ({productCount})</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
 
       {tab === "service" && serviceCount === 0 && (
         <Card className="p-4 bg-primary/5 border-primary/30">
