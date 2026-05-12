@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { getSetting } from "@/lib/app-settings";
 
+export type AdBanner = {
+  image_url: string;
+  link_url: string;
+  alt: string;
+};
+
 export type AdsConfig = {
   enabled: boolean;
   test_mode: boolean;
@@ -12,7 +18,13 @@ export type AdsConfig = {
   custom_html_header: string;
   custom_html_footer: string;
   hide_for_admin: boolean;
+  banner_header: AdBanner;
+  banner_footer: AdBanner;
+  banner_sidebar: AdBanner;
+  banner_inline: AdBanner;
 };
+
+const EMPTY_BANNER: AdBanner = { image_url: "", link_url: "", alt: "" };
 
 export const DEFAULT_ADS: AdsConfig = {
   enabled: false,
@@ -25,6 +37,10 @@ export const DEFAULT_ADS: AdsConfig = {
   custom_html_header: "",
   custom_html_footer: "",
   hide_for_admin: true,
+  banner_header: { ...EMPTY_BANNER },
+  banner_footer: { ...EMPTY_BANNER },
+  banner_sidebar: { ...EMPTY_BANNER },
+  banner_inline: { ...EMPTY_BANNER },
 };
 
 let cached: AdsConfig | null = null;
