@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Upload, Search, FileSpreadsheet, FileText, Keyboard, ShieldCheck, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn } from "lucide-react";
+import { ArrowLeft, BookOpen, Upload, Search, Keyboard, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn, Wallet, ClipboardList, ScanLine, Receipt, HandHeart, Store, Layers } from "lucide-react";
 import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
+import { TutorialVideos } from "@/components/TutorialVideos";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -61,6 +62,148 @@ const faqs = [
   { q: "বানান ভুল হলেও কি খুঁজে পাবে?", a: "হ্যাঁ — ফাজি ম্যাচিং চালু আছে। তবে যত নির্ভুল লিখবেন, ফলাফল তত ভালো হবে।" },
 ];
 
+type ManualEntry = {
+  title: string;
+  subtitle: string;
+  to: string;
+  icon: React.ComponentType<{ className?: string }>;
+  color: string;
+  steps: string[];
+};
+
+const FEATURE_MANUALS: ManualEntry[] = [
+  {
+    title: "আবেদন ট্র্যাকিং",
+    subtitle: "সব ধরনের সেবা আবেদন",
+    to: "/applications",
+    icon: ClipboardList,
+    color: "from-blue-500 to-blue-600",
+    steps: [
+      "‘নতুন আবেদন’ বাটনে ক্লিক করুন",
+      "সেবার ধরন, আবেদনকারীর তথ্য, ফি ও পরিশোধ অবস্থা দিন",
+      "জমা দিলে স্বয়ংক্রিয়ভাবে দৈনিক হিসাবে যোগ হবে",
+      "স্ট্যাটাস হালনাগাদ করুন (নতুন → প্রক্রিয়াধীন → সম্পন্ন)",
+    ],
+  },
+  {
+    title: "দৈনিক হিসাব ও রসিদ",
+    subtitle: "আয়-ব্যয়, বাকি, রসিদ প্রিন্ট",
+    to: "/ledger",
+    icon: Wallet,
+    color: "from-emerald-500 to-emerald-600",
+    steps: [
+      "তারিখ অনুযায়ী এন্ট্রি ফিল্টার করুন",
+      "নতুন এন্ট্রি যোগ করুন — সেবা/পণ্য/খরচ আলাদাভাবে",
+      "পরিশোধ চিহ্নিত না করলে বাকির খাতায় চলে যাবে",
+      "যেকোনো এন্ট্রি থেকে রসিদ প্রিন্ট করতে পারবেন",
+    ],
+  },
+  {
+    title: "জন্ম নিবন্ধন সার্চ",
+    subtitle: "Excel আপলোড + ফাজি সার্চ",
+    to: "/birth",
+    icon: BabyIcon,
+    color: "from-pink-500 to-rose-500",
+    steps: [
+      "Excel (.xlsx) ফাইল আপলোড করুন (ওয়ার্ড অনুযায়ী)",
+      "নাম, পিতা/মাতা, জন্মতারিখ, BRN দিয়ে সার্চ",
+      "বানান ভুল হলেও ফাজি ম্যাচ খুঁজে দিবে",
+      "প্রয়োজনে এক্সপোর্ট বা প্রিন্ট করুন",
+    ],
+  },
+  {
+    title: "ভোটার তালিকা",
+    subtitle: "PDF আপলোড + OCR সার্চ",
+    to: "/voters",
+    icon: Users,
+    color: "from-purple-500 to-purple-600",
+    steps: [
+      "PDF ভোটার তালিকা আপলোড করুন",
+      "টেক্সট না থাকলে OCR চালু করুন (সেটিংস)",
+      "NID/নাম/পিতার নাম দিয়ে দ্রুত খুঁজুন",
+      "ফলাফল থেকে সরাসরি প্রিন্ট/কপি",
+    ],
+  },
+  {
+    title: "NID OCR স্ক্যান",
+    subtitle: "ছবি থেকে তথ্য বের করা",
+    to: "/nid-scan",
+    icon: ScanLine,
+    color: "from-fuchsia-500 to-pink-600",
+    steps: [
+      "NID কার্ডের সামনের ছবি আপলোড বা ক্যামেরায় তুলুন",
+      "AI স্বয়ংক্রিয়ভাবে নাম, NID, জন্মতারিখ পড়বে",
+      "যাচাই করে এডিট করুন, তারপর সেভ",
+      "ইতিহাস থেকে যেকোনো সময় ফিরে দেখুন",
+    ],
+  },
+  {
+    title: "ট্যাক্স / কর",
+    subtitle: "করদাতা আমদানি ও বকেয়া",
+    to: "/tax",
+    icon: Receipt,
+    color: "from-yellow-500 to-amber-600",
+    steps: [
+      "Excel এ করদাতা তালিকা আপলোড করুন",
+      "হোল্ডিং নম্বর/নাম দিয়ে সার্চ",
+      "বছরভিত্তিক বকেয়া ও আদায় হিসাব দেখুন",
+      "রসিদ প্রিন্ট করুন",
+    ],
+  },
+  {
+    title: "ভিজিএফ / ত্রাণ",
+    subtitle: "প্রোগ্রাম ও উপকারভোগী",
+    to: "/vgf",
+    icon: HandHeart,
+    color: "from-teal-500 to-cyan-600",
+    steps: [
+      "নতুন প্রোগ্রাম তৈরি করুন (ওয়ার্ড সীমা সহ)",
+      "উপকারভোগী যুক্ত করুন বা Excel আমদানি",
+      "টোকেন নম্বর স্বয়ংক্রিয়",
+      "বিতরণের সময় চিহ্নিত করুন",
+    ],
+  },
+  {
+    title: "দোকান POS",
+    subtitle: "পণ্য, বিক্রয়, স্টক, বাকি",
+    to: "/shop",
+    icon: Store,
+    color: "from-amber-500 to-orange-500",
+    steps: [
+      "প্রোডাক্ট তালিকা যোগ করুন (নাম, দাম, স্টক)",
+      "নতুন বিক্রয় থেকে কার্টে পণ্য যোগ করুন",
+      "নগদ/বাকি নির্বাচন → রসিদ প্রিন্ট",
+      "স্টক স্বয়ংক্রিয় কমে যাবে; কম হলে এলার্ট",
+    ],
+  },
+  {
+    title: "কাস্টম তালিকা",
+    subtitle: "যেকোনো ধরনের তালিকা",
+    to: "/lists",
+    icon: Layers,
+    color: "from-indigo-500 to-indigo-600",
+    steps: [
+      "নতুন তালিকা তৈরি করুন (যেমন: ভাতাভোগী, কমিটি)",
+      "অতিরিক্ত ফিল্ড কাস্টমাইজ করুন",
+      "ম্যানুয়ালি বা CSV/Excel আমদানি",
+      "প্রয়োজনে এক্সপোর্ট ও প্রিন্ট",
+    ],
+  },
+  {
+    title: "ওয়ালেট ও রিচার্জ",
+    subtitle: "ব্যালেন্স, দৈনিক চার্জ",
+    to: "/recharge",
+    icon: Wallet,
+    color: "from-green-500 to-emerald-600",
+    steps: [
+      "রিচার্জ পেজ থেকে পরিমাণ ও পেমেন্ট স্ক্রিনশট দিন",
+      "এডমিন অনুমোদন করলে ব্যালেন্স যোগ হবে",
+      "প্রতিদিন স্বয়ংক্রিয়ভাবে দৈনিক ফি কাটা হবে",
+      "শুক্রবার ও কাস্টম ছুটিতে চার্জ হবে না",
+    ],
+  },
+];
+
 function HelpPage() {
   return (
     <>
@@ -103,7 +246,43 @@ function HelpPage() {
         </ol>
       </section>
 
-      {/* Features */}
+      {/* Video Tutorials */}
+      <TutorialVideos />
+
+      {/* Feature Manuals (per-feature step by step) */}
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+          <BookOpen className="h-5 w-5 text-primary" /> ফিচার ম্যানুয়াল — কীভাবে কাজ করে
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FEATURE_MANUALS.map((m) => (
+            <details key={m.title} className="group rounded-xl border border-border bg-background/50 p-3 open:bg-background">
+              <summary className="flex cursor-pointer items-center gap-3">
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${m.color} text-white`}>
+                  <m.icon className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-sm font-semibold">{m.title}</div>
+                  <div className="text-[11px] text-muted-foreground">{m.subtitle}</div>
+                </div>
+                <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
+              </summary>
+              <ol className="mt-3 space-y-1.5 border-t border-border pt-3 pl-1 text-xs text-muted-foreground">
+                {m.steps.map((s, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span className="font-bold text-primary">{i + 1}.</span> <span>{s}</span>
+                  </li>
+                ))}
+              </ol>
+              <Link to={m.to} className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline">
+                এখনই ব্যবহার করুন <ChevronRight className="h-3 w-3" />
+              </Link>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Quick feature shortcuts */}
       <section className="grid gap-4 md:grid-cols-2">
         {features.map((f) => (
           <Link

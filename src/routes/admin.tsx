@@ -13,6 +13,7 @@ import { signOut } from "@/hooks/use-auth";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { FeedbackManagement } from "@/components/admin/FeedbackManagement";
+import { TutorialsAdmin } from "@/components/admin/TutorialsAdmin";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
 import { HolidaySettings } from "@/components/admin/HolidaySettings";
@@ -45,7 +46,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials";
 
 const PAGE_SIZE = 10;
 
@@ -63,6 +64,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "services", label: "সরকারি সেবা", icon: Globe },
   { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
   { k: "ads", label: "বিজ্ঞাপন", icon: Megaphone },
+  { k: "tutorials", label: "টিউটোরিয়াল ভিডিও", icon: MessageSquare },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
@@ -306,6 +308,7 @@ function AdminPage() {
           {tab === "settings" && <PanelCard><HolidaySettings /></PanelCard>}
           {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
           {tab === "ads" && <PanelCard><AdsSettings /></PanelCard>}
+          {tab === "tutorials" && <PanelCard><TutorialsAdmin /></PanelCard>}
 
           {tab === "users" && (
             <PanelCard>
