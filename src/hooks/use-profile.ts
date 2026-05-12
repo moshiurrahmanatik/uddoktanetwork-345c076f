@@ -20,6 +20,11 @@ export type Profile = {
   notes: string | null;
   submitted_at: string | null;
   reviewed_at: string | null;
+  referral_code: string | null;
+  org_name: string | null;
+  org_district: string | null;
+  org_upazila: string | null;
+  org_union: string | null;
 };
 
 export function useProfile() {
