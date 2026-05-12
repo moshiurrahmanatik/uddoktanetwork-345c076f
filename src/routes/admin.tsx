@@ -560,11 +560,10 @@ function Avatar({ name }: { name: string }) {
 }
 
 function UserActions({
-  p, busyId, viewProof, askConfirm,
+  p, busyId, askConfirm,
 }: {
   p: Profile;
   busyId: string | null;
-  viewProof: (p: Profile) => void;
   askConfirm: (k: ActionKind, p: Profile) => void;
 }) {
   return (
@@ -577,9 +576,6 @@ function UserActions({
       >
         <Briefcase className="h-3.5 w-3.5" /> ওয়ার্কস্পেস
       </Link>
-      {p.payment_screenshot_url && (
-        <IconBtn onClick={() => viewProof(p)} title="স্ক্রিনশট"><Eye className="h-3.5 w-3.5" /></IconBtn>
-      )}
       {p.status !== "approved" && (
         <IconBtn tone="success" disabled={busyId === p.id} onClick={() => askConfirm("approved", p)} title="অনুমোদন">
           <Check className="h-3.5 w-3.5" />
