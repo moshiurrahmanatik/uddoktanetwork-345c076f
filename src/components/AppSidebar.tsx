@@ -63,10 +63,6 @@ export function AppSidebar() {
     { to: "/shop/dues", label: "বাকির খাতা", icon: Wallet },
     { to: "/shop/suppliers", label: "সাপ্লাইয়ার", icon: Truck },
     { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3 },
-    { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2 },
-    { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar },
-    { to: "/notes", label: "নোটপ্যাড", icon: StickyNote },
-    { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare },
     { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database },
   ];
 
