@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { usePersistentState } from "@/hooks/use-persistent-state";
 import {
   ArrowLeft, Check, X, Ban, Eye, RotateCcw, Loader2, ShieldCheck,
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
@@ -63,13 +64,13 @@ function AdminPage() {
   const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
   const [stats, setStats] = useState<Stats>({ users: 0, pending: 0, uploads: 0, records: 0 });
 
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | AccountStatus>("all");
-  const [methodFilter, setMethodFilter] = useState<string>("all");
-  const [sortKey, setSortKey] = useState<SortKey>("submitted_at");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [search, setSearch] = usePersistentState<string>("admin.search", "");
+  const [statusFilter, setStatusFilter] = usePersistentState<"all" | AccountStatus>("admin.statusFilter", "all");
+  const [methodFilter, setMethodFilter] = usePersistentState<string>("admin.methodFilter", "all");
+  const [sortKey, setSortKey] = usePersistentState<SortKey>("admin.sortKey", "submitted_at");
+  const [sortDir, setSortDir] = usePersistentState<SortDir>("admin.sortDir", "desc");
   const [page, setPage] = useState(1);
-  const [tab, setTab] = useState<TabKey>("users");
+  const [tab, setTab] = usePersistentState<TabKey>("admin.tab", "users");
   const [navOpen, setNavOpen] = useState(false);
 
   const [confirmAction, setConfirmAction] = useState<{ kind: ActionKind; profile: Profile } | null>(null);

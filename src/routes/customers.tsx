@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { usePersistentState } from "@/hooks/use-persistent-state";
 import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink, Save, X } from "lucide-react";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,8 +48,8 @@ function CustomersPage() {
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
-  const [searchMode, setSearchMode] = useState<"all" | "name" | "phone" | "nid" | "birth">("all");
+  const [query, setQuery] = usePersistentState<string>("customers.query", "");
+  const [searchMode, setSearchMode] = usePersistentState<"all" | "name" | "phone" | "nid" | "birth">("customers.searchMode", "all");
   const [openNew, setOpenNew] = useState(false);
   const [selected, setSelected] = useState<CustomerRow | null>(null);
 
