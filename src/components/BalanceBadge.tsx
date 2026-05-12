@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Wallet as WalletIcon, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useWallet } from "@/hooks/use-wallet";
 
 export function BalanceBadge() {
-  const { wallet, balance, loading, isAdmin } = useWallet();
+  const { wallet, loading, isAdmin } = useWallet();
   const [open, setOpen] = useState(false);
 
   // Auto-hide balance after 4 seconds
@@ -24,42 +23,48 @@ export function BalanceBadge() {
       ? "…"
       : `৳${(wallet?.balance ?? 0).toFixed(2)}`;
 
-  // When empty, route directly to recharge
+  // Empty state — direct link to recharge
   if (empty) {
     return (
-      <Button
-        asChild
-        variant="outline"
-        size="sm"
-        className="h-9 shrink-0 gap-1 rounded-full border-destructive/50 px-2.5 text-destructive sm:px-3"
+      <Link
+        to="/recharge"
+        aria-label="রিচার্জ করুন"
+        className="group flex h-10 shrink-0 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/5 px-1.5 pl-3 backdrop-blur-md shadow-[0_0_20px_-5px_hsl(var(--destructive)/0.3)] transition-all duration-300 hover:border-destructive/50 hover:bg-destructive/10"
       >
-        <Link to="/recharge" aria-label="রিচার্জ করুন">
-          <WalletIcon className="h-4 w-4" />
-          <span className="text-xs font-semibold tabular-nums sm:text-sm">৳0</span>
-          <Plus className="h-3.5 w-3.5" />
-        </Link>
-      </Button>
+        <WalletIcon className="h-4 w-4 text-destructive" />
+        <span className="text-xs font-semibold text-destructive sm:text-sm">৳0</span>
+        <span className="ml-1 flex h-7 w-7 items-center justify-center rounded-full bg-destructive/15 text-destructive transition-all duration-300 group-hover:bg-destructive group-hover:text-destructive-foreground">
+          <Plus className="h-4 w-4" strokeWidth={3} />
+        </span>
+      </Link>
     );
   }
 
+  const tone = low
+    ? "border-destructive/30 bg-destructive/5 hover:border-destructive/50 hover:bg-destructive/10 shadow-[0_0_20px_-5px_hsl(var(--destructive)/0.3)]"
+    : "border-primary/20 bg-primary/[0.04] hover:border-primary/40 hover:bg-primary/10 shadow-[0_0_20px_-5px_hsl(var(--primary)/0.3)]";
+  const iconTone = low ? "text-destructive" : "text-primary/80 group-hover:text-primary";
+  const textTone = low ? "text-destructive" : "text-foreground/90 group-hover:text-foreground";
+
   return (
-    <Button
+    <button
       type="button"
-      variant="outline"
-      size="sm"
       onClick={() => setOpen((v) => !v)}
-      aria-label={open ? "ব্যালেন্স লুকান" : "ব্যালেন্স দেখুন"}
       aria-expanded={open}
-      className={`h-9 shrink-0 gap-1 rounded-full px-2.5 transition-all sm:px-3 ${
-        low ? "border-destructive/40 text-destructive" : ""
-      } ${open ? "bg-primary/10 border-primary/40" : ""}`}
+      aria-label={open ? "ব্যালেন্স লুকান" : "ব্যালেন্স দেখুন"}
+      className={`group flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 backdrop-blur-md transition-all duration-300 ${tone}`}
     >
-      <WalletIcon className="h-4 w-4" />
-      {open && (
-        <span className="text-xs font-semibold tabular-nums animate-in fade-in slide-in-from-left-1 sm:text-sm">
-          {display}
-        </span>
-      )}
-    </Button>
+      <WalletIcon className={`h-4 w-4 transition-colors ${iconTone}`} />
+      <span
+        className={`text-xs font-semibold tabular-nums transition-colors sm:text-sm ${textTone}`}
+      >
+        {open ? (
+          <span className="animate-in fade-in slide-in-from-left-1">{display}</span>
+        ) : (
+          <span className="hidden sm:inline">ব্যালেন্স দেখুন</span>
+        )}
+        {!open && <span className="sm:hidden">ব্যালেন্স</span>}
+      </span>
+    </button>
   );
 }

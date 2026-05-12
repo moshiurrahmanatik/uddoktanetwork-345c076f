@@ -82,32 +82,30 @@ export function AppLayout() {
             <span className="hidden text-sm font-bold sm:inline sm:text-base">{branding.siteName}</span>
           </Link>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 sm:hidden"
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <button
+              type="button"
               aria-label="খুঁজুন"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/30 text-muted-foreground backdrop-blur-md transition-all hover:border-border hover:bg-muted active:scale-95 sm:hidden"
               onClick={() => {
                 const ev = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true });
                 window.dispatchEvent(ev);
               }}
             >
-              <Search className="h-5 w-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="hidden h-9 gap-2 px-3 text-xs text-muted-foreground sm:flex"
+              <Search className="h-5 w-5" strokeWidth={2.25} />
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 const ev = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true });
                 window.dispatchEvent(ev);
               }}
+              className="group relative hidden h-10 w-56 items-center rounded-full border border-border/60 bg-muted/30 pl-10 pr-12 text-left text-sm text-muted-foreground backdrop-blur-md transition-all hover:border-border hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 sm:flex lg:w-64"
             >
-              <Search className="h-3.5 w-3.5" />
-              খুঁজুন...
-              <kbd className="ml-2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">⌘K</kbd>
-            </Button>
+              <Search className="absolute left-3 h-4 w-4 text-muted-foreground transition-colors group-hover:text-foreground" strokeWidth={2.25} />
+              <span>খুঁজুন...</span>
+              <kbd className="absolute right-2 inline-flex items-center rounded border border-border/60 bg-background/60 px-2 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">⌘K</kbd>
+            </button>
             <BalanceBadge />
             <div className="hidden sm:block"><ThemeToggle /></div>
             <NotificationBell />
