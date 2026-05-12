@@ -61,17 +61,15 @@ function RechargePage() {
     }
     setSubmitting(true);
     try {
-      let screenshot_url: string | null = null;
-      if (file) screenshot_url = await uploadRechargeScreenshot(user.id, file);
       await createRechargeRequest({
         user_id: user.id,
         amount: amt,
         method,
         reference: reference.trim(),
-        screenshot_url,
+        screenshot_url: null,
       });
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
-      setReference(""); setFile(null);
+      setReference("");
       const updated = await listMyRecharges(user.id);
       setHistory(updated as any);
     } catch (err: any) {
