@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
+import { InstallAppCard } from "@/components/InstallAppCard";
 
 const SITE_URL = "https://uddoktamanagement.lovable.app";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
@@ -66,6 +67,7 @@ function HomePage() {
 
   return (
     <div className="space-y-8">
+      <InstallAppCard />
       {/* Hero */}
       <section className="hero-mesh relative rounded-3xl px-6 py-10 shadow-glow sm:px-10 sm:py-14">
         <div className="relative z-10 max-w-2xl">
@@ -557,6 +559,10 @@ function GuestLanding() {
             </div>
           ))}
         </div>
+      </section>
+      {/* ========== INSTALL APP CTA ========== */}
+      <section className="mx-auto max-w-6xl px-4">
+        <InstallAppCard />
       </section>
 
       {/* ========== INTERACTIVE DEMO SLIDER ========== */}
