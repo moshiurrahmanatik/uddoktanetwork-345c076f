@@ -60,6 +60,7 @@ export function AppLayout() {
           <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
             <p>© {new Date().getFullYear()} {branding.siteName}</p>
           </footer>
+          <AnimationDebugBadge />
         </div>
       </ConfirmDialogProvider>
     );
