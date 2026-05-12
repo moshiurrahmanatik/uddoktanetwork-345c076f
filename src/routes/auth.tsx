@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LogIn, UserPlus, Mail, Lock, Eye, EyeOff, ArrowLeft, Phone, User as UserIcon,
   ShieldCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, Check,
-  Fingerprint, Zap, Building2, Store,
+  Fingerprint, Zap, Building2, Store, Sparkles,
 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -211,35 +211,33 @@ function AuthPage() {
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#0a0a0f] text-white">
-      {/* Animated mesh background */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-0 h-[60rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40 blur-[120px]"
-          style={{ background: "radial-gradient(circle, #2da55a 0%, transparent 70%)" }} />
-        <div className="absolute -bottom-40 -left-40 h-[40rem] w-[40rem] rounded-full opacity-30 blur-[100px]"
-          style={{ background: "radial-gradient(circle, #6366f1 0%, transparent 70%)" }} />
-        <div className="absolute -bottom-20 -right-20 h-[35rem] w-[35rem] rounded-full opacity-25 blur-[100px]"
-          style={{ background: "radial-gradient(circle, #ec4899 0%, transparent 70%)" }} />
-        <div className="absolute inset-0 opacity-[0.15]"
-          style={{
-            backgroundImage: "linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px)",
-            backgroundSize: "44px 44px",
-            maskImage: "radial-gradient(ellipse at center, black 40%, transparent 75%)",
-          }} />
+    <div className="relative min-h-screen w-full overflow-hidden bg-background text-foreground">
+      {/* Themed mesh background — matches guest landing */}
+      <div className="pointer-events-none absolute inset-0 -z-10 grid-bg">
+        <div
+          className="animate-orb absolute -left-32 top-[-10rem] h-[34rem] w-[34rem] rounded-full opacity-60 blur-[120px]"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 60%, transparent) 0%, transparent 70%)" }}
+        />
+        <div
+          className="animate-orb-rev absolute -right-32 top-40 h-[32rem] w-[32rem] rounded-full opacity-50 blur-[120px]"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--accent) 55%, transparent) 0%, transparent 70%)" }}
+        />
+        <div
+          className="animate-orb absolute bottom-[-12rem] left-1/3 h-[30rem] w-[30rem] rounded-full opacity-40 blur-[120px]"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 45%, transparent) 0%, transparent 70%)" }}
+        />
       </div>
 
       {/* Top bar */}
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-        <Link to="/" className="group flex items-center gap-2 text-sm text-white/80 transition hover:text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 backdrop-blur ring-1 ring-white/15 transition group-hover:bg-white/15">
-            <ArrowLeft className="h-4 w-4" />
-          </span>
-          হোম
+        <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+          হোমে ফিরুন
         </Link>
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-white/70 backdrop-blur">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
           </span>
           সিস্টেম সক্রিয়
         </div>
@@ -249,37 +247,39 @@ function AuthPage() {
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-5 pb-10 pt-4 sm:pt-8">
         {/* Brand */}
         <div className="mb-7 flex flex-col items-center text-center animate-fade-in">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-400 to-indigo-500 blur-lg opacity-60" />
-            <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-indigo-500 shadow-2xl">
-              <Fingerprint className="h-7 w-7 text-white" />
-            </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা ব্যবস্থাপনা
+          </span>
+          <div className="mt-4 icon-tile h-14 w-14">
+            <Fingerprint className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">
-            {mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
+          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+            <span className="text-shine">
+              {mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-white/60">
-            {mode === "forgot" ? "ফোন বা ইমেইল দিন — লিংক পাঠানো হবে"
-              : mode === "signup" ? "ফোন নাম্বার দিয়ে শুরু করুন"
+          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+            {mode === "forgot" ? "ফোন বা ইমেইল দিন — রিসেট লিংক পাঠানো হবে"
+              : mode === "signup" ? "ফোন নাম্বার দিয়ে কয়েক সেকেন্ডে শুরু করুন"
               : "চালিয়ে যেতে লগইন করুন"}
           </p>
         </div>
 
-        {/* Glass card */}
-        <div className="w-full rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-xl sm:p-7 animate-fade-in">
+        {/* Premium card */}
+        <div className="card-premium w-full p-6 sm:p-7 animate-fade-in">
           {/* Tabs */}
           {mode !== "forgot" && (
-            <div className="relative mb-5 grid grid-cols-2 rounded-xl bg-white/5 p-1 ring-1 ring-white/10">
+            <div className="relative mb-5 grid grid-cols-2 rounded-xl border border-border/60 bg-muted/40 p-1">
               <div
-                className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg transition-transform duration-300"
+                className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-elegant transition-transform duration-300"
                 style={{ transform: mode === "signup" ? "translateX(calc(100% + 4px))" : "translateX(0)" }}
               />
               <button type="button" onClick={() => switchMode("login")}
-                className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "login" ? "text-white" : "text-white/60"}`}>
+                className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "login" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                 লগইন
               </button>
               <button type="button" onClick={() => switchMode("signup")}
-                className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "signup" ? "text-white" : "text-white/60"}`}>
+                className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "signup" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                 সাইন-আপ
               </button>
             </div>
@@ -287,7 +287,7 @@ function AuthPage() {
 
           {/* Login by */}
           {mode === "login" && (
-            <div className="mb-4 flex items-center gap-1.5 rounded-lg bg-white/5 p-1 ring-1 ring-white/10">
+            <div className="mb-4 flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 p-1">
               <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>ফোন</SegBtn>
               <SegBtn active={loginBy === "email"} onClick={() => setLoginBy("email")} icon={<Mail className="h-3 w-3" />}>ইমেইল</SegBtn>
             </div>
@@ -296,27 +296,27 @@ function AuthPage() {
           <form onSubmit={submit} className="space-y-3.5" noValidate>
             {mode === "signup" && (
               <div>
-                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-white/50">অ্যাকাউন্টের ধরন</label>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">অ্যাকাউন্টের ধরন</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => setAccountType("udyokta")}
                     className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
                       accountType === "udyokta"
-                        ? "border-emerald-400/60 bg-emerald-500/10 text-white shadow-lg shadow-emerald-500/10"
-                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80"
+                        ? "border-primary/60 bg-primary/10 text-foreground shadow-elegant"
+                        : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
                     }`}>
                     <Building2 className="h-5 w-5" />
                     <span className="font-semibold">উদ্যোক্তা</span>
-                    <span className="text-[10px] text-white/50">ইউনিয়ন/পৌরসভা</span>
+                    <span className="text-[10px] text-muted-foreground">ইউনিয়ন/পৌরসভা</span>
                   </button>
                   <button type="button" onClick={() => setAccountType("shop")}
                     className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
                       accountType === "shop"
-                        ? "border-indigo-400/60 bg-indigo-500/10 text-white shadow-lg shadow-indigo-500/10"
-                        : "border-white/10 bg-white/5 text-white/60 hover:border-white/20 hover:text-white/80"
+                        ? "border-accent/60 bg-accent/15 text-foreground shadow-elegant"
+                        : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
                     }`}>
                     <Store className="h-5 w-5" />
                     <span className="font-semibold">দোকানদার</span>
-                    <span className="text-[10px] text-white/50">কম্পিউটার দোকান</span>
+                    <span className="text-[10px] text-muted-foreground">কম্পিউটার দোকান</span>
                   </button>
                 </div>
               </div>
@@ -370,31 +370,31 @@ function AuthPage() {
             {mode !== "forgot" && (
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-[11px] font-medium uppercase tracking-wider text-white/50">পাসওয়ার্ড</label>
+                  <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">পাসওয়ার্ড</label>
                   {mode === "login" && (
                     <button type="button" onClick={() => switchMode("forgot")}
-                      className="text-xs font-medium text-emerald-400 hover:text-emerald-300">
+                      className="text-xs font-medium text-primary hover:underline">
                       ভুলে গেছেন?
                     </button>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input type={showPassword ? "text" : "password"} required minLength={6} maxLength={72}
                     autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyUp={(e) => setCapsOn(e.getModifierState && e.getModifierState("CapsLock"))}
                     placeholder="••••••••"
-                    className="h-12 w-full rounded-xl border border-white/10 bg-white/5 pl-10 pr-11 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-emerald-400/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-emerald-400/20" />
+                    className="h-12 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20" />
                   <button type="button" onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-white/50 transition hover:bg-white/5 hover:text-white" tabIndex={-1}>
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground" tabIndex={-1}>
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
 
                 {capsOn && (
-                  <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-amber-400">
+                  <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-warning">
                     <AlertCircle className="h-3 w-3" /> Caps Lock চালু
                   </p>
                 )}
@@ -403,11 +403,11 @@ function AuthPage() {
                   <div className="mt-2.5">
                     <div className="flex gap-1">
                       {[0, 1, 2, 3].map((i) => (
-                        <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i < strength ? strengthColors[strength] : "bg-white/10"}`} />
+                        <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i < strength ? strengthColors[strength] : "bg-muted"}`} />
                       ))}
                     </div>
-                    <p className="mt-1 text-[11px] text-white/50">
-                      শক্তি: <span className="font-medium text-white/80">{strengthLabels[strength]}</span>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      শক্তি: <span className="font-medium text-foreground">{strengthLabels[strength]}</span>
                     </p>
                   </div>
                 )}
@@ -415,19 +415,18 @@ function AuthPage() {
             )}
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300 animate-fade-in">
+              <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive animate-fade-in">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span>
               </div>
             )}
             {info && (
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300 animate-fade-in">
+              <div className="flex items-start gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs text-success animate-fade-in">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{info}</span>
               </div>
             )}
 
             <button type="submit" disabled={busy}
-              className="group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all hover:shadow-xl hover:shadow-emerald-500/40 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
-              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              className="btn-shine group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-elegant transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> :
                 mode === "forgot" ? <KeyRound className="h-4 w-4" /> :
                 mode === "signup" ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
@@ -438,20 +437,20 @@ function AuthPage() {
             </button>
           </form>
 
-          <div className="mt-5 text-center text-xs text-white/60">
+          <div className="mt-5 text-center text-xs text-muted-foreground">
             {mode === "forgot" ? (
-              <button onClick={() => switchMode("login")} className="font-medium text-emerald-400 hover:text-emerald-300">
+              <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
                 ← লগইনে ফিরুন
               </button>
             ) : mode === "login" ? (
               <>নতুন এখানে?{" "}
-                <button onClick={() => switchMode("signup")} className="font-medium text-emerald-400 hover:text-emerald-300">
+                <button onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
                   অ্যাকাউন্ট তৈরি করুন
                 </button>
               </>
             ) : (
               <>আগে থেকেই অ্যাকাউন্ট আছে?{" "}
-                <button onClick={() => switchMode("login")} className="font-medium text-emerald-400 hover:text-emerald-300">
+                <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
                   লগইন
                 </button>
               </>
@@ -460,13 +459,13 @@ function AuthPage() {
         </div>
 
         {/* Trust badges */}
-        <div className="mt-6 flex items-center gap-4 text-[11px] text-white/40">
+        <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
-          <span className="h-3 w-px bg-white/20" />
+          <span className="h-3 w-px bg-border" />
           <span className="inline-flex items-center gap-1.5"><Zap className="h-3 w-3" /> দ্রুত ও নির্ভরযোগ্য</span>
         </div>
 
-        <p className="mt-3 text-center text-[10px] text-white/30">
+        <p className="mt-3 text-center text-[10px] text-muted-foreground/70">
           © উদ্যোক্তা ব্যবস্থাপনা
         </p>
       </main>
@@ -474,22 +473,22 @@ function AuthPage() {
   );
 }
 
-const inputCls = "h-12 w-full rounded-xl border border-white/10 bg-white/5 pl-10 pr-9 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-emerald-400/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-emerald-400/20";
+const inputCls = "h-12 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20";
 
 function Field({ label, icon, valid, children }: {
   label: string; icon: React.ReactNode; valid?: boolean; children: React.ReactNode;
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-white/50">{label}</label>
+      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40">{icon}</span>
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">{icon}</span>
         {children}
         {valid !== undefined && (
           <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
             {valid
-              ? <Check className="h-4 w-4 text-emerald-400" />
-              : <AlertCircle className="h-4 w-4 text-amber-400" />}
+              ? <Check className="h-4 w-4 text-success" />
+              : <AlertCircle className="h-4 w-4 text-warning" />}
           </span>
         )}
       </div>
@@ -503,9 +502,10 @@ function SegBtn({ active, onClick, icon, children }: {
   return (
     <button type="button" onClick={onClick}
       className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition ${
-        active ? "bg-white/10 text-white shadow-sm" : "text-white/50 hover:text-white/80"
+        active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
       }`}>
       {icon} {children}
     </button>
   );
 }
+
