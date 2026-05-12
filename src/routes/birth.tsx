@@ -68,17 +68,17 @@ function BirthPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [showTextImport, setShowTextImport] = useState(false);
 
-  const [query, setQuery] = useState("");
-  const [advName, setAdvName] = useState("");
-  const [advFather, setAdvFather] = useState("");
-  const [advMother, setAdvMother] = useState("");
-  const [advDob, setAdvDob] = useState("");
-  const [advAddress, setAdvAddress] = useState("");
-  const [advBrn, setAdvBrn] = useState("");
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [wardFilter, setWardFilter] = useState("all");
-  const [genderFilter, setGenderFilter] = useState("all");
-  const [fileFilter, setFileFilter] = useState<string | null>(null);
+  const [query, setQuery] = usePersistentState<string>("birth.query", "");
+  const [advName, setAdvName] = usePersistentState<string>("birth.advName", "");
+  const [advFather, setAdvFather] = usePersistentState<string>("birth.advFather", "");
+  const [advMother, setAdvMother] = usePersistentState<string>("birth.advMother", "");
+  const [advDob, setAdvDob] = usePersistentState<string>("birth.advDob", "");
+  const [advAddress, setAdvAddress] = usePersistentState<string>("birth.advAddress", "");
+  const [advBrn, setAdvBrn] = usePersistentState<string>("birth.advBrn", "");
+  const [showAdvanced, setShowAdvanced] = usePersistentState<boolean>("birth.showAdvanced", false);
+  const [wardFilter, setWardFilter] = usePersistentState<string>("birth.wardFilter", "all");
+  const [genderFilter, setGenderFilter] = usePersistentState<string>("birth.genderFilter", "all");
+  const [fileFilter, setFileFilter] = usePersistentState<string | null>("birth.fileFilter", null);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<BirthRecord | null>(null);
 
