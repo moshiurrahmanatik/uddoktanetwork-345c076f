@@ -6,7 +6,7 @@ import { TextImportDialog } from "@/components/TextImportDialog";
 import { extractTextFromPdf } from "@/lib/voter-store";
 
 import { supabase } from "@/integrations/supabase/client";
-import { scoreName, scoreField, normalizeText } from "@/lib/fuzzy-match";
+import { scoreName, scoreField, normalizeText, tokenize, editDistance, stripHonorifics } from "@/lib/fuzzy-match";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Button } from "@/components/ui/button";
