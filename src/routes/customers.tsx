@@ -326,6 +326,7 @@ function NewCustomerDialog({
         name: name.trim(),
         phone: phone.trim() || null,
         nid: nid.trim() || null,
+        birth_reg: birthReg.trim() || null,
         notes: notes.trim() || null,
       })
       .select()
