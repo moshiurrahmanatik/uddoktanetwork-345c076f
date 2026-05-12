@@ -113,6 +113,21 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
   const [customName, setCustomName] = useState("");
   const [customPrice, setCustomPrice] = useState("");
   const [customQty, setCustomQty] = useState("1");
+  const [scanOpen, setScanOpen] = useState(false);
+
+  const addByBarcode = (code: string) => {
+    const p = products.find((x) => (x.barcode ?? "").trim() === code.trim());
+    if (!p) {
+      toast.error(`বারকোডে কোনো পণ্য নেই: ${code}`);
+      return;
+    }
+    setCart((c) => {
+      const idx = c.findIndex((it) => it.product_id === p.id);
+      if (idx >= 0) return c.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1 } : it);
+      return [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }];
+    });
+    toast.success(`যোগ হলো: ${p.name}`);
+  };
 
   const addProduct = (id: string) => {
     const p = products.find((x) => x.id === id);
