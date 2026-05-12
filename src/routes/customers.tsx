@@ -772,6 +772,10 @@ function CustomerDetailModal({
               <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১৭ ডিজিট" />
             </div>
             <div>
+              <Label>পিতা/স্বামীর নাম</Label>
+              <Input value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
+            </div>
+            <div>
               <Label>এলাকা</Label>
               <Input value={area} onChange={(e) => setArea(e.target.value)} placeholder="ওয়ার্ড / গ্রাম / মহল্লা" />
             </div>
@@ -783,6 +787,7 @@ function CustomerDetailModal({
         ) : (
           <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3 text-sm">
             <Row label="নাম" value={customer.name} />
+            {customer.father_name && <Row label="পিতা/স্বামী" value={customer.father_name} />}
             <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
             <Row label="NID" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
             <Row label="জন্ম নিবন্ধন" value={customer.birth_reg || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
