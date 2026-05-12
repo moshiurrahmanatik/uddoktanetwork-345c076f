@@ -75,12 +75,11 @@ function AdminPage() {
 
   const [search, setSearch] = usePersistentState<string>("admin.search", "");
   const [statusFilter, setStatusFilter] = usePersistentState<"all" | AccountStatus>("admin.statusFilter", "all");
-  const [methodFilter, setMethodFilter] = usePersistentState<string>("admin.methodFilter", "all");
   const [typeFilter, setTypeFilter] = usePersistentState<"all" | "udyokta" | "shop">("admin.typeFilter", "all");
   const [sortKey, setSortKey] = usePersistentState<SortKey>("admin.sortKey", "submitted_at");
   const [sortDir, setSortDir] = usePersistentState<SortDir>("admin.sortDir", "desc");
   const [page, setPage] = useState(1);
-  const [tab, setTab] = usePersistentState<TabKey>("admin.tab", "users");
+  const [tab, setTab] = usePersistentState<TabKey>("admin.tab", "dashboard");
   const [navOpen, setNavOpen] = useState(false);
 
   const [confirmAction, setConfirmAction] = useState<{ kind: ActionKind; profile: Profile } | null>(null);
