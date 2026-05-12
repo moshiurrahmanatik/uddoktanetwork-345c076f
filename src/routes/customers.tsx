@@ -99,6 +99,7 @@ function CustomersPage() {
       if (qDigits) {
         if ((c.phone || "").replace(/\D/g, "").includes(qDigits)) return true;
         if ((c.nid || "").replace(/\D/g, "").includes(qDigits)) return true;
+        if ((c.birth_reg || "").replace(/\D/g, "").includes(qDigits)) return true;
       }
       if (q && normalizeText(c.name).includes(q)) return true;
       return false;
