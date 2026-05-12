@@ -56,9 +56,9 @@ function AppsPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Application | null>(null);
   const [prefill, setPrefill] = useState<{ name?: string; phone?: string; nid?: string } | null>(null);
-  const [filter, setFilter] = useState<"all" | AppStatus>("all");
-  const [alertFilter, setAlertFilter] = useState<"all" | "overdue" | "today" | "soon">(search.alert ?? "all");
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = usePersistentState<"all" | AppStatus>("apps.filter", "all");
+  const [alertFilter, setAlertFilter] = usePersistentState<"all" | "overdue" | "today" | "soon">("apps.alertFilter", search.alert ?? "all");
+  const [query, setQuery] = usePersistentState<string>("apps.query", "");
 
   // Auto-open dialog with prefill from search params
   useEffect(() => {
