@@ -20,6 +20,15 @@ export const Route = createFileRoute("/recharge")({
 
 const PAY_METHODS = ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
 
+// Per-method transaction-id rules (uppercase alphanumeric)
+const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hint: string }> = {
+  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের bKash TrxID (যেমন: 9A1B2C3D4E)" },
+  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Nagad TrxID" },
+  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Rocket TrxID" },
+  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের Upay TrxID" },
+  "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স (A-Z, 0-9, -, /)" },
+};
+
 function RechargePage() {
   const { user } = useAuth();
   const { wallet, balance, loading: wLoading, isAdmin, refresh } = useWallet();
