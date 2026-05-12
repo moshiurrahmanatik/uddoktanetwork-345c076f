@@ -101,98 +101,71 @@ function RechargePage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* Recharge form */}
-        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-card">
-          <h2 className="flex items-center gap-2 text-base font-bold">
-            <Upload className="h-4 w-4 text-primary" /> নতুন রিচার্জ আবেদন
-          </h2>
-          <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-            <strong>পেমেন্ট নাম্বার:</strong> 01XXXXXXXXX (Personal/Send Money) <br />
-            পেমেন্ট পাঠানোর পরে ট্রানজেকশন আইডি দিয়ে আবেদন জমা দিন।
-          </div>
+      {/* Recharge form */}
+      <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+        <h2 className="flex items-center gap-2 text-base font-bold">
+          <Upload className="h-4 w-4 text-primary" /> নতুন রিচার্জ আবেদন
+        </h2>
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+          <strong>পেমেন্ট নাম্বার:</strong> 01XXXXXXXXX (Personal/Send Money) <br />
+          পেমেন্ট পাঠানোর পরে ট্রানজেকশন আইডি দিয়ে আবেদন জমা দিন।
+        </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium">পরিমাণ (৳)</label>
-            <input
-              type="number" min={MIN_RECHARGE} required
-              value={amount} onChange={(e) => setAmount(e.target.value)}
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-            />
-            <p className="mt-1 text-[11px] text-muted-foreground">কমপক্ষে ৳{MIN_RECHARGE} (≈{MIN_RECHARGE/2} দিন)</p>
-          </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium">পরিমাণ (৳)</label>
+          <input
+            type="number" min={MIN_RECHARGE} required
+            value={amount} onChange={(e) => setAmount(e.target.value)}
+            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+          />
+          <p className="mt-1 text-[11px] text-muted-foreground">কমপক্ষে ৳{MIN_RECHARGE} (≈{MIN_RECHARGE/2} দিন)</p>
+        </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium">মাধ্যম</label>
-            <select
-              value={method} onChange={(e) => setMethod(e.target.value)}
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-            >
-              {PAY_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium">ট্রানজেকশন আইডি / রেফারেন্স</label>
-            <input
-              required value={reference} onChange={(e) => setReference(digitsOnly(e.target.value))}
-              inputMode="numeric" pattern="[0-9]*"
-              placeholder="যেমন: 912345678 (শুধু সংখ্যা)"
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-            />
-          </div>
-
-
-          <button
-            type="submit" disabled={submitting}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
+        <div>
+          <label className="mb-1 block text-xs font-medium">মাধ্যম</label>
+          <select
+            value={method} onChange={(e) => setMethod(e.target.value)}
+            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
           >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            আবেদন জমা দিন
-          </button>
-        </form>
+            {PAY_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </div>
 
-        {/* Referral */}
-        <div className="space-y-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent p-5 shadow-card">
-          <h2 className="flex items-center gap-2 text-base font-bold">
-            <Gift className="h-4 w-4 text-emerald-500" /> রেফারেল প্রোগ্রাম
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            আপনার লিংক দিয়ে কেউ অ্যাকাউন্ট খুলে প্রথমবার রিচার্জ করলে — তার রিচার্জের <strong>১০%</strong> আপনার ওয়ালেটে যোগ হবে।
-          </p>
+        <div>
+          <label className="mb-1 block text-xs font-medium">ট্রানজেকশন আইডি / রেফারেন্স</label>
+          <input
+            required value={reference} onChange={(e) => setReference(digitsOnly(e.target.value))}
+            inputMode="numeric" pattern="[0-9]*"
+            placeholder="যেমন: 912345678 (শুধু সংখ্যা)"
+            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+          />
+        </div>
 
-          <div className="rounded-xl border border-border bg-background p-3">
-            <div className="text-[11px] text-muted-foreground">আপনার রেফারেল কোড</div>
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <code className="text-lg font-bold tracking-wider text-emerald-500">{refCode ?? "—"}</code>
-              <button
-                onClick={copyLink}
-                className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs hover:bg-muted"
-              >
-                {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                {copied ? "কপি হয়েছে" : "লিংক কপি"}
-              </button>
-            </div>
-            {referralLink && (
-              <div className="mt-2 break-all rounded-md bg-muted/40 p-2 text-[10px] text-muted-foreground">
-                {referralLink}
-              </div>
-            )}
+        <button
+          type="submit" disabled={submitting}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
+        >
+          {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          আবেদন জমা দিন
+        </button>
+      </form>
+
+      {/* Referral promo card linking to dedicated page */}
+      <Link
+        to="/referral"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-transparent p-4 shadow-card transition hover:border-emerald-500/50 hover:shadow-glow"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-500">
+            <Gift className="h-5 w-5" />
           </div>
-
-          <button
-            onClick={share}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-sm font-semibold text-white shadow-card hover:opacity-90"
-          >
-            <Share2 className="h-4 w-4" /> বন্ধুদের সাথে শেয়ার
-          </button>
-
-          <div className="rounded-lg bg-muted/40 p-3 text-xs">
-            <span className="text-muted-foreground">আপনার রেফারেলে যোগদান:</span>{" "}
-            <strong className="text-emerald-500">{refCount} জন</strong>
+          <div>
+            <div className="text-sm font-bold">রেফারেল প্রোগ্রাম</div>
+            <div className="text-[11px] text-muted-foreground">বন্ধুদের আমন্ত্রণ জানিয়ে ১০% বোনাস পান →</div>
           </div>
         </div>
-      </div>
+        <span className="text-emerald-500">→</span>
+      </Link>
 
       {/* Recharge history */}
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
