@@ -195,7 +195,7 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       customer_phone: customerPhone.trim() || null,
       subtotal, discount: Number(discount) || 0, total, paid: Number(paid) || 0, due,
       payment_method: paymentMethod,
-    }).select("id").single();
+    }).select("id,sale_date").single();
     if (error || !sale) { setBusy(false); return toast.error(error?.message ?? "ব্যর্থ"); }
     const items = cart.map((it) => ({
       sale_id: sale.id, user_id: userId,
@@ -206,7 +206,20 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
     setBusy(false);
     if (ie) return toast.error(ie.message);
     toast.success("বিক্রয় সংরক্ষিত");
-    onSaved();
+    const receipt: ReceiptData = {
+      saleId: sale.id,
+      date: (sale as { sale_date?: string }).sale_date ?? new Date().toISOString().slice(0, 10),
+      customerName: customerName.trim() || null,
+      customerPhone: customerPhone.trim() || null,
+      items: cart.map((it) => ({ product_name: it.product_name, quantity: it.quantity, unit_price: it.unit_price })),
+      subtotal,
+      discount: Number(discount) || 0,
+      total,
+      paid: Number(paid) || 0,
+      due,
+      paymentMethod,
+    };
+    onSaved(receipt);
   };
 
   return (
