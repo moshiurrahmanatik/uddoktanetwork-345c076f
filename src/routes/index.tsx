@@ -499,3 +499,187 @@ function GuestLanding() {
     </div>
   );
 }
+
+function FeatureDemoSlider() {
+  const slides = [
+    {
+      tag: "ড্যাশবোর্ড",
+      title: "এক নজরে সবকিছু",
+      desc: "আজকের আয়, খরচ, বকেয়া ও আবেদনের অগ্রগতি — সব এক স্ক্রিনে।",
+      icon: Wallet,
+      grad: "from-emerald-500 to-teal-600",
+      mock: (
+        <div className="grid h-full grid-cols-2 gap-3 p-4">
+          <div className="col-span-2 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 p-3">
+            <div className="text-[10px] text-muted-foreground">আজকের নিট আয়</div>
+            <div className="font-mono text-2xl font-bold text-emerald-600">৳ ৪,২৫০</div>
+          </div>
+          {[
+            ["আবেদন", "১২"],
+            ["সেবা", "২৮"],
+            ["বকেয়া", "৳ ৮২০"],
+            ["গ্রাহক", "৪৫"],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-lg border border-border bg-card p-2">
+              <div className="text-[10px] text-muted-foreground">{k}</div>
+              <div className="font-mono text-sm font-bold">{v}</div>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      tag: "জন্ম নিবন্ধন",
+      title: "Excel আপলোড → তাৎক্ষণিক সার্চ",
+      desc: "হাজারো রেকর্ড থেকে নাম, NID, পিতা/মাতার নামে দ্রুত খুঁজুন — ফাজি ম্যাচিংসহ।",
+      icon: BabyIcon,
+      grad: "from-pink-500 to-rose-600",
+      mock: (
+        <div className="space-y-2 p-4">
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs">
+            <ScanLine className="h-3.5 w-3.5 text-primary" /> "মোঃ রহিম" খুঁজছি...
+          </div>
+          {[
+            ["মোঃ রহিম উদ্দিন", "২০০২৫৪১১২৩"],
+            ["মোঃ রহিমা বেগম", "২০০৩৫৪১১৫৬"],
+            ["মোঃ রহিম মিয়া", "২০০১৫৪১৭৮৯"],
+          ].map(([n, b]) => (
+            <div key={b} className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs">
+              <span className="font-medium">{n}</span>
+              <span className="font-mono text-muted-foreground">{b}</span>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      tag: "NID OCR",
+      title: "ছবি থেকে অটো ডেটা",
+      desc: "NID বা জন্মসনদের ছবি তুলুন — সব তথ্য স্বয়ংক্রিয়ভাবে ভরে যাবে।",
+      icon: ScanLine,
+      grad: "from-blue-500 to-indigo-600",
+      mock: (
+        <div className="flex items-center gap-3 p-4">
+          <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500/30 to-indigo-500/30 text-xs">
+            📇 NID
+          </div>
+          <div className="flex-1 space-y-1.5 text-xs">
+            <div className="flex justify-between"><span className="text-muted-foreground">নাম</span><span className="font-medium">মোঃ করিম</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">NID</span><span className="font-mono">১৯৮৫১২৩৪৫৬৭</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">পিতা</span><span className="font-medium">মোঃ আলী</span></div>
+            <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+              <CheckCircle2 className="h-3 w-3" /> ৯৯% সঠিক
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      tag: "POS",
+      title: "কম্পিউটার দোকান বেচাকেনা",
+      desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক রসিদ ও স্টক ব্যবস্থাপনা।",
+      icon: Store,
+      grad: "from-amber-500 to-orange-600",
+      mock: (
+        <div className="space-y-2 p-4">
+          {[
+            ["ফটোকপি (২০ পেজ)", "৪০"],
+            ["A4 প্রিন্ট রঙিন", "১২০"],
+            ["NID আবেদন", "৩০০"],
+          ].map(([s, p]) => (
+            <div key={s} className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs">
+              <span className="font-medium">{s}</span>
+              <span className="font-mono">৳ {p}</span>
+            </div>
+          ))}
+          <div className="flex items-center justify-between rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-3 py-2 text-sm font-bold">
+            <span>মোট</span><span className="font-mono">৳ ৪৬০</span>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % slides.length), 4500);
+    return () => clearInterval(t);
+  }, [paused, slides.length]);
+
+  const go = (n: number) => setIdx((n + slides.length) % slides.length);
+  const active = slides[idx];
+
+  return (
+    <section id="demo" className="mx-auto max-w-5xl px-4 py-12">
+      <h2 className="mb-2 text-center text-2xl font-bold sm:text-3xl">লাইভ ফিচার ডেমো</h2>
+      <p className="mb-8 text-center text-sm text-muted-foreground">প্ল্যাটফর্মের মূল ফিচারগুলো ঝলক দেখুন</p>
+
+      <div
+        className="card-premium relative overflow-hidden p-0"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
+          {/* Left: description */}
+          <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+            <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${active.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
+              <active.icon className="h-3.5 w-3.5" /> {active.tag}
+            </div>
+            <h3 className="text-xl font-bold sm:text-2xl">{active.title}</h3>
+            <p className="text-sm text-muted-foreground">{active.desc}</p>
+            <Link to="/auth" className="btn-shine inline-flex w-fit items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elegant">
+              <LogIn className="h-4 w-4" /> এখনই চেষ্টা করুন
+            </Link>
+          </div>
+
+          {/* Right: mock device */}
+          <div className="relative flex items-center justify-center bg-gradient-to-br from-muted/40 to-muted/10 p-6 sm:p-8">
+            <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-background shadow-elegant">
+              <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                <span className="ml-2 truncate text-[10px] text-muted-foreground">{active.tag}</span>
+              </div>
+              <div key={idx} className="min-h-[220px] animate-fade-in">{active.mock}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="flex items-center justify-between border-t border-border bg-card/50 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => go(idx - 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-accent"
+            aria-label="আগের"
+          >
+            <ChevronLeft className="h-4 w-4" /> আগের
+          </button>
+          <div className="flex items-center gap-1.5">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`স্লাইড ${i + 1}`}
+                onClick={() => go(i)}
+                className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"}`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => go(idx + 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-accent"
+            aria-label="পরের"
+          >
+            পরের <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
