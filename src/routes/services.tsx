@@ -61,10 +61,10 @@ function ServicesPage() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<CustomLink | null>(null);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePersistentState<string>("services.search", "");
   const [showDropdown, setShowDropdown] = useState(false);
   const [favs, setFavs] = useState<string[]>([]);
-  const [activeCat, setActiveCat] = useState<string>("all");
+  const [activeCat, setActiveCat] = usePersistentState<string>("services.activeCat", "all");
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
