@@ -218,7 +218,7 @@ function ProductsPage() {
   );
 }
 
-function ProductForm({ userId, initial, defaultKind, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; onSaved: () => void }) {
+function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; onSaved: () => void }) {
   const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
