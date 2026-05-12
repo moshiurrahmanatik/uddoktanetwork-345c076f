@@ -1045,7 +1045,7 @@ function FeatureDemoSlider() {
               <div>
                 <div className="mb-2 text-sm font-bold">কীভাবে কাজ করে</div>
                 <ol className="space-y-2.5">
-                  {active.steps.map((st, i) => (
+                  {active.steps.map((st: { title: string; detail: string }, i: number) => (
                     <li key={i} className="flex gap-3 rounded-lg border border-border bg-card p-3">
                       <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</div>
                       <div className="min-w-0">
