@@ -720,16 +720,20 @@ function CustomerDetailModal({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>মোবাইল</Label>
-                <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+                <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={14} />
               </div>
               <div>
                 <Label>NID</Label>
-                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
+                <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১০/১৭ ডিজিট" />
               </div>
             </div>
             <div>
               <Label>জন্ম নিবন্ধন নম্বর</Label>
-              <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
+              <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১৭ ডিজিট" />
+            </div>
+            <div>
+              <Label>এলাকা</Label>
+              <Input value={area} onChange={(e) => setArea(e.target.value)} placeholder="ওয়ার্ড / গ্রাম / মহল্লা" />
             </div>
             <div>
               <Label>মন্তব্য</Label>
@@ -742,6 +746,7 @@ function CustomerDetailModal({
             <Row label="মোবাইল" value={customer.phone || "—"} icon={<Phone className="h-3.5 w-3.5" />} />
             <Row label="NID" value={customer.nid || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
             <Row label="জন্ম নিবন্ধন" value={customer.birth_reg || "—"} icon={<IdCard className="h-3.5 w-3.5" />} mono />
+            {customer.area && <Row label="এলাকা" value={customer.area} />}
             {customer.notes && <Row label="মন্তব্য" value={customer.notes} />}
           </div>
         )}
