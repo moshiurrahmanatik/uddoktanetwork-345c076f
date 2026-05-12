@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Loader2, CheckCircle2, XCircle, Eye, Clock, RefreshCw } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import {
   adminListPendingRecharges, approveRecharge, rejectRecharge,
-  getRechargeScreenshotUrl, type RechargeRequest,
+  type RechargeRequest,
 } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
 
