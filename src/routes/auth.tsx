@@ -72,6 +72,18 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [rememberMe, setRememberMe] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    const v = localStorage.getItem("auth_remember");
+    return v === null ? true : v === "1";
+  });
+
+  const persistRemember = (v: boolean) => {
+    try {
+      localStorage.setItem("auth_remember", v ? "1" : "0");
+      sessionStorage.setItem("auth_session_alive", "1");
+    } catch { /* ignore */ }
+  };
 
   const routeByRole = async (uid: string) => {
     if (redirectingRef.current) return;
