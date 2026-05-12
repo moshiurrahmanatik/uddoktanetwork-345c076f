@@ -41,25 +41,27 @@ export const Route = createFileRoute("/admin")({
 });
 
 type Stats = { users: number; pending: number; uploads: number; records: number };
-type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
+type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback";
 
 const PAGE_SIZE = 10;
 
 const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { k: "dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
   { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: UsersIcon },
-  { k: "overview", label: "সিস্টেম ওভারভিউ", icon: LayoutDashboard },
-  { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
-  { k: "audit", label: "অডিট লগ", icon: Activity },
-  { k: "storage", label: "স্টোরেজ মনিটর", icon: Database },
+  { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
+  { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
+  { k: "storage", label: "স্টোরেজ মনিটর", icon: Database },
+  { k: "audit", label: "অডিট লগ", icon: Activity },
+  { k: "overview", label: "সিস্টেম ওভারভিউ", icon: LayoutGrid },
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
   { k: "services", label: "সরকারি সেবা", icon: Globe },
   { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
-  { k: "ads", label: "বিজ্ঞাপন (AdSense)", icon: Megaphone },
+  { k: "ads", label: "বিজ্ঞাপন", icon: Megaphone },
   { k: "settings", label: "সেটিংস", icon: SettingsIcon },
 ];
 
