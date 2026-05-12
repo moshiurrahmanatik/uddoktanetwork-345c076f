@@ -27,6 +27,11 @@ function HomePage() {
   const voterCount = useVoterStore((s) => s.voters.length);
   const voterFiles = useVoterStore((s) => s.uploads.length);
   const { user } = useAuth();
+  const { profile, loading: profileLoading } = useProfile();
+
+  if (user && !profileLoading && profile?.account_type === "shop") {
+    return <Navigate to="/shop" replace />;
+  }
 
   return (
     <div className="space-y-8">
