@@ -29,6 +29,8 @@ function SalesPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -47,6 +49,30 @@ function SalesPage() {
     const { error } = await supabase.from("shop_sales").delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("মুছে ফেলা হয়েছে"); load();
+  };
+
+  const printExisting = async (s: Sale) => {
+    const { data, error } = await supabase
+      .from("shop_sale_items")
+      .select("product_name,quantity,unit_price")
+      .eq("sale_id", s.id);
+    if (error) return toast.error(error.message);
+    const items = (data ?? []) as { product_name: string; quantity: number; unit_price: number }[];
+    const subtotal = items.reduce((a, b) => a + Number(b.quantity) * Number(b.unit_price), 0);
+    setReceiptData({
+      saleId: s.id,
+      date: s.sale_date,
+      customerName: s.customer_name,
+      customerPhone: s.customer_phone,
+      items,
+      subtotal,
+      discount: Math.max(0, subtotal - Number(s.total)),
+      total: Number(s.total),
+      paid: Number(s.paid),
+      due: Number(s.due),
+      paymentMethod: s.payment_method,
+    });
+    setReceiptOpen(true);
   };
 
   return (
