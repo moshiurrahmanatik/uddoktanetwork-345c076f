@@ -43,6 +43,24 @@ function Page() {
 
   useEffect(() => { refresh(); }, [user?.id]);
 
+  // Auto-init requested MB from current limit
+  useEffect(() => {
+    if (status?.ok) setRequestedMb((v) => (v <= status.limit_mb ? status.limit_mb + 100 : v));
+  }, [status?.ok, status?.limit_mb]);
+
+  // Realtime: refresh when admin reviews
+  useEffect(() => {
+    if (!user) return;
+    const ch = supabase
+      .channel(`sur:${user.id}`)
+      .on("postgres_changes",
+        { event: "UPDATE", schema: "public", table: "storage_upgrade_requests", filter: `user_id=eq.${user.id}` },
+        () => refresh()
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [user?.id]);
+
   const hasPending = list.some((r) => r.status === "pending");
 
   const submit = async (e: React.FormEvent) => {
