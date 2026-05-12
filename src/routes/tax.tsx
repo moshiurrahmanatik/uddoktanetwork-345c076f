@@ -233,16 +233,10 @@ function TaxPage() {
     reloadSummary();
   }, []);
 
-  // Whenever the ward selection changes, clear stale state and fetch fresh rows.
+  // Whenever the ward selection changes, clear stale state immediately for snappy UX.
   useEffect(() => {
-    // Clear previous ward's data immediately so old results don't leak in
     setRecords([]);
     setSelected(new Set());
-    if (wardFilter === "__all__") {
-      reloadRecords(null);
-    } else if (wardFilter) {
-      reloadRecords(wardFilter);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardFilter]);
 
@@ -252,7 +246,24 @@ function TaxPage() {
   const { debounced: dAddress, pending: pAddress } = useDebouncedValue(advAddress, 300);
   const { debounced: dHolding, pending: pHolding } = useDebouncedValue(advHolding, 300);
   const { debounced: dMobile, pending: pMobile } = useDebouncedValue(advMobile, 300);
-  const searchPending = pQ || pName || pFather || pAddress || pHolding || pMobile;
+  const { debounced: dWard, pending: pWard } = useDebouncedValue(wardFilter, 250);
+  const searchPending = pQ || pName || pFather || pAddress || pHolding || pMobile || pWard;
+
+  // Debounced ward fetch — only the latest ward selection triggers a reload,
+  // and reloadRecords ignores stale responses via reloadReqIdRef.
+  useEffect(() => {
+    if (dWard === "__all__") {
+      reloadRecords(null);
+    } else if (dWard) {
+      reloadRecords(dWard);
+    } else {
+      // No ward selected — cancel any in-flight response and clear loading.
+      reloadReqIdRef.current++;
+      setLoadingRecords(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dWard]);
+
 
   type ScoredRecord = { r: TaxRecord; score: number; tier: "exact" | "partial" | "none" };
 
