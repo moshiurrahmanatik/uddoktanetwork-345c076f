@@ -5,7 +5,7 @@ import {
   History, CheckCircle2, XCircle, Clock, Gift,
 } from "lucide-react";
 import { toast } from "sonner";
-import { digitsOnly } from "@/lib/utils";
+import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import {
