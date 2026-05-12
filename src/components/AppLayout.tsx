@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { AdSlot } from "@/components/AdSlot";
 import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
 import { DateTimeBadge } from "@/components/DateTimeBadge";
+import { InstallAppPopup } from "@/components/InstallAppPopup";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
