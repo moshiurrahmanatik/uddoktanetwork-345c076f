@@ -347,6 +347,7 @@ function SummaryTile({ label, value, icon, tone }: {
 
 function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSaved: () => void; date: string }) {
   const { user } = useAuth();
+  const [entryDate, setEntryDate] = useState(date);
   const [label, setLabel] = useState("");
   const [qty, setQty] = useState(1);
   const [customer, setCustomer] = useState(0);
@@ -367,7 +368,7 @@ function ServiceDialog({ onClose, onSaved, date }: { onClose: () => void; onSave
     const due = paid ? 0 : customer * qty;
     const { error } = await supabase.from("ledger_entries").insert({
       user_id: user.id,
-      entry_date: date,
+      entry_date: entryDate,
       kind: "service",
       label: label.trim(),
       quantity: qty,
