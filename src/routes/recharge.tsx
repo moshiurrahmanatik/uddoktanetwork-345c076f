@@ -155,11 +155,15 @@ function RechargePage() {
         <div>
           <label className="mb-1 block text-xs font-medium">ট্রানজেকশন আইডি / রেফারেন্স</label>
           <input
-            required value={reference} onChange={(e) => setReference(digitsOnly(e.target.value))}
-            inputMode="numeric" pattern="[0-9]*"
-            placeholder="যেমন: 912345678 (শুধু সংখ্যা)"
-            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+            required
+            value={reference}
+            onChange={(e) => setReference(e.target.value.toUpperCase().replace(/\s+/g, ""))}
+            minLength={REF_RULES[method]?.min ?? 8}
+            maxLength={REF_RULES[method]?.max ?? 20}
+            placeholder={REF_RULES[method]?.hint ?? "ট্রানজেকশন আইডি"}
+            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-mono uppercase tracking-wider"
           />
+          <p className="mt-1 text-[11px] text-muted-foreground">{REF_RULES[method]?.hint}</p>
         </div>
 
         <button
