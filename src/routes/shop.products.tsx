@@ -26,6 +26,7 @@ type Product = {
   stock: number;
   min_stock: number;
   active: boolean;
+  barcode: string | null;
 };
 
 function ProductsPage() {
