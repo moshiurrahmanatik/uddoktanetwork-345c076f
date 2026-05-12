@@ -42,7 +42,9 @@ import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
+import { Route as ShopSuppliersRouteImport } from './routes/shop.suppliers'
 import { Route as ShopSalesRouteImport } from './routes/shop.sales'
+import { Route as ShopReportsRouteImport } from './routes/shop.reports'
 import { Route as ShopProductsRouteImport } from './routes/shop.products'
 import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
@@ -217,9 +219,19 @@ const VerifyIdRoute = VerifyIdRouteImport.update({
   path: '/verify/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopSuppliersRoute = ShopSuppliersRouteImport.update({
+  id: '/shop/suppliers',
+  path: '/shop/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopSalesRoute = ShopSalesRouteImport.update({
   id: '/shop/sales',
   path: '/shop/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopReportsRoute = ShopReportsRouteImport.update({
+  id: '/shop/reports',
+  path: '/shop/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopProductsRoute = ShopProductsRouteImport.update({
@@ -299,7 +311,9 @@ export interface FileRoutesByFullPath {
   '/lists/$listId': typeof ListsListIdRoute
   '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
+  '/shop/reports': typeof ShopReportsRoute
   '/shop/sales': typeof ShopSalesRoute
+  '/shop/suppliers': typeof ShopSuppliersRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -343,7 +357,9 @@ export interface FileRoutesByTo {
   '/lists/$listId': typeof ListsListIdRoute
   '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
+  '/shop/reports': typeof ShopReportsRoute
   '/shop/sales': typeof ShopSalesRoute
+  '/shop/suppliers': typeof ShopSuppliersRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
@@ -388,7 +404,9 @@ export interface FileRoutesById {
   '/lists/$listId': typeof ListsListIdRoute
   '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
+  '/shop/reports': typeof ShopReportsRoute
   '/shop/sales': typeof ShopSalesRoute
+  '/shop/suppliers': typeof ShopSuppliersRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
@@ -434,7 +452,9 @@ export interface FileRouteTypes {
     | '/lists/$listId'
     | '/shop/expenses'
     | '/shop/products'
+    | '/shop/reports'
     | '/shop/sales'
+    | '/shop/suppliers'
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -478,7 +498,9 @@ export interface FileRouteTypes {
     | '/lists/$listId'
     | '/shop/expenses'
     | '/shop/products'
+    | '/shop/reports'
     | '/shop/sales'
+    | '/shop/suppliers'
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
@@ -522,7 +544,9 @@ export interface FileRouteTypes {
     | '/lists/$listId'
     | '/shop/expenses'
     | '/shop/products'
+    | '/shop/reports'
     | '/shop/sales'
+    | '/shop/suppliers'
     | '/verify/$id'
     | '/vgf_/$programId'
     | '/vgf_/new'
@@ -566,7 +590,9 @@ export interface RootRouteChildren {
   ListsListIdRoute: typeof ListsListIdRoute
   ShopExpensesRoute: typeof ShopExpensesRoute
   ShopProductsRoute: typeof ShopProductsRoute
+  ShopReportsRoute: typeof ShopReportsRoute
   ShopSalesRoute: typeof ShopSalesRoute
+  ShopSuppliersRoute: typeof ShopSuppliersRoute
   VerifyIdRoute: typeof VerifyIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
@@ -808,11 +834,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/suppliers': {
+      id: '/shop/suppliers'
+      path: '/shop/suppliers'
+      fullPath: '/shop/suppliers'
+      preLoaderRoute: typeof ShopSuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/sales': {
       id: '/shop/sales'
       path: '/shop/sales'
       fullPath: '/shop/sales'
       preLoaderRoute: typeof ShopSalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/reports': {
+      id: '/shop/reports'
+      path: '/shop/reports'
+      fullPath: '/shop/reports'
+      preLoaderRoute: typeof ShopReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/products': {
@@ -919,7 +959,9 @@ const rootRouteChildren: RootRouteChildren = {
   ListsListIdRoute: ListsListIdRoute,
   ShopExpensesRoute: ShopExpensesRoute,
   ShopProductsRoute: ShopProductsRoute,
+  ShopReportsRoute: ShopReportsRoute,
   ShopSalesRoute: ShopSalesRoute,
+  ShopSuppliersRoute: ShopSuppliersRoute,
   VerifyIdRoute: VerifyIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
@@ -930,3 +972,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
