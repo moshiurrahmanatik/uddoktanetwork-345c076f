@@ -3,6 +3,7 @@ import { getSetting } from "@/lib/app-settings";
 
 export type AdsConfig = {
   enabled: boolean;
+  test_mode: boolean;
   adsense_client: string; // e.g. ca-pub-XXXXXXXXXXXX
   slot_header: string;
   slot_footer: string;
@@ -15,6 +16,7 @@ export type AdsConfig = {
 
 export const DEFAULT_ADS: AdsConfig = {
   enabled: false,
+  test_mode: false,
   adsense_client: "",
   slot_header: "",
   slot_footer: "",
