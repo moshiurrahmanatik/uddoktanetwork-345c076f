@@ -156,6 +156,22 @@ export function AdsSettings() {
         </Field>
       </div>
 
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <ImageIcon className="h-4 w-4 text-primary" />
+          <div className="text-sm font-bold">ছবি / GIF বিজ্ঞাপন (সরাসরি আপলোড)</div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          প্রতিটি স্লটের জন্য ছবি বা GIF আপলোড করুন। কাস্টম HTML এর পর, AdSense এর আগে এটি দেখাবে। ক্লিকে নির্ধারিত লিংকে যাবে।
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <BannerEditor label="হেডার ব্যানার" value={cfg.banner_header} onChange={(b) => update("banner_header", b)} />
+          <BannerEditor label="ফুটার ব্যানার" value={cfg.banner_footer} onChange={(b) => update("banner_footer", b)} />
+          <BannerEditor label="সাইডবার ব্যানার" value={cfg.banner_sidebar} onChange={(b) => update("banner_sidebar", b)} />
+          <BannerEditor label="ইন-পেজ ব্যানার" value={cfg.banner_inline} onChange={(b) => update("banner_inline", b)} />
+        </div>
+      </div>
+
       <PreviewPanel cfg={cfg} />
 
       <div className="flex justify-end">
