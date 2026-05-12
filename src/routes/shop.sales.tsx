@@ -6,9 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, ScanLine } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, ScanLine, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
+import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 
 export const Route = createFileRoute("/shop/sales")({
   head: () => ({ meta: [{ title: "বেচাকেনা — দোকান" }] }),
@@ -28,6 +29,8 @@ function SalesPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -48,6 +51,30 @@ function SalesPage() {
     toast.success("মুছে ফেলা হয়েছে"); load();
   };
 
+  const printExisting = async (s: Sale) => {
+    const { data, error } = await supabase
+      .from("shop_sale_items")
+      .select("product_name,quantity,unit_price")
+      .eq("sale_id", s.id);
+    if (error) return toast.error(error.message);
+    const items = (data ?? []) as { product_name: string; quantity: number; unit_price: number }[];
+    const subtotal = items.reduce((a, b) => a + Number(b.quantity) * Number(b.unit_price), 0);
+    setReceiptData({
+      saleId: s.id,
+      date: s.sale_date,
+      customerName: s.customer_name,
+      customerPhone: s.customer_phone,
+      items,
+      subtotal,
+      discount: Math.max(0, subtotal - Number(s.total)),
+      total: Number(s.total),
+      paid: Number(s.paid),
+      due: Number(s.due),
+      paymentMethod: s.payment_method,
+    });
+    setReceiptOpen(true);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -64,7 +91,11 @@ function SalesPage() {
             <NewSaleForm
               userId={user?.id ?? ""}
               products={products}
-              onSaved={() => { setOpen(false); load(); }}
+              onSaved={(receipt) => {
+                setOpen(false);
+                load();
+                if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+              }}
             />
           </DialogContent>
         </Dialog>
@@ -89,19 +120,25 @@ function SalesPage() {
                     {Number(s.due) > 0 && <span className="text-rose-600">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
                   </div>
                 </div>
-                <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
-                  <Trash2 className="h-4 w-4 text-rose-500" />
-                </Button>
+                <div className="flex flex-col gap-1">
+                  <Button size="icon" variant="ghost" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
+                    <Printer className="h-4 w-4" />
+                  </Button>
+                  <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
+                    <Trash2 className="h-4 w-4 text-rose-500" />
+                  </Button>
+                </div>
               </div>
             </Card>
           ))}
         </div>
       )}
+      <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
     </div>
   );
 }
 
-function NewSaleForm({ userId, products, onSaved }: { userId: string; products: Product[]; onSaved: () => void }) {
+function NewSaleForm({ userId, products, onSaved }: { userId: string; products: Product[]; onSaved: (receipt?: ReceiptData) => void }) {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -158,7 +195,7 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       customer_phone: customerPhone.trim() || null,
       subtotal, discount: Number(discount) || 0, total, paid: Number(paid) || 0, due,
       payment_method: paymentMethod,
-    }).select("id").single();
+    }).select("id,sale_date").single();
     if (error || !sale) { setBusy(false); return toast.error(error?.message ?? "ব্যর্থ"); }
     const items = cart.map((it) => ({
       sale_id: sale.id, user_id: userId,
@@ -169,7 +206,20 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
     setBusy(false);
     if (ie) return toast.error(ie.message);
     toast.success("বিক্রয় সংরক্ষিত");
-    onSaved();
+    const receipt: ReceiptData = {
+      saleId: sale.id,
+      date: (sale as { sale_date?: string }).sale_date ?? new Date().toISOString().slice(0, 10),
+      customerName: customerName.trim() || null,
+      customerPhone: customerPhone.trim() || null,
+      items: cart.map((it) => ({ product_name: it.product_name, quantity: it.quantity, unit_price: it.unit_price })),
+      subtotal,
+      discount: Number(discount) || 0,
+      total,
+      paid: Number(paid) || 0,
+      due,
+      paymentMethod,
+    };
+    onSaved(receipt);
   };
 
   return (
