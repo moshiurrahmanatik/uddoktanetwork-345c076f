@@ -32,7 +32,8 @@ export function AdSlot({ placement, className }: AdSlotProps) {
 
   useEffect(() => {
     if (!cfg?.enabled || cfg.test_mode || !cfg.adsense_client) return;
-    const { slot } = pickSlot(cfg, placement);
+    const { slot, custom, banner } = pickSlot(cfg, placement);
+    if ((custom && custom.trim()) || banner.image_url) return;
     if (!slot || pushedRef.current) return;
     ensureAdsenseScript(cfg.adsense_client);
     try {
@@ -46,20 +47,22 @@ export function AdSlot({ placement, className }: AdSlotProps) {
   if (!cfg?.enabled) return null;
   if (cfg.hide_for_admin && isAdmin && !cfg.test_mode) return null;
 
-  const { slot, custom } = pickSlot(cfg, placement);
+  const { slot, custom, banner } = pickSlot(cfg, placement);
 
   // Test mode: render a clearly-marked placeholder so admins can verify layout
   // without serving real ads.
   if (cfg.test_mode) {
     const hasCustom = !!(custom && custom.trim());
+    const hasBanner = !!banner.image_url;
     const hasSlot = !!(cfg.adsense_client && slot);
     return (
       <AdPreviewBox
         placement={placement}
         className={className}
-        status={hasCustom ? "custom" : hasSlot ? "adsense" : "missing"}
+        status={hasCustom ? "custom" : hasBanner ? "banner" : hasSlot ? "adsense" : "missing"}
         slot={slot}
         client={cfg.adsense_client}
+        banner={banner}
       />
     );
   }
@@ -71,6 +74,24 @@ export function AdSlot({ placement, className }: AdSlotProps) {
         data-ad-placement={placement}
         dangerouslySetInnerHTML={{ __html: custom }}
       />
+    );
+  }
+
+  if (banner.image_url) {
+    const img = (
+      <img
+        src={banner.image_url}
+        alt={banner.alt || "বিজ্ঞাপন"}
+        loading="lazy"
+        className="block h-auto w-full object-cover"
+      />
+    );
+    return (
+      <div className={className ?? "my-3 w-full overflow-hidden rounded-lg border border-border/60 bg-muted/20"} data-ad-placement={placement}>
+        {banner.link_url ? (
+          <a href={banner.link_url} target="_blank" rel="noopener noreferrer sponsored">{img}</a>
+        ) : img}
+      </div>
     );
   }
 
