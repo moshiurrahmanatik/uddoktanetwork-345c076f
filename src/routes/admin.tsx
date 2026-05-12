@@ -304,6 +304,7 @@ function AdminPage() {
           {tab === "wallet" && <PanelCard><WalletConsole /></PanelCard>}
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "storage" && <PanelCard><StorageConsole /></PanelCard>}
+          {tab === "storage_upgrade" && <PanelCard><StorageUpgradeRequests /></PanelCard>}
           {tab === "services" && <PanelCard><GovServicesAdmin /></PanelCard>}
           {tab === "settings" && <PanelCard><HolidaySettings /></PanelCard>}
           {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
