@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export type AccountStatus = "pending" | "approved" | "rejected" | "banned";
+export type AccountType = "udyokta" | "shop";
 
 export type Profile = {
   id: string;
@@ -15,6 +16,7 @@ export type Profile = {
   payment_reference: string | null;
   payment_screenshot_url: string | null;
   status: AccountStatus;
+  account_type: AccountType;
   notes: string | null;
   submitted_at: string | null;
   reviewed_at: string | null;
