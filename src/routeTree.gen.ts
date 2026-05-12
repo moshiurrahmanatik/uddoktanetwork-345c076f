@@ -47,6 +47,7 @@ import { Route as ShopSalesRouteImport } from './routes/shop.sales'
 import { Route as ShopReportsRouteImport } from './routes/shop.reports'
 import { Route as ShopProductsRouteImport } from './routes/shop.products'
 import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
+import { Route as ShopDuesRouteImport } from './routes/shop.dues'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
@@ -244,6 +245,11 @@ const ShopExpensesRoute = ShopExpensesRouteImport.update({
   path: '/shop/expenses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopDuesRoute = ShopDuesRouteImport.update({
+  id: '/shop/dues',
+  path: '/shop/dues',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsListIdRoute = ListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
@@ -309,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/reports': typeof ShopReportsRoute
@@ -355,6 +362,7 @@ export interface FileRoutesByTo {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/reports': typeof ShopReportsRoute
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/reports': typeof ShopReportsRoute
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/dues'
     | '/shop/expenses'
     | '/shop/products'
     | '/shop/reports'
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/dues'
     | '/shop/expenses'
     | '/shop/products'
     | '/shop/reports'
@@ -542,6 +553,7 @@ export interface FileRouteTypes {
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/lists/$listId'
+    | '/shop/dues'
     | '/shop/expenses'
     | '/shop/products'
     | '/shop/reports'
@@ -588,6 +600,7 @@ export interface RootRouteChildren {
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
   ListsListIdRoute: typeof ListsListIdRoute
+  ShopDuesRoute: typeof ShopDuesRoute
   ShopExpensesRoute: typeof ShopExpensesRoute
   ShopProductsRoute: typeof ShopProductsRoute
   ShopReportsRoute: typeof ShopReportsRoute
@@ -869,6 +882,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopExpensesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/dues': {
+      id: '/shop/dues'
+      path: '/shop/dues'
+      fullPath: '/shop/dues'
+      preLoaderRoute: typeof ShopDuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists/$listId': {
       id: '/lists/$listId'
       path: '/lists/$listId'
@@ -957,6 +977,7 @@ const rootRouteChildren: RootRouteChildren = {
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
   ListsListIdRoute: ListsListIdRoute,
+  ShopDuesRoute: ShopDuesRoute,
   ShopExpensesRoute: ShopExpensesRoute,
   ShopProductsRoute: ShopProductsRoute,
   ShopReportsRoute: ShopReportsRoute,
