@@ -71,32 +71,6 @@ function RechargePage() {
     }
   };
 
-  const referralLink = refCode
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/auth?ref=${refCode}`
-    : "";
-
-  const copyLink = async () => {
-    if (!referralLink) return;
-    await navigator.clipboard.writeText(referralLink);
-    setCopied(true);
-    toast.success("লিংক কপি হয়েছে");
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const share = async () => {
-    if (!referralLink) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "উদ্যোক্তা ব্যবস্থাপনা",
-          text: "এই রেফারেল লিংক দিয়ে অ্যাকাউন্ট খুলুন:",
-          url: referralLink,
-        });
-      } catch { /* cancelled */ }
-    } else {
-      copyLink();
-    }
-  };
 
   return (
     <div className="space-y-5">
