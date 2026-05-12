@@ -60,6 +60,7 @@ export function AppSidebar() {
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart },
     { to: "/shop/products", label: "পণ্য ও স্টক", icon: Package },
     { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown },
+    { to: "/shop/dues", label: "বাকির খাতা", icon: Wallet },
     { to: "/shop/suppliers", label: "সাপ্লাইয়ার", icon: Truck },
     { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3 },
     { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2 },
