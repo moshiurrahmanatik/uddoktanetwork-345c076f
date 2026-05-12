@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { AdsSettings } from "@/components/admin/AdsSettings";
 import { signOut } from "@/hooks/use-auth";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { RechargeRequests } from "@/components/admin/RechargeRequests";
