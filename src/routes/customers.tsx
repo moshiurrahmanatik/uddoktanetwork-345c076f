@@ -552,6 +552,10 @@ function NewCustomerDialog({
                 <Label>নাম *</Label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
               </div>
+              <div>
+                <Label>পিতা/স্বামীর নাম</Label>
+                <Input value={fatherName} onChange={(e) => setFatherName(e.target.value)} placeholder="ঐচ্ছিক" />
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label>মোবাইল</Label>
