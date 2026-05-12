@@ -20,7 +20,7 @@ export function StorageMeter({ compact = false }: { compact?: boolean }) {
             <span className="flex items-center gap-1.5 font-medium"><HardDrive className="h-3.5 w-3.5" /> স্টোরেজ</span>
             <span className="text-muted-foreground">{formatBytes(status.used_bytes)} / {status.limit_mb} MB</span>
           </div>
-          <Progress value={pct} className="h-1.5" indicatorClassName={tone} />
+          <Progress value={pct} className="h-1.5" />
         </div>
       </Link>
     );
@@ -36,7 +36,7 @@ export function StorageMeter({ compact = false }: { compact?: boolean }) {
           </div>
           <Link to="/storage"><Button size="sm" variant="ghost">ম্যানেজ</Button></Link>
         </div>
-        <Progress value={pct} className="h-2" indicatorClassName={tone} />
+        <Progress value={pct} className="h-2" />
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>{formatBytes(status.used_bytes)} ব্যবহৃত · {status.file_count} ফাইল</span>
           <span>সীমা: {status.limit_mb} MB</span>
