@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { Megaphone, Loader2, Save, ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Megaphone, Loader2, Save, ExternalLink, Upload, Trash2, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { getSetting, setSetting } from "@/lib/app-settings";
-import { DEFAULT_ADS, clearAdsConfigCache, type AdsConfig } from "@/lib/use-ads-config";
+import { DEFAULT_ADS, clearAdsConfigCache, type AdsConfig, type AdBanner } from "@/lib/use-ads-config";
+import { supabase } from "@/integrations/supabase/client";
 
 export function AdsSettings() {
   const [cfg, setCfg] = useState<AdsConfig>(DEFAULT_ADS);
