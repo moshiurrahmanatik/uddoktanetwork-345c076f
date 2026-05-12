@@ -136,15 +136,45 @@ function CustomersPage() {
         </Button>
       </header>
 
-      <div className="relative">
-        <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="নাম / মোবাইল / NID দিয়ে সার্চ করুন…"
-          className="pl-9 h-11"
-          inputMode="search"
-        />
+      <div className="space-y-2">
+        <div className="relative">
+          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              searchMode === "name" ? "নাম দিয়ে খুঁজুন…" :
+              searchMode === "phone" ? "মোবাইল নম্বর দিয়ে খুঁজুন…" :
+              searchMode === "nid" ? "NID নম্বর দিয়ে খুঁজুন…" :
+              searchMode === "birth" ? "জন্ম নিবন্ধন নম্বর দিয়ে খুঁজুন…" :
+              "নাম / মোবাইল / NID / জন্ম নিবন্ধন দিয়ে সার্চ…"
+            }
+            className="pl-9 h-11"
+            inputMode={searchMode === "name" || searchMode === "all" ? "search" : "numeric"}
+          />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {([
+            { id: "all", label: "সব" },
+            { id: "name", label: "নাম" },
+            { id: "phone", label: "মোবাইল" },
+            { id: "nid", label: "NID" },
+            { id: "birth", label: "জন্ম নিবন্ধন" },
+          ] as const).map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setSearchMode(m.id)}
+              className={`rounded-full border px-3 py-1 text-xs transition ${
+                searchMode === m.id
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
