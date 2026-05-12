@@ -518,6 +518,7 @@ function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
           <Label>তারিখ *</Label>
           <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
           <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
+        </div>
         {!editing && (
           <div>
             <Label className="mb-1.5 block text-xs">দ্রুত নির্বাচন</Label>
