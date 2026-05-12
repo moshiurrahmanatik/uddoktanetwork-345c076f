@@ -257,7 +257,7 @@ function AuthPage() {
       </header>
 
       {/* Center card */}
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-5 pb-8 pt-2">
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 sm:px-5">
         {/* Brand — compact */}
         <div className="mb-3 flex flex-col items-center text-center animate-fade-in">
           <div className="icon-tile h-11 w-11 sm:h-12 sm:w-12">
