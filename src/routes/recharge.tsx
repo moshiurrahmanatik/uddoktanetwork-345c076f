@@ -32,18 +32,11 @@ function RechargePage() {
 
   const [history, setHistory] = useState<RechargeRequest[]>([]);
   const [txs, setTxs] = useState<WalletTx[]>([]);
-  const [refCode, setRefCode] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [refCount, setRefCount] = useState(0);
 
   useEffect(() => {
     if (!user) return;
     listMyRecharges(user.id).then(setHistory as any);
     listMyTransactions(user.id, 50).then(setTxs as any);
-    getMyReferralStats(user.id).then((s) => {
-      setRefCode(s.code);
-      setRefCount(s.referrals.length);
-    });
   }, [user]);
 
   const submit = async (e: React.FormEvent) => {
