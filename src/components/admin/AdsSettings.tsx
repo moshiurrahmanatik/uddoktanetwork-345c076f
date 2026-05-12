@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { Megaphone, Loader2, Save, ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Megaphone, Loader2, Save, ExternalLink, Upload, Trash2, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { getSetting, setSetting } from "@/lib/app-settings";
-import { DEFAULT_ADS, clearAdsConfigCache, type AdsConfig } from "@/lib/use-ads-config";
+import { DEFAULT_ADS, clearAdsConfigCache, type AdsConfig, type AdBanner } from "@/lib/use-ads-config";
+import { supabase } from "@/integrations/supabase/client";
 
 export function AdsSettings() {
   const [cfg, setCfg] = useState<AdsConfig>(DEFAULT_ADS);
@@ -155,6 +156,22 @@ export function AdsSettings() {
         </Field>
       </div>
 
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <ImageIcon className="h-4 w-4 text-primary" />
+          <div className="text-sm font-bold">ছবি / GIF বিজ্ঞাপন (সরাসরি আপলোড)</div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          প্রতিটি স্লটের জন্য ছবি বা GIF আপলোড করুন। কাস্টম HTML এর পর, AdSense এর আগে এটি দেখাবে। ক্লিকে নির্ধারিত লিংকে যাবে।
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <BannerEditor label="হেডার ব্যানার" value={cfg.banner_header} onChange={(b) => update("banner_header", b)} />
+          <BannerEditor label="ফুটার ব্যানার" value={cfg.banner_footer} onChange={(b) => update("banner_footer", b)} />
+          <BannerEditor label="সাইডবার ব্যানার" value={cfg.banner_sidebar} onChange={(b) => update("banner_sidebar", b)} />
+          <BannerEditor label="ইন-পেজ ব্যানার" value={cfg.banner_inline} onChange={(b) => update("banner_inline", b)} />
+        </div>
+      </div>
+
       <PreviewPanel cfg={cfg} />
 
       <div className="flex justify-end">
@@ -236,3 +253,84 @@ function PreviewPanel({ cfg }: { cfg: AdsConfig }) {
   );
 }
 
+
+function BannerEditor({ label, value, onChange }: { label: string; value: AdBanner; onChange: (b: AdBanner) => void }) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const upload = async (file: File) => {
+    if (file.size > 3 * 1024 * 1024) {
+      toast.error("ফাইল ৩ MB এর বেশি হতে পারবে না");
+      return;
+    }
+    setBusy(true);
+    try {
+      const ext = (file.name.split(".").pop() || "png").toLowerCase();
+      const path = `ads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from("developer-assets").upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (error) throw error;
+      const { data } = supabase.storage.from("developer-assets").getPublicUrl(path);
+      onChange({ ...value, image_url: data.publicUrl });
+      toast.success("আপলোড সম্পন্ন");
+    } catch (e: any) {
+      toast.error(e.message || "আপলোড ব্যর্থ");
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+      <div className="flex items-center justify-between">
+        <div className="text-xs font-bold">{label}</div>
+        {value.image_url && (
+          <button
+            type="button"
+            onClick={() => onChange({ image_url: "", link_url: "", alt: "" })}
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-destructive hover:bg-destructive/10"
+          >
+            <Trash2 className="h-3 w-3" /> মুছুন
+          </button>
+        )}
+      </div>
+
+      {value.image_url ? (
+        <img src={value.image_url} alt={value.alt || ""} className="h-24 w-full rounded border border-border object-cover" />
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          className="flex h-24 w-full items-center justify-center gap-2 rounded border-2 border-dashed border-border bg-background text-xs text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          ছবি / GIF আপলোড করুন
+        </button>
+      )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); }}
+      />
+
+      <input
+        value={value.link_url}
+        onChange={(e) => onChange({ ...value, link_url: e.target.value })}
+        placeholder="ক্লিকের লিংক (https://...)"
+        className="h-9 w-full rounded border border-border bg-background px-2 text-xs outline-none focus:border-primary"
+      />
+      <input
+        value={value.alt}
+        onChange={(e) => onChange({ ...value, alt: e.target.value })}
+        placeholder="Alt টেক্সট (SEO)"
+        className="h-9 w-full rounded border border-border bg-background px-2 text-xs outline-none focus:border-primary"
+      />
+    </div>
+  );
+}
