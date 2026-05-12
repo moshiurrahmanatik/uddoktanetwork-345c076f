@@ -122,6 +122,7 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null); setInfo(null); setBusy(true);
+    persistRemember(rememberMe);
     try {
       if (mode === "forgot") {
         let target = email.trim();
