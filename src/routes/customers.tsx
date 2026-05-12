@@ -470,6 +470,7 @@ function NewCustomerDialog({
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
         area: area.trim() || null,
+        father_name: fatherName.trim() || null,
         notes: notes.trim() || null,
       })
       .select()
