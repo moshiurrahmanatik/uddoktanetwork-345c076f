@@ -10,7 +10,6 @@ export function StorageMeter({ compact = false }: { compact?: boolean }) {
   if (!status?.ok) return null;
 
   const pct = Math.min(100, Math.round((status.used_bytes / Math.max(1, status.limit_bytes)) * 100));
-  const tone = pct >= 95 ? "bg-destructive" : pct >= 80 ? "bg-amber-500" : "bg-primary";
 
   if (compact) {
     return (
