@@ -177,3 +177,60 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     </label>
   );
 }
+
+function PreviewPanel({ cfg }: { cfg: AdsConfig }) {
+  const placements: Array<{ k: "header" | "footer" | "sidebar" | "inline"; label: string; slot: string; custom?: string }> = [
+    { k: "header", label: "হেডার", slot: cfg.slot_header, custom: cfg.custom_html_header },
+    { k: "footer", label: "ফুটার", slot: cfg.slot_footer, custom: cfg.custom_html_footer },
+    { k: "sidebar", label: "সাইডবার", slot: cfg.slot_sidebar },
+    { k: "inline", label: "ইন-পেজ", slot: cfg.slot_inline },
+  ];
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="mb-1 text-sm font-bold">লাইভ প্রিভিউ</div>
+      <p className="mb-3 text-xs text-muted-foreground">
+        নিচের বক্সগুলো বর্তমান (অসংরক্ষিত) সেটিংস অনুযায়ী রেন্ডার হচ্ছে। কাস্টম HTML থাকলে তা সরাসরি, না থাকলে AdSense স্লট তথ্য দেখাবে।
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {placements.map((p) => {
+          const hasCustom = !!(p.custom && p.custom.trim());
+          const hasSlot = !!(cfg.adsense_client && p.slot);
+          const ok = hasCustom || hasSlot;
+          return (
+            <div key={p.k} className="rounded-lg border border-border bg-muted/20 p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <div className="text-xs font-bold">{p.label}</div>
+                <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+                  ok ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-destructive/15 text-destructive"
+                }`}>
+                  {hasCustom ? "Custom HTML" : hasSlot ? "AdSense Slot" : "কনফিগার করা হয়নি"}
+                </span>
+              </div>
+              {hasCustom ? (
+                <div className="overflow-hidden rounded border border-border/60 bg-background"
+                     dangerouslySetInnerHTML={{ __html: p.custom! }} />
+              ) : hasSlot ? (
+                <div className="rounded border-2 border-dashed border-primary/40 bg-primary/5 p-4 text-center">
+                  <div className="text-[11px] font-semibold text-primary">AdSense Preview</div>
+                  <div className="mt-1 text-[10px] text-muted-foreground break-all">
+                    {cfg.adsense_client} / {p.slot}
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded border-2 border-dashed border-destructive/40 p-4 text-center text-[11px] text-destructive">
+                  Slot ID বা কাস্টম কোড দিন
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {!cfg.test_mode && (
+        <p className="mt-3 text-[11px] text-muted-foreground">
+          💡 সাইটের আসল লেআউটে দেখতে চাইলে উপরে <b>টেস্ট মোড</b> চালু করে সংরক্ষণ করুন, তারপর হোম পেজে যান।
+        </p>
+      )}
+    </div>
+  );
+}
+
