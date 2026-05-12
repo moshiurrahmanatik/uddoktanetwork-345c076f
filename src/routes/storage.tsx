@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { HardDrive, Trash2, AlertTriangle, Loader2, FileSpreadsheet, FileText, Archive } from "lucide-react";
 import JSZip from "jszip";
