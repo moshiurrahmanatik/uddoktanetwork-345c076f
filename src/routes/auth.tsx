@@ -67,6 +67,7 @@ function AuthPage() {
     return (new URLSearchParams(window.location.search).get("ref") || "").toUpperCase();
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [accountType, setAccountType] = useState<AccountType>("udyokta");
   const [capsOn, setCapsOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
