@@ -761,7 +761,10 @@ function TaxPage() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-8" placeholder="নাম / হোল্ডিং / মোবাইল / NID..." value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="pl-8 pr-8" placeholder="নাম / হোল্ডিং / মোবাইল / NID..." value={q} onChange={(e) => setQ(e.target.value)} />
+            {searchPending && (
+              <Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" aria-label="সার্চ হচ্ছে" />
+            )}
           </div>
           <select
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
