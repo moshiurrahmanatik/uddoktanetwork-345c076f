@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { useBranding } from "@/lib/branding";
@@ -20,7 +20,7 @@ import {
 export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { user } = useAuth();
-  const { isAdmin } = useProfile();
+  const { isAdmin, profile } = useProfile();
   const branding = useBranding();
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
@@ -30,7 +30,9 @@ export function AppSidebar() {
 
   const close = () => isMobile && setOpenMobile(false);
 
-  const mainItems = [
+  const isShop = profile?.account_type === "shop";
+
+  const udyoktaItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe },
     { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet },
@@ -51,6 +53,23 @@ export function AppSidebar() {
     { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare },
     { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database },
   ];
+
+  const shopItems = [
+    { to: "/", label: "হোম", icon: Home, exact: true },
+    { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, exact: true },
+    { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart },
+    { to: "/shop/products", label: "পণ্য ও স্টক", icon: Package },
+    { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown },
+    { to: "/shop/suppliers", label: "সাপ্লাইয়ার", icon: Truck },
+    { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3 },
+    { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2 },
+    { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar },
+    { to: "/notes", label: "নোটপ্যাড", icon: StickyNote },
+    { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare },
+    { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database },
+  ];
+
+  const mainItems = isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
     ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
