@@ -1,0 +1,220 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Bell, CheckCheck, Trash2, Loader2, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
+
+type Notification = {
+  id: string;
+  user_id: string;
+  title: string;
+  body: string | null;
+  type: string;
+  link: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export function NotificationBell() {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(false);
+  const popRef = useRef<HTMLDivElement>(null);
+
+  const unread = items.filter((n) => !n.read_at).length;
+
+  const load = async () => {
+    if (!user) return;
+    setLoading(true);
+    const { data } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    setItems((data ?? []) as Notification[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (!user) { setItems([]); return; }
+    load();
+    const ch = supabase
+      .channel(`notif-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const n = payload.new as Notification;
+            setItems((prev) => [n, ...prev].slice(0, 30));
+            toast(n.title, { description: n.body ?? undefined });
+          } else if (payload.eventType === "UPDATE") {
+            const n = payload.new as Notification;
+            setItems((prev) => prev.map((x) => (x.id === n.id ? n : x)));
+          } else if (payload.eventType === "DELETE") {
+            const id = (payload.old as any).id;
+            setItems((prev) => prev.filter((x) => x.id !== id));
+          }
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Close on outside click / escape
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (popRef.current && !popRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const markOne = async (id: string) => {
+    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
+  };
+
+  const markAll = async () => {
+    if (!user || unread === 0) return;
+    await supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("user_id", user.id)
+      .is("read_at", null);
+  };
+
+  const removeOne = async (id: string) => {
+    await supabase.from("notifications").delete().eq("id", id);
+  };
+
+  const clearAll = async () => {
+    if (!user || items.length === 0) return;
+    if (!confirm("সব নোটিফিকেশন মুছে ফেলবেন?")) return;
+    await supabase.from("notifications").delete().eq("user_id", user.id);
+  };
+
+  if (!user) return null;
+
+  const dotColor = (t: string) =>
+    t === "success" ? "bg-emerald-500"
+    : t === "error" ? "bg-destructive"
+    : t === "warning" ? "bg-amber-500"
+    : "bg-primary";
+
+  return (
+    <div className="relative" ref={popRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="নোটিফিকেশন"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background hover:bg-muted"
+      >
+        <Bell className="h-4 w-4" />
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-[18px] text-destructive-foreground">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <>
+          {/* Mobile backdrop */}
+          <div className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm sm:hidden" />
+          <div
+            className="fixed inset-x-2 top-16 z-50 max-h-[80vh] overflow-hidden rounded-2xl border border-border bg-card shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+              <div className="flex items-center gap-2">
+                <Bell className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-semibold">নোটিফিকেশন</h3>
+                {unread > 0 && (
+                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    {unread} নতুন
+                  </span>
+                )}
+              </div>
+              <button onClick={() => setOpen(false)} className="rounded p-1 text-muted-foreground hover:bg-muted sm:hidden">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-xs">
+              <button
+                onClick={markAll}
+                disabled={unread === 0}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-muted disabled:opacity-40"
+              >
+                <CheckCheck className="h-3.5 w-3.5" /> সব পড়া
+              </button>
+              <button
+                onClick={clearAll}
+                disabled={items.length === 0}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-destructive hover:bg-destructive/10 disabled:opacity-40"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> সব মুছুন
+              </button>
+            </div>
+
+            <div className="max-h-[55vh] overflow-y-auto sm:max-h-96">
+              {loading ? (
+                <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
+              ) : items.length === 0 ? (
+                <div className="px-4 py-10 text-center text-xs text-muted-foreground">
+                  কোনো নোটিফিকেশন নেই
+                </div>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {items.map((n) => (
+                    <li key={n.id} className={`group relative px-4 py-3 transition ${n.read_at ? "opacity-70" : "bg-primary/5"}`}>
+                      <div className="flex items-start gap-2.5">
+                        <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${dotColor(n.type)}`} />
+                        <div className="min-w-0 flex-1">
+                          {n.link ? (
+                            <Link
+                              to={n.link as any}
+                              onClick={() => { void markOne(n.id); setOpen(false); }}
+                              className="block"
+                            >
+                              <div className="text-sm font-semibold leading-tight">{n.title}</div>
+                              {n.body && <div className="mt-0.5 text-xs text-muted-foreground">{n.body}</div>}
+                            </Link>
+                          ) : (
+                            <button onClick={() => void markOne(n.id)} className="block w-full text-left">
+                              <div className="text-sm font-semibold leading-tight">{n.title}</div>
+                              {n.body && <div className="mt-0.5 text-xs text-muted-foreground">{n.body}</div>}
+                            </button>
+                          )}
+                          <div className="mt-1 text-[10px] text-muted-foreground">
+                            {new Date(n.created_at).toLocaleString("bn-BD")}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => void removeOne(n.id)}
+                          className="rounded p-1 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-destructive group-hover:opacity-100"
+                          aria-label="মুছুন"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -534,6 +534,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string
@@ -1388,6 +1421,16 @@ export type Database = {
       is_staff_of: {
         Args: { _owner_id: string; _user_id: string }
         Returns: boolean
+      }
+      notify_user: {
+        Args: {
+          _body?: string
+          _link?: string
+          _title: string
+          _type?: string
+          _user_id: string
+        }
+        Returns: string
       }
       recalc_user_storage: { Args: { _user_id: string }; Returns: undefined }
       reject_recharge: {

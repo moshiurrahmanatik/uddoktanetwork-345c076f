@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
+import { NotificationBell } from "@/components/NotificationBell";
 import { BottomNav } from "@/components/BottomNav";
 import { MobileQrScannerFab } from "@/components/MobileQrScannerFab";
 import { WalletGate } from "@/components/WalletGate";
@@ -95,6 +96,7 @@ export function AppLayout() {
               <kbd className="ml-2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">⌘K</kbd>
             </Button>
             <ThemeToggle />
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>
