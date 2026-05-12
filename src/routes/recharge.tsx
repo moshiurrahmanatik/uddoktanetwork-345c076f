@@ -143,7 +143,7 @@ function RechargePage() {
           </h2>
           <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
             <strong>পেমেন্ট নাম্বার:</strong> 01XXXXXXXXX (Personal/Send Money) <br />
-            পেমেন্ট পাঠানোর পরে ট্রানজেকশন আইডি ও স্ক্রিনশট দিন।
+            পেমেন্ট পাঠানোর পরে ট্রানজেকশন আইডি দিয়ে আবেদন জমা দিন।
           </div>
 
           <div>
