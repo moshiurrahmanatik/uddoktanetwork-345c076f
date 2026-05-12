@@ -84,7 +84,7 @@ function DashboardPage() {
             প্রোফাইল এডিট
           </Link>
         </div>
-        <ApplyForm profile={profile} onSubmitted={refresh} />
+        {showApply && <ApplyForm profile={profile} onSubmitted={refresh} />}
       </section>
 
       <section>
