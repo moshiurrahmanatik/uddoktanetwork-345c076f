@@ -633,6 +633,7 @@ function CustomerDetailModal({
       setNidRaw(digitsOnly(customer.nid || ""));
       setBirthRegRaw(digitsOnly(customer.birth_reg || ""));
       setArea(customer.area || "");
+      setFatherName(customer.father_name || "");
       setNotes(customer.notes || "");
       setEditing(false);
     }
