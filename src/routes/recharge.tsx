@@ -5,7 +5,7 @@ import {
   History, CheckCircle2, XCircle, Clock, Gift,
 } from "lucide-react";
 import { toast } from "sonner";
-import { digitsOnly } from "@/lib/utils";
+import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import {
@@ -19,6 +19,15 @@ export const Route = createFileRoute("/recharge")({
 });
 
 const PAY_METHODS = ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
+
+// Per-method transaction-id rules (uppercase alphanumeric)
+const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hint: string }> = {
+  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের bKash TrxID (যেমন: 9A1B2C3D4E)" },
+  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Nagad TrxID" },
+  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Rocket TrxID" },
+  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের Upay TrxID" },
+  "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স (A-Z, 0-9, -, /)" },
+};
 
 function RechargePage() {
   const { user } = useAuth();
@@ -51,13 +60,25 @@ function RechargePage() {
       toast.error("ট্রানজেকশন আইডি / রেফারেন্স দিন");
       return;
     }
+    const rule = REF_RULES[method] ?? REF_RULES.bKash;
+    const refSchema = z.string()
+      .trim()
+      .toUpperCase()
+      .min(rule.min, { message: `রেফারেন্স কমপক্ষে ${rule.min} অক্ষরের হতে হবে` })
+      .max(rule.max, { message: `রেফারেন্স সর্বোচ্চ ${rule.max} অক্ষর হতে পারে` })
+      .regex(rule.pattern, { message: `অবৈধ ফরম্যাট — ${rule.hint}` });
+    const parsed = refSchema.safeParse(reference);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "অবৈধ ট্রানজেকশন আইডি");
+      return;
+    }
     setSubmitting(true);
     try {
       await createRechargeRequest({
         user_id: user.id,
         amount: amt,
         method,
-        reference: reference.trim(),
+        reference: parsed.data,
         screenshot_url: null,
       });
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
@@ -134,11 +155,15 @@ function RechargePage() {
         <div>
           <label className="mb-1 block text-xs font-medium">ট্রানজেকশন আইডি / রেফারেন্স</label>
           <input
-            required value={reference} onChange={(e) => setReference(digitsOnly(e.target.value))}
-            inputMode="numeric" pattern="[0-9]*"
-            placeholder="যেমন: 912345678 (শুধু সংখ্যা)"
-            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+            required
+            value={reference}
+            onChange={(e) => setReference(e.target.value.toUpperCase().replace(/\s+/g, ""))}
+            minLength={REF_RULES[method]?.min ?? 8}
+            maxLength={REF_RULES[method]?.max ?? 20}
+            placeholder={REF_RULES[method]?.hint ?? "ট্রানজেকশন আইডি"}
+            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-mono uppercase tracking-wider"
           />
+          <p className="mt-1 text-[11px] text-muted-foreground">{REF_RULES[method]?.hint}</p>
         </div>
 
         <button
