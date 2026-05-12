@@ -155,14 +155,6 @@ export function RechargeRequests() {
         )}
       </div>
 
-      {preview && (
-        <div
-          onClick={() => setPreview(null)}
-          className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/80 backdrop-blur-sm"
-        >
-          <img src={preview} alt="proof" className="max-h-[90vh] max-w-full rounded-lg border border-border" />
-        </div>
-      )}
 
       {rejecting && (
         <div
