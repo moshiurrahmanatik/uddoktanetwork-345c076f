@@ -255,26 +255,16 @@ export function NotificationBell() {
                     <li key={n.id} className={`group relative px-4 py-3 transition ${n.read_at ? "opacity-70" : "bg-primary/5"}`}>
                       <div className="flex items-start gap-2.5">
                         <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${dotColor(n.type)}`} />
-                        <div className="min-w-0 flex-1">
-                          {n.link ? (
-                            <Link
-                              to={n.link as any}
-                              onClick={() => { void markOne(n.id); setOpen(false); }}
-                              className="block"
-                            >
-                              <div className="text-sm font-semibold leading-tight">{n.title}</div>
-                              {n.body && <div className="mt-0.5 text-xs text-muted-foreground">{n.body}</div>}
-                            </Link>
-                          ) : (
-                            <button onClick={() => void markOne(n.id)} className="block w-full text-left">
-                              <div className="text-sm font-semibold leading-tight">{n.title}</div>
-                              {n.body && <div className="mt-0.5 text-xs text-muted-foreground">{n.body}</div>}
-                            </button>
-                          )}
+                        <button
+                          onClick={() => openDetail(n)}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <div className="text-sm font-semibold leading-tight">{n.title}</div>
+                          {n.body && <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.body}</div>}
                           <div className="mt-1 text-[10px] text-muted-foreground">
                             {new Date(n.created_at).toLocaleString("bn-BD")}
                           </div>
-                        </div>
+                        </button>
                         <button
                           onClick={() => void removeOne(n.id)}
                           className="rounded p-1 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-destructive group-hover:opacity-100"
