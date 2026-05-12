@@ -1351,6 +1351,7 @@ export type Database = {
     }
     Functions: {
       admin_get_overview: { Args: never; Returns: Json }
+      admin_get_storage_usage: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
       approve_recharge: { Args: { _request_id: string }; Returns: Json }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
