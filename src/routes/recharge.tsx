@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
-  uploadRechargeScreenshot, getMyReferralStats,
+  getMyReferralStats,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
 
