@@ -341,13 +341,24 @@ function GuestLanding() {
   const branding = useBranding();
 
   const bento = [
-    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় সারাংশ।", grad: "from-emerald-500 to-teal-600", span: "sm:col-span-2" },
+    { icon: Wallet, title: "দৈনিক হিসাব", desc: "আয়, খরচ, বকেয়া ও নিট আয় — দিনশেষে স্বয়ংক্রিয় সারাংশ।", grad: "from-emerald-500 to-teal-600" },
     { icon: ScanLine, title: "NID OCR", desc: "ছবি থেকে অটোমেটিক NID তথ্য — ৯৯% সঠিকতা।", grad: "from-blue-500 to-indigo-600" },
     { icon: BabyIcon, title: "জন্ম নিবন্ধন", desc: "Excel আপলোড → তাৎক্ষণিক সার্চ ও OCR।", grad: "from-pink-500 to-rose-600" },
     { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, ঠিকানা খুঁজুন।", grad: "from-violet-500 to-fuchsia-600" },
-    { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600", span: "sm:col-span-2" },
+    { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600" },
     { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।", grad: "from-cyan-500 to-sky-600" },
     { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "এক ক্লিকে অফিসিয়াল পোর্টালে যান।", grad: "from-slate-600 to-zinc-700" },
+    { icon: ClipboardList, title: "আবেদন ট্র্যাকিং", desc: "জন্মনিবন্ধন, NID, সনদ — ৬ ধাপের অগ্রগতি।", grad: "from-indigo-500 to-blue-600" },
+    { icon: Receipt, title: "ট্যাক্স / কর", desc: "করদাতা, কর আদায় ও রসিদের পূর্ণ হিসাব।", grad: "from-emerald-500 to-green-600" },
+    { icon: ShoppingCart, title: "বেচাকেনা ও স্টক", desc: "পণ্য/সেবা, লো-স্টক অ্যালার্ট, বাকি গ্রাহক।", grad: "from-orange-500 to-red-600" },
+    { icon: Database, title: "কাস্টম তালিকা", desc: "অটোরিকশা, খেলোয়াড় — NID স্ক্যানে সদস্য যোগ।", grad: "from-fuchsia-500 to-pink-600" },
+    { icon: HeartPulse, title: "গ্রাহক ও সরবরাহকারী", desc: "যোগাযোগ, বাকি ও লেনদেনের ইতিহাস।", grad: "from-rose-500 to-pink-600" },
+    { icon: FileText, title: "নোটস ও রিমাইন্ডার", desc: "গুরুত্বপূর্ণ কাজ ও দিনক্ষণের নোটিফিকেশন।", grad: "from-yellow-500 to-amber-600" },
+    { icon: BookOpen, title: "রিপোর্ট ও বিশ্লেষণ", desc: "দিন/মাস/বছরের আয়-ব্যয় চার্ট ও PDF।", grad: "from-teal-500 to-cyan-600" },
+    { icon: Wallet, title: "ওয়ালেট ও রিচার্জ", desc: "ইন-অ্যাপ ব্যালেন্স, রিচার্জ ও লেনদেন লগ।", grad: "from-lime-500 to-emerald-600" },
+    { icon: ShieldCheck, title: "নিরাপদ ব্যাকআপ", desc: "ক্লাউড ব্যাকআপ ও Row-Level Security।", grad: "from-slate-600 to-gray-700" },
+    { icon: Sparkles, title: "রেফারাল প্রোগ্রাম", desc: "বন্ধু আনলে দু'জনের জন্যই বোনাস।", grad: "from-purple-500 to-violet-600" },
+    { icon: LifeBuoy, title: "ফিডব্যাক ও সাপোর্ট", desc: "সমস্যা রিপোর্ট ও সরাসরি সাহায্য।", grad: "from-sky-500 to-blue-600" },
   ];
 
   const steps = [
