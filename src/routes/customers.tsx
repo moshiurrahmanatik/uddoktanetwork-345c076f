@@ -577,19 +577,24 @@ function CustomerDetailModal({
 }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [nid, setNid] = useState("");
-  const [birthReg, setBirthReg] = useState("");
+  const [phone, setPhoneRaw] = useState("");
+  const [nid, setNidRaw] = useState("");
+  const [birthReg, setBirthRegRaw] = useState("");
+  const [area, setArea] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const setPhone = (v: string) => setPhoneRaw(digitsOnly(v).slice(0, 14));
+  const setNid = (v: string) => setNidRaw(digitsOnly(v).slice(0, 17));
+  const setBirthReg = (v: string) => setBirthRegRaw(digitsOnly(v).slice(0, 17));
 
   useEffect(() => {
     if (customer) {
       setName(customer.name || "");
-      setPhone(customer.phone || "");
-      setNid(customer.nid || "");
-      setBirthReg(customer.birth_reg || "");
+      setPhoneRaw(digitsOnly(customer.phone || ""));
+      setNidRaw(digitsOnly(customer.nid || ""));
+      setBirthRegRaw(digitsOnly(customer.birth_reg || ""));
+      setArea(customer.area || "");
       setNotes(customer.notes || "");
       setEditing(false);
     }
@@ -608,6 +613,7 @@ function CustomerDetailModal({
         phone: phone.trim() || null,
         nid: nid.trim() || null,
         birth_reg: birthReg.trim() || null,
+        area: area.trim() || null,
         notes: notes.trim() || null,
       })
       .eq("id", customer.id);
