@@ -119,6 +119,7 @@ function AdminPage() {
     return rows.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (methodFilter !== "all" && (r.payment_method ?? "") !== methodFilter) return false;
+      if (typeFilter !== "all" && (r.account_type ?? "udyokta") !== typeFilter) return false;
       if (!q) return true;
       return (
         (r.full_name ?? "").toLowerCase().includes(q) ||
@@ -127,7 +128,7 @@ function AdminPage() {
         (r.payment_reference ?? "").toLowerCase().includes(q)
       );
     });
-  }, [rows, search, statusFilter, methodFilter]);
+  }, [rows, search, statusFilter, methodFilter, typeFilter]);
 
   const sorted = useMemo(() => {
     const arr = [...filtered];
