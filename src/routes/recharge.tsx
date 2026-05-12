@@ -60,13 +60,25 @@ function RechargePage() {
       toast.error("ট্রানজেকশন আইডি / রেফারেন্স দিন");
       return;
     }
+    const rule = REF_RULES[method] ?? REF_RULES.bKash;
+    const refSchema = z.string()
+      .trim()
+      .toUpperCase()
+      .min(rule.min, { message: `রেফারেন্স কমপক্ষে ${rule.min} অক্ষরের হতে হবে` })
+      .max(rule.max, { message: `রেফারেন্স সর্বোচ্চ ${rule.max} অক্ষর হতে পারে` })
+      .regex(rule.pattern, { message: `অবৈধ ফরম্যাট — ${rule.hint}` });
+    const parsed = refSchema.safeParse(reference);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "অবৈধ ট্রানজেকশন আইডি");
+      return;
+    }
     setSubmitting(true);
     try {
       await createRechargeRequest({
         user_id: user.id,
         amount: amt,
         method,
-        reference: reference.trim(),
+        reference: parsed.data,
         screenshot_url: null,
       });
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
