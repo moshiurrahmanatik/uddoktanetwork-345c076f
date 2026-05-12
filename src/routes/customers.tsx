@@ -522,16 +522,30 @@ function NewCustomerDialog({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label>মোবাইল</Label>
-                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
+                  <Input value={phone} onChange={(e) => setPhoneClean(e.target.value)} inputMode="tel" maxLength={14} placeholder="01XXXXXXXXX" />
                 </div>
                 <div>
                   <Label>NID</Label>
-                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" placeholder="১০/১৭ ডিজিট" />
+                  <Input value={nid} onChange={(e) => setNid(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১০/১৭ ডিজিট" />
                 </div>
               </div>
               <div>
                 <Label>জন্ম নিবন্ধন নম্বর</Label>
-                <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" placeholder="১৭ ডিজিট" />
+                <Input value={birthReg} onChange={(e) => setBirthReg(e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={17} placeholder="১৭ ডিজিট" />
+              </div>
+              <div>
+                <Label>এলাকা</Label>
+                <Input
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  placeholder="ওয়ার্ড / গ্রাম / মহল্লা"
+                  list="customer-area-suggestions"
+                />
+                <datalist id="customer-area-suggestions">
+                  {existing.map((c) => c.area).filter((a, i, arr) => a && arr.indexOf(a) === i).map((a) => (
+                    <option key={a as string} value={a as string} />
+                  ))}
+                </datalist>
               </div>
               <div>
                 <Label>মন্তব্য</Label>
