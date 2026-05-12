@@ -114,6 +114,7 @@ export function AppLayout() {
 
         <BottomNav />
         <MobileQrScannerFab />
+        <AnimationDebugBadge />
       </div>
     </SidebarProvider>
     </ConfirmDialogProvider>
