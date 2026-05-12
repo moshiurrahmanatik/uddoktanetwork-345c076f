@@ -1,4 +1,6 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail } from "lucide-react";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
@@ -669,26 +671,42 @@ function GuestLanding() {
   );
 }
 
+type DemoSlide = {
+  tag: string;
+  title: string;
+  desc: string;
+  icon: typeof Wallet;
+  grad: string;
+  href: string;
+  steps: { title: string; detail: string }[];
+  mock: React.ReactNode;
+};
+
 function FeatureDemoSlider() {
-  const slides = [
+  const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [active, setActive] = useState<DemoSlide | null>(null);
+
+  const slides: DemoSlide[] = [
     {
       tag: "ড্যাশবোর্ড",
       title: "এক নজরে সবকিছু",
       desc: "আজকের আয়, খরচ, বকেয়া ও আবেদনের অগ্রগতি — সব এক স্ক্রিনে।",
       icon: Wallet,
       grad: "from-emerald-500 to-teal-600",
+      href: "/dashboard",
+      steps: [
+        { title: "লগইনের পর হোমে আসুন", detail: "ড্যাশবোর্ড স্বয়ংক্রিয়ভাবে আজকের সব পরিসংখ্যান দেখাবে।" },
+        { title: "মূল মেট্রিক্স দেখুন", detail: "নিট আয়, সেবা সংখ্যা, বকেয়া ও গ্রাহক — কার্ডে এক ক্লিকে বিস্তারিত।" },
+        { title: "ফিল্টার ও তারিখ পরিবর্তন", detail: "তারিখ পরিসর বদলে সাপ্তাহিক/মাসিক রিপোর্ট দেখুন।" },
+      ],
       mock: (
         <div className="grid h-full grid-cols-2 gap-3 p-4">
           <div className="col-span-2 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 p-3">
             <div className="text-[10px] text-muted-foreground">আজকের নিট আয়</div>
             <div className="font-mono text-2xl font-bold text-emerald-600">৳ ৪,২৫০</div>
           </div>
-          {[
-            ["আবেদন", "১২"],
-            ["সেবা", "২৮"],
-            ["বকেয়া", "৳ ৮২০"],
-            ["গ্রাহক", "৪৫"],
-          ].map(([k, v]) => (
+          {[["আবেদন", "১২"], ["সেবা", "২৮"], ["বকেয়া", "৳ ৮২০"], ["গ্রাহক", "৪৫"]].map(([k, v]) => (
             <div key={k} className="rounded-lg border border-border bg-card p-2">
               <div className="text-[10px] text-muted-foreground">{k}</div>
               <div className="font-mono text-sm font-bold">{v}</div>
@@ -703,19 +721,20 @@ function FeatureDemoSlider() {
       desc: "হাজারো রেকর্ড থেকে নাম, NID, পিতা/মাতার নামে দ্রুত খুঁজুন — ফাজি ম্যাচিংসহ।",
       icon: BabyIcon,
       grad: "from-pink-500 to-rose-600",
+      href: "/birth",
+      steps: [
+        { title: "Excel ফাইল আপলোড", detail: ".xlsx বা .xls ফাইল ড্র্যাগ করুন বা সিলেক্ট করুন।" },
+        { title: "অটো পার্সিং", detail: "সব কলাম স্বয়ংক্রিয়ভাবে চিহ্নিত হয়ে সার্চযোগ্য হয়ে যাবে।" },
+        { title: "নাম/NID/পিতা দিয়ে খুঁজুন", detail: "ফাজি ম্যাচিং বানান ভুল হলেও সঠিক রেকর্ড দেখাবে।" },
+      ],
       mock: (
         <div className="space-y-2 p-4">
           <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs">
             <ScanLine className="h-3.5 w-3.5 text-primary" /> "মোঃ রহিম" খুঁজছি...
           </div>
-          {[
-            ["মোঃ রহিম উদ্দিন", "২০০২৫৪১১২৩"],
-            ["মোঃ রহিমা বেগম", "২০০৩৫৪১১৫৬"],
-            ["মোঃ রহিম মিয়া", "২০০১৫৪১৭৮৯"],
-          ].map(([n, b]) => (
+          {[["মোঃ রহিম উদ্দিন", "২০০২৫৪১১২৩"], ["মোঃ রহিমা বেগম", "২০০৩৫৪১১৫৬"], ["মোঃ রহিম মিয়া", "২০০১৫৪১৭৮৯"]].map(([n, b]) => (
             <div key={b} className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs">
-              <span className="font-medium">{n}</span>
-              <span className="font-mono text-muted-foreground">{b}</span>
+              <span className="font-medium">{n}</span><span className="font-mono text-muted-foreground">{b}</span>
             </div>
           ))}
         </div>
@@ -727,18 +746,20 @@ function FeatureDemoSlider() {
       desc: "NID বা জন্মসনদের ছবি তুলুন — সব তথ্য স্বয়ংক্রিয়ভাবে ভরে যাবে।",
       icon: ScanLine,
       grad: "from-blue-500 to-indigo-600",
+      href: "/nid-scan",
+      steps: [
+        { title: "ছবি তুলুন বা আপলোড", detail: "ক্যামেরা বা গ্যালারি থেকে NID-র ছবি দিন।" },
+        { title: "AI OCR প্রসেসিং", detail: "নাম, NID, পিতা/মাতা, ঠিকানা সব অটো এক্সট্র্যাক্ট হবে।" },
+        { title: "ফর্মে সংরক্ষণ", detail: "প্রিভিউ দেখে এক ক্লিকে গ্রাহক ডেটাবেজে সেভ করুন।" },
+      ],
       mock: (
         <div className="flex items-center gap-3 p-4">
-          <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500/30 to-indigo-500/30 text-xs">
-            📇 NID
-          </div>
+          <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500/30 to-indigo-500/30 text-xs">📇 NID</div>
           <div className="flex-1 space-y-1.5 text-xs">
             <div className="flex justify-between"><span className="text-muted-foreground">নাম</span><span className="font-medium">মোঃ করিম</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">NID</span><span className="font-mono">১৯৮৫১২৩৪৫৬৭</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">পিতা</span><span className="font-medium">মোঃ আলী</span></div>
-            <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
-              <CheckCircle2 className="h-3 w-3" /> ৯৯% সঠিক
-            </div>
+            <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600"><CheckCircle2 className="h-3 w-3" /> ৯৯% সঠিক</div>
           </div>
         </div>
       ),
@@ -749,25 +770,188 @@ function FeatureDemoSlider() {
       desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক রসিদ ও স্টক ব্যবস্থাপনা।",
       icon: Store,
       grad: "from-amber-500 to-orange-600",
+      href: "/shop/sales",
+      steps: [
+        { title: "পণ্য/সেবা যোগ করুন", detail: "প্রোডাক্ট লিস্ট থেকে আইটেম বাছুন বা নতুন তৈরি করুন।" },
+        { title: "মূল্য ও ছাড় সেট করুন", detail: "অটো হিসাব, VAT ও ডিসকাউন্ট সাপোর্ট।" },
+        { title: "রসিদ প্রিন্ট/শেয়ার", detail: "PDF/থার্মাল প্রিন্টার বা WhatsApp-এ পাঠান।" },
+      ],
       mock: (
         <div className="space-y-2 p-4">
-          {[
-            ["ফটোকপি (২০ পেজ)", "৪০"],
-            ["A4 প্রিন্ট রঙিন", "১২০"],
-            ["NID আবেদন", "৩০০"],
-          ].map(([s, p]) => (
+          {[["ফটোকপি (২০ পেজ)", "৪০"], ["A4 প্রিন্ট রঙিন", "১২০"], ["NID আবেদন", "৩০০"]].map(([s, p]) => (
             <div key={s} className="flex items-center justify-between rounded-lg bg-card px-3 py-2 text-xs">
-              <span className="font-medium">{s}</span>
-              <span className="font-mono">৳ {p}</span>
+              <span className="font-medium">{s}</span><span className="font-mono">৳ {p}</span>
             </div>
           ))}
-          <div className="flex items-center justify-between rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-3 py-2 text-sm font-bold">
-            <span>মোট</span><span className="font-mono">৳ ৪৬০</span>
+          <div className="flex items-center justify-between rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-3 py-2 text-sm font-bold"><span>মোট</span><span className="font-mono">৳ ৪৬০</span></div>
+        </div>
+      ),
+    },
+    {
+      tag: "ভোটার তালিকা",
+      title: "PDF ভোটার তালিকা সার্চ",
+      desc: "PDF আপলোড করে NID বা নাম দিয়ে যেকোনো ভোটার মুহূর্তে খুঁজুন।",
+      icon: Users,
+      grad: "from-violet-500 to-purple-600",
+      href: "/voters",
+      steps: [
+        { title: "PDF ফাইল আপলোড", detail: "ওয়ার্ড/কেন্দ্র ভিত্তিক একাধিক PDF যোগ করতে পারবেন।" },
+        { title: "অটো ইনডেক্সিং", detail: "প্রতিটি ভোটারের ডেটা পার্স হয়ে সার্চযোগ্য হয়।" },
+        { title: "নাম/NID দিয়ে খুঁজুন", detail: "ফলাফলে ছবি, ক্রমিক, পিতা/মাতার নাম দেখাবে।" },
+      ],
+      mock: (
+        <div className="space-y-2 p-4 text-xs">
+          <div className="rounded-lg border border-border bg-background px-3 py-2">🔍 NID: 1985... খুঁজছি</div>
+          <div className="rounded-lg bg-card p-3"><div className="font-bold">মোঃ করিম উদ্দিন</div><div className="text-muted-foreground">ক্রমিক ১২৪ · ওয়ার্ড ৩</div></div>
+        </div>
+      ),
+    },
+    {
+      tag: "ভি.জি.এফ",
+      title: "QR দিয়ে বিতরণ",
+      desc: "সুবিধাভোগীর কার্ড স্ক্যান করেই বিতরণ রেকর্ড ও ডুপ্লিকেট গার্ড।",
+      icon: HandHeart,
+      grad: "from-rose-500 to-red-600",
+      href: "/vgf",
+      steps: [
+        { title: "প্রোগ্রাম তৈরি করুন", detail: "কর্মসূচির নাম, তারিখ ও ওয়ার্ড লিমিট সেট করুন।" },
+        { title: "সুবিধাভোগী যোগ", detail: "NID স্ক্যান বা ম্যানুয়ালি লিস্টে যুক্ত করুন।" },
+        { title: "বিতরণ ও রিপোর্ট", detail: "QR স্ক্যানে চেক-ইন; এক্সপোর্ট করে রিপোর্ট তৈরি।" },
+      ],
+      mock: (
+        <div className="space-y-2 p-4 text-xs">
+          <div className="rounded-lg bg-gradient-to-r from-rose-500/20 to-red-500/20 p-3"><div className="font-bold">৩২৫ জনকে বিতরণ সম্পন্ন</div><div className="text-muted-foreground">আজ · ওয়ার্ড ৫</div></div>
+          <div className="flex items-center gap-2 rounded-lg bg-card px-3 py-2"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> QR স্ক্যান → অটো রেকর্ড</div>
+        </div>
+      ),
+    },
+    {
+      tag: "দৈনিক হিসাব",
+      title: "আয়-ব্যয়ের লেজার",
+      desc: "প্রতিদিনের সেবা ফি, খরচ ও বকেয়া এক জায়গায় — দিনশেষে নিট আয়।",
+      icon: Wallet,
+      grad: "from-teal-500 to-emerald-600",
+      href: "/ledger",
+      steps: [
+        { title: "এন্ট্রি যোগ করুন", detail: "সেবা/খরচ/বকেয়া দ্রুত একটি ফর্মে।" },
+        { title: "ক্যাটেগরি অনুযায়ী হিসাব", detail: "টাইপ অনুযায়ী মোট ও গড় হিসাব হয়।" },
+        { title: "মাসিক রিপোর্ট", detail: "PDF/Excel-এ এক ক্লিকে এক্সপোর্ট।" },
+      ],
+      mock: (
+        <div className="space-y-1.5 p-4 text-xs">
+          {[["আয়", "৫,২০০", "text-emerald-600"], ["খরচ", "৯৫০", "text-rose-600"], ["বকেয়া", "৮২০", "text-amber-600"]].map(([k, v, c]) => (
+            <div key={k} className="flex justify-between rounded bg-card px-3 py-2"><span>{k}</span><span className={`font-mono font-bold ${c}`}>৳ {v}</span></div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      tag: "আবেদন ট্র্যাকিং",
+      title: "৬ ধাপের অগ্রগতি",
+      desc: "জন্মনিবন্ধন, NID, সনদ — প্রতিটি আবেদনের স্ট্যাটাস ট্র্যাক করুন।",
+      icon: ClipboardList,
+      grad: "from-sky-500 to-blue-600",
+      href: "/applications",
+      steps: [
+        { title: "নতুন আবেদন", detail: "গ্রাহক ও সেবা টাইপ সিলেক্ট করুন।" },
+        { title: "ধাপ আপডেট", detail: "জমা → প্রসেসিং → অনুমোদন — যেকোনো ধাপে আপডেট।" },
+        { title: "গ্রাহককে SMS/কল", detail: "ডেলিভারি প্রস্তুত হলে অটো রিমাইন্ডার।" },
+      ],
+      mock: (
+        <div className="p-4 text-xs">
+          <div className="mb-2 font-bold">আবেদন #২০৪৫</div>
+          <div className="flex items-center gap-1">
+            {["জমা", "যাচাই", "প্রসেসিং", "অনুমোদন", "ডেলিভারি"].map((s, i) => (
+              <div key={s} className={`flex-1 rounded px-1 py-1.5 text-center text-[9px] ${i < 3 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{s}</div>
+            ))}
           </div>
         </div>
       ),
     },
+    {
+      tag: "ট্যাক্স",
+      title: "কর আদায় ব্যবস্থাপনা",
+      desc: "করদাতা তালিকা, আদায়, রসিদ ও বকেয়া রিপোর্ট।",
+      icon: Receipt,
+      grad: "from-indigo-500 to-purple-600",
+      href: "/tax",
+      steps: [
+        { title: "করদাতা যোগ করুন", detail: "নাম, হোল্ডিং, ঠিকানা ও কর হার।" },
+        { title: "আদায় রেকর্ড", detail: "অর্থবছর অনুযায়ী আদায় ও বকেয়া।" },
+        { title: "রসিদ প্রিন্ট", detail: "সরকারি ফরম্যাটে অটো রসিদ।" },
+      ],
+      mock: (
+        <div className="space-y-1.5 p-4 text-xs">
+          <div className="rounded bg-card px-3 py-2 flex justify-between"><span>আবুল কালাম</span><span className="font-mono">৳ ১,২০০</span></div>
+          <div className="rounded bg-card px-3 py-2 flex justify-between"><span>সালমা বেগম</span><span className="font-mono">৳ ৮৫০</span></div>
+          <div className="rounded bg-emerald-500/10 px-3 py-2 flex justify-between font-bold"><span>মোট আদায়</span><span className="font-mono text-emerald-600">৳ ২,০৫০</span></div>
+        </div>
+      ),
+    },
+    {
+      tag: "কাস্টম তালিকা",
+      title: "যেকোনো সদস্য তালিকা",
+      desc: "অটোরিকশা চালক, খেলোয়াড় ইত্যাদি — NID স্ক্যান করে দ্রুত যোগ।",
+      icon: ClipboardList,
+      grad: "from-cyan-500 to-blue-600",
+      href: "/lists",
+      steps: [
+        { title: "নতুন তালিকা তৈরি", detail: "তালিকার নাম ও কাস্টম ফিল্ড সেট করুন।" },
+        { title: "NID স্ক্যানে সদস্য যোগ", detail: "OCR থেকে অটো ডেটা ভরে যাবে।" },
+        { title: "এক্সপোর্ট/প্রিন্ট", detail: "PDF/Excel ফরম্যাটে নামিয়ে নিন।" },
+      ],
+      mock: (
+        <div className="space-y-1.5 p-4 text-xs">
+          <div className="font-bold">অটোরিকশা চালক তালিকা</div>
+          {["মোঃ ইব্রাহিম", "মোঃ সবুজ", "মোঃ জাহিদ"].map((n, i) => (
+            <div key={n} className="flex items-center gap-2 rounded bg-card px-3 py-1.5"><span className="text-muted-foreground">#{i + 1}</span><span>{n}</span></div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      tag: "শপ স্টক",
+      title: "প্রোডাক্ট ও স্টক",
+      desc: "মিনিমাম স্টক অ্যালার্ট, ক্যাটেগরি ও মূল্য ব্যবস্থাপনা।",
+      icon: ShoppingCart,
+      grad: "from-orange-500 to-red-600",
+      href: "/shop/products",
+      steps: [
+        { title: "প্রোডাক্ট যোগ", detail: "নাম, ক্যাটেগরি, ক্রয়/বিক্রয় মূল্য।" },
+        { title: "স্টক আপডেট", detail: "বিক্রি হলে অটো কমে, রিস্টক করলে বাড়ে।" },
+        { title: "কম স্টক অ্যালার্ট", detail: "মিনিমাম লিমিটে পৌঁছালে নোটিফিকেশন।" },
+      ],
+      mock: (
+        <div className="space-y-1.5 p-4 text-xs">
+          <div className="rounded bg-card px-3 py-2 flex justify-between"><span>A4 কাগজ</span><span className="text-emerald-600">৪২ pkt</span></div>
+          <div className="rounded bg-card px-3 py-2 flex justify-between"><span>কালির কার্তুজ</span><span className="text-amber-600">৩ ⚠</span></div>
+          <div className="rounded bg-card px-3 py-2 flex justify-between"><span>ফাইল কভার</span><span className="text-emerald-600">১৮</span></div>
+        </div>
+      ),
+    },
+    {
+      tag: "বকেয়া",
+      title: "গ্রাহক বকেয়া আদায়",
+      desc: "কোন গ্রাহকের কত বকেয়া — রিমাইন্ডার ও কিস্তি ব্যবস্থাপনা।",
+      icon: HandHeart,
+      grad: "from-yellow-500 to-amber-600",
+      href: "/shop/dues",
+      steps: [
+        { title: "বকেয়া তালিকা", detail: "সব গ্রাহকের বকেয়া এক ভিউতে।" },
+        { title: "কিস্তি যোগ", detail: "অংশ পরিশোধ রেকর্ড করুন।" },
+        { title: "SMS রিমাইন্ডার", detail: "এক ক্লিকে পেমেন্ট রিমাইন্ডার পাঠান।" },
+      ],
+      mock: (
+        <div className="space-y-1.5 p-4 text-xs">
+          <div className="rounded bg-amber-500/10 px-3 py-2 flex justify-between"><span>রহিম মিয়া</span><span className="font-mono">৳ ১,২০০</span></div>
+          <div className="rounded bg-amber-500/10 px-3 py-2 flex justify-between"><span>সফিক ভাই</span><span className="font-mono">৳ ৮৫০</span></div>
+          <div className="rounded bg-rose-500/10 px-3 py-2 flex justify-between font-bold"><span>মোট বকেয়া</span><span className="font-mono text-rose-600">৳ ২,০৫০</span></div>
+        </div>
+      ),
+    },
   ];
+
+  const visible = showAll ? slides : slides.slice(0, 4);
 
   return (
     <section id="demo" className="mx-auto max-w-6xl px-4 py-16">
@@ -776,18 +960,26 @@ function FeatureDemoSlider() {
           <Sparkles className="h-3.5 w-3.5" /> লাইভ ডেমো
         </span>
         <h2 className="mt-4 text-3xl font-bold sm:text-4xl">লাইভ ফিচার ডেমো</h2>
-        <p className="mt-3 text-sm text-muted-foreground sm:text-base">প্ল্যাটফর্মের মূল ফিচারগুলোর ঝলক — সবগুলো একসাথে দেখুন</p>
+        <p className="mt-3 text-sm text-muted-foreground sm:text-base">কার্ডে ক্লিক করে দেখুন প্রতিটি ফিচার কীভাবে কাজ করে</p>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {slides.map((s) => (
-          <div key={s.tag} className="card-premium group flex h-full flex-col overflow-hidden p-0">
+        {visible.map((s) => (
+          <button
+            key={s.tag}
+            type="button"
+            onClick={() => { setActive(s); setOpen(true); }}
+            className="card-premium group flex h-full flex-col overflow-hidden p-0 text-left transition hover:-translate-y-0.5 hover:shadow-elegant"
+          >
             <div className="flex flex-col gap-3 p-5 sm:p-6">
               <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${s.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
                 <s.icon className="h-3.5 w-3.5" /> {s.tag}
               </div>
               <h3 className="text-lg font-bold sm:text-xl">{s.title}</h3>
               <p className="text-sm text-muted-foreground">{s.desc}</p>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                কীভাবে কাজ করে দেখুন <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              </span>
             </div>
             <div className="mt-auto flex items-center justify-center bg-gradient-to-br from-muted/40 to-muted/10 p-4 sm:p-6">
               <div className="w-full overflow-hidden rounded-2xl border border-border bg-background shadow-elegant">
@@ -800,15 +992,81 @@ function FeatureDemoSlider() {
                 <div className="min-h-[200px]">{s.mock}</div>
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        {!showAll && slides.length > 4 && (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-6 py-3 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition"
+          >
+            <Sparkles className="h-4 w-4" /> সবগুলো ডেমো দেখুন ({slides.length})
+          </button>
+        )}
+        {showAll && (
+          <button
+            type="button"
+            onClick={() => setShowAll(false)}
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold hover:border-primary hover:text-primary"
+          >
+            কম দেখান
+          </button>
+        )}
         <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
           <LogIn className="h-4 w-4" /> এখনই চেষ্টা করুন <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl">
+          {active && (
+            <>
+              <DialogHeader>
+                <div className={`inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r ${active.grad} px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow`}>
+                  <active.icon className="h-3.5 w-3.5" /> {active.tag}
+                </div>
+                <DialogTitle className="mt-2 text-xl">{active.title}</DialogTitle>
+                <DialogDescription>{active.desc}</DialogDescription>
+              </DialogHeader>
+
+              <div className="overflow-hidden rounded-xl border border-border bg-background">
+                <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-3 py-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
+                  <span className="ml-2 truncate text-[10px] text-muted-foreground">প্রিভিউ · {active.tag}</span>
+                </div>
+                <div className="min-h-[180px]">{active.mock}</div>
+              </div>
+
+              <div>
+                <div className="mb-2 text-sm font-bold">কীভাবে কাজ করে</div>
+                <ol className="space-y-2.5">
+                  {active.steps.map((st: { title: string; detail: string }, i: number) => (
+                    <li key={i} className="flex gap-3 rounded-lg border border-border bg-card p-3">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold">{st.title}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">{st.detail}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">বন্ধ করুন</button>
+                <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elegant">
+                  <LogIn className="h-4 w-4" /> চেষ্টা করুন
+                </Link>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
