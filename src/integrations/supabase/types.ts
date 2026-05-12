@@ -589,6 +589,7 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["account_status"]
+          storage_limit_mb: number | null
           submitted_at: string | null
           updated_at: string
           user_id: string
@@ -614,6 +615,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["account_status"]
+          storage_limit_mb?: number | null
           submitted_at?: string | null
           updated_at?: string
           user_id: string
@@ -639,6 +641,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["account_status"]
+          storage_limit_mb?: number | null
           submitted_at?: string | null
           updated_at?: string
           user_id?: string
@@ -946,6 +949,54 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      storage_upgrade_requests: {
+        Row: {
+          admin_notes: string | null
+          approved_mb: number | null
+          created_at: string
+          current_limit_mb: number
+          current_used_bytes: number
+          id: string
+          reason: string | null
+          requested_mb: number
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          approved_mb?: number | null
+          created_at?: string
+          current_limit_mb?: number
+          current_used_bytes?: number
+          id?: string
+          reason?: string | null
+          requested_mb: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          approved_mb?: number | null
+          created_at?: string
+          current_limit_mb?: number
+          current_used_bytes?: number
+          id?: string
+          reason?: string | null
+          requested_mb?: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           updated_at?: string
           user_id?: string
         }
@@ -1387,6 +1438,10 @@ export type Database = {
       admin_get_storage_usage: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
       approve_recharge: { Args: { _request_id: string }; Returns: Json }
+      approve_storage_upgrade: {
+        Args: { _approved_mb?: number; _notes?: string; _request_id: string }
+        Returns: Json
+      }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
       charge_daily_fee: { Args: never; Returns: Json }
       check_storage_quota: { Args: { _size_bytes: number }; Returns: Json }
@@ -1434,6 +1489,10 @@ export type Database = {
       }
       recalc_user_storage: { Args: { _user_id: string }; Returns: undefined }
       reject_recharge: {
+        Args: { _notes?: string; _request_id: string }
+        Returns: Json
+      }
+      reject_storage_upgrade: {
         Args: { _notes?: string; _request_id: string }
         Returns: Json
       }

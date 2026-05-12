@@ -19,6 +19,7 @@ import { AuditLogFeed } from "@/components/admin/AuditLogFeed";
 import { WalletConsole } from "@/components/admin/WalletConsole";
 import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { StorageConsole } from "@/components/admin/StorageConsole";
+import { StorageUpgradeRequests } from "@/components/admin/StorageUpgradeRequests";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { toast } from "sonner";
@@ -42,7 +43,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "payment_method" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "settings" | "services" | "branding" | "ads";
+type TabKey = "users" | "overview" | "content" | "recharge" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads";
 
 const PAGE_SIZE = 10;
 
@@ -53,6 +54,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
   { k: "audit", label: "অডিট লগ", icon: Activity },
   { k: "storage", label: "স্টোরেজ মনিটর", icon: Database },
+  { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
   { k: "services", label: "সরকারি সেবা", icon: Globe },
   { k: "branding", label: "ব্র্যান্ডিং ও লোগো", icon: Palette },
@@ -302,6 +304,7 @@ function AdminPage() {
           {tab === "wallet" && <PanelCard><WalletConsole /></PanelCard>}
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "storage" && <PanelCard><StorageConsole /></PanelCard>}
+          {tab === "storage_upgrade" && <PanelCard><StorageUpgradeRequests /></PanelCard>}
           {tab === "services" && <PanelCard><GovServicesAdmin /></PanelCard>}
           {tab === "settings" && <PanelCard><HolidaySettings /></PanelCard>}
           {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}

@@ -76,7 +76,10 @@ export function AppSidebar() {
       { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart },
     ] : []),
     ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
-    ...(user && !isAdmin ? [{ to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive }] : []),
+    ...(user && !isAdmin ? [
+      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive },
+      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive },
+    ] : []),
     { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle },
     { to: "/settings", label: "সেটিংস", icon: Settings },
     { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2 },
