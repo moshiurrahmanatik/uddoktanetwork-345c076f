@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
-import { InstallAppCard } from "@/components/InstallAppCard";
+
 
 const SITE_URL = "https://uddoktamanagement.lovable.app";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
