@@ -550,6 +550,21 @@ function StatCard({
   );
 }
 
+function TypeBadge({ type }: { type?: string | null }) {
+  const isShop = type === "shop";
+  const Icon = isShop ? Store : Building2;
+  return (
+    <span
+      title={isShop ? "দোকানদার" : "উদ্যোক্তা"}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+        isShop ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-sky-500/15 text-sky-700 dark:text-sky-400"
+      }`}
+    >
+      <Icon className="h-2.5 w-2.5" /> {isShop ? "দোকান" : "উদ্যোক্তা"}
+    </span>
+  );
+}
+
 function Avatar({ name }: { name: string }) {
   const init = name.trim().slice(0, 1).toUpperCase() || "?";
   return (
