@@ -96,7 +96,7 @@ function ShopDashboard() {
         <p className="font-semibold mb-2">দ্রুত অ্যাকশন</p>
         <div className="flex flex-wrap gap-2">
           <Link to="/shop/sales" className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">+ নতুন বিক্রি</Link>
-          <Link to="/shop/products" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ পণ্য যোগ করুন</Link>
+          <Link to="/shop/products" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ সেবা / পণ্য</Link>
           <Link to="/shop/expenses" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ খরচ যোগ করুন</Link>
           <Link to="/shop/reports" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted inline-flex items-center gap-1"><BarChart3 className="h-4 w-4" /> রিপোর্ট</Link>
         </div>
