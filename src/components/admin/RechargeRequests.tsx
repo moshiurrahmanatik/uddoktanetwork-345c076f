@@ -132,12 +132,6 @@ export function RechargeRequests() {
                   </td>
                   <td className="px-2 py-2">
                     <div className="flex justify-end gap-1.5">
-                      {r.screenshot_url && (
-                        <button
-                          onClick={() => viewScreenshot(r.screenshot_url!)}
-                          className="rounded bg-primary/15 p-1.5 text-primary hover:bg-primary/25" title="স্ক্রিনশট"
-                        ><Eye className="h-3.5 w-3.5" /></button>
-                      )}
                       {r.status === "pending" && (
                         <>
                           <button
