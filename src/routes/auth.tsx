@@ -242,12 +242,12 @@ function AuthPage() {
       </div>
 
       {/* Top bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3">
         <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
           হোমে ফিরুন
         </Link>
-        <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
+        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
@@ -257,25 +257,17 @@ function AuthPage() {
       </header>
 
       {/* Center card */}
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-5 pb-10 pt-4 sm:pt-8">
-        {/* Brand */}
-        <div className="mb-7 flex flex-col items-center text-center animate-fade-in">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা ব্যবস্থাপনা
-          </span>
-          <div className="mt-4 icon-tile h-14 w-14">
-            <Fingerprint className="h-7 w-7" />
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-5 pb-8 pt-2">
+        {/* Brand — compact */}
+        <div className="mb-3 flex flex-col items-center text-center animate-fade-in">
+          <div className="icon-tile h-11 w-11 sm:h-12 sm:w-12">
+            <Fingerprint className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
             <span className="text-shine">
               {mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
             </span>
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-            {mode === "forgot" ? "ফোন বা ইমেইল দিন — রিসেট লিংক পাঠানো হবে"
-              : mode === "signup" ? "ফোন নাম্বার দিয়ে কয়েক সেকেন্ডে শুরু করুন"
-              : "চালিয়ে যেতে লগইন করুন"}
-          </p>
         </div>
 
         {/* Premium card */}
