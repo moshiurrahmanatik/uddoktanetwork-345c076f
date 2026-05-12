@@ -13,6 +13,20 @@ export function useAuth() {
   const userRef = useRef<User | null>(null);
 
   useEffect(() => {
+    // "Remember me" enforcement: if the user did NOT opt in to remembering,
+    // we sign them out as soon as a fresh browser session starts (i.e. when
+    // there's no in-tab marker yet). Within the same browsing session we keep
+    // them logged in so refresh/navigation still works.
+    try {
+      const remember = localStorage.getItem("auth_remember");
+      const aliveKey = "auth_session_alive";
+      const alive = sessionStorage.getItem(aliveKey);
+      if (remember === "0" && !alive) {
+        void supabase.auth.signOut();
+      }
+      sessionStorage.setItem(aliveKey, "1");
+    } catch { /* storage unavailable */ }
+
     const apply = (s: Session | null) => {
       setSession(s);
       const next = s?.user ?? null;
