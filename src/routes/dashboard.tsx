@@ -3,6 +3,7 @@ import { BabyIcon, Users, Settings, LayoutDashboard, UserCircle2, ShieldCheck } 
 import { useProfile } from "@/hooks/use-profile";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ApplyForm } from "@/components/ApplyForm";
+import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -43,6 +44,8 @@ function DashboardPage() {
           </Link>
         )}
       </div>
+
+      <DailyChargeNotice />
 
       {!isShop && (
         <section>
