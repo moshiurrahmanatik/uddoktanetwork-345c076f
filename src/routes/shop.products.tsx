@@ -128,6 +128,8 @@ function ProductForm({ userId, initial, onSaved }: { userId: string; initial: Pr
   const [sellPrice, setSellPrice] = useState(initial?.sell_price.toString() ?? "0");
   const [stock, setStock] = useState(initial?.stock.toString() ?? "0");
   const [minStock, setMinStock] = useState(initial?.min_stock.toString() ?? "0");
+  const [barcode, setBarcode] = useState(initial?.barcode ?? "");
+  const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
