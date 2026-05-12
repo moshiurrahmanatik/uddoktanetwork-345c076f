@@ -386,7 +386,10 @@ function AdminPage() {
                             <div className="flex items-center gap-2">
                               <Avatar name={p.full_name || p.email || "?"} />
                               <div className="min-w-0">
-                                <div className="truncate font-semibold">{p.full_name || "—"}</div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="truncate font-semibold">{p.full_name || "—"}</span>
+                                  <TypeBadge type={p.account_type} />
+                                </div>
                                 <div className="text-[11px] text-muted-foreground">📞 {p.phone || "—"}</div>
                               </div>
                             </div>
