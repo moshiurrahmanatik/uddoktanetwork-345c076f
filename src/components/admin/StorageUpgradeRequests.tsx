@@ -55,7 +55,7 @@ export function StorageUpgradeRequests() {
     const { error } = await supabase.rpc("approve_storage_upgrade", {
       _request_id: r.id,
       _approved_mb: o.mb ?? r.requested_mb,
-      _notes: o.notes ?? null,
+      _notes: o.notes ?? undefined,
     });
     setBusy(null);
     if (error) return toast.error(error.message);
