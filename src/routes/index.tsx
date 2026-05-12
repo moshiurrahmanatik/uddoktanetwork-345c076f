@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, ChevronLeft, ChevronRight, MessageCircle, LifeBuoy, Mail } from "lucide-react";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
@@ -7,17 +7,33 @@ import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { useEffect, useState } from "react";
+
+const SITE_URL = "https://uddoktamanagement.lovable.app";
+const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
+const PAGE_TITLE = "উদ্যোক্তা ব্যবস্থাপনা — UDC ও কম্পিউটার দোকানের সম্পূর্ণ প্ল্যাটফর্ম";
+const PAGE_DESC = "জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ, NID OCR, দৈনিক হিসাব ও কম্পিউটার দোকান POS — সবকিছু এক প্ল্যাটফর্মে, বাংলায়।";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "উদ্যোক্তা ব্যবস্থাপনা — UDC Management" },
-      {
-        name: "description",
-        content:
-          "জন্ম নিবন্ধন (Excel) এবং ভোটার তালিকা (PDF) আপলোড করে অনুসন্ধান, ফিল্টার ও এক্সপোর্ট করুন।",
-      },
+      { title: PAGE_TITLE },
+      { name: "description", content: PAGE_DESC },
+      { name: "keywords", content: "উদ্যোক্তা, UDC, ইউনিয়ন ডিজিটাল সেন্টার, জন্ম নিবন্ধন, ভোটার তালিকা, NID OCR, ভি.জি.এফ, কম্পিউটার দোকান, POS, বাংলা" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: PAGE_TITLE },
+      { property: "og:description", content: PAGE_DESC },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1216" },
+      { property: "og:image:height", content: "640" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:locale", content: "bn_BD" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: PAGE_TITLE },
+      { name: "twitter:description", content: PAGE_DESC },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
+    links: [{ rel: "canonical", href: SITE_URL + "/" }],
   }),
   component: HomePage,
 });
