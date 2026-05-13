@@ -360,6 +360,9 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
   const [tracking, setTracking] = useState(editing?.tracking_no ?? "");
   const [expected, setExpected] = useState(editing?.expected_date ?? "");
   const [notes, setNotes] = useState(editing?.notes ?? "");
+  const [workDate, setWorkDate] = useState(
+    editing?.created_at ? editing.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10)
+  );
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
