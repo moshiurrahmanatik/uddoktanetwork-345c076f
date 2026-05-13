@@ -159,7 +159,12 @@ function CustomerEditPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-4 space-y-3">
-        <h1 className="text-lg font-bold">গ্রাহক প্রোফাইল এডিট</h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-lg font-bold">গ্রাহক প্রোফাইল এডিট</h1>
+          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-mono text-muted-foreground">
+            <Hash className="h-3 w-3" />{toBnDigits(shortNumId(customer.id))}
+          </span>
+        </div>
         <div>
           <Label>নাম *</Label>
           <Input value={name} onChange={(e) => setName(e.target.value)} />
@@ -208,8 +213,9 @@ function CustomerEditPage() {
               <div key={a.id} className="rounded-lg border bg-card p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-medium truncate">
-                      {a.custom_type || APP_TYPE_LABEL[a.app_type] || a.app_type}
+                    <div className="font-medium truncate flex items-center gap-1.5">
+                      <span className="text-[11px] font-mono text-muted-foreground">#{toBnDigits(shortNumId(a.id))}</span>
+                      <span>{a.custom_type || APP_TYPE_LABEL[a.app_type] || a.app_type}</span>
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {new Date(a.created_at).toLocaleDateString("bn-BD")}
@@ -217,9 +223,20 @@ function CustomerEditPage() {
                       {a.applicant_phone && <span className="inline-flex items-center gap-0.5"><Phone className="h-3 w-3" />{a.applicant_phone}</span>}
                     </div>
                   </div>
-                  <span className={`rounded px-2 py-0.5 text-[11px] ${STATUS_TONE[a.status]}`}>
-                    {STATUS_LABEL[a.status]}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className={`rounded px-2 py-0.5 text-[11px] ${STATUS_TONE[a.status]}`}>
+                      {STATUS_LABEL[a.status]}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 w-7 p-0"
+                      onClick={() => setEditingApp(a)}
+                      aria-label="সেবা সংশোধন"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
                   <span>ফি {bnTk(a.customer_fee)} • সরকারি {bnTk(a.govt_fee)}</span>
@@ -234,6 +251,19 @@ function CustomerEditPage() {
           </div>
         )}
       </div>
+
+      <EditApplicationDialog
+        app={editingApp}
+        onClose={() => setEditingApp(null)}
+        onSaved={(updated) => {
+          setApps((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+          setEditingApp(null);
+        }}
+        onDeleted={(id) => {
+          setApps((prev) => prev.filter((p) => p.id !== id));
+          setEditingApp(null);
+        }}
+      />
     </div>
   );
 }
@@ -244,5 +274,147 @@ function Stat({ label, value }: { label: string; value: string }) {
       <div className="text-[11px] uppercase tracking-wide">{label}</div>
       <div className="text-base font-semibold text-foreground">{value}</div>
     </div>
+  );
+}
+
+function EditApplicationDialog({
+  app, onClose, onSaved, onDeleted,
+}: {
+  app: Application | null;
+  onClose: () => void;
+  onSaved: (a: Application) => void;
+  onDeleted: (id: string) => void;
+}) {
+  const [appType, setAppType] = useState<string>("");
+  const [customType, setCustomType] = useState("");
+  const [status, setStatus] = useState<AppStatus>("new");
+  const [customerFee, setCustomerFee] = useState("0");
+  const [govtFee, setGovtFee] = useState("0");
+  const [paid, setPaid] = useState(true);
+  const [trackingNo, setTrackingNo] = useState("");
+  const [appNotes, setAppNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!app) return;
+    setAppType(app.app_type);
+    setCustomType(app.custom_type ?? "");
+    setStatus(app.status);
+    setCustomerFee(String(app.customer_fee ?? 0));
+    setGovtFee(String(app.govt_fee ?? 0));
+    setPaid(!!app.paid);
+    setTrackingNo(app.tracking_no ?? "");
+    setAppNotes(app.notes ?? "");
+  }, [app]);
+
+  if (!app) return null;
+
+  const save = async () => {
+    setSaving(true);
+    const fee = Number(customerFee) || 0;
+    const updates = {
+      app_type: appType,
+      custom_type: customType.trim() || null,
+      status,
+      customer_fee: fee,
+      govt_fee: Number(govtFee) || 0,
+      paid,
+      tracking_no: trackingNo.trim() || null,
+      notes: appNotes.trim() || null,
+    };
+    const { data, error } = await supabase
+      .from("applications")
+      .update(updates)
+      .eq("id", app.id)
+      .select("*")
+      .single();
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("সেবা সংশোধিত হয়েছে");
+    onSaved(data as Application);
+  };
+
+  const removeApp = async () => {
+    if (!(await confirmDlg({ title: "এই সেবা রেকর্ডটি মুছবেন?", destructive: true, confirmText: "মুছুন" }))) return;
+    const { error } = await supabase.from("applications").delete().eq("id", app.id);
+    if (error) return toast.error(error.message);
+    toast.success("মুছে ফেলা হয়েছে");
+    onDeleted(app.id);
+  };
+
+  return (
+    <Dialog open={!!app} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Pencil className="h-4 w-4" /> সেবা সংশোধন
+            <span className="ml-auto text-xs font-mono text-muted-foreground">#{toBnDigits(shortNumId(app.id))}</span>
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label>সেবার ধরন</Label>
+            <Select value={appType} onValueChange={setAppType}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {APP_TYPES.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {appType === "other" && (
+            <div>
+              <Label>কাস্টম সেবার নাম</Label>
+              <Input value={customType} onChange={(e) => setCustomType(e.target.value)} />
+            </div>
+          )}
+          <div>
+            <Label>স্ট্যাটাস</Label>
+            <Select value={status} onValueChange={(v) => setStatus(v as AppStatus)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {STATUS_FLOW.map((s) => (
+                  <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label>গ্রাহক ফি</Label>
+              <Input value={customerFee} onChange={(e) => setCustomerFee(e.target.value)} inputMode="decimal" />
+            </div>
+            <div>
+              <Label>সরকারি ফি</Label>
+              <Input value={govtFee} onChange={(e) => setGovtFee(e.target.value)} inputMode="decimal" />
+            </div>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border px-3 py-2">
+            <Label className="m-0">পরিশোধিত</Label>
+            <Switch checked={paid} onCheckedChange={setPaid} />
+          </div>
+          <div>
+            <Label>ট্র্যাকিং নম্বর</Label>
+            <Input value={trackingNo} onChange={(e) => setTrackingNo(e.target.value)} />
+          </div>
+          <div>
+            <Label>মন্তব্য</Label>
+            <Textarea value={appNotes} onChange={(e) => setAppNotes(e.target.value)} rows={2} />
+          </div>
+        </div>
+        <DialogFooter className="flex flex-row justify-between gap-2 sm:justify-between">
+          <Button variant="outline" onClick={removeApp} className="gap-1 text-destructive hover:text-destructive">
+            <Trash2 className="h-4 w-4" /> মুছুন
+          </Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={onClose}>বাতিল</Button>
+            <Button onClick={save} disabled={saving} className="gap-1">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} সংরক্ষণ
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
