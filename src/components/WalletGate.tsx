@@ -4,7 +4,7 @@ import { Wallet as WalletIcon, AlertTriangle, Lock, ArrowRight, RefreshCw } from
 import { toast } from "sonner";
 import { useWallet } from "@/hooks/use-wallet";
 
-const EXEMPT = ["/auth", "/reset-password", "/recharge", "/profile", "/help", "/about-developer", "/m", "/support", "/contact"];
+const EXEMPT = ["/auth", "/reset-password", "/recharge", "/profile", "/help", "/about-developer", "/m", "/support", "/contact", "/ticket"];
 
 export function WalletGate({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
