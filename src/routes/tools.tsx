@@ -1,0 +1,492 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Wrench, Calculator, Calendar, Coins, Ruler, QrCode, ImageDown,
+  Percent, Receipt, Search, Copy, Check, Download, Hash, Type, Link as LinkIcon,
+} from "lucide-react";
+import QRCode from "qrcode";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
+import { toBnDigits } from "@/lib/utils";
+
+export const Route = createFileRoute("/tools")({
+  head: () => ({
+    meta: [
+      { title: "টুলস ও ক্যালকুলেটর — UDC Management" },
+      { name: "description", content: "বয়স, EMI, ট্যাক্স, ইউনিট কনভার্টার, QR জেনারেটর, ইমেজ কম্প্রেস — উদ্যোক্তা ও দোকানের দৈনন্দিন কাজের জন্য সবকিছু এক জায়গায়।" },
+    ],
+  }),
+  component: ToolsPage,
+});
+
+type ToolKey =
+  | "calculator" | "age" | "emi" | "tax" | "percent" | "convert"
+  | "qr" | "image" | "text" | "url";
+
+const TOOLS: { key: ToolKey; title: string; desc: string; icon: any; color: string }[] = [
+  { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600" },
+  { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600" },
+  { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600" },
+  { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600" },
+  { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600" },
+  { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600" },
+  { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600" },
+  { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600" },
+  { key: "text", title: "শব্দ গণনা", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600" },
+  { key: "url", title: "URL শর্টনার (লোকাল)", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
+];
+
+function ToolsPage() {
+  const [active, setActive] = useState<ToolKey | null>(null);
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return TOOLS;
+    return TOOLS.filter((t) => (t.title + " " + t.desc).toLowerCase().includes(q));
+  }, [query]);
+
+  const Active = active ? TOOLS.find((t) => t.key === active) : null;
+
+  return (
+    <div className="container max-w-5xl py-6 space-y-6">
+      <header>
+        <h1 className="flex items-center gap-2 text-2xl font-bold">
+          <Wrench className="h-6 w-6 text-primary" /> টুলস ও ক্যালকুলেটর
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          দৈনন্দিন কাজের জন্য সবগুলো টুল এক জায়গায় — আর ব্রাউজারে গিয়ে খুঁজতে হবে না।
+        </p>
+      </header>
+
+      <div className="relative">
+        <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="টুল খুঁজুন…"
+          className="pl-9 h-11"
+        />
+      </div>
+
+      {!active && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {filtered.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setActive(t.key)}
+              className="text-left"
+            >
+              <Card className="p-4 hover:shadow-md hover:border-primary/40 transition h-full">
+                <div className={`mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br ${t.color} text-white`}>
+                  <t.icon className="h-5 w-5" />
+                </div>
+                <p className="font-semibold leading-tight">{t.title}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t.desc}</p>
+              </Card>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {Active && (
+        <Card className="p-4 sm:p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <div className={`inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br ${Active.color} text-white`}>
+                <Active.icon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-semibold leading-tight">{Active.title}</p>
+                <p className="text-xs text-muted-foreground">{Active.desc}</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => setActive(null)}>← ফিরুন</Button>
+          </div>
+          <ToolPanel which={Active.key} />
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function ToolPanel({ which }: { which: ToolKey }) {
+  switch (which) {
+    case "calculator": return <CalculatorTool />;
+    case "age": return <AgeTool />;
+    case "emi": return <EmiTool />;
+    case "tax": return <TaxTool />;
+    case "percent": return <PercentTool />;
+    case "convert": return <ConvertTool />;
+    case "qr": return <QrTool />;
+    case "image": return <ImageTool />;
+    case "text": return <TextTool />;
+    case "url": return <UrlTool />;
+  }
+}
+
+/* ---------------- Calculator ---------------- */
+function CalculatorTool() {
+  const [expr, setExpr] = useState("");
+  const result = useMemo(() => {
+    if (!expr.trim()) return "";
+    try {
+      const safe = expr.replace(/[^0-9+\-*/().% ]/g, "");
+      // eslint-disable-next-line no-new-func
+      const v = Function(`"use strict"; return (${safe})`)();
+      if (typeof v !== "number" || !isFinite(v)) return "—";
+      return String(Math.round(v * 1e6) / 1e6);
+    } catch { return "—"; }
+  }, [expr]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>এক্সপ্রেশন (যেমন: 1500*0.15+200)</Label>
+      <Input value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="যেমন: (1200+300)*0.85" />
+      <div className="rounded-lg border bg-muted/40 p-4">
+        <div className="text-xs text-muted-foreground">ফলাফল</div>
+        <div className="text-2xl font-bold">{result || "—"}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Age ---------------- */
+function AgeTool() {
+  const [dob, setDob] = useState("");
+  const [asOf, setAsOf] = useState(new Date().toISOString().slice(0, 10));
+  const out = useMemo(() => {
+    if (!dob) return null;
+    const a = new Date(dob), b = new Date(asOf);
+    if (isNaN(a.getTime()) || isNaN(b.getTime()) || a > b) return null;
+    let y = b.getFullYear() - a.getFullYear();
+    let m = b.getMonth() - a.getMonth();
+    let d = b.getDate() - a.getDate();
+    if (d < 0) { m -= 1; d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
+    if (m < 0) { y -= 1; m += 12; }
+    const totalDays = Math.floor((b.getTime() - a.getTime()) / 86400000);
+    return { y, m, d, totalDays };
+  }, [dob, asOf]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>জন্ম তারিখ</Label><Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} /></div>
+        <div><Label>হিসাব করুন</Label><Input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} /></div>
+      </div>
+      {out && (
+        <div className="rounded-lg border bg-muted/40 p-4 space-y-1">
+          <div className="text-2xl font-bold">{toBnDigits(out.y)} বছর {toBnDigits(out.m)} মাস {toBnDigits(out.d)} দিন</div>
+          <div className="text-xs text-muted-foreground">মোট {toBnDigits(out.totalDays)} দিন</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- EMI ---------------- */
+function EmiTool() {
+  const [p, setP] = useState("100000");
+  const [r, setR] = useState("12");
+  const [n, setN] = useState("12");
+  const out = useMemo(() => {
+    const P = Number(p), R = Number(r) / 12 / 100, N = Number(n);
+    if (!P || !N || R < 0) return null;
+    const emi = R === 0 ? P / N : (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+    const total = emi * N;
+    return { emi, total, interest: total - P };
+  }, [p, r, n]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-3 gap-2">
+        <div><Label>লোন (৳)</Label><Input value={p} onChange={(e) => setP(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>সুদ (% বার্ষিক)</Label><Input value={r} onChange={(e) => setR(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>মাস</Label><Input value={n} onChange={(e) => setN(e.target.value)} inputMode="numeric" /></div>
+      </div>
+      {out && (
+        <div className="rounded-lg border bg-muted/40 p-4 space-y-1">
+          <div className="text-xl font-bold">মাসিক EMI: ৳ {out.emi.toFixed(0)}</div>
+          <div className="text-xs text-muted-foreground">মোট পরিশোধ ৳ {out.total.toFixed(0)} • সুদ ৳ {out.interest.toFixed(0)}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Tax (BD individual, simplified slabs FY 2024-25) ---------------- */
+function TaxTool() {
+  const [income, setIncome] = useState("400000");
+  const [type, setType] = useState<"male" | "female" | "senior">("male");
+  const out = useMemo(() => {
+    const slabsBase: [number, number][] = [
+      [350000, 0], [100000, 0.05], [400000, 0.10], [500000, 0.15], [500000, 0.20], [Infinity, 0.25],
+    ];
+    let exempt = 350000;
+    if (type === "female" || type === "senior") exempt = 400000;
+    const slabs: [number, number][] = [[exempt, 0], ...slabsBase.slice(1)];
+    let inc = Math.max(0, Number(income) || 0), tax = 0;
+    for (const [w, rate] of slabs) {
+      const take = Math.min(inc, w);
+      tax += take * rate;
+      inc -= take;
+      if (inc <= 0) break;
+    }
+    return { tax, exempt };
+  }, [income, type]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>বার্ষিক আয় (৳)</Label><Input value={income} onChange={(e) => setIncome(e.target.value)} inputMode="decimal" /></div>
+        <div>
+          <Label>ক্যাটাগরি</Label>
+          <Select value={type} onValueChange={(v) => setType(v as any)}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="male">পুরুষ</SelectItem>
+              <SelectItem value="female">মহিলা</SelectItem>
+              <SelectItem value="senior">৬৫+ / প্রতিবন্ধী</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="rounded-lg border bg-muted/40 p-4 space-y-1">
+        <div className="text-xl font-bold">আয়কর: ৳ {out.tax.toFixed(0)}</div>
+        <div className="text-xs text-muted-foreground">করমুক্ত সীমা: ৳ {out.exempt.toLocaleString("bn-BD")} • আনুমানিক হিসাব</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Percent ---------------- */
+function PercentTool() {
+  const [a, setA] = useState("100");
+  const [b, setB] = useState("15");
+  const va = Number(a) || 0, vb = Number(b) || 0;
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>মান</Label><Input value={a} onChange={(e) => setA(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>%</Label><Input value={b} onChange={(e) => setB(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label={`${b}% of ${a}`} value={(va * vb / 100).toFixed(2)} />
+        <Stat label={`${a} বৃদ্ধি ${b}%`} value={(va * (1 + vb / 100)).toFixed(2)} />
+        <Stat label={`${a} ছাড় ${b}%`} value={(va * (1 - vb / 100)).toFixed(2)} />
+        <Stat label={`${a} ÷ ${b} ×100`} value={vb ? (va / vb * 100).toFixed(2) : "—"} />
+      </div>
+    </div>
+  );
+}
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border bg-muted/40 px-3 py-2">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="text-base font-semibold">{value}</div>
+    </div>
+  );
+}
+
+/* ---------------- Convert ---------------- */
+const UNITS: Record<string, Record<string, number>> = {
+  দৈর্ঘ্য: { "মিটার": 1, "কিমি": 1000, "সেমি": 0.01, "মিমি": 0.001, "ফুট": 0.3048, "ইঞ্চি": 0.0254, "মাইল": 1609.344 },
+  ওজন:    { "কেজি": 1, "গ্রাম": 0.001, "মণ": 37.3242, "সের": 0.9331, "টন": 1000, "পাউন্ড": 0.453592 },
+  আয়তন:   { "লিটার": 1, "মিলি": 0.001, "ঘন মিটার": 1000, "গ্যালন": 3.78541 },
+};
+function ConvertTool() {
+  const cats = Object.keys(UNITS);
+  const [cat, setCat] = useState(cats[0]);
+  const units = Object.keys(UNITS[cat]);
+  const [from, setFrom] = useState(units[0]);
+  const [to, setTo] = useState(units[1]);
+  const [val, setVal] = useState("1");
+  const [tempC, setTempC] = useState("0");
+  const result = useMemo(() => {
+    const v = Number(val) || 0;
+    return (v * UNITS[cat][from]) / UNITS[cat][to];
+  }, [val, cat, from, to]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-3 gap-2">
+        <div>
+          <Label>ক্যাটাগরি</Label>
+          <Select value={cat} onValueChange={(v) => { setCat(v); const u = Object.keys(UNITS[v]); setFrom(u[0]); setTo(u[1] ?? u[0]); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{cats.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>থেকে</Label>
+          <Select value={from} onValueChange={setFrom}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{units.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>প্রতি</Label>
+          <Select value={to} onValueChange={setTo}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{units.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </div>
+      <Input value={val} onChange={(e) => setVal(e.target.value)} inputMode="decimal" />
+      <div className="rounded-lg border bg-muted/40 p-4">
+        <div className="text-xs text-muted-foreground">ফলাফল</div>
+        <div className="text-xl font-bold">{result.toLocaleString("bn-BD", { maximumFractionDigits: 4 })} {to}</div>
+      </div>
+      <div className="border-t pt-3">
+        <Label>তাপমাত্রা — সেলসিয়াস → অন্যান্য</Label>
+        <Input value={tempC} onChange={(e) => setTempC(e.target.value)} inputMode="decimal" />
+        <div className="grid grid-cols-2 gap-2 mt-2">
+          <Stat label="ফারেনহাইট" value={(Number(tempC) * 9 / 5 + 32).toFixed(2) + "°F"} />
+          <Stat label="কেলভিন" value={(Number(tempC) + 273.15).toFixed(2) + "K"} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- QR ---------------- */
+function QrTool() {
+  const [text, setText] = useState("https://uddoktamanagement.lovable.app");
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    if (!text) { setSrc(""); return; }
+    QRCode.toDataURL(text, { width: 320, margin: 1 }).then(setSrc).catch(() => setSrc(""));
+  }, [text]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>টেক্সট বা লিংক</Label>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+      {src && (
+        <div className="flex flex-col items-center gap-2">
+          <img src={src} alt="QR" className="rounded-lg border bg-white p-2" width={240} height={240} />
+          <a href={src} download="qr.png">
+            <Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button>
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Image compressor ---------------- */
+function ImageTool() {
+  const [src, setSrc] = useState("");
+  const [outUrl, setOutUrl] = useState("");
+  const [origSize, setOrigSize] = useState(0);
+  const [outSize, setOutSize] = useState(0);
+  const [quality, setQuality] = useState(0.7);
+  const [maxW, setMaxW] = useState(1280);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handle = (file: File) => {
+    setOrigSize(file.size);
+    const reader = new FileReader();
+    reader.onload = () => setSrc(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const compress = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(1, maxW / img.width);
+      const w = Math.round(img.width * ratio);
+      const h = Math.round(img.height * ratio);
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        setOutSize(blob.size);
+        setOutUrl(URL.createObjectURL(blob));
+      }, "image/jpeg", quality);
+    };
+    img.src = src;
+  };
+
+  return (
+    <div className="space-y-3 max-w-md">
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && handle(e.target.files[0])} />
+      <Button variant="outline" onClick={() => fileRef.current?.click()}>ছবি বাছাই করুন</Button>
+      {src && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label>মান (০.১–১)</Label><Input type="number" min="0.1" max="1" step="0.05" value={quality} onChange={(e) => setQuality(Number(e.target.value))} /></div>
+            <div><Label>সর্বোচ্চ প্রস্থ (px)</Label><Input type="number" value={maxW} onChange={(e) => setMaxW(Number(e.target.value))} /></div>
+          </div>
+          <Button onClick={compress} className="gap-1"><ImageDown className="h-4 w-4" /> কম্প্রেস করুন</Button>
+          <div className="text-xs text-muted-foreground">মূল: {(origSize / 1024).toFixed(0)} KB {outSize > 0 && `→ নতুন: ${(outSize / 1024).toFixed(0)} KB (সাশ্রয় ${((1 - outSize / origSize) * 100).toFixed(0)}%)`}</div>
+          {outUrl && (
+            <div className="space-y-2">
+              <img src={outUrl} alt="কম্প্রেসড" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={outUrl} download="compressed.jpg"><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Text ---------------- */
+function TextTool() {
+  const [text, setText] = useState("");
+  const stats = useMemo(() => {
+    const chars = text.length;
+    const charsNoSpace = text.replace(/\s/g, "").length;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const lines = text ? text.split("\n").length : 0;
+    return { chars, charsNoSpace, words, lines };
+  }, [text]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder="এখানে লেখা পেস্ট করুন…" />
+      <div className="grid grid-cols-4 gap-2">
+        <Stat label="অক্ষর" value={toBnDigits(stats.chars)} />
+        <Stat label="স্পেস বাদে" value={toBnDigits(stats.charsNoSpace)} />
+        <Stat label="শব্দ" value={toBnDigits(stats.words)} />
+        <Stat label="লাইন" value={toBnDigits(stats.lines)} />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={() => setText(text.toUpperCase())}>UPPER</Button>
+        <Button size="sm" variant="outline" onClick={() => setText(text.toLowerCase())}>lower</Button>
+        <Button size="sm" variant="outline" onClick={() => setText(text.replace(/\s+/g, " ").trim())}>স্পেস কমান</Button>
+        <Button size="sm" variant="outline" onClick={() => setText("")}>মুছুন</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- URL ---------------- */
+function UrlTool() {
+  const [v, setV] = useState("");
+  const [copied, setCopied] = useState<"enc" | "dec" | null>(null);
+  const enc = useMemo(() => { try { return encodeURIComponent(v); } catch { return ""; } }, [v]);
+  const dec = useMemo(() => { try { return decodeURIComponent(v); } catch { return ""; } }, [v]);
+  const copy = async (val: string, k: "enc" | "dec") => {
+    try { await navigator.clipboard.writeText(val); setCopied(k); toast.success("কপি হয়েছে"); setTimeout(() => setCopied(null), 1500); } catch {}
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>লেখা / URL</Label>
+      <Textarea value={v} onChange={(e) => setV(e.target.value)} rows={3} />
+      <div className="space-y-2">
+        <div>
+          <Label className="text-xs flex items-center justify-between">Encode <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copy(enc, "enc")}>{copied === "enc" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}</Button></Label>
+          <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono">{enc || "—"}</div>
+        </div>
+        <div>
+          <Label className="text-xs flex items-center justify-between">Decode <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copy(dec, "dec")}>{copied === "dec" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}</Button></Label>
+          <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono">{dec || "—"}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
