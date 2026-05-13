@@ -409,6 +409,11 @@ function EditApplicationDialog({
             <Input value={trackingNo} onChange={(e) => setTrackingNo(e.target.value)} />
           </div>
           <div>
+            <Label>কাজের তারিখ</Label>
+            <Input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} />
+            <p className="mt-1 text-[11px] text-muted-foreground">পুরাতন কাজ ব্যাকডেটে এন্ট্রি দিতে পারেন।</p>
+          </div>
+          <div>
             <Label>মন্তব্য</Label>
             <Textarea value={appNotes} onChange={(e) => setAppNotes(e.target.value)} rows={2} />
           </div>
