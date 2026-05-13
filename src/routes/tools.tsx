@@ -294,14 +294,21 @@ function ToolPanel({ which }: { which: ToolKey }) {
   switch (which) {
     case "calculator": return <CalculatorTool />;
     case "age": return <AgeTool />;
+    case "datediff": return <DateDiffTool />;
     case "emi": return <EmiTool />;
     case "tax": return <TaxTool />;
     case "percent": return <PercentTool />;
+    case "discount": return <DiscountTool />;
+    case "profit": return <ProfitTool />;
+    case "currency": return <CurrencyTool />;
     case "convert": return <ConvertTool />;
+    case "bmi": return <BmiTool />;
     case "qr": return <QrTool />;
     case "image": return <ImageTool />;
     case "text": return <TextTool />;
     case "url": return <UrlTool />;
+    case "base64": return <Base64Tool />;
+    case "json": return <JsonTool />;
   }
 }
 
