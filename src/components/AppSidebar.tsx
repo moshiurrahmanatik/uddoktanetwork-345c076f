@@ -36,6 +36,7 @@ export function AppSidebar() {
   const udyoktaItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench },
     { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet },
     { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3 },
     { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList },
