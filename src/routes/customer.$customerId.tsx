@@ -294,6 +294,7 @@ function EditApplicationDialog({
   const [paid, setPaid] = useState(true);
   const [trackingNo, setTrackingNo] = useState("");
   const [appNotes, setAppNotes] = useState("");
+  const [workDate, setWorkDate] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -306,6 +307,7 @@ function EditApplicationDialog({
     setPaid(!!app.paid);
     setTrackingNo(app.tracking_no ?? "");
     setAppNotes(app.notes ?? "");
+    setWorkDate(app.created_at ? app.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10));
   }, [app]);
 
   if (!app) return null;
@@ -313,7 +315,7 @@ function EditApplicationDialog({
   const save = async () => {
     setSaving(true);
     const fee = Number(customerFee) || 0;
-    const updates = {
+    const updates: any = {
       app_type: appType,
       custom_type: customType.trim() || null,
       status,
@@ -323,6 +325,13 @@ function EditApplicationDialog({
       tracking_no: trackingNo.trim() || null,
       notes: appNotes.trim() || null,
     };
+    if (workDate) {
+      const baseTime = app.created_at ? new Date(app.created_at) : new Date();
+      const [yy, mm, dd] = workDate.split("-").map(Number);
+      const dt = new Date(baseTime);
+      dt.setFullYear(yy, (mm || 1) - 1, dd || 1);
+      updates.created_at = dt.toISOString();
+    }
     const { data, error } = await supabase
       .from("applications")
       .update(updates)
@@ -398,6 +407,11 @@ function EditApplicationDialog({
           <div>
             <Label>ট্র্যাকিং নম্বর</Label>
             <Input value={trackingNo} onChange={(e) => setTrackingNo(e.target.value)} />
+          </div>
+          <div>
+            <Label>কাজের তারিখ</Label>
+            <Input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} />
+            <p className="mt-1 text-[11px] text-muted-foreground">পুরাতন কাজ ব্যাকডেটে এন্ট্রি দিতে পারেন।</p>
           </div>
           <div>
             <Label>মন্তব্য</Label>

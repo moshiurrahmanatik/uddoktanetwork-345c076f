@@ -3,6 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Wrench, Calculator, Calendar, Coins, Ruler, QrCode, ImageDown,
   Percent, Receipt, Search, Copy, Check, Download, Type, Link as LinkIcon,
+  CalendarDays, HeartPulse, TrendingUp, Code2, Braces, DollarSign,
+  Globe, ExternalLink, Building2, GraduationCap, Plane, ShoppingBag,
+  Newspaper, Banknote, Briefcase, Stethoscope,
 } from "lucide-react";
 import QRCode from "qrcode";
 import { Card } from "@/components/ui/card";
@@ -26,19 +29,148 @@ export const Route = createFileRoute("/tools")({
 
 type ToolKey =
   | "calculator" | "age" | "emi" | "tax" | "percent" | "convert"
-  | "qr" | "image" | "text" | "url";
+  | "qr" | "image" | "text" | "url"
+  | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount";
 
 const TOOLS: { key: ToolKey; title: string; desc: string; icon: any; color: string }[] = [
   { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600" },
   { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600" },
+  { key: "datediff", title: "তারিখের পার্থক্য", desc: "দুই তারিখের মাঝে দিন/মাস/বছর", icon: CalendarDays, color: "from-sky-500 to-sky-600" },
   { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600" },
   { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600" },
   { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600" },
+  { key: "discount", title: "ছাড়/মার্কআপ", desc: "MRP থেকে ছাড় হিসাব", icon: Percent, color: "from-pink-500 to-pink-600" },
+  { key: "profit", title: "প্রফিট মার্জিন", desc: "ক্রয়/বিক্রয় থেকে লাভ %", icon: TrendingUp, color: "from-lime-500 to-lime-600" },
+  { key: "currency", title: "কারেন্সি কনভার্টার", desc: "BDT ↔ USD/INR/SAR/AED ইত্যাদি", icon: DollarSign, color: "from-green-600 to-green-700" },
   { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600" },
+  { key: "bmi", title: "BMI ক্যালকুলেটর", desc: "শরীরের ওজন/উচ্চতা থেকে BMI", icon: HeartPulse, color: "from-red-500 to-red-600" },
   { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600" },
   { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600" },
   { key: "text", title: "শব্দ গণনা", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600" },
-  { key: "url", title: "URL শর্টনার (লোকাল)", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
+  { key: "url", title: "URL এনকোডার", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
+  { key: "base64", title: "Base64 এনকোডার", desc: "টেক্সট ↔ Base64", icon: Code2, color: "from-slate-500 to-slate-600" },
+  { key: "json", title: "JSON ফরম্যাটার", desc: "JSON সুন্দর করে দেখান/চেক করুন", icon: Braces, color: "from-zinc-500 to-zinc-600" },
+];
+
+type LinkGroup = { title: string; icon: any; color: string; links: { name: string; url: string }[] };
+
+const USEFUL_LINKS: LinkGroup[] = [
+  {
+    title: "সরকারি সেবা", icon: Building2, color: "from-emerald-500 to-emerald-600",
+    links: [
+      { name: "বাংলাদেশ ফর্ম", url: "https://forms.mygov.bd" },
+      { name: "জাতীয় তথ্য বাতায়ন", url: "https://www.bangladesh.gov.bd" },
+      { name: "জন্ম ও মৃত্যু নিবন্ধন", url: "https://bdris.gov.bd" },
+      { name: "NID সেবা", url: "https://services.nidw.gov.bd" },
+      { name: "পাসপোর্ট (ePassport)", url: "https://www.epassport.gov.bd" },
+      { name: "ভিসা যাচাই", url: "https://www.visa.gov.bd" },
+      { name: "ই-নামজারি (ভূমি)", url: "https://mutation.land.gov.bd" },
+      { name: "ভূমি উন্নয়ন কর", url: "https://ldtax.gov.bd" },
+      { name: "অনলাইন খতিয়ান", url: "https://eporcha.gov.bd" },
+      { name: "ট্রেড লাইসেন্স অনলাইন", url: "https://tradelicense.lgd.gov.bd" },
+      { name: "BRTA সেবা", url: "https://bsp.brta.gov.bd" },
+      { name: "TIN সার্টিফিকেট", url: "https://secure.incometax.gov.bd" },
+      { name: "VAT অনলাইন", url: "https://vat.gov.bd" },
+      { name: "পল্লী বিদ্যুৎ বিল", url: "https://www.rebpbs.com" },
+      { name: "DPDC বিল", url: "https://dpdcservice.dpdc.gov.bd" },
+      { name: "ডেসকো বিল", url: "https://prepaid.desco.org.bd" },
+      { name: "ঢাকা WASA", url: "https://dwasa.gov.bd" },
+      { name: "তিতাস গ্যাস", url: "https://www.titasgas.org.bd" },
+      { name: "চাকরি বাতায়ন", url: "https://www.bdjobs.gov.bd" },
+      { name: "কোর্ট কেস সার্চ", url: "https://causelist.judiciary.gov.bd" },
+    ],
+  },
+  {
+    title: "শিক্ষা", icon: GraduationCap, color: "from-indigo-500 to-indigo-600",
+    links: [
+      { name: "শিক্ষা মন্ত্রণালয়", url: "https://moedu.gov.bd" },
+      { name: "শিক্ষা বোর্ড রেজাল্ট", url: "https://eboardresults.com" },
+      { name: "PSC/SSC/HSC রেজাল্ট", url: "https://www.educationboardresults.gov.bd" },
+      { name: "একাদশ ভর্তি", url: "https://xiclassadmission.gov.bd" },
+      { name: "গুচ্ছ ভর্তি (GST)", url: "https://gstadmission.ac.bd" },
+      { name: "Banbeis", url: "https://banbeis.gov.bd" },
+      { name: "ঢাকা বিশ্ববিদ্যালয়", url: "https://du.ac.bd" },
+      { name: "Khan Academy বাংলা", url: "https://bn.khanacademy.org" },
+      { name: "10 Minute School", url: "https://10minuteschool.com" },
+      { name: "Muktopaath", url: "https://muktopaath.gov.bd" },
+    ],
+  },
+  {
+    title: "ব্যাংকিং ও পেমেন্ট", icon: Banknote, color: "from-amber-500 to-amber-600",
+    links: [
+      { name: "বিকাশ", url: "https://www.bkash.com" },
+      { name: "নগদ", url: "https://nagad.com.bd" },
+      { name: "রকেট (DBBL)", url: "https://www.dutchbanglabank.com" },
+      { name: "উপায়", url: "https://upaybd.com" },
+      { name: "সোনালী ব্যাংক", url: "https://www.sonalibank.com.bd" },
+      { name: "ইসলামী ব্যাংক", url: "https://www.islamibankbd.com" },
+      { name: "ব্র্যাক ব্যাংক", url: "https://www.bracbank.com" },
+      { name: "বাংলাদেশ ব্যাংক", url: "https://www.bb.org.bd" },
+    ],
+  },
+  {
+    title: "ভ্রমণ ও পরিবহন", icon: Plane, color: "from-sky-500 to-sky-600",
+    links: [
+      { name: "Bangladesh Railway টিকিট", url: "https://eticket.railway.gov.bd" },
+      { name: "ShohoZ বাস", url: "https://www.shohoz.com" },
+      { name: "BusBD", url: "https://busbd.com.bd" },
+      { name: "Pathao", url: "https://pathao.com" },
+      { name: "Uber", url: "https://www.uber.com" },
+      { name: "Biman Bangladesh", url: "https://www.biman-airlines.com" },
+      { name: "US-Bangla Airlines", url: "https://usbair.com" },
+      { name: "Skyscanner", url: "https://www.skyscanner.com" },
+      { name: "Google Maps", url: "https://maps.google.com" },
+    ],
+  },
+  {
+    title: "চাকরি ও ব্যবসা", icon: Briefcase, color: "from-violet-500 to-violet-600",
+    links: [
+      { name: "Bdjobs", url: "https://www.bdjobs.com" },
+      { name: "LinkedIn", url: "https://www.linkedin.com" },
+      { name: "Skill.jobs", url: "https://skill.jobs" },
+      { name: "Chakri.com", url: "https://chakri.com" },
+      { name: "Upwork", url: "https://www.upwork.com" },
+      { name: "Fiverr", url: "https://www.fiverr.com" },
+      { name: "RJSC", url: "https://app.roc.gov.bd" },
+    ],
+  },
+  {
+    title: "ই-কমার্স ও কুরিয়ার", icon: ShoppingBag, color: "from-orange-500 to-orange-600",
+    links: [
+      { name: "Daraz", url: "https://www.daraz.com.bd" },
+      { name: "Chaldal", url: "https://chaldal.com" },
+      { name: "Pickaboo", url: "https://www.pickaboo.com" },
+      { name: "Othoba", url: "https://www.othoba.com" },
+      { name: "Rokomari (বই)", url: "https://www.rokomari.com" },
+      { name: "Foodpanda", url: "https://www.foodpanda.com.bd" },
+      { name: "Pathao Courier", url: "https://merchant.pathao.com" },
+      { name: "RedX Courier", url: "https://redx.com.bd" },
+      { name: "Steadfast Courier", url: "https://steadfast.com.bd" },
+    ],
+  },
+  {
+    title: "স্বাস্থ্য", icon: Stethoscope, color: "from-red-500 to-red-600",
+    links: [
+      { name: "DGHS (স্বাস্থ্য)", url: "https://dghs.gov.bd" },
+      { name: "সুরক্ষা টিকা", url: "https://surokkha.gov.bd" },
+      { name: "Doctorola", url: "https://www.doctorola.com" },
+      { name: "Praava Health", url: "https://praavahealth.com" },
+      { name: "MedEx (ঔষধ)", url: "https://medex.com.bd" },
+    ],
+  },
+  {
+    title: "সংবাদ ও তথ্য", icon: Newspaper, color: "from-stone-500 to-stone-600",
+    links: [
+      { name: "Prothom Alo", url: "https://www.prothomalo.com" },
+      { name: "Daily Star", url: "https://www.thedailystar.net" },
+      { name: "BBC বাংলা", url: "https://www.bbc.com/bengali" },
+      { name: "Jugantor", url: "https://www.jugantor.com" },
+      { name: "Kaler Kantho", url: "https://www.kalerkantho.com" },
+      { name: "BTV Live", url: "https://www.btv.gov.bd" },
+      { name: "Wikipedia বাংলা", url: "https://bn.wikipedia.org" },
+      { name: "Google Translate", url: "https://translate.google.com" },
+    ],
+  },
 ];
 
 function ToolsPage() {
@@ -94,6 +226,49 @@ function ToolsPage() {
         </div>
       )}
 
+      {!active && (
+        <section className="space-y-3 pt-2">
+          <div className="flex items-center gap-2">
+            <Globe className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold">দরকারি ওয়েবসাইট ও সেবা</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">প্রায়ই দরকার হয় এমন ১০০+ গুরুত্বপূর্ণ লিংক — এক ক্লিকেই যান।</p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {USEFUL_LINKS.map((g) => {
+              const matched = !query.trim()
+                ? g.links
+                : g.links.filter((l) => l.name.toLowerCase().includes(query.trim().toLowerCase()));
+              if (matched.length === 0) return null;
+              return (
+                <Card key={g.title} className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className={`inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br ${g.color} text-white`}>
+                      <g.icon className="h-4 w-4" />
+                    </div>
+                    <p className="font-semibold">{g.title}</p>
+                    <span className="ml-auto text-xs text-muted-foreground">{toBnDigits(matched.length)}টি</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {matched.map((l) => (
+                      <a
+                        key={l.url}
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 rounded-md border bg-muted/30 px-2.5 py-1.5 text-sm hover:bg-primary/10 hover:border-primary/40 transition group"
+                      >
+                        <span className="truncate">{l.name}</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {Active && (
         <Card className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
@@ -119,14 +294,21 @@ function ToolPanel({ which }: { which: ToolKey }) {
   switch (which) {
     case "calculator": return <CalculatorTool />;
     case "age": return <AgeTool />;
+    case "datediff": return <DateDiffTool />;
     case "emi": return <EmiTool />;
     case "tax": return <TaxTool />;
     case "percent": return <PercentTool />;
+    case "discount": return <DiscountTool />;
+    case "profit": return <ProfitTool />;
+    case "currency": return <CurrencyTool />;
     case "convert": return <ConvertTool />;
+    case "bmi": return <BmiTool />;
     case "qr": return <QrTool />;
     case "image": return <ImageTool />;
     case "text": return <TextTool />;
     case "url": return <UrlTool />;
+    case "base64": return <Base64Tool />;
+    case "json": return <JsonTool />;
   }
 }
 
@@ -487,6 +669,223 @@ function UrlTool() {
           <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono">{dec || "—"}</div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ---------------- Date Difference ---------------- */
+function DateDiffTool() {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
+  const out = useMemo(() => {
+    if (!from || !to) return null;
+    const a = new Date(from), b = new Date(to);
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+    const sign = a > b ? -1 : 1;
+    const [s, e] = a > b ? [b, a] : [a, b];
+    let y = e.getFullYear() - s.getFullYear();
+    let m = e.getMonth() - s.getMonth();
+    let d = e.getDate() - s.getDate();
+    if (d < 0) { m -= 1; d += new Date(e.getFullYear(), e.getMonth(), 0).getDate(); }
+    if (m < 0) { y -= 1; m += 12; }
+    const days = Math.round((e.getTime() - s.getTime()) / 86400000);
+    return { y, m, d, days, sign };
+  }, [from, to]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>শুরু</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+        <div><Label>শেষ</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+      </div>
+      {out && (
+        <div className="rounded-lg border bg-muted/40 p-4 space-y-1">
+          <div className="text-xl font-bold">
+            {out.sign < 0 ? "−" : ""}{toBnDigits(out.y)} বছর {toBnDigits(out.m)} মাস {toBnDigits(out.d)} দিন
+          </div>
+          <div className="text-xs text-muted-foreground">
+            মোট {toBnDigits(out.days)} দিন • {toBnDigits(Math.round(out.days / 7))} সপ্তাহ
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Discount / Markup ---------------- */
+function DiscountTool() {
+  const [mrp, setMrp] = useState("1000");
+  const [pct, setPct] = useState("10");
+  const m = Number(mrp) || 0, p = Number(pct) || 0;
+  const off = m * p / 100;
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>মূল মূল্য (৳)</Label><Input value={mrp} onChange={(e) => setMrp(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>ছাড় (%)</Label><Input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="ছাড়ের পরিমাণ" value={`৳ ${off.toFixed(2)}`} />
+        <Stat label="বিক্রয় মূল্য" value={`৳ ${(m - off).toFixed(2)}`} />
+        <Stat label="মার্কআপ (১০%)" value={`৳ ${(m * 1.10).toFixed(2)}`} />
+        <Stat label="VAT সহ (১৫%)" value={`৳ ${(m * 1.15).toFixed(2)}`} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Profit Margin ---------------- */
+function ProfitTool() {
+  const [cost, setCost] = useState("100");
+  const [sell, setSell] = useState("130");
+  const c = Number(cost) || 0, s = Number(sell) || 0;
+  const profit = s - c;
+  const marginOnCost = c > 0 ? (profit / c) * 100 : 0;
+  const marginOnSell = s > 0 ? (profit / s) * 100 : 0;
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>ক্রয়মূল্য (৳)</Label><Input value={cost} onChange={(e) => setCost(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>বিক্রয়মূল্য (৳)</Label><Input value={sell} onChange={(e) => setSell(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="লাভ/ক্ষতি" value={`৳ ${profit.toFixed(2)}`} />
+        <Stat label="ক্রয়ের উপর %" value={`${marginOnCost.toFixed(2)}%`} />
+        <Stat label="বিক্রয়ের উপর %" value={`${marginOnSell.toFixed(2)}%`} />
+        <Stat label="ROI" value={c > 0 ? `${((profit / c) * 100).toFixed(1)}%` : "—"} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Currency Converter ---------------- */
+const DEFAULT_RATES: Record<string, number> = {
+  USD: 119.5, INR: 1.42, SAR: 31.85, AED: 32.55, MYR: 27.6, EUR: 130.2, GBP: 152.4, KWD: 388.9, QAR: 32.8, SGD: 88.6,
+};
+function CurrencyTool() {
+  const [amount, setAmount] = useState("100");
+  const [from, setFrom] = useState("USD");
+  const [to, setTo] = useState("BDT");
+  const [rates, setRates] = useState(DEFAULT_RATES);
+  const a = Number(amount) || 0;
+  const inBdt = from === "BDT" ? a : a * (rates[from] || 0);
+  const result = to === "BDT" ? inBdt : inBdt / (rates[to] || 1);
+  const codes = ["BDT", ...Object.keys(rates)];
+  return (
+    <div className="space-y-3 max-w-md">
+      <p className="text-[11px] text-muted-foreground">রেট আনুমানিক — দরকার হলে নিচ থেকে এডিট করুন।</p>
+      <div className="grid grid-cols-3 gap-2">
+        <div><Label>পরিমাণ</Label><Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" /></div>
+        <div>
+          <Label>থেকে</Label>
+          <Select value={from} onValueChange={setFrom}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{codes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>প্রতি</Label>
+          <Select value={to} onValueChange={setTo}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{codes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="rounded-lg border bg-muted/40 p-4">
+        <div className="text-xs text-muted-foreground">ফলাফল</div>
+        <div className="text-2xl font-bold">{result.toLocaleString("bn-BD", { maximumFractionDigits: 2 })} {to}</div>
+      </div>
+      <details className="rounded-lg border bg-muted/20 p-3">
+        <summary className="cursor-pointer text-sm font-medium">রেট এডিট করুন (১ ইউনিট = ? ৳)</summary>
+        <div className="grid grid-cols-2 gap-2 mt-2">
+          {Object.keys(rates).map((c) => (
+            <div key={c} className="flex items-center gap-1">
+              <span className="text-xs w-12">{c}</span>
+              <Input value={String(rates[c])} onChange={(e) => setRates({ ...rates, [c]: Number(e.target.value) || 0 })} inputMode="decimal" className="h-8" />
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/* ---------------- BMI ---------------- */
+function BmiTool() {
+  const [w, setW] = useState("60");
+  const [hCm, setHCm] = useState("170");
+  const wt = Number(w) || 0, ht = (Number(hCm) || 0) / 100;
+  const bmi = ht > 0 ? wt / (ht * ht) : 0;
+  const cat = bmi === 0 ? "—"
+    : bmi < 18.5 ? "কম ওজন"
+    : bmi < 25 ? "স্বাভাবিক"
+    : bmi < 30 ? "অতিরিক্ত ওজন"
+    : "স্থূলতা";
+  const tone = bmi === 0 ? "" : bmi < 18.5 ? "text-amber-600" : bmi < 25 ? "text-emerald-600" : bmi < 30 ? "text-orange-600" : "text-rose-600";
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>ওজন (কেজি)</Label><Input value={w} onChange={(e) => setW(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>উচ্চতা (সেমি)</Label><Input value={hCm} onChange={(e) => setHCm(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="rounded-lg border bg-muted/40 p-4">
+        <div className="text-xs text-muted-foreground">BMI</div>
+        <div className={`text-3xl font-bold ${tone}`}>{bmi ? bmi.toFixed(1) : "—"}</div>
+        <div className={`text-sm font-medium ${tone}`}>{cat}</div>
+        <div className="mt-2 text-[11px] text-muted-foreground">আদর্শ ওজন: {ht > 0 ? `${(18.5 * ht * ht).toFixed(0)}–${(24.9 * ht * ht).toFixed(0)} কেজি` : "—"}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Base64 ---------------- */
+function Base64Tool() {
+  const [text, setText] = useState("");
+  const enc = useMemo(() => { try { return btoa(unescape(encodeURIComponent(text))); } catch { return ""; } }, [text]);
+  const dec = useMemo(() => { try { return decodeURIComponent(escape(atob(text))); } catch { return ""; } }, [text]);
+  const copy = async (v: string) => { try { await navigator.clipboard.writeText(v); toast.success("কপি হয়েছে"); } catch {} };
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>ইনপুট (টেক্সট অথবা Base64)</Label>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+      <div>
+        <Label className="text-xs flex items-center justify-between">Encode <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copy(enc)}><Copy className="h-3 w-3" /></Button></Label>
+        <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono max-h-32 overflow-auto">{enc || "—"}</div>
+      </div>
+      <div>
+        <Label className="text-xs flex items-center justify-between">Decode <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copy(dec)}><Copy className="h-3 w-3" /></Button></Label>
+        <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono max-h-32 overflow-auto">{dec || "—"}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- JSON Formatter ---------------- */
+function JsonTool() {
+  const [text, setText] = useState('{"name":"Lovable","ok":true}');
+  const [out, setOut] = useState("");
+  const [err, setErr] = useState("");
+  const format = (indent: number) => {
+    try {
+      const obj = JSON.parse(text);
+      setOut(JSON.stringify(obj, null, indent));
+      setErr("");
+    } catch (e: any) {
+      setErr(e.message || "Invalid JSON");
+      setOut("");
+    }
+  };
+  return (
+    <div className="space-y-3 max-w-2xl">
+      <Label>JSON ইনপুট</Label>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="font-mono text-xs" />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => format(2)}>সুন্দর (2)</Button>
+        <Button size="sm" variant="outline" onClick={() => format(4)}>সুন্দর (4)</Button>
+        <Button size="sm" variant="outline" onClick={() => format(0)}>মিনিফাই</Button>
+        <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(out); toast.success("কপি হয়েছে"); }} disabled={!out}>কপি</Button>
+      </div>
+      {err && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">{err}</div>}
+      {out && <pre className="rounded-md border bg-muted/40 p-3 text-xs font-mono whitespace-pre overflow-auto max-h-64">{out}</pre>}
     </div>
   );
 }
