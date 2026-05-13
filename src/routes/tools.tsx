@@ -226,6 +226,49 @@ function ToolsPage() {
         </div>
       )}
 
+      {!active && (
+        <section className="space-y-3 pt-2">
+          <div className="flex items-center gap-2">
+            <Globe className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold">দরকারি ওয়েবসাইট ও সেবা</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">প্রায়ই দরকার হয় এমন ১০০+ গুরুত্বপূর্ণ লিংক — এক ক্লিকেই যান।</p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {USEFUL_LINKS.map((g) => {
+              const matched = !query.trim()
+                ? g.links
+                : g.links.filter((l) => l.name.toLowerCase().includes(query.trim().toLowerCase()));
+              if (matched.length === 0) return null;
+              return (
+                <Card key={g.title} className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className={`inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br ${g.color} text-white`}>
+                      <g.icon className="h-4 w-4" />
+                    </div>
+                    <p className="font-semibold">{g.title}</p>
+                    <span className="ml-auto text-xs text-muted-foreground">{toBnDigits(matched.length)}টি</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {matched.map((l) => (
+                      <a
+                        key={l.url}
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 rounded-md border bg-muted/30 px-2.5 py-1.5 text-sm hover:bg-primary/10 hover:border-primary/40 transition group"
+                      >
+                        <span className="truncate">{l.name}</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {Active && (
         <Card className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
