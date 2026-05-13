@@ -294,6 +294,7 @@ function EditApplicationDialog({
   const [paid, setPaid] = useState(true);
   const [trackingNo, setTrackingNo] = useState("");
   const [appNotes, setAppNotes] = useState("");
+  const [workDate, setWorkDate] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -306,6 +307,7 @@ function EditApplicationDialog({
     setPaid(!!app.paid);
     setTrackingNo(app.tracking_no ?? "");
     setAppNotes(app.notes ?? "");
+    setWorkDate(app.created_at ? app.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10));
   }, [app]);
 
   if (!app) return null;
