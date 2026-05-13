@@ -20,6 +20,7 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     if (toastedFor.current === path) return;
     toastedFor.current = path;
     toast.error("ফিচারটি লক — ব্যালেন্স শেষ", {
+      id: "wallet-locked",
       description: "ব্যবহার চালিয়ে যেতে রিচার্জ করুন।",
       duration: 4500,
     });
