@@ -315,7 +315,7 @@ function EditApplicationDialog({
   const save = async () => {
     setSaving(true);
     const fee = Number(customerFee) || 0;
-    const updates = {
+    const updates: any = {
       app_type: appType,
       custom_type: customType.trim() || null,
       status,
@@ -325,6 +325,13 @@ function EditApplicationDialog({
       tracking_no: trackingNo.trim() || null,
       notes: appNotes.trim() || null,
     };
+    if (workDate) {
+      const baseTime = app.created_at ? new Date(app.created_at) : new Date();
+      const [yy, mm, dd] = workDate.split("-").map(Number);
+      const dt = new Date(baseTime);
+      dt.setFullYear(yy, (mm || 1) - 1, dd || 1);
+      updates.created_at = dt.toISOString();
+    }
     const { data, error } = await supabase
       .from("applications")
       .update(updates)
