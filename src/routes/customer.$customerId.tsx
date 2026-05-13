@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Save, Trash2, Plus, Phone, ClipboardList, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Trash2, Plus, Phone, ClipboardList, Loader2, Pencil, Hash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,11 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
+import { shortNumId, toBnDigits } from "@/lib/utils";
 import {
-  APP_TYPE_LABEL, STATUS_LABEL, STATUS_TONE, bn, bnTk,
-  type Application,
+  APP_TYPE_LABEL, APP_TYPES, STATUS_LABEL, STATUS_TONE, STATUS_FLOW, bn, bnTk,
+  type Application, type AppStatus,
 } from "@/lib/applications";
 
 export const Route = createFileRoute("/customer/$customerId")({
