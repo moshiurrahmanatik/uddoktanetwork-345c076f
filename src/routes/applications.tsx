@@ -370,7 +370,16 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
     if (!name.trim()) return toast.error("আবেদনকারীর নাম দিন");
     if (appType === "other" && !customType.trim()) return toast.error("কাস্টম ধরন লিখুন");
     setSaving(true);
-    const payload = {
+    // Combine workDate (YYYY-MM-DD) with original/current time so order is preserved
+    const baseTime = editing?.created_at ? new Date(editing.created_at) : new Date();
+    let createdAtIso: string | undefined;
+    if (workDate) {
+      const [yy, mm, dd] = workDate.split("-").map(Number);
+      const dt = new Date(baseTime);
+      dt.setFullYear(yy, (mm || 1) - 1, dd || 1);
+      createdAtIso = dt.toISOString();
+    }
+    const payload: Record<string, unknown> = {
       user_id: user.id,
       app_type: appType,
       custom_type: appType === "other" ? customType.trim() : null,
@@ -385,9 +394,10 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
       expected_date: expected || null,
       notes: notes.trim() || null,
     };
+    if (createdAtIso) payload.created_at = createdAtIso;
     const { error } = editing
       ? await supabase.from("applications").update(payload).eq("id", editing.id)
-      : await supabase.from("applications").insert(payload);
+      : await supabase.from("applications").insert(payload as any);
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(editing ? "আপডেট হয়েছে" : "আবেদন যোগ হয়েছে");
