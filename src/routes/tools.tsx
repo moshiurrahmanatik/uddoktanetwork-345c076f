@@ -672,3 +672,220 @@ function UrlTool() {
     </div>
   );
 }
+
+/* ---------------- Date Difference ---------------- */
+function DateDiffTool() {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
+  const out = useMemo(() => {
+    if (!from || !to) return null;
+    const a = new Date(from), b = new Date(to);
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+    const sign = a > b ? -1 : 1;
+    const [s, e] = a > b ? [b, a] : [a, b];
+    let y = e.getFullYear() - s.getFullYear();
+    let m = e.getMonth() - s.getMonth();
+    let d = e.getDate() - s.getDate();
+    if (d < 0) { m -= 1; d += new Date(e.getFullYear(), e.getMonth(), 0).getDate(); }
+    if (m < 0) { y -= 1; m += 12; }
+    const days = Math.round((e.getTime() - s.getTime()) / 86400000);
+    return { y, m, d, days, sign };
+  }, [from, to]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>শুরু</Label><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+        <div><Label>শেষ</Label><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+      </div>
+      {out && (
+        <div className="rounded-lg border bg-muted/40 p-4 space-y-1">
+          <div className="text-xl font-bold">
+            {out.sign < 0 ? "−" : ""}{toBnDigits(out.y)} বছর {toBnDigits(out.m)} মাস {toBnDigits(out.d)} দিন
+          </div>
+          <div className="text-xs text-muted-foreground">
+            মোট {toBnDigits(out.days)} দিন • {toBnDigits(Math.round(out.days / 7))} সপ্তাহ
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Discount / Markup ---------------- */
+function DiscountTool() {
+  const [mrp, setMrp] = useState("1000");
+  const [pct, setPct] = useState("10");
+  const m = Number(mrp) || 0, p = Number(pct) || 0;
+  const off = m * p / 100;
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>মূল মূল্য (৳)</Label><Input value={mrp} onChange={(e) => setMrp(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>ছাড় (%)</Label><Input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="ছাড়ের পরিমাণ" value={`৳ ${off.toFixed(2)}`} />
+        <Stat label="বিক্রয় মূল্য" value={`৳ ${(m - off).toFixed(2)}`} />
+        <Stat label="মার্কআপ (১০%)" value={`৳ ${(m * 1.10).toFixed(2)}`} />
+        <Stat label="VAT সহ (১৫%)" value={`৳ ${(m * 1.15).toFixed(2)}`} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Profit Margin ---------------- */
+function ProfitTool() {
+  const [cost, setCost] = useState("100");
+  const [sell, setSell] = useState("130");
+  const c = Number(cost) || 0, s = Number(sell) || 0;
+  const profit = s - c;
+  const marginOnCost = c > 0 ? (profit / c) * 100 : 0;
+  const marginOnSell = s > 0 ? (profit / s) * 100 : 0;
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>ক্রয়মূল্য (৳)</Label><Input value={cost} onChange={(e) => setCost(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>বিক্রয়মূল্য (৳)</Label><Input value={sell} onChange={(e) => setSell(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="লাভ/ক্ষতি" value={`৳ ${profit.toFixed(2)}`} />
+        <Stat label="ক্রয়ের উপর %" value={`${marginOnCost.toFixed(2)}%`} />
+        <Stat label="বিক্রয়ের উপর %" value={`${marginOnSell.toFixed(2)}%`} />
+        <Stat label="ROI" value={c > 0 ? `${((profit / c) * 100).toFixed(1)}%` : "—"} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Currency Converter ---------------- */
+const DEFAULT_RATES: Record<string, number> = {
+  USD: 119.5, INR: 1.42, SAR: 31.85, AED: 32.55, MYR: 27.6, EUR: 130.2, GBP: 152.4, KWD: 388.9, QAR: 32.8, SGD: 88.6,
+};
+function CurrencyTool() {
+  const [amount, setAmount] = useState("100");
+  const [from, setFrom] = useState("USD");
+  const [to, setTo] = useState("BDT");
+  const [rates, setRates] = useState(DEFAULT_RATES);
+  const a = Number(amount) || 0;
+  const inBdt = from === "BDT" ? a : a * (rates[from] || 0);
+  const result = to === "BDT" ? inBdt : inBdt / (rates[to] || 1);
+  const codes = ["BDT", ...Object.keys(rates)];
+  return (
+    <div className="space-y-3 max-w-md">
+      <p className="text-[11px] text-muted-foreground">রেট আনুমানিক — দরকার হলে নিচ থেকে এডিট করুন।</p>
+      <div className="grid grid-cols-3 gap-2">
+        <div><Label>পরিমাণ</Label><Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" /></div>
+        <div>
+          <Label>থেকে</Label>
+          <Select value={from} onValueChange={setFrom}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{codes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>প্রতি</Label>
+          <Select value={to} onValueChange={setTo}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{codes.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="rounded-lg border bg-muted/40 p-4">
+        <div className="text-xs text-muted-foreground">ফলাফল</div>
+        <div className="text-2xl font-bold">{result.toLocaleString("bn-BD", { maximumFractionDigits: 2 })} {to}</div>
+      </div>
+      <details className="rounded-lg border bg-muted/20 p-3">
+        <summary className="cursor-pointer text-sm font-medium">রেট এডিট করুন (১ ইউনিট = ? ৳)</summary>
+        <div className="grid grid-cols-2 gap-2 mt-2">
+          {Object.keys(rates).map((c) => (
+            <div key={c} className="flex items-center gap-1">
+              <span className="text-xs w-12">{c}</span>
+              <Input value={String(rates[c])} onChange={(e) => setRates({ ...rates, [c]: Number(e.target.value) || 0 })} inputMode="decimal" className="h-8" />
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/* ---------------- BMI ---------------- */
+function BmiTool() {
+  const [w, setW] = useState("60");
+  const [hCm, setHCm] = useState("170");
+  const wt = Number(w) || 0, ht = (Number(hCm) || 0) / 100;
+  const bmi = ht > 0 ? wt / (ht * ht) : 0;
+  const cat = bmi === 0 ? "—"
+    : bmi < 18.5 ? "কম ওজন"
+    : bmi < 25 ? "স্বাভাবিক"
+    : bmi < 30 ? "অতিরিক্ত ওজন"
+    : "স্থূলতা";
+  const tone = bmi === 0 ? "" : bmi < 18.5 ? "text-amber-600" : bmi < 25 ? "text-emerald-600" : bmi < 30 ? "text-orange-600" : "text-rose-600";
+  return (
+    <div className="space-y-3 max-w-md">
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label>ওজন (কেজি)</Label><Input value={w} onChange={(e) => setW(e.target.value)} inputMode="decimal" /></div>
+        <div><Label>উচ্চতা (সেমি)</Label><Input value={hCm} onChange={(e) => setHCm(e.target.value)} inputMode="decimal" /></div>
+      </div>
+      <div className="rounded-lg border bg-muted/40 p-4">
+        <div className="text-xs text-muted-foreground">BMI</div>
+        <div className={`text-3xl font-bold ${tone}`}>{bmi ? bmi.toFixed(1) : "—"}</div>
+        <div className={`text-sm font-medium ${tone}`}>{cat}</div>
+        <div className="mt-2 text-[11px] text-muted-foreground">আদর্শ ওজন: {ht > 0 ? `${(18.5 * ht * ht).toFixed(0)}–${(24.9 * ht * ht).toFixed(0)} কেজি` : "—"}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Base64 ---------------- */
+function Base64Tool() {
+  const [text, setText] = useState("");
+  const enc = useMemo(() => { try { return btoa(unescape(encodeURIComponent(text))); } catch { return ""; } }, [text]);
+  const dec = useMemo(() => { try { return decodeURIComponent(escape(atob(text))); } catch { return ""; } }, [text]);
+  const copy = async (v: string) => { try { await navigator.clipboard.writeText(v); toast.success("কপি হয়েছে"); } catch {} };
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>ইনপুট (টেক্সট অথবা Base64)</Label>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+      <div>
+        <Label className="text-xs flex items-center justify-between">Encode <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copy(enc)}><Copy className="h-3 w-3" /></Button></Label>
+        <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono max-h-32 overflow-auto">{enc || "—"}</div>
+      </div>
+      <div>
+        <Label className="text-xs flex items-center justify-between">Decode <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copy(dec)}><Copy className="h-3 w-3" /></Button></Label>
+        <div className="rounded border bg-muted/40 p-2 text-xs break-all font-mono max-h-32 overflow-auto">{dec || "—"}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- JSON Formatter ---------------- */
+function JsonTool() {
+  const [text, setText] = useState('{"name":"Lovable","ok":true}');
+  const [out, setOut] = useState("");
+  const [err, setErr] = useState("");
+  const format = (indent: number) => {
+    try {
+      const obj = JSON.parse(text);
+      setOut(JSON.stringify(obj, null, indent));
+      setErr("");
+    } catch (e: any) {
+      setErr(e.message || "Invalid JSON");
+      setOut("");
+    }
+  };
+  return (
+    <div className="space-y-3 max-w-2xl">
+      <Label>JSON ইনপুট</Label>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="font-mono text-xs" />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => format(2)}>সুন্দর (2)</Button>
+        <Button size="sm" variant="outline" onClick={() => format(4)}>সুন্দর (4)</Button>
+        <Button size="sm" variant="outline" onClick={() => format(0)}>মিনিফাই</Button>
+        <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(out); toast.success("কপি হয়েছে"); }} disabled={!out}>কপি</Button>
+      </div>
+      {err && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">{err}</div>}
+      {out && <pre className="rounded-md border bg-muted/40 p-3 text-xs font-mono whitespace-pre overflow-auto max-h-64">{out}</pre>}
+    </div>
+  );
+}
