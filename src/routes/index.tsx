@@ -1083,3 +1083,87 @@ function FeatureDemoSlider() {
     </section>
   );
 }
+
+function GuestVideoShowcase() {
+  const videos = useTutorials();
+  const featured = videos && videos.length > 0 ? videos[0] : null;
+  const featuredYt = featured?.youtube_id;
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-20">
+      <div className="mx-auto max-w-2xl text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <PlayCircle className="h-3.5 w-3.5" /> ভিডিও ডেমো
+        </span>
+        <h2 className="mt-4 text-3xl font-bold sm:text-4xl">দেখুন কিভাবে কাজ করে</h2>
+        <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+          কয়েক মিনিটের ভিডিও দেখে বুঝে নিন এই প্ল্যাটফর্মের পুরো ক্ষমতা।
+        </p>
+      </div>
+
+      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-5">
+        {/* Featured player */}
+        <div className="lg:col-span-3">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-elegant">
+            <div className="relative aspect-video w-full bg-black">
+              {featuredYt ? (
+                <iframe
+                  src={`https://www.youtube.com/embed/${featuredYt}?rel=0`}
+                  title={featured?.title || "ডেমো ভিডিও"}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 h-full w-full"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-muted-foreground">
+                  <Video className="h-12 w-12" />
+                  <p className="text-sm">ভিডিও শীঘ্রই যোগ করা হবে</p>
+                  <p className="text-xs">এডমিন প্যানেল থেকে টিউটোরিয়াল ভিডিও যুক্ত করুন</p>
+                </div>
+              )}
+            </div>
+            {featured && (
+              <div className="border-t border-border p-4 sm:p-5">
+                <div className="text-base font-bold sm:text-lg">{featured.title}</div>
+                {featured.description && (
+                  <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{featured.description}</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Side benefits / playlist preview */}
+        <div className="lg:col-span-2">
+          <div className="grid gap-3">
+            {[
+              { title: "কেন এই প্ল্যাটফর্ম?", desc: "একটি অ্যাপে সব হিসাব, সার্চ, ও OCR — সময় বাঁচান।" },
+              { title: "সহজ ব্যবহার", desc: "বাংলায় তৈরি, মোবাইল-ফ্রেন্ডলি, কোডিং ছাড়াই চলে।" },
+              { title: "নিরাপদ ও ব্যক্তিগত", desc: "আপনার ডেটা শুধু আপনার — RLS দিয়ে সুরক্ষিত।" },
+            ].map((b) => (
+              <div key={b.title} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <PlayCircle className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold">{b.title}</div>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{b.desc}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* All videos */}
+      {videos && videos.length > 1 && (
+        <div className="mt-10">
+          <TutorialVideos />
+        </div>
+      )}
+    </section>
+  );
+}
