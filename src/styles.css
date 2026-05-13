@@ -522,3 +522,39 @@ button, a, input, textarea, select {
   background: radial-gradient(120% 60% at 50% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%);
   opacity: .5;
 }
+
+/* Sonner toast progress bar — animates over default duration (5s) */
+[data-sonner-toast].toast-with-progress {
+  position: relative;
+  overflow: hidden;
+}
+[data-sonner-toast].toast-with-progress::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: color-mix(in oklab, var(--primary) 75%, transparent);
+  transform-origin: left center;
+  animation: toast-progress 5000ms linear forwards;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+[data-sonner-toast][data-type="success"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--success, var(--primary)) 80%, transparent);
+}
+[data-sonner-toast][data-type="error"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--destructive) 80%, transparent);
+}
+[data-sonner-toast][data-type="warning"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--warning, var(--primary)) 80%, transparent);
+}
+[data-sonner-toast].toast-with-progress:hover::after,
+[data-sonner-toast][data-expanded="true"].toast-with-progress::after {
+  animation-play-state: paused;
+}
+@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
