@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
-import { digitsOnly } from "@/lib/utils";
+import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
@@ -301,7 +301,8 @@ function CustomersPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate flex items-center gap-1.5">
-                    {c.name}
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">#{toBnDigits(shortNumId(c.id))}</span>
+                    <span className="truncate">{c.name}</span>
                     {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
                   </div>
                   {c.father_name && (

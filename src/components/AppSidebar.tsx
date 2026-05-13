@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench } from "lucide-react";
 
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
@@ -36,6 +36,7 @@ export function AppSidebar() {
   const udyoktaItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench },
     { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet },
     { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3 },
     { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList },
@@ -58,6 +59,8 @@ export function AppSidebar() {
   const shopItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, exact: true },
+    { to: "/services", label: "সরকারি সেবা", icon: Globe },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package },
     { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown },
