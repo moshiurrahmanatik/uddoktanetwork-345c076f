@@ -394,10 +394,10 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
       expected_date: expected || null,
       notes: notes.trim() || null,
     };
-    if (createdAtIso) payload.created_at = createdAtIso;
+    const finalPayload: any = createdAtIso ? { ...payload, created_at: createdAtIso } : payload;
     const { error } = editing
-      ? await supabase.from("applications").update(payload).eq("id", editing.id)
-      : await supabase.from("applications").insert(payload as any);
+      ? await supabase.from("applications").update(finalPayload).eq("id", editing.id)
+      : await supabase.from("applications").insert(finalPayload);
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(editing ? "আপডেট হয়েছে" : "আবেদন যোগ হয়েছে");
