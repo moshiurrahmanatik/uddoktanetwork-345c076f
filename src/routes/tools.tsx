@@ -29,19 +29,148 @@ export const Route = createFileRoute("/tools")({
 
 type ToolKey =
   | "calculator" | "age" | "emi" | "tax" | "percent" | "convert"
-  | "qr" | "image" | "text" | "url";
+  | "qr" | "image" | "text" | "url"
+  | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount";
 
 const TOOLS: { key: ToolKey; title: string; desc: string; icon: any; color: string }[] = [
   { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600" },
   { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600" },
+  { key: "datediff", title: "তারিখের পার্থক্য", desc: "দুই তারিখের মাঝে দিন/মাস/বছর", icon: CalendarDays, color: "from-sky-500 to-sky-600" },
   { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600" },
   { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600" },
   { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600" },
+  { key: "discount", title: "ছাড়/মার্কআপ", desc: "MRP থেকে ছাড় হিসাব", icon: Percent, color: "from-pink-500 to-pink-600" },
+  { key: "profit", title: "প্রফিট মার্জিন", desc: "ক্রয়/বিক্রয় থেকে লাভ %", icon: TrendingUp, color: "from-lime-500 to-lime-600" },
+  { key: "currency", title: "কারেন্সি কনভার্টার", desc: "BDT ↔ USD/INR/SAR/AED ইত্যাদি", icon: DollarSign, color: "from-green-600 to-green-700" },
   { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600" },
+  { key: "bmi", title: "BMI ক্যালকুলেটর", desc: "শরীরের ওজন/উচ্চতা থেকে BMI", icon: HeartPulse, color: "from-red-500 to-red-600" },
   { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600" },
   { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600" },
   { key: "text", title: "শব্দ গণনা", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600" },
-  { key: "url", title: "URL শর্টনার (লোকাল)", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
+  { key: "url", title: "URL এনকোডার", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
+  { key: "base64", title: "Base64 এনকোডার", desc: "টেক্সট ↔ Base64", icon: Code2, color: "from-slate-500 to-slate-600" },
+  { key: "json", title: "JSON ফরম্যাটার", desc: "JSON সুন্দর করে দেখান/চেক করুন", icon: Braces, color: "from-zinc-500 to-zinc-600" },
+];
+
+type LinkGroup = { title: string; icon: any; color: string; links: { name: string; url: string }[] };
+
+const USEFUL_LINKS: LinkGroup[] = [
+  {
+    title: "সরকারি সেবা", icon: Building2, color: "from-emerald-500 to-emerald-600",
+    links: [
+      { name: "বাংলাদেশ ফর্ম", url: "https://forms.mygov.bd" },
+      { name: "জাতীয় তথ্য বাতায়ন", url: "https://www.bangladesh.gov.bd" },
+      { name: "জন্ম ও মৃত্যু নিবন্ধন", url: "https://bdris.gov.bd" },
+      { name: "NID সেবা", url: "https://services.nidw.gov.bd" },
+      { name: "পাসপোর্ট (ePassport)", url: "https://www.epassport.gov.bd" },
+      { name: "ভিসা যাচাই", url: "https://www.visa.gov.bd" },
+      { name: "ই-নামজারি (ভূমি)", url: "https://mutation.land.gov.bd" },
+      { name: "ভূমি উন্নয়ন কর", url: "https://ldtax.gov.bd" },
+      { name: "অনলাইন খতিয়ান", url: "https://eporcha.gov.bd" },
+      { name: "ট্রেড লাইসেন্স অনলাইন", url: "https://tradelicense.lgd.gov.bd" },
+      { name: "BRTA সেবা", url: "https://bsp.brta.gov.bd" },
+      { name: "TIN সার্টিফিকেট", url: "https://secure.incometax.gov.bd" },
+      { name: "VAT অনলাইন", url: "https://vat.gov.bd" },
+      { name: "পল্লী বিদ্যুৎ বিল", url: "https://www.rebpbs.com" },
+      { name: "DPDC বিল", url: "https://dpdcservice.dpdc.gov.bd" },
+      { name: "ডেসকো বিল", url: "https://prepaid.desco.org.bd" },
+      { name: "ঢাকা WASA", url: "https://dwasa.gov.bd" },
+      { name: "তিতাস গ্যাস", url: "https://www.titasgas.org.bd" },
+      { name: "চাকরি বাতায়ন", url: "https://www.bdjobs.gov.bd" },
+      { name: "কোর্ট কেস সার্চ", url: "https://causelist.judiciary.gov.bd" },
+    ],
+  },
+  {
+    title: "শিক্ষা", icon: GraduationCap, color: "from-indigo-500 to-indigo-600",
+    links: [
+      { name: "শিক্ষা মন্ত্রণালয়", url: "https://moedu.gov.bd" },
+      { name: "শিক্ষা বোর্ড রেজাল্ট", url: "https://eboardresults.com" },
+      { name: "PSC/SSC/HSC রেজাল্ট", url: "https://www.educationboardresults.gov.bd" },
+      { name: "একাদশ ভর্তি", url: "https://xiclassadmission.gov.bd" },
+      { name: "গুচ্ছ ভর্তি (GST)", url: "https://gstadmission.ac.bd" },
+      { name: "Banbeis", url: "https://banbeis.gov.bd" },
+      { name: "ঢাকা বিশ্ববিদ্যালয়", url: "https://du.ac.bd" },
+      { name: "Khan Academy বাংলা", url: "https://bn.khanacademy.org" },
+      { name: "10 Minute School", url: "https://10minuteschool.com" },
+      { name: "Muktopaath", url: "https://muktopaath.gov.bd" },
+    ],
+  },
+  {
+    title: "ব্যাংকিং ও পেমেন্ট", icon: Banknote, color: "from-amber-500 to-amber-600",
+    links: [
+      { name: "বিকাশ", url: "https://www.bkash.com" },
+      { name: "নগদ", url: "https://nagad.com.bd" },
+      { name: "রকেট (DBBL)", url: "https://www.dutchbanglabank.com" },
+      { name: "উপায়", url: "https://upaybd.com" },
+      { name: "সোনালী ব্যাংক", url: "https://www.sonalibank.com.bd" },
+      { name: "ইসলামী ব্যাংক", url: "https://www.islamibankbd.com" },
+      { name: "ব্র্যাক ব্যাংক", url: "https://www.bracbank.com" },
+      { name: "বাংলাদেশ ব্যাংক", url: "https://www.bb.org.bd" },
+    ],
+  },
+  {
+    title: "ভ্রমণ ও পরিবহন", icon: Plane, color: "from-sky-500 to-sky-600",
+    links: [
+      { name: "Bangladesh Railway টিকিট", url: "https://eticket.railway.gov.bd" },
+      { name: "ShohoZ বাস", url: "https://www.shohoz.com" },
+      { name: "BusBD", url: "https://busbd.com.bd" },
+      { name: "Pathao", url: "https://pathao.com" },
+      { name: "Uber", url: "https://www.uber.com" },
+      { name: "Biman Bangladesh", url: "https://www.biman-airlines.com" },
+      { name: "US-Bangla Airlines", url: "https://usbair.com" },
+      { name: "Skyscanner", url: "https://www.skyscanner.com" },
+      { name: "Google Maps", url: "https://maps.google.com" },
+    ],
+  },
+  {
+    title: "চাকরি ও ব্যবসা", icon: Briefcase, color: "from-violet-500 to-violet-600",
+    links: [
+      { name: "Bdjobs", url: "https://www.bdjobs.com" },
+      { name: "LinkedIn", url: "https://www.linkedin.com" },
+      { name: "Skill.jobs", url: "https://skill.jobs" },
+      { name: "Chakri.com", url: "https://chakri.com" },
+      { name: "Upwork", url: "https://www.upwork.com" },
+      { name: "Fiverr", url: "https://www.fiverr.com" },
+      { name: "RJSC", url: "https://app.roc.gov.bd" },
+    ],
+  },
+  {
+    title: "ই-কমার্স ও কুরিয়ার", icon: ShoppingBag, color: "from-orange-500 to-orange-600",
+    links: [
+      { name: "Daraz", url: "https://www.daraz.com.bd" },
+      { name: "Chaldal", url: "https://chaldal.com" },
+      { name: "Pickaboo", url: "https://www.pickaboo.com" },
+      { name: "Othoba", url: "https://www.othoba.com" },
+      { name: "Rokomari (বই)", url: "https://www.rokomari.com" },
+      { name: "Foodpanda", url: "https://www.foodpanda.com.bd" },
+      { name: "Pathao Courier", url: "https://merchant.pathao.com" },
+      { name: "RedX Courier", url: "https://redx.com.bd" },
+      { name: "Steadfast Courier", url: "https://steadfast.com.bd" },
+    ],
+  },
+  {
+    title: "স্বাস্থ্য", icon: Stethoscope, color: "from-red-500 to-red-600",
+    links: [
+      { name: "DGHS (স্বাস্থ্য)", url: "https://dghs.gov.bd" },
+      { name: "সুরক্ষা টিকা", url: "https://surokkha.gov.bd" },
+      { name: "Doctorola", url: "https://www.doctorola.com" },
+      { name: "Praava Health", url: "https://praavahealth.com" },
+      { name: "MedEx (ঔষধ)", url: "https://medex.com.bd" },
+    ],
+  },
+  {
+    title: "সংবাদ ও তথ্য", icon: Newspaper, color: "from-stone-500 to-stone-600",
+    links: [
+      { name: "Prothom Alo", url: "https://www.prothomalo.com" },
+      { name: "Daily Star", url: "https://www.thedailystar.net" },
+      { name: "BBC বাংলা", url: "https://www.bbc.com/bengali" },
+      { name: "Jugantor", url: "https://www.jugantor.com" },
+      { name: "Kaler Kantho", url: "https://www.kalerkantho.com" },
+      { name: "BTV Live", url: "https://www.btv.gov.bd" },
+      { name: "Wikipedia বাংলা", url: "https://bn.wikipedia.org" },
+      { name: "Google Translate", url: "https://translate.google.com" },
+    ],
+  },
 ];
 
 function ToolsPage() {
