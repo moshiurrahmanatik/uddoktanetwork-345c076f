@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
-import { MessageSquare, Send, CheckCircle2, Bug, Lightbulb, HelpCircle, MessageCircle } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { MessageSquare, Send, CheckCircle2, Bug, Lightbulb, HelpCircle, MessageCircle, Copy, ExternalLink, Ticket } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
