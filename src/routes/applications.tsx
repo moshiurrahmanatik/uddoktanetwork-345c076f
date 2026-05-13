@@ -547,6 +547,11 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
           </div>
         </div>
         <div>
+          <Label>কাজের তারিখ (ব্যাকডেটেড এন্ট্রি দিতে পারেন)</Label>
+          <Input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} />
+          <p className="mt-1 text-[11px] text-muted-foreground">আজকের কাজ পরে যোগ করলে এখানে আসল তারিখ দিন।</p>
+        </div>
+        <div>
           <Label>মন্তব্য</Label>
           <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক" />
         </div>
