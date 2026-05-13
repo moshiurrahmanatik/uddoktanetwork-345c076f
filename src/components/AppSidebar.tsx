@@ -59,6 +59,8 @@ export function AppSidebar() {
   const shopItems = [
     { to: "/", label: "হোম", icon: Home, exact: true },
     { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, exact: true },
+    { to: "/services", label: "সরকারি সেবা", icon: Globe },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package },
     { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown },
