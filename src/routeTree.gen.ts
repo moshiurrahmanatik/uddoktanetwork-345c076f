@@ -13,6 +13,7 @@ import { Route as VotersRouteImport } from './routes/voters'
 import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as TaxRouteImport } from './routes/tax'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as StorageUpgradeRouteImport } from './routes/storage-upgrade'
 import { Route as StorageRouteImport } from './routes/storage'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -76,6 +77,11 @@ const UploadRoute = UploadRouteImport.update({
 const TaxRoute = TaxRouteImport.update({
   id: '/tax',
   path: '/tax',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StorageUpgradeRoute = StorageUpgradeRouteImport.update({
@@ -327,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
+  '/support': typeof SupportRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -377,6 +384,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
+  '/support': typeof SupportRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -428,6 +436,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
+  '/support': typeof SupportRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -480,6 +489,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storage'
     | '/storage-upgrade'
+    | '/support'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -530,6 +540,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storage'
     | '/storage-upgrade'
+    | '/support'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -580,6 +591,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storage'
     | '/storage-upgrade'
+    | '/support'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -631,6 +643,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   StorageRoute: typeof StorageRoute
   StorageUpgradeRoute: typeof StorageUpgradeRoute
+  SupportRoute: typeof SupportRoute
   TaxRoute: typeof TaxRoute
   UploadRoute: typeof UploadRoute
   VgfRoute: typeof VgfRoute
@@ -681,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/tax'
       fullPath: '/tax'
       preLoaderRoute: typeof TaxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/storage-upgrade': {
@@ -1032,6 +1052,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   StorageRoute: StorageRoute,
   StorageUpgradeRoute: StorageUpgradeRoute,
+  SupportRoute: SupportRoute,
   TaxRoute: TaxRoute,
   UploadRoute: UploadRoute,
   VgfRoute: VgfRoute,
