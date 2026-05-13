@@ -13,6 +13,7 @@ import { Route as VotersRouteImport } from './routes/voters'
 import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as TaxRouteImport } from './routes/tax'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as StorageUpgradeRouteImport } from './routes/storage-upgrade'
 import { Route as StorageRouteImport } from './routes/storage'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -30,6 +31,7 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ComplaintsRouteImport } from './routes/complaints'
 import { Route as BirthOcrBatchRouteImport } from './routes/birth-ocr-batch'
 import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
@@ -76,6 +78,11 @@ const UploadRoute = UploadRouteImport.update({
 const TaxRoute = TaxRouteImport.update({
   id: '/tax',
   path: '/tax',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StorageUpgradeRoute = StorageUpgradeRouteImport.update({
@@ -161,6 +168,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const CustomersRoute = CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComplaintsRoute = ComplaintsRouteImport.update({
@@ -310,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/birth-ocr': typeof BirthOcrRoute
   '/birth-ocr-batch': typeof BirthOcrBatchRoute
   '/complaints': typeof ComplaintsRoute
+  '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
@@ -327,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
+  '/support': typeof SupportRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -360,6 +374,7 @@ export interface FileRoutesByTo {
   '/birth-ocr': typeof BirthOcrRoute
   '/birth-ocr-batch': typeof BirthOcrBatchRoute
   '/complaints': typeof ComplaintsRoute
+  '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
@@ -377,6 +392,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
+  '/support': typeof SupportRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -411,6 +427,7 @@ export interface FileRoutesById {
   '/birth-ocr': typeof BirthOcrRoute
   '/birth-ocr-batch': typeof BirthOcrBatchRoute
   '/complaints': typeof ComplaintsRoute
+  '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
@@ -428,6 +445,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
+  '/support': typeof SupportRoute
   '/tax': typeof TaxRoute
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
@@ -463,6 +481,7 @@ export interface FileRouteTypes {
     | '/birth-ocr'
     | '/birth-ocr-batch'
     | '/complaints'
+    | '/contact'
     | '/customers'
     | '/dashboard'
     | '/events'
@@ -480,6 +499,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storage'
     | '/storage-upgrade'
+    | '/support'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -513,6 +533,7 @@ export interface FileRouteTypes {
     | '/birth-ocr'
     | '/birth-ocr-batch'
     | '/complaints'
+    | '/contact'
     | '/customers'
     | '/dashboard'
     | '/events'
@@ -530,6 +551,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storage'
     | '/storage-upgrade'
+    | '/support'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -563,6 +585,7 @@ export interface FileRouteTypes {
     | '/birth-ocr'
     | '/birth-ocr-batch'
     | '/complaints'
+    | '/contact'
     | '/customers'
     | '/dashboard'
     | '/events'
@@ -580,6 +603,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storage'
     | '/storage-upgrade'
+    | '/support'
     | '/tax'
     | '/upload'
     | '/vgf'
@@ -614,6 +638,7 @@ export interface RootRouteChildren {
   BirthOcrRoute: typeof BirthOcrRoute
   BirthOcrBatchRoute: typeof BirthOcrBatchRoute
   ComplaintsRoute: typeof ComplaintsRoute
+  ContactRoute: typeof ContactRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
   EventsRoute: typeof EventsRoute
@@ -631,6 +656,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   StorageRoute: typeof StorageRoute
   StorageUpgradeRoute: typeof StorageUpgradeRoute
+  SupportRoute: typeof SupportRoute
   TaxRoute: typeof TaxRoute
   UploadRoute: typeof UploadRoute
   VgfRoute: typeof VgfRoute
@@ -681,6 +707,13 @@ declare module '@tanstack/react-router' {
       path: '/tax'
       fullPath: '/tax'
       preLoaderRoute: typeof TaxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/storage-upgrade': {
@@ -800,6 +833,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/complaints': {
@@ -1015,6 +1055,7 @@ const rootRouteChildren: RootRouteChildren = {
   BirthOcrRoute: BirthOcrRoute,
   BirthOcrBatchRoute: BirthOcrBatchRoute,
   ComplaintsRoute: ComplaintsRoute,
+  ContactRoute: ContactRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
   EventsRoute: EventsRoute,
@@ -1032,6 +1073,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   StorageRoute: StorageRoute,
   StorageUpgradeRoute: StorageUpgradeRoute,
+  SupportRoute: SupportRoute,
   TaxRoute: TaxRoute,
   UploadRoute: UploadRoute,
   VgfRoute: VgfRoute,

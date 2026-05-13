@@ -4,7 +4,7 @@ import { Wallet as WalletIcon, AlertTriangle, Lock, ArrowRight, RefreshCw } from
 import { toast } from "sonner";
 import { useWallet } from "@/hooks/use-wallet";
 
-const EXEMPT = ["/auth", "/reset-password", "/recharge", "/profile", "/help", "/about-developer", "/m"];
+const EXEMPT = ["/auth", "/reset-password", "/recharge", "/profile", "/help", "/about-developer", "/m", "/support", "/contact"];
 
 export function WalletGate({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -20,6 +20,7 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     if (toastedFor.current === path) return;
     toastedFor.current = path;
     toast.error("ফিচারটি লক — ব্যালেন্স শেষ", {
+      id: "wallet-locked",
       description: "ব্যবহার চালিয়ে যেতে রিচার্জ করুন।",
       duration: 4500,
     });

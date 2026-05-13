@@ -46,6 +46,7 @@ export function useWallet() {
             toast.success(
               `আজকের দৈনিক ফি ৳২ কাটা হয়েছে • নতুন ব্যালেন্স: ৳${w.balance.toFixed(2)}`,
               {
+                id: "wallet-charged",
                 duration: 6000,
                 description: "প্রতিদিন অ্যাপ ব্যবহার চালিয়ে যেতে ৳২ করে কাটে।",
                 action: { label: "রিচার্জ", onClick: () => { window.location.href = "/recharge"; } },
@@ -57,6 +58,7 @@ export function useWallet() {
             notified.add(user.id);
             if (w.balance < 2) {
               toast.error(`ব্যালেন্স শেষ (৳${w.balance.toFixed(2)})`, {
+                id: "wallet-balance",
                 duration: 8000,
                 description: "অ্যাপ ব্যবহার চালিয়ে যেতে এখনই রিচার্জ করুন।",
                 action: { label: "রিচার্জ করুন", onClick: () => { window.location.href = "/recharge"; } },
@@ -64,6 +66,7 @@ export function useWallet() {
             } else if (w.balance < 10) {
               const days = Math.floor(w.balance / 2);
               toast.warning(`কম ব্যালেন্স: ৳${w.balance.toFixed(2)} (≈${days} দিন বাকি)`, {
+                id: "wallet-balance",
                 duration: 6000,
                 description: "শীঘ্রই রিচার্জ করুন যাতে সেবা বন্ধ না হয়।",
                 action: { label: "রিচার্জ", onClick: () => { window.location.href = "/recharge"; } },
