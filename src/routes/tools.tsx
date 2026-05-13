@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Wrench, Calculator, Calendar, Coins, Ruler, QrCode, ImageDown,
-  Percent, Receipt, Search, Copy, Check, Download, Hash, Type, Link as LinkIcon,
+  Percent, Receipt, Search, Copy, Check, Download, Type, Link as LinkIcon,
 } from "lucide-react";
 import QRCode from "qrcode";
 import { Card } from "@/components/ui/card";
