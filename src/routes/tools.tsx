@@ -3,6 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Wrench, Calculator, Calendar, Coins, Ruler, QrCode, ImageDown,
   Percent, Receipt, Search, Copy, Check, Download, Type, Link as LinkIcon,
+  CalendarDays, HeartPulse, TrendingUp, Code2, Braces, DollarSign,
+  Globe, ExternalLink, Building2, GraduationCap, Plane, ShoppingBag,
+  Newspaper, Banknote, Briefcase, Stethoscope,
 } from "lucide-react";
 import QRCode from "qrcode";
 import { Card } from "@/components/ui/card";
