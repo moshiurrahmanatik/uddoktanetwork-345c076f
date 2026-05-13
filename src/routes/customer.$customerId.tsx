@@ -47,6 +47,7 @@ function CustomerEditPage() {
   const [nid, setNid] = useState("");
   const [notes, setNotes] = useState("");
   const [apps, setApps] = useState<Application[]>([]);
+  const [editingApp, setEditingApp] = useState<Application | null>(null);
 
   useEffect(() => {
     if (!user) return;
