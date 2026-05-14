@@ -148,7 +148,9 @@ export const ORG_PRINT_CSS = `
 `;
 
 function escHtml(s: string) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  return String(s ?? "")
+    .replace(/[—–]/g, "-")
+    .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 function escAttr(s: string) { return escHtml(s); }
 
