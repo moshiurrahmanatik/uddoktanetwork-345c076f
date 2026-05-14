@@ -151,7 +151,7 @@ function ReportsPage() {
     return { top, busiest, monthlyTurnover };
   }, [breakdown, entries]);
 
-  // Peak hours: bucket by hour-of-day from created_at (service entries)
+  // Peak hours: bucket by hour-of-day from created_at (service entries) — show in 12-hour Bengali format
   const peakHours = useMemo(() => {
     const buckets = Array.from({ length: 24 }, (_, h) => ({ hour: h, count: 0, income: 0 }));
     for (const e of entries) {
@@ -160,7 +160,12 @@ function ReportsPage() {
       buckets[h].count += e.quantity;
       buckets[h].income += Number(e.customer_fee) * e.quantity;
     }
-    return buckets.map((b) => ({ ...b, label: `${bn(b.hour)}টা` }));
+    const fmt = (h: number) => {
+      const period = h < 4 ? "রাত" : h < 12 ? "সকাল" : h < 16 ? "দুপুর" : h < 19 ? "বিকাল" : h < 22 ? "সন্ধ্যা" : "রাত";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${bn(h12)} ${period}`;
+    };
+    return buckets.map((b) => ({ ...b, label: fmt(b.hour) }));
   }, [entries]);
 
   // Service profit (customer_fee - govt_fee) — most profitable services
