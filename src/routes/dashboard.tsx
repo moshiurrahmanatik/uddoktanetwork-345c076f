@@ -11,7 +11,11 @@ export const Route = createFileRoute("/dashboard")({
     meta: [
       { title: "ড্যাশবোর্ড — উদ্যোক্তা ব্যবস্থাপনা" },
       { name: "description", content: "উদ্যোক্তা ব্যবস্থাপনার ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
+      { property: "og:title", content: "ড্যাশবোর্ড — উদ্যোক্তা ব্যবস্থাপনা" },
+      { property: "og:description", content: "ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
+      { property: "og:url", content: "https://uddoktamanagement.lovable.app/dashboard" },
     ],
+    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/dashboard" }],
   }),
   component: () => (
     <RequireAuth>
