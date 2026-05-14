@@ -18,6 +18,7 @@ import { Route as TaxRouteImport } from './routes/tax'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as StorageUpgradeRouteImport } from './routes/storage-upgrade'
 import { Route as StorageRouteImport } from './routes/storage'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -105,6 +106,11 @@ const StorageUpgradeRoute = StorageUpgradeRouteImport.update({
 const StorageRoute = StorageRouteImport.update({
   id: '/storage',
   path: '/storage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -350,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
   '/support': typeof SupportRoute
@@ -404,6 +411,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
   '/support': typeof SupportRoute
@@ -459,6 +467,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/storage': typeof StorageRoute
   '/storage-upgrade': typeof StorageUpgradeRoute
   '/support': typeof SupportRoute
@@ -515,6 +524,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/services'
     | '/settings'
+    | '/sitemap.xml'
     | '/storage'
     | '/storage-upgrade'
     | '/support'
@@ -569,6 +579,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/services'
     | '/settings'
+    | '/sitemap.xml'
     | '/storage'
     | '/storage-upgrade'
     | '/support'
@@ -623,6 +634,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/services'
     | '/settings'
+    | '/sitemap.xml'
     | '/storage'
     | '/storage-upgrade'
     | '/support'
@@ -678,6 +690,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
   SettingsRoute: typeof SettingsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StorageRoute: typeof StorageRoute
   StorageUpgradeRoute: typeof StorageUpgradeRoute
   SupportRoute: typeof SupportRoute
@@ -768,6 +781,13 @@ declare module '@tanstack/react-router' {
       path: '/storage'
       fullPath: '/storage'
       preLoaderRoute: typeof StorageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -1111,6 +1131,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
   SettingsRoute: SettingsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StorageRoute: StorageRoute,
   StorageUpgradeRoute: StorageUpgradeRoute,
   SupportRoute: SupportRoute,

@@ -5,11 +5,34 @@ import { useProfile } from "@/hooks/use-profile";
 import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
 import { toast } from "sonner";
 
+const DEV_URL = "https://uddoktamanagement.lovable.app/about-developer";
+const DEV_TITLE = "ডেভেলপার পরিচিতি — মোঃ মোশিউর রহমান আতিক";
+const DEV_DESC = "এই ওয়েবসাইটের নির্মাতা মোঃ মোশিউর রহমান আতিকের পরিচিতি ও যোগাযোগ।";
+
 export const Route = createFileRoute("/about-developer")({
   head: () => ({
     meta: [
-      { title: "ডেভেলপার পরিচিতি — মোঃ মোশিউর রহমান আতিক" },
-      { name: "description", content: "এই ওয়েবসাইটের নির্মাতা মোঃ মোশিউর রহমান আতিকের পরিচিতি ও যোগাযোগ।" },
+      { title: DEV_TITLE },
+      { name: "description", content: DEV_DESC },
+      { property: "og:title", content: DEV_TITLE },
+      { property: "og:description", content: DEV_DESC },
+      { property: "og:url", content: DEV_URL },
+      { property: "og:type", content: "profile" },
+    ],
+    links: [{ rel: "canonical", href: DEV_URL }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "মোঃ মোশিউর রহমান আতিক",
+          alternateName: "Md. Moshiur Rahman Atik",
+          jobTitle: "Developer",
+          url: DEV_URL,
+          worksFor: { "@type": "Organization", name: "উদ্যোক্তা ব্যবস্থাপনা" },
+        }),
+      },
     ],
   }),
   component: AboutDeveloper,

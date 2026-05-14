@@ -39,7 +39,11 @@ export const Route = createFileRoute("/tax")({
     meta: [
       { title: "ট্যাক্স/কর তথ্য — উদ্যোক্তা ব্যবস্থাপনা" },
       { name: "description", content: "ইউনিয়ন কর/ট্যাক্স Excel আপলোড, ম্যানুয়াল এন্ট্রি, বকেয়া ও পরিশোধ ট্র্যাকিং।" },
+      { property: "og:title", content: "ট্যাক্স/কর তথ্য — উদ্যোক্তা ব্যবস্থাপনা" },
+      { property: "og:description", content: "ইউনিয়ন কর Excel আপলোড, বকেয়া ও পরিশোধ ট্র্যাকিং।" },
+      { property: "og:url", content: "https://uddoktamanagement.lovable.app/tax" },
     ],
+    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/tax" }],
   }),
   component: () => <RequireAuth><TaxPage /></RequireAuth>,
 });

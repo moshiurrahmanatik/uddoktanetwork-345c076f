@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://uddoktamanagement.lovable.app/sitemap.xml

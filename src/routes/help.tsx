@@ -4,11 +4,50 @@ import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
 import { TutorialVideos } from "@/components/TutorialVideos";
 
+const HELP_URL = "https://uddoktamanagement.lovable.app/help";
+const HELP_TITLE = "সহায়তা — কিভাবে ব্যবহার করবেন | উদ্যোক্তা ব্যবস্থাপনা";
+const HELP_DESC = "ধাপে ধাপে গাইড: জন্ম নিবন্ধন ও ভোটার তালিকা আপলোড, অনুসন্ধান, ফিল্টার, এক্সপোর্ট ও কীবোর্ড শর্টকাট।";
+
 export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
-      { title: "সহায়তা — কিভাবে ব্যবহার করবেন | উদ্যোক্তা ব্যবস্থাপনা" },
-      { name: "description", content: "ধাপে ধাপে গাইড: জন্ম নিবন্ধন ও ভোটার তালিকা আপলোড, অনুসন্ধান, ফিল্টার, এক্সপোর্ট ও কীবোর্ড শর্টকাট।" },
+      { title: HELP_TITLE },
+      { name: "description", content: HELP_DESC },
+      { property: "og:title", content: HELP_TITLE },
+      { property: "og:description", content: HELP_DESC },
+      { property: "og:url", content: HELP_URL },
+    ],
+    links: [{ rel: "canonical", href: HELP_URL }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "কিভাবে অ্যাকাউন্টে প্রবেশ করব?",
+              acceptedAnswer: { "@type": "Answer", text: "ফোন/ইমেইল ও পাসওয়ার্ড দিয়ে অ্যাকাউন্টে প্রবেশ করুন। নতুন হলে সাইনআপ করুন।" },
+            },
+            {
+              "@type": "Question",
+              name: "কিভাবে ফাইল আপলোড করব?",
+              acceptedAnswer: { "@type": "Answer", text: "জন্ম নিবন্ধনের জন্য Excel (.xlsx/.xls) এবং ভোটার তালিকার জন্য PDF আপলোড করুন।" },
+            },
+            {
+              "@type": "Question",
+              name: "কিভাবে অনুসন্ধান করব?",
+              acceptedAnswer: { "@type": "Answer", text: "নাম, NID, জন্ম নিবন্ধন নম্বর বা পিতা/মাতার নাম দিয়ে সরাসরি খুঁজুন।" },
+            },
+            {
+              "@type": "Question",
+              name: "ফলাফল কিভাবে এক্সপোর্ট/প্রিন্ট করব?",
+              acceptedAnswer: { "@type": "Answer", text: "ফলাফল ফিল্টার করুন এবং প্রয়োজনে এক্সপোর্ট বা প্রিন্ট বাটনে ক্লিক করুন।" },
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: HelpPage,

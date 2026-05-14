@@ -65,7 +65,11 @@ export const Route = createFileRoute("/voters")({
     meta: [
       { title: "ভোটার ডাটাবেস — উদ্যোক্তা ব্যবস্থাপনা" },
       { name: "description", content: "ভোটার তালিকা PDF আপলোড, অনুসন্ধান ও এক্সপোর্ট — উদ্যোক্তা ব্যবস্থাপনা।" },
+      { property: "og:title", content: "ভোটার ডাটাবেস — উদ্যোক্তা ব্যবস্থাপনা" },
+      { property: "og:description", content: "ভোটার তালিকা PDF আপলোড, অনুসন্ধান ও এক্সপোর্ট।" },
+      { property: "og:url", content: "https://uddoktamanagement.lovable.app/voters" },
     ],
+    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/voters" }],
   }),
   component: () => <RequireAuth><VotersPage /></RequireAuth>,
 });
