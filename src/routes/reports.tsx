@@ -23,7 +23,11 @@ export const Route = createFileRoute("/reports")({
     meta: [
       { title: "আয়ের রিপোর্ট — UDC Management" },
       { name: "description", content: "দিন/সপ্তাহ/মাস ভিত্তিক সেবা ও আয়ের রিপোর্ট, চার্ট এবং বকেয়ার তালিকা।" },
+      { property: "og:title", content: "আয়ের রিপোর্ট — UDC Management" },
+      { property: "og:description", content: "দিন/সপ্তাহ/মাস ভিত্তিক আয়ের রিপোর্ট ও চার্ট।" },
+      { property: "og:url", content: "https://uddoktamanagement.lovable.app/reports" },
     ],
+    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/reports" }],
   }),
   component: () => <RequireAuth><ReportsPage /></RequireAuth>,
 });
