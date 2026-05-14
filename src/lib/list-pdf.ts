@@ -17,7 +17,11 @@ type Opts<T> = {
 };
 
 function esc(s: unknown) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  // Nikosh/SolaimanLipi Bangla fonts don't include em/en dash glyphs and render
+  // garbled characters (e.g. "ড়"). Normalize to ASCII hyphen for safe display.
+  return String(s ?? "")
+    .replace(/[—–]/g, "-")
+    .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
 export function exportListPdf<T>(opts: Opts<T>) {
