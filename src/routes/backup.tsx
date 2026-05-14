@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 import { useAuth } from "@/hooks/use-auth";
+import { markBackupDone } from "@/components/BackupReminderGate";
 
 export const Route = createFileRoute("/backup")({
   component: BackupPage,
@@ -50,6 +51,7 @@ function BackupPage() {
       a.href = url; a.download = `udc-backup-${d}.json`; a.click();
       URL.revokeObjectURL(url);
       const total = Object.values(out.data).reduce((s, v) => s + v.length, 0);
+      markBackupDone(user.id);
       toast.success(`${total}টি রেকর্ড ডাউনলোড হয়েছে`);
     } catch (e) {
       toast.error((e as Error).message);
