@@ -16,7 +16,7 @@ import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
 const SITE_URL = "https://uddoktamanagement.lovable.app";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
-const PAGE_TITLE = "উদ্যোক্তা ব্যবস্থাপনা — UDC ও কম্পিউটার দোকানের সম্পূর্ণ প্ল্যাটফর্ম";
+const PAGE_TITLE = "উদ্যোক্তা ব্যবস্থাপনা — UDC ব্যবস্থাপনা প্ল্যাটফর্ম";
 const PAGE_DESC = "জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ, NID OCR, দৈনিক হিসাব ও কম্পিউটার দোকান POS — সবকিছু এক প্ল্যাটফর্মে, বাংলায়।";
 
 export const Route = createFileRoute("/")({
