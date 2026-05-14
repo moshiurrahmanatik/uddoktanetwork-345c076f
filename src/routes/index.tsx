@@ -39,6 +39,34 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [{ rel: "canonical", href: SITE_URL + "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "উদ্যোক্তা ব্যবস্থাপনা",
+              alternateName: "Uddokta Management",
+              url: SITE_URL,
+              logo: `${SITE_URL}/icon-512.png`,
+            },
+            {
+              "@type": "WebSite",
+              name: "উদ্যোক্তা ব্যবস্থাপনা",
+              url: SITE_URL,
+              inLanguage: "bn-BD",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${SITE_URL}/voters?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: HomePage,
 });
