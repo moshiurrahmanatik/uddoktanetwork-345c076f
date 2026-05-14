@@ -340,6 +340,9 @@ function EditApplicationDialog({
       .single();
     setSaving(false);
     if (error) return toast.error(error.message);
+    if (workDate) {
+      await supabase.from("ledger_entries").update({ entry_date: workDate }).eq("application_id", app.id);
+    }
     toast.success("সেবা সংশোধিত হয়েছে");
     onSaved(data as Application);
   };
