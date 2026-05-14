@@ -51,6 +51,7 @@ function BackupPage() {
       a.href = url; a.download = `udc-backup-${d}.json`; a.click();
       URL.revokeObjectURL(url);
       const total = Object.values(out.data).reduce((s, v) => s + v.length, 0);
+      markBackupDone(user.id);
       toast.success(`${total}টি রেকর্ড ডাউনলোড হয়েছে`);
     } catch (e) {
       toast.error((e as Error).message);
