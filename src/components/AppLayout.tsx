@@ -124,7 +124,7 @@ export function AppLayout() {
         <main className="flex-1 pb-20 md:pb-0">
           <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
             <AdSlot placement="header" />
-            <WalletGate><Outlet /></WalletGate>
+            <WalletGate><BackupReminderGate><Outlet /></BackupReminderGate></WalletGate>
             <AdSlot placement="footer" />
           </div>
         </main>
