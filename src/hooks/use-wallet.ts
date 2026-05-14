@@ -86,8 +86,10 @@ export function useWallet() {
     loading,
     isAdmin,
     chargedToday,
-    insufficient: !isAdmin && balance < 2,
-    lowBalance: !isAdmin && balance < 10,
+    // Only treat as insufficient when we actually have a wallet record loaded — avoids
+    // momentary "balance = 0" while wallet is still being fetched.
+    insufficient: !isAdmin && wallet !== null && balance < 2,
+    lowBalance: !isAdmin && wallet !== null && balance < 10,
     refresh,
   };
 }
