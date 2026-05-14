@@ -400,6 +400,10 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
       : await supabase.from("applications").insert(finalPayload);
     setSaving(false);
     if (error) return toast.error(error.message);
+    // Sync entry_date on the linked ledger entry so reports/daily totals follow the work date
+    if (editing && workDate) {
+      await supabase.from("ledger_entries").update({ entry_date: workDate }).eq("application_id", editing.id);
+    }
     toast.success(editing ? "আপডেট হয়েছে" : "আবেদন যোগ হয়েছে");
     onSaved(); onClose();
   };

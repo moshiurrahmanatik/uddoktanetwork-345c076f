@@ -53,11 +53,11 @@ export function useWallet() {
               }
             );
           }
-          // Low / empty balance alerts — once per session
+          // Low / empty balance alerts — once per session, only when truly low
           if (!notified.has(user.id)) {
             notified.add(user.id);
-            if (w.balance < 2) {
-              toast.error(`ব্যালেন্স শেষ (৳${w.balance.toFixed(2)})`, {
+            if (w.balance <= 0) {
+              toast.error(`ব্যালেন্স শূন্য (৳${w.balance.toFixed(2)})`, {
                 id: "wallet-balance",
                 duration: 8000,
                 description: "অ্যাপ ব্যবহার চালিয়ে যেতে এখনই রিচার্জ করুন।",
@@ -86,8 +86,10 @@ export function useWallet() {
     loading,
     isAdmin,
     chargedToday,
-    insufficient: !isAdmin && balance < 2,
-    lowBalance: !isAdmin && balance < 10,
+    // Only treat as insufficient when we actually have a wallet record loaded — avoids
+    // momentary "balance = 0" while wallet is still being fetched.
+    insufficient: !isAdmin && wallet !== null && balance < 2,
+    lowBalance: !isAdmin && wallet !== null && balance < 10,
     refresh,
   };
 }
