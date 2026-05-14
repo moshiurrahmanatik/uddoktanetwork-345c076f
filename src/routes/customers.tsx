@@ -21,7 +21,11 @@ export const Route = createFileRoute("/customers")({
     meta: [
       { title: "গ্রাহক CRM — UDC Management" },
       { name: "description", content: "নাম/মোবাইল দিয়ে দ্রুত গ্রাহক খুঁজে নিন এবং তাদের সেবা-হিস্ট্রি দেখুন।" },
+      { property: "og:title", content: "গ্রাহক CRM — UDC Management" },
+      { property: "og:description", content: "গ্রাহক খুঁজুন ও সেবা-হিস্ট্রি দেখুন।" },
+      { property: "og:url", content: "https://uddoktamanagement.lovable.app/customers" },
     ],
+    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/customers" }],
   }),
   component: () => <RequireAuth><CustomersPage /></RequireAuth>,
 });
