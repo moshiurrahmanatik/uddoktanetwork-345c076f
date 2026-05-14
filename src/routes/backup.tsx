@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 import { useAuth } from "@/hooks/use-auth";
+import { markBackupDone } from "@/components/BackupReminderGate";
 
 export const Route = createFileRoute("/backup")({
   component: BackupPage,
