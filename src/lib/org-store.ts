@@ -103,6 +103,7 @@ export const PRINT_FONT_FAMILY = `'Nikosh', 'SutonnyMJ', 'Bornomala Unicode', 'N
 
 /** HTML for the standard print header (org name + address line). */
 export function renderOrgPrintHeader(org: OrgInfo = orgStore.get()): string {
+  if (!org.includeInExports) return "";
   if (!org.name && !org.printHeader) return "";
   const parts = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
   return `
