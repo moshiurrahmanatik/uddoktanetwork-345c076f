@@ -22,6 +22,7 @@ export type OrgInfo = {
   printHeader: string;     // top line above title in print
   printFooter: string;     // bottom line in print
   officials: Official[];
+  includeInExports: boolean; // PDF/Excel এ প্রতিষ্ঠানের তথ্য দেখাবে কিনা
 };
 
 const DEFAULTS: OrgInfo = {
@@ -37,6 +38,7 @@ const DEFAULTS: OrgInfo = {
   printHeader: "",
   printFooter: "",
   officials: [],
+  includeInExports: true,
 };
 
 const KEY = "udc:org-info:v1";
@@ -101,6 +103,7 @@ export const PRINT_FONT_FAMILY = `'Nikosh', 'SutonnyMJ', 'Bornomala Unicode', 'N
 
 /** HTML for the standard print header (org name + address line). */
 export function renderOrgPrintHeader(org: OrgInfo = orgStore.get()): string {
+  if (!org.includeInExports) return "";
   if (!org.name && !org.printHeader) return "";
   const parts = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
   return `
@@ -118,6 +121,7 @@ export function renderOrgPrintHeader(org: OrgInfo = orgStore.get()): string {
 
 /** HTML for the standard print footer (officials signature blocks + footer text). */
 export function renderOrgPrintFooter(org: OrgInfo = orgStore.get(), opts?: { signatureCount?: number }): string {
+  if (!org.includeInExports) return "";
   const n = Math.max(0, opts?.signatureCount ?? Math.min(3, org.officials.length));
   const sigs = org.officials.slice(0, n).map((o) => `
     <div class="sig-block">
@@ -165,6 +169,7 @@ export function datedFileName(title: string, ext: "xlsx" | "pdf" | "csv" = "xlsx
 /** Build Excel header rows (AOA) to prepend before data — includes org name, address line, contact. */
 export function buildOrgExcelHeaderRows(title?: string, org: OrgInfo = orgStore.get()): string[][] {
   const rows: string[][] = [];
+  if (!org.includeInExports) return rows;
   if (org.printHeader) rows.push([org.printHeader]);
   if (org.name) rows.push([org.name]);
   const addr = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");

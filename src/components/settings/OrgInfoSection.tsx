@@ -37,6 +37,20 @@ export function OrgInfoSection() {
         </div>
       </div>
 
+      {/* এক্সপোর্টে যুক্ত করা অন/অফ */}
+      <label className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-3">
+        <div>
+          <div className="text-sm font-semibold">PDF/Excel এক্সপোর্টে প্রতিষ্ঠানের তথ্য যুক্ত করুন</div>
+          <div className="text-[11px] text-muted-foreground">বন্ধ করলে সব ডাউনলোডে শুধু টাইটেল ও ডেটা থাকবে — হেডার, ফুটার, স্বাক্ষর ব্লক বাদ পড়বে।</div>
+        </div>
+        <input
+          type="checkbox"
+          checked={org.includeInExports}
+          onChange={(e) => update({ includeInExports: e.target.checked })}
+          className="h-5 w-5 cursor-pointer accent-primary"
+        />
+      </label>
+
       {/* মৌলিক */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="প্রতিষ্ঠানের নাম" value={org.name} onChange={(v) => update({ name: v })} placeholder="যেমন: ৩নং অমুক ইউনিয়ন পরিষদ / অমুক পৌরসভা / অমুক সিটি কর্পোরেশন" />
