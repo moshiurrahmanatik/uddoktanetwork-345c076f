@@ -121,6 +121,7 @@ export function renderOrgPrintHeader(org: OrgInfo = orgStore.get()): string {
 
 /** HTML for the standard print footer (officials signature blocks + footer text). */
 export function renderOrgPrintFooter(org: OrgInfo = orgStore.get(), opts?: { signatureCount?: number }): string {
+  if (!org.includeInExports) return "";
   const n = Math.max(0, opts?.signatureCount ?? Math.min(3, org.officials.length));
   const sigs = org.officials.slice(0, n).map((o) => `
     <div class="sig-block">
