@@ -38,6 +38,7 @@ const DEFAULTS: OrgInfo = {
   printHeader: "",
   printFooter: "",
   officials: [],
+  includeInExports: true,
 };
 
 const KEY = "udc:org-info:v1";
