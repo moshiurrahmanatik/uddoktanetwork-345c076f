@@ -169,6 +169,7 @@ export function datedFileName(title: string, ext: "xlsx" | "pdf" | "csv" = "xlsx
 /** Build Excel header rows (AOA) to prepend before data — includes org name, address line, contact. */
 export function buildOrgExcelHeaderRows(title?: string, org: OrgInfo = orgStore.get()): string[][] {
   const rows: string[][] = [];
+  if (!org.includeInExports) return rows;
   if (org.printHeader) rows.push([org.printHeader]);
   if (org.name) rows.push([org.name]);
   const addr = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
