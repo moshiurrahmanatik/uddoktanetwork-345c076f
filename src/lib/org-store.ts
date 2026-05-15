@@ -22,6 +22,7 @@ export type OrgInfo = {
   printHeader: string;     // top line above title in print
   printFooter: string;     // bottom line in print
   officials: Official[];
+  includeInExports: boolean; // PDF/Excel এ প্রতিষ্ঠানের তথ্য দেখাবে কিনা
 };
 
 const DEFAULTS: OrgInfo = {
