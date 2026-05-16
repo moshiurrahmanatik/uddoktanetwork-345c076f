@@ -17,7 +17,7 @@ export const Route = createFileRoute("/shop/")({
 
 function ShopDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ todaySale: 0, todayExpense: 0, dueTotal: 0, lowStock: 0, productCount: 0, serviceCount: 0, supplierCount: 0 });
+  const [stats, setStats] = useState({ todaySale: 0, todayExpense: 0, dueTotal: 0, lowStock: 0, productCount: 0, serviceCount: 0, supplierCount: 0, customerCount: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
