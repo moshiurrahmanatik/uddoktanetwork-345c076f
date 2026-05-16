@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
-import { Package, ShoppingCart, TrendingDown, Truck, BarChart3, AlertTriangle, DollarSign, Wallet } from "lucide-react";
+import { Package, ShoppingCart, TrendingDown, Truck, BarChart3, AlertTriangle, DollarSign, Wallet, Users } from "lucide-react";
 
 export const Route = createFileRoute("/shop/")({
   head: () => ({
@@ -17,19 +17,20 @@ export const Route = createFileRoute("/shop/")({
 
 function ShopDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ todaySale: 0, todayExpense: 0, dueTotal: 0, lowStock: 0, productCount: 0, serviceCount: 0, supplierCount: 0 });
+  const [stats, setStats] = useState({ todaySale: 0, todayExpense: 0, dueTotal: 0, lowStock: 0, productCount: 0, serviceCount: 0, supplierCount: 0, customerCount: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
     (async () => {
       const today = new Date().toISOString().slice(0, 10);
-      const [sales, expenses, dues, products, suppliers] = await Promise.all([
+      const [sales, expenses, dues, products, suppliers, allSales] = await Promise.all([
         supabase.from("shop_sales").select("total,due").eq("sale_date", today),
         supabase.from("shop_expenses").select("amount").eq("expense_date", today),
         supabase.from("shop_sales").select("due").gt("due", 0),
         supabase.from("shop_products").select("id,stock,min_stock,kind").eq("active", true),
         supabase.from("shop_suppliers").select("id"),
+        supabase.from("shop_sales").select("customer_name,customer_phone").limit(2000),
       ]);
       const todaySale = (sales.data ?? []).reduce((s, r: any) => s + Number(r.total || 0), 0);
       const todayExpense = (expenses.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0);
@@ -37,11 +38,19 @@ function ShopDashboard() {
       const allProducts = (products.data ?? []) as any[];
       const stockOnly = allProducts.filter((p) => (p.kind ?? "product") === "product");
       const lowStock = stockOnly.filter((p) => Number(p.stock) <= Number(p.min_stock)).length;
+      const custKeys = new Set<string>();
+      for (const r of (allSales.data ?? []) as any[]) {
+        const phone = (r.customer_phone ?? "").trim();
+        const name = (r.customer_name ?? "").trim();
+        if (!phone && !name) continue;
+        custKeys.add(phone || `name:${name.toLowerCase()}`);
+      }
       setStats({
         todaySale, todayExpense, dueTotal, lowStock,
         productCount: stockOnly.length,
         serviceCount: allProducts.filter((p) => p.kind === "service").length,
         supplierCount: suppliers.data?.length ?? 0,
+        customerCount: custKeys.size,
       });
       setLoading(false);
     })();
@@ -50,10 +59,12 @@ function ShopDashboard() {
   const tiles = [
     { to: "/shop/sales", label: "আজকের বিক্রি", value: `৳ ${stats.todaySale.toLocaleString("bn-BD")}`, icon: ShoppingCart, color: "from-emerald-500 to-emerald-600" },
     { to: "/shop/expenses", label: "আজকের খরচ", value: `৳ ${stats.todayExpense.toLocaleString("bn-BD")}`, icon: TrendingDown, color: "from-rose-500 to-rose-600" },
-    { to: "/shop/sales", label: "মোট বাকি", value: `৳ ${stats.dueTotal.toLocaleString("bn-BD")}`, icon: Wallet, color: "from-amber-500 to-amber-600" },
+    { to: "/shop/dues", label: "মোট বাকি", value: `৳ ${stats.dueTotal.toLocaleString("bn-BD")}`, icon: Wallet, color: "from-amber-500 to-amber-600" },
+    { to: "/shop/customers", label: "গ্রাহক", value: stats.customerCount.toString(), icon: Users, color: "from-sky-500 to-sky-600" },
     { to: "/shop/products", label: "সেবা", value: stats.serviceCount.toString(), icon: Package, color: "from-violet-500 to-violet-600" },
     { to: "/shop/products", label: "পণ্য", value: stats.productCount.toString(), icon: Package, color: "from-indigo-500 to-indigo-600" },
     { to: "/shop/products", label: "লো-স্টক", value: stats.lowStock.toString(), icon: AlertTriangle, color: "from-orange-500 to-orange-600" },
+    { to: "/shop/suppliers", label: "সাপ্লাইয়ার", value: stats.supplierCount.toString(), icon: Truck, color: "from-teal-500 to-teal-600" },
   ];
 
   const profit = stats.todaySale - stats.todayExpense;
@@ -98,6 +109,7 @@ function ShopDashboard() {
           <Link to="/shop/sales" className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90">+ নতুন বিক্রি</Link>
           <Link to="/shop/products" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ সেবা / পণ্য</Link>
           <Link to="/shop/expenses" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted">+ খরচ যোগ করুন</Link>
+          <Link to="/shop/customers" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted inline-flex items-center gap-1"><Users className="h-4 w-4" /> গ্রাহক</Link>
           <Link to="/shop/reports" className="rounded-lg border px-4 py-2 text-sm hover:bg-muted inline-flex items-center gap-1"><BarChart3 className="h-4 w-4" /> রিপোর্ট</Link>
         </div>
       </Card>
