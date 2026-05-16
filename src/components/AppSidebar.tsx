@@ -74,19 +74,19 @@ export function AppSidebar() {
   const mainItems = isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
-    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
+    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
     ...(user && !isAdmin ? [
-      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet },
-      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart },
+      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
+      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },
     ] : []),
-    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
+    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck, color: "#dc2626" }] : []),
     ...(user && !isAdmin ? [
-      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive },
-      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive },
+      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive, color: "#0891b2" },
+      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive, color: "#0ea5e9" },
     ] : []),
-    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle },
-    { to: "/settings", label: "সেটিংস", icon: Settings },
-    { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2 },
+    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle, color: "#f59e0b" },
+    { to: "/settings", label: "সেটিংস", icon: Settings, color: "#64748b" },
+    { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2, color: "#7c3aed" },
   ];
 
   return (
