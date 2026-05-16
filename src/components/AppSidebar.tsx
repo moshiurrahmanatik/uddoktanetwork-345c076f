@@ -36,9 +36,9 @@ export function AppSidebar() {
   const udyoktaItems = [
     { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
-    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#14b8a6" },
     { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet, color: "#16a34a" },
-    { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3, color: "#10b981" },
+    { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3, color: "#84cc16" },
     { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList, color: "#f59e0b" },
     { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2, color: "#8b5cf6" },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon, color: "#ec4899" },
@@ -46,13 +46,13 @@ export function AppSidebar() {
     { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt, color: "#dc2626" },
     { to: "/vgf", label: "ভি.জি.এফ কর্মসূচি", icon: HandHeart, color: "#e11d48" },
     { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine, color: "#0891b2" },
-    { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon, color: "#db2777" },
+    { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon, color: "#a21caf" },
     { to: "/birth-ocr-batch", label: "ব্যাচ OCR স্ক্যান", icon: Layers, color: "#7c3aed" },
     { to: "/lists", label: "কাস্টম তালিকা", icon: ClipboardList, color: "#ca8a04" },
-    { to: "/payments", label: "পেমেন্ট ট্র্যাকিং", icon: Wallet, color: "#059669" },
+    { to: "/payments", label: "পেমেন্ট ট্র্যাকিং", icon: Wallet, color: "#0d9488" },
     { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar, color: "#f97316" },
     { to: "/notes", label: "নোটপ্যাড", icon: StickyNote, color: "#eab308" },
-    { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare, color: "#ef4444" },
+    { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare, color: "#b91c1c" },
     { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database, color: "#475569" },
   ];
 
@@ -60,31 +60,31 @@ export function AppSidebar() {
     { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
     { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, color: "#9333ea", exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
-    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#14b8a6" },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package, color: "#f59e0b" },
     { to: "/shop/customers", label: "গ্রাহক", icon: Users, color: "#6366f1" },
     { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown, color: "#dc2626" },
     { to: "/shop/dues", label: "বাকির খাতা", icon: Wallet, color: "#ea580c" },
     { to: "/shop/suppliers", label: "সাপ্লাইয়ার", icon: Truck, color: "#0891b2" },
-    { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3, color: "#10b981" },
+    { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3, color: "#84cc16" },
     { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database, color: "#475569" },
   ];
 
   const mainItems = isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
-    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
+    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#1d4ed8" }] : []),
     ...(user && !isAdmin ? [
-      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
-      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },
+      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#15803d" },
+      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#db2777" },
     ] : []),
-    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck, color: "#dc2626" }] : []),
+    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck, color: "#b91c1c" }] : []),
     ...(user && !isAdmin ? [
-      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive, color: "#0891b2" },
-      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive, color: "#0ea5e9" },
+      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive, color: "#0e7490" },
+      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive, color: "#38bdf8" },
     ] : []),
-    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle, color: "#f59e0b" },
+    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle, color: "#d97706" },
     { to: "/settings", label: "সেটিংস", icon: Settings, color: "#64748b" },
     { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2, color: "#7c3aed" },
   ];
