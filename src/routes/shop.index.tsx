@@ -59,10 +59,12 @@ function ShopDashboard() {
   const tiles = [
     { to: "/shop/sales", label: "আজকের বিক্রি", value: `৳ ${stats.todaySale.toLocaleString("bn-BD")}`, icon: ShoppingCart, color: "from-emerald-500 to-emerald-600" },
     { to: "/shop/expenses", label: "আজকের খরচ", value: `৳ ${stats.todayExpense.toLocaleString("bn-BD")}`, icon: TrendingDown, color: "from-rose-500 to-rose-600" },
-    { to: "/shop/sales", label: "মোট বাকি", value: `৳ ${stats.dueTotal.toLocaleString("bn-BD")}`, icon: Wallet, color: "from-amber-500 to-amber-600" },
+    { to: "/shop/dues", label: "মোট বাকি", value: `৳ ${stats.dueTotal.toLocaleString("bn-BD")}`, icon: Wallet, color: "from-amber-500 to-amber-600" },
+    { to: "/shop/customers", label: "গ্রাহক", value: stats.customerCount.toString(), icon: Users, color: "from-sky-500 to-sky-600" },
     { to: "/shop/products", label: "সেবা", value: stats.serviceCount.toString(), icon: Package, color: "from-violet-500 to-violet-600" },
     { to: "/shop/products", label: "পণ্য", value: stats.productCount.toString(), icon: Package, color: "from-indigo-500 to-indigo-600" },
     { to: "/shop/products", label: "লো-স্টক", value: stats.lowStock.toString(), icon: AlertTriangle, color: "from-orange-500 to-orange-600" },
+    { to: "/shop/suppliers", label: "সাপ্লাইয়ার", value: stats.supplierCount.toString(), icon: Truck, color: "from-teal-500 to-teal-600" },
   ];
 
   const profit = stats.todaySale - stats.todayExpense;
