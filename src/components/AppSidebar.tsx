@@ -143,7 +143,12 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton asChild isActive={isActive(item.to)} tooltip={item.label}>
                     <Link to={item.to} onClick={close}>
-                      <item.icon className="h-4 w-4" />
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                        style={{ backgroundColor: `${item.color}22`, color: item.color }}
+                      >
+                        <item.icon className="h-3.5 w-3.5" />
+                      </span>
                       <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
