@@ -126,7 +126,7 @@ export function AppSidebar() {
                       >
                         <item.icon className="h-3.5 w-3.5" />
                       </span>
-                      <span>{item.label}</span>
+                      <span style={{ color: item.color }} className="font-medium">{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -149,7 +149,7 @@ export function AppSidebar() {
                       >
                         <item.icon className="h-3.5 w-3.5" />
                       </span>
-                      <span>{item.label}</span>
+                      <span style={{ color: item.color }} className="font-medium">{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
