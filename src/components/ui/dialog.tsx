@@ -38,6 +38,7 @@ const DialogContent = React.forwardRef<
   const startTime = React.useRef<number>(0);
   const activeDrag = React.useRef(false);
   const activeAxis = React.useRef<"x" | "y" | null>(null);
+  const verticalDragAllowed = React.useRef(false);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const [dragX, setDragX] = React.useState(0);
@@ -56,9 +57,7 @@ const DialogContent = React.forwardRef<
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const offsetFromTop = e.touches[0].clientY - rect.top;
-    if (offsetFromTop > 64) return;
-    // Don't start drag if scrolled inside the dialog
-    if (el.scrollTop > 0) return;
+    verticalDragAllowed.current = offsetFromTop <= 64 && el.scrollTop <= 0;
     startY.current = e.touches[0].clientY;
     startX.current = e.touches[0].clientX;
     startTime.current = Date.now();
@@ -74,7 +73,7 @@ const DialogContent = React.forwardRef<
 
     if (!activeDrag.current) {
       const wantsRightSwipe = dx > 16 && absDx > absDy * 1.15;
-      const wantsDownSwipe = dy > 12 && absDy >= absDx;
+      const wantsDownSwipe = verticalDragAllowed.current && dy > 12 && absDy >= absDx;
       if (!wantsRightSwipe && !wantsDownSwipe) return;
       activeAxis.current = wantsRightSwipe ? "x" : "y";
       activeDrag.current = true;
@@ -106,6 +105,7 @@ const DialogContent = React.forwardRef<
     startX.current = null;
     activeDrag.current = false;
     activeAxis.current = null;
+    verticalDragAllowed.current = false;
   };
 
   return (
