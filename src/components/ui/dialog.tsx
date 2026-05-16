@@ -34,21 +34,56 @@ const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { hideCloseButton?: boolean }
 >(({ className, children, hideCloseButton, ...props }, ref) => {
   const startY = React.useRef<number | null>(null);
+  const startX = React.useRef<number | null>(null);
+  const startTime = React.useRef<number>(0);
+  const activeDrag = React.useRef(false);
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
   const [dragY, setDragY] = React.useState(0);
 
+  const setRefs = React.useCallback((node: HTMLDivElement | null) => {
+    contentRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  }, [ref]);
+
   const onTouchStart = (e: React.TouchEvent) => {
+    // Only start drag-to-close from the top handle area (first 64px), to avoid
+    // hijacking content scroll and accidental closes.
+    const el = contentRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const offsetFromTop = e.touches[0].clientY - rect.top;
+    if (offsetFromTop > 64) return;
+    // Don't start drag if scrolled inside the dialog
+    if (el.scrollTop > 0) return;
     startY.current = e.touches[0].clientY;
+    startX.current = e.touches[0].clientX;
+    startTime.current = Date.now();
+    activeDrag.current = false;
   };
   const onTouchMove = (e: React.TouchEvent) => {
-    if (startY.current === null) return;
+    if (startY.current === null || startX.current === null) return;
     const dy = e.touches[0].clientY - startY.current;
+    const dx = Math.abs(e.touches[0].clientX - startX.current);
+    // Require mostly-vertical downward motion before engaging the drag
+    if (!activeDrag.current) {
+      if (dy < 12 || dx > dy) return;
+      activeDrag.current = true;
+    }
     if (dy > 0) setDragY(dy);
   };
   const onTouchEnd = () => {
-    if (dragY > 100) closeRef.current?.click();
+    const elapsed = Date.now() - startTime.current;
+    const velocity = dragY / Math.max(elapsed, 1); // px per ms
+    // Close only on a clear swipe: long distance OR fast flick
+    if (dragY > 180 || (dragY > 90 && velocity > 0.6)) {
+      closeRef.current?.click();
+    }
     setDragY(0);
     startY.current = null;
+    startX.current = null;
+    activeDrag.current = false;
   };
 
   return (
