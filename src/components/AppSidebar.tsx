@@ -34,59 +34,59 @@ export function AppSidebar() {
   const isShop = profile?.account_type === "shop";
 
   const udyoktaItems = [
-    { to: "/", label: "হোম", icon: Home, exact: true },
-    { to: "/services", label: "সরকারি সেবা", icon: Globe },
-    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench },
-    { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet },
-    { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3 },
-    { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList },
-    { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2 },
-    { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
-    { to: "/voters", label: "ভোটার তালিকা", icon: Users },
-    { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt },
-    { to: "/vgf", label: "ভি.জি.এফ কর্মসূচি", icon: HandHeart },
-    { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine },
-    { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon },
-    { to: "/birth-ocr-batch", label: "ব্যাচ OCR স্ক্যান", icon: Layers },
-    { to: "/lists", label: "কাস্টম তালিকা", icon: ClipboardList },
-    { to: "/payments", label: "পেমেন্ট ট্র্যাকিং", icon: Wallet },
-    { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar },
-    { to: "/notes", label: "নোটপ্যাড", icon: StickyNote },
-    { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare },
-    { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database },
+    { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
+    { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
+    { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet, color: "#16a34a" },
+    { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3, color: "#10b981" },
+    { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList, color: "#f59e0b" },
+    { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2, color: "#8b5cf6" },
+    { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon, color: "#ec4899" },
+    { to: "/voters", label: "ভোটার তালিকা", icon: Users, color: "#6366f1" },
+    { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt, color: "#dc2626" },
+    { to: "/vgf", label: "ভি.জি.এফ কর্মসূচি", icon: HandHeart, color: "#e11d48" },
+    { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine, color: "#0891b2" },
+    { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon, color: "#db2777" },
+    { to: "/birth-ocr-batch", label: "ব্যাচ OCR স্ক্যান", icon: Layers, color: "#7c3aed" },
+    { to: "/lists", label: "কাস্টম তালিকা", icon: ClipboardList, color: "#ca8a04" },
+    { to: "/payments", label: "পেমেন্ট ট্র্যাকিং", icon: Wallet, color: "#059669" },
+    { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar, color: "#f97316" },
+    { to: "/notes", label: "নোটপ্যাড", icon: StickyNote, color: "#eab308" },
+    { to: "/complaints", label: "অভিযোগ / আবেদন", icon: MessageSquare, color: "#ef4444" },
+    { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database, color: "#475569" },
   ];
 
   const shopItems = [
-    { to: "/", label: "হোম", icon: Home, exact: true },
-    { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, exact: true },
-    { to: "/services", label: "সরকারি সেবা", icon: Globe },
-    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench },
-    { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart },
-    { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package },
-    { to: "/shop/customers", label: "গ্রাহক", icon: Users },
-    { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown },
-    { to: "/shop/dues", label: "বাকির খাতা", icon: Wallet },
-    { to: "/shop/suppliers", label: "সাপ্লাইয়ার", icon: Truck },
-    { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3 },
-    { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database },
+    { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
+    { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, color: "#9333ea", exact: true },
+    { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
+    { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
+    { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package, color: "#f59e0b" },
+    { to: "/shop/customers", label: "গ্রাহক", icon: Users, color: "#6366f1" },
+    { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown, color: "#dc2626" },
+    { to: "/shop/dues", label: "বাকির খাতা", icon: Wallet, color: "#ea580c" },
+    { to: "/shop/suppliers", label: "সাপ্লাইয়ার", icon: Truck, color: "#0891b2" },
+    { to: "/shop/reports", label: "লাভ-ক্ষতি রিপোর্ট", icon: BarChart3, color: "#10b981" },
+    { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database, color: "#475569" },
   ];
 
   const mainItems = isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
-    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard }] : []),
+    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
     ...(user && !isAdmin ? [
-      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet },
-      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart },
+      { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
+      { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },
     ] : []),
-    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck }] : []),
+    ...(isAdmin ? [{ to: "/admin", label: "সুপার এডমিন", icon: ShieldCheck, color: "#dc2626" }] : []),
     ...(user && !isAdmin ? [
-      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive },
-      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive },
+      { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive, color: "#0891b2" },
+      { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive, color: "#0ea5e9" },
     ] : []),
-    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle },
-    { to: "/settings", label: "সেটিংস", icon: Settings },
-    { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2 },
+    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle, color: "#f59e0b" },
+    { to: "/settings", label: "সেটিংস", icon: Settings, color: "#64748b" },
+    { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2, color: "#7c3aed" },
   ];
 
   return (
@@ -120,7 +120,12 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton asChild isActive={isActive(item.to, item.exact)} tooltip={item.label}>
                     <Link to={item.to} onClick={close}>
-                      <item.icon className="h-4 w-4" />
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                        style={{ backgroundColor: `${item.color}22`, color: item.color }}
+                      >
+                        <item.icon className="h-3.5 w-3.5" />
+                      </span>
                       <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -138,7 +143,12 @@ export function AppSidebar() {
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton asChild isActive={isActive(item.to)} tooltip={item.label}>
                     <Link to={item.to} onClick={close}>
-                      <item.icon className="h-4 w-4" />
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                        style={{ backgroundColor: `${item.color}22`, color: item.color }}
+                      >
+                        <item.icon className="h-3.5 w-3.5" />
+                      </span>
                       <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
