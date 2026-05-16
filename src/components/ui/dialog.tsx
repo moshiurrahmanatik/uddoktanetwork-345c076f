@@ -34,32 +34,68 @@ const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { hideCloseButton?: boolean }
 >(({ className, children, hideCloseButton, ...props }, ref) => {
   const startY = React.useRef<number | null>(null);
+  const startX = React.useRef<number | null>(null);
+  const startTime = React.useRef<number>(0);
+  const activeDrag = React.useRef(false);
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
   const [dragY, setDragY] = React.useState(0);
 
+  const setRefs = React.useCallback((node: HTMLDivElement | null) => {
+    contentRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  }, [ref]);
+
   const onTouchStart = (e: React.TouchEvent) => {
+    // Only start drag-to-close from the top handle area (first 64px), to avoid
+    // hijacking content scroll and accidental closes.
+    const el = contentRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const offsetFromTop = e.touches[0].clientY - rect.top;
+    if (offsetFromTop > 64) return;
+    // Don't start drag if scrolled inside the dialog
+    if (el.scrollTop > 0) return;
     startY.current = e.touches[0].clientY;
+    startX.current = e.touches[0].clientX;
+    startTime.current = Date.now();
+    activeDrag.current = false;
   };
   const onTouchMove = (e: React.TouchEvent) => {
-    if (startY.current === null) return;
+    if (startY.current === null || startX.current === null) return;
     const dy = e.touches[0].clientY - startY.current;
+    const dx = Math.abs(e.touches[0].clientX - startX.current);
+    // Require mostly-vertical downward motion before engaging the drag
+    if (!activeDrag.current) {
+      if (dy < 12 || dx > dy) return;
+      activeDrag.current = true;
+    }
     if (dy > 0) setDragY(dy);
   };
   const onTouchEnd = () => {
-    if (dragY > 100) closeRef.current?.click();
+    const elapsed = Date.now() - startTime.current;
+    const velocity = dragY / Math.max(elapsed, 1); // px per ms
+    // Close only on a clear swipe: long distance OR fast flick
+    if (dragY > 180 || (dragY > 90 && velocity > 0.6)) {
+      closeRef.current?.click();
+    }
     setDragY(0);
     startY.current = null;
+    startX.current = null;
+    activeDrag.current = false;
   };
 
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
-        ref={ref}
+        ref={setRefs}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        style={dragY > 0 ? { transform: `translate(-50%, calc(-50% + ${dragY}px))`, opacity: Math.max(0.4, 1 - dragY / 400), transition: "none" } : undefined}
+        onTouchCancel={onTouchEnd}
+        style={dragY > 0 ? { transform: `translate3d(-50%, calc(-50% + ${dragY}px), 0)`, opacity: Math.max(0.4, 1 - dragY / 500), transition: "none", willChange: "transform, opacity" } : undefined}
         className={cn(
           "fixed left-[calc(var(--visual-viewport-left)+50%)] top-[calc(var(--visual-viewport-top)+50%)] z-50 grid w-[calc(var(--visual-viewport-width)-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg max-h-[calc(var(--visual-viewport-height)-2rem)] overflow-y-auto overscroll-contain rounded-lg",
           className,
