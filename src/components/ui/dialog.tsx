@@ -90,11 +90,12 @@ const DialogContent = React.forwardRef<
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
-        ref={ref}
+        ref={setRefs}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        style={dragY > 0 ? { transform: `translate(-50%, calc(-50% + ${dragY}px))`, opacity: Math.max(0.4, 1 - dragY / 400), transition: "none" } : undefined}
+        onTouchCancel={onTouchEnd}
+        style={dragY > 0 ? { transform: `translate3d(-50%, calc(-50% + ${dragY}px), 0)`, opacity: Math.max(0.4, 1 - dragY / 500), transition: "none", willChange: "transform, opacity" } : undefined}
         className={cn(
           "fixed left-[calc(var(--visual-viewport-left)+50%)] top-[calc(var(--visual-viewport-top)+50%)] z-50 grid w-[calc(var(--visual-viewport-width)-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg max-h-[calc(var(--visual-viewport-height)-2rem)] overflow-y-auto overscroll-contain rounded-lg",
           className,
