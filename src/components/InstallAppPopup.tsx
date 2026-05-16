@@ -70,6 +70,12 @@ export function InstallAppPopup() {
     }, 4000);
 
     function openOnce() {
+      // Queue: don't overlap any other open dialog/popup — retry shortly
+      const other = document.querySelector('[role="dialog"][data-state="open"]');
+      if (other) {
+        window.setTimeout(openOnce, 1500);
+        return;
+      }
       setOpen(true);
     }
 
