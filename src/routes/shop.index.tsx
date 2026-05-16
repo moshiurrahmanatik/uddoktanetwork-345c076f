@@ -24,12 +24,13 @@ function ShopDashboard() {
     if (!user) return;
     (async () => {
       const today = new Date().toISOString().slice(0, 10);
-      const [sales, expenses, dues, products, suppliers] = await Promise.all([
+      const [sales, expenses, dues, products, suppliers, allSales] = await Promise.all([
         supabase.from("shop_sales").select("total,due").eq("sale_date", today),
         supabase.from("shop_expenses").select("amount").eq("expense_date", today),
         supabase.from("shop_sales").select("due").gt("due", 0),
         supabase.from("shop_products").select("id,stock,min_stock,kind").eq("active", true),
         supabase.from("shop_suppliers").select("id"),
+        supabase.from("shop_sales").select("customer_name,customer_phone").limit(2000),
       ]);
       const todaySale = (sales.data ?? []).reduce((s, r: any) => s + Number(r.total || 0), 0);
       const todayExpense = (expenses.data ?? []).reduce((s, r: any) => s + Number(r.amount || 0), 0);
@@ -37,11 +38,19 @@ function ShopDashboard() {
       const allProducts = (products.data ?? []) as any[];
       const stockOnly = allProducts.filter((p) => (p.kind ?? "product") === "product");
       const lowStock = stockOnly.filter((p) => Number(p.stock) <= Number(p.min_stock)).length;
+      const custKeys = new Set<string>();
+      for (const r of (allSales.data ?? []) as any[]) {
+        const phone = (r.customer_phone ?? "").trim();
+        const name = (r.customer_name ?? "").trim();
+        if (!phone && !name) continue;
+        custKeys.add(phone || `name:${name.toLowerCase()}`);
+      }
       setStats({
         todaySale, todayExpense, dueTotal, lowStock,
         productCount: stockOnly.length,
         serviceCount: allProducts.filter((p) => p.kind === "service").length,
         supplierCount: suppliers.data?.length ?? 0,
+        customerCount: custKeys.size,
       });
       setLoading(false);
     })();
