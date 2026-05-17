@@ -372,7 +372,6 @@ function RechargePage() {
                       <span className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold text-white ${METHOD_LOGOS[h.method ?? ""]?.color ?? "bg-slate-500"}`}>
                         {METHOD_LOGOS[h.method ?? ""]?.label ?? "৳"}
                       </span>
-                      </span>
                       ৳{h.amount} <span className="text-xs font-medium text-muted-foreground">• {h.method}</span>
                     </div>
                     <div className="mt-0.5 truncate text-[10px] text-muted-foreground">
