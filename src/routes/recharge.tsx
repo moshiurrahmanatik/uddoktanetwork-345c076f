@@ -129,41 +129,73 @@ function RechargePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-4 px-1 sm:space-y-6 sm:px-0">
       <div className="flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
         </Link>
+        <Link to="/referral" className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400">
+          <Gift className="h-3 w-3" /> বোনাস পান
+        </Link>
       </div>
 
       {/* Hero balance card */}
-      <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary via-primary/90 to-primary/70 p-6 text-primary-foreground shadow-glow sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary via-primary/90 to-primary/70 p-4 text-primary-foreground shadow-glow sm:rounded-3xl sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
-              <WalletIcon className="h-3.5 w-3.5" /> ওয়ালেট ব্যালেন্স
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur sm:text-[11px]">
+              <WalletIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> ওয়ালেট ব্যালেন্স
             </span>
-            <div className="mt-3 text-5xl font-extrabold tracking-tight sm:text-6xl">
+            <div className="mt-2 text-4xl font-extrabold tracking-tight sm:mt-3 sm:text-6xl">
               {wLoading ? "—" : isAdmin ? "∞" : `৳${(balance as number).toFixed(2)}`}
             </div>
             {!isAdmin && (
-              <p className="mt-2 text-xs opacity-90 sm:text-sm">
+              <p className="mt-1.5 text-[11px] opacity-90 sm:mt-2 sm:text-sm">
                 দৈনিক ২ টাকা চার্জ • ব্যালেন্স ০ হলে অ্যাপ লক
                 {wallet?.last_charged_on && <> • সর্বশেষ: {wallet.last_charged_on}</>}
               </p>
             )}
           </div>
-          <div className="hidden sm:block">
-            <div className="rounded-2xl border border-white/30 bg-white/10 p-4 text-center backdrop-blur">
-              <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">আনুমানিক চলবে</div>
-              <div className="text-2xl font-bold">{Math.max(0, Math.floor((Number(balance) || 0) / 2))}</div>
-              <div className="text-[10px] opacity-80">দিন</div>
+          {!isAdmin && (
+            <div className="shrink-0 self-start sm:self-auto">
+              <div className="flex items-center gap-3 rounded-xl border border-white/30 bg-white/10 px-3 py-2 backdrop-blur sm:flex-col sm:gap-0 sm:rounded-2xl sm:px-4 sm:py-3 sm:text-center">
+                <CalendarDays className="h-5 w-5 opacity-80 sm:hidden" />
+                <div className="hidden text-[10px] font-semibold uppercase tracking-wider opacity-80 sm:block">আনুমানিক চলবে</div>
+                <div className="flex items-baseline gap-1 sm:block">
+                  <span className="text-xl font-bold sm:text-2xl">{stats.days}</span>
+                  <span className="text-[10px] opacity-80 sm:block">দিন{" "}<span className="sm:hidden">বাকি</span></span>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
+
+      {/* Quick stats — responsive grid */}
+      {!isAdmin && (
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <StatTile
+            icon={<TrendingUp className="h-3.5 w-3.5" />}
+            label="মোট রিচার্জ"
+            value={`৳${stats.totalRecharged.toFixed(0)}`}
+            tone="emerald"
+          />
+          <StatTile
+            icon={<TrendingDown className="h-3.5 w-3.5" />}
+            label="মোট ব্যয়"
+            value={`৳${stats.totalSpent.toFixed(0)}`}
+            tone="amber"
+          />
+          <StatTile
+            icon={<Clock className="h-3.5 w-3.5" />}
+            label="অপেক্ষমাণ"
+            value={String(stats.pendingCount)}
+            tone={stats.pendingCount > 0 ? "primary" : "muted"}
+          />
+        </div>
+      )}
 
       {/* Mode banner */}
       {mode === "auto" && (
