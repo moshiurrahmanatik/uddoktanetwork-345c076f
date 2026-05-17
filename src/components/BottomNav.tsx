@@ -46,7 +46,15 @@ export function BottomNav() {
               {active && (
                 <span className="absolute -top-px left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary" />
               )}
-              <item.icon className={cn("h-5 w-5 transition-transform", active && "scale-110")} />
+              <span
+                className={cn(
+                  "flex h-7 w-7 items-center justify-center rounded-lg transition-transform",
+                  active && "scale-110",
+                )}
+                style={{ backgroundColor: `${item.color}22`, color: item.color }}
+              >
+                <item.icon className="h-4 w-4" />
+              </span>
               <span>{item.label}</span>
             </Link>
           );
