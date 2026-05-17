@@ -369,8 +369,9 @@ function RechargePage() {
                 <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 text-sm font-bold">
-                      <span className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold text-white ${METHOD_LOGOS[h.method]?.color ?? "bg-slate-500"}`}>
-                        {METHOD_LOGOS[h.method]?.label ?? "৳"}
+                      <span className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold text-white ${METHOD_LOGOS[h.method ?? ""]?.color ?? "bg-slate-500"}`}>
+                        {METHOD_LOGOS[h.method ?? ""]?.label ?? "৳"}
+                      </span>
                       </span>
                       ৳{h.amount} <span className="text-xs font-medium text-muted-foreground">• {h.method}</span>
                     </div>
