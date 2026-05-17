@@ -231,4 +231,120 @@ function DashboardPage() {
               <div className="flex items-center gap-2">
                 <div
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: "#f4734922", color: "#f47
+                  style={{ backgroundColor: "#f4734922", color: "#f47349" }}
+                >
+                  <Bell className="h-4 w-4" />
+                </div>
+                <p className="text-sm font-semibold">আসন্ন ইভেন্ট</p>
+              </div>
+              <span className="text-[10px] text-muted-foreground">সব দেখুন →</span>
+            </div>
+            {upcoming.length === 0 ? (
+              <p className="text-xs text-muted-foreground">কোনো আসন্ন ইভেন্ট নেই। নতুন যোগ করুন।</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {upcoming.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5">
+                    <span className="truncate text-xs font-medium">{e.title}</span>
+                    <span className="shrink-0 text-[10px] text-muted-foreground">
+                      {e.date}{e.time ? ` · ${e.time}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Link>
+        </div>
+      </section>
+
+      {isShop && (
+        <section>
+          <Link to="/shop" className="card-premium flex items-center justify-between p-4">
+            <div className="flex items-center gap-3">
+              <div className="icon-tile h-10 w-10"><LayoutDashboard className="h-5 w-5" /></div>
+              <div>
+                <div className="font-semibold">দোকান ড্যাশবোর্ড</div>
+                <p className="text-xs text-muted-foreground">আজকের বেচাকেনা, স্টক ও খরচ</p>
+              </div>
+            </div>
+          </Link>
+        </section>
+      )}
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <UserCircle2 className="h-4 w-4" /> প্রোফাইল ম্যানেজমেন্ট
+          </h2>
+          <Link
+            to="/profile"
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary/60 hover:text-primary"
+          >
+            প্রোফাইল এডিট
+          </Link>
+        </div>
+        {showApply && <ApplyForm profile={profile} onSubmitted={refresh} />}
+      </section>
+
+      <section>
+        <Link to="/settings" className="card-premium flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <div className="icon-tile h-10 w-10"><Settings className="h-5 w-5" /></div>
+            <div>
+              <div className="font-semibold">সেটিংস</div>
+              <p className="text-xs text-muted-foreground">OCR ও অন্যান্য কনফিগারেশন</p>
+            </div>
+          </div>
+        </Link>
+      </section>
+    </div>
+  );
+}
+
+function QuickAction({ to, icon, label, color }: { to: string; icon: React.ReactNode; label: string; color: string }) {
+  return (
+    <Link to={to} className="group flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <span
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl transition-transform group-hover:scale-110"
+        style={{ backgroundColor: `${color}1a`, color }}
+      >
+        {icon}
+      </span>
+      <span className="text-[10px] font-medium leading-tight">{label}</span>
+    </Link>
+  );
+}
+
+function StatTile({ to, icon, label, value, sub, color }: { to: string; icon: React.ReactNode; label: string; value: string; sub: string; color: string }) {
+  return (
+    <Link to={to} className="card-premium relative overflow-hidden p-4">
+      <div
+        className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg"
+        style={{ backgroundColor: `${color}22`, color }}
+      >
+        {icon}
+      </div>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      <p className="text-lg font-bold leading-tight">{value}</p>
+      <p className="mt-0.5 text-[10px]" style={{ color }}>{sub}</p>
+      <div
+        className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full opacity-10"
+        style={{ background: color }}
+      />
+    </Link>
+  );
+}
+
+function ServiceTile({ to, icon, title, color }: { to: string; icon: React.ReactNode; title: string; color: string }) {
+  return (
+    <Link to={to} className="card-premium group flex flex-col items-start gap-2 p-4 transition-all hover:-translate-y-0.5">
+      <span
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-110"
+        style={{ backgroundColor: `${color}1f`, color }}
+      >
+        {icon}
+      </span>
+      <span className="text-sm font-semibold">{title}</span>
+    </Link>
+  );
+}
