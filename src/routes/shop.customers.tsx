@@ -166,6 +166,15 @@ function CustomersPage() {
     return Array.from(map.values()).sort((a, b) => (b.lastDate || "").localeCompare(a.lastDate || ""));
   }, [sales, rows]);
 
+  // After list refreshes, refresh the currently-open customer detail dialog
+  useEffect(() => {
+    setSelected((prev) => {
+      if (!prev) return prev;
+      const next = customers.find((c) => c.key === prev.key);
+      return next ?? null;
+    });
+  }, [customers]);
+
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return customers;
