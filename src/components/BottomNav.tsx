@@ -9,19 +9,19 @@ export function BottomNav() {
   const isShop = profile?.account_type === "shop";
 
   const udyoktaItems = [
-    { to: "/", label: "হোম", icon: Home, exact: true },
-    { to: "/ledger", label: "হিসাব", icon: Wallet },
-    { to: "/applications", label: "আবেদন", icon: ClipboardList },
-    { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon },
-    { to: "/voters", label: "এনআইডি কার্ড", icon: ScanLine },
+    { to: "/", label: "হোম", icon: Home, exact: true, color: "#2563eb" },
+    { to: "/ledger", label: "হিসাব", icon: Wallet, color: "#16a34a" },
+    { to: "/applications", label: "আবেদন", icon: ClipboardList, color: "#f59e0b" },
+    { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon, color: "#db2777" },
+    { to: "/voters", label: "এনআইডি কার্ড", icon: ScanLine, color: "#9333ea" },
   ];
 
   const shopItems = [
-    { to: "/shop", label: "ড্যাশবোর্ড", icon: Home, exact: true },
-    { to: "/shop/sales", label: "বিক্রি", icon: ShoppingCart },
-    { to: "/shop/products", label: "পণ্য", icon: Package },
-    { to: "/shop/expenses", label: "খরচ", icon: TrendingDown },
-    { to: "/shop/reports", label: "রিপোর্ট", icon: BarChart3 },
+    { to: "/shop", label: "ড্যাশবোর্ড", icon: Home, exact: true, color: "#2563eb" },
+    { to: "/shop/sales", label: "বিক্রি", icon: ShoppingCart, color: "#16a34a" },
+    { to: "/shop/products", label: "পণ্য", icon: Package, color: "#0ea5e9" },
+    { to: "/shop/expenses", label: "খরচ", icon: TrendingDown, color: "#ef4444" },
+    { to: "/shop/reports", label: "রিপোর্ট", icon: BarChart3, color: "#9333ea" },
   ];
 
   const items = isShop ? shopItems : udyoktaItems;
