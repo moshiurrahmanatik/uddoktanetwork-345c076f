@@ -196,28 +196,38 @@ function CustomersPage() {
 
   const saveCustomer = async () => {
     if (!user) return;
-    if (!form.name.trim()) return toast.error("নাম দিন");
+    if (saving) return;
+    if (!form.name.trim()) { toast.error("নাম দিন"); return; }
     setSaving(true);
-    const payload = {
-      name: form.name.trim(),
-      phone: form.phone.trim() || null,
-      father_name: form.father_name.trim() || null,
-      area: form.area.trim() || null,
-      nid: form.nid.trim() || null,
-      notes: form.notes.trim() || null,
-    };
-    let err;
-    if (form.id) {
-      ({ error: err } = await supabase.from("customers").update(payload).eq("id", form.id));
-    } else {
-      ({ error: err } = await supabase.from("customers").insert({ ...payload, user_id: user.id }));
+    try {
+      const payload = {
+        name: form.name.trim(),
+        phone: form.phone.trim() || null,
+        father_name: form.father_name.trim() || null,
+        area: form.area.trim() || null,
+        nid: form.nid.trim() || null,
+        notes: form.notes.trim() || null,
+      };
+      const wasEdit = !!form.id;
+      const selectedKey = selected?.key ?? null;
+      const { error } = form.id
+        ? await supabase.from("customers").update(payload).eq("id", form.id)
+        : await supabase.from("customers").insert({ ...payload, user_id: user.id });
+      if (error) { toast.error(error.message || "সেভ করা যায়নি"); return; }
+      toast.success(wasEdit ? "আপডেট হয়েছে" : "গ্রাহক যোগ হয়েছে");
+      setFormOpen(false);
+      await load();
+      // Keep detail dialog open with refreshed data if it was an edit
+      if (wasEdit && selectedKey) {
+        setSelected((prev) => prev); // trigger re-render; useMemo will recompute below
+      } else {
+        setSelected(null);
+      }
+    } catch (e: any) {
+      toast.error(e?.message ?? "সেভ ব্যর্থ হয়েছে");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    if (err) return toast.error(err.message);
-    toast.success(form.id ? "আপডেট হয়েছে" : "গ্রাহক যোগ হয়েছে");
-    setFormOpen(false);
-    setSelected(null);
-    await load();
   };
 
   const deleteCustomer = async () => {
