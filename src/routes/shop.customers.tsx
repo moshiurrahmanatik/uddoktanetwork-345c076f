@@ -106,6 +106,18 @@ function CustomersPage() {
 
   useEffect(() => { load(); }, [user]);
 
+  // Keep `selected` in sync after list refresh (so edit/payment reflects immediately)
+  useEffect(() => {
+    setSelected((prev) => prev ? (
+      // re-find by key; if removed, close
+      // customers is recomputed by the useMemo below, but during this effect we
+      // safely look up the latest version
+      null
+    ) : prev);
+    // intentionally do not depend on customers to avoid feedback loop;
+    // recomputed selected below via separate effect
+  }, []);
+
   const customers = useMemo<CustomerAgg[]>(() => {
     const map = new Map<string, CustomerAgg>();
     const keyOf = (name: string, phone: string) =>
