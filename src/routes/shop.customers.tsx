@@ -409,10 +409,10 @@ function CustomersPage() {
           <DialogHeader>
             <DialogTitle>{form.id ? "গ্রাহক এডিট" : "নতুন গ্রাহক"}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <form onSubmit={(e) => { e.preventDefault(); saveCustomer(); }} className="space-y-3">
             <div>
               <Label>নাম *</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="গ্রাহকের নাম" />
+              <Input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="গ্রাহকের নাম" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -436,17 +436,17 @@ function CustomersPage() {
               <Label>নোট</Label>
               <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
             </div>
-          </div>
-          <DialogFooter className="gap-2 flex-row">
-            {form.id && (
-              <Button variant="destructive" size="sm" onClick={deleteCustomer}>
-                <Trash2 className="h-4 w-4 mr-1" /> মুছুন
-              </Button>
-            )}
-            <div className="flex-1" />
-            <Button variant="outline" size="sm" onClick={() => setFormOpen(false)}>বাতিল</Button>
-            <Button size="sm" onClick={saveCustomer} disabled={saving}>{saving ? "সেভ..." : "সেভ"}</Button>
-          </DialogFooter>
+            <DialogFooter className="gap-2 flex-row pt-2">
+              {form.id && (
+                <Button type="button" variant="destructive" size="sm" onClick={deleteCustomer}>
+                  <Trash2 className="h-4 w-4 mr-1" /> মুছুন
+                </Button>
+              )}
+              <div className="flex-1" />
+              <Button type="button" variant="outline" size="sm" onClick={() => setFormOpen(false)}>বাতিল</Button>
+              <Button type="submit" size="sm" disabled={saving}>{saving ? "সেভ হচ্ছে..." : "সেভ"}</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
