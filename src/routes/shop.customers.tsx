@@ -166,15 +166,6 @@ function CustomersPage() {
     return Array.from(map.values()).sort((a, b) => (b.lastDate || "").localeCompare(a.lastDate || ""));
   }, [sales, rows]);
 
-  // After list refreshes, refresh the currently-open customer detail dialog
-  useEffect(() => {
-    setSelected((prev) => {
-      if (!prev) return prev;
-      const next = customers.find((c) => c.key === prev.key);
-      return next ?? null;
-    });
-  }, [customers]);
-
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return customers;
@@ -205,38 +196,28 @@ function CustomersPage() {
 
   const saveCustomer = async () => {
     if (!user) return;
-    if (saving) return;
-    if (!form.name.trim()) { toast.error("নাম দিন"); return; }
+    if (!form.name.trim()) return toast.error("নাম দিন");
     setSaving(true);
-    try {
-      const payload = {
-        name: form.name.trim(),
-        phone: form.phone.trim() || null,
-        father_name: form.father_name.trim() || null,
-        area: form.area.trim() || null,
-        nid: form.nid.trim() || null,
-        notes: form.notes.trim() || null,
-      };
-      const wasEdit = !!form.id;
-      const selectedKey = selected?.key ?? null;
-      const { error } = form.id
-        ? await supabase.from("customers").update(payload).eq("id", form.id)
-        : await supabase.from("customers").insert({ ...payload, user_id: user.id });
-      if (error) { toast.error(error.message || "সেভ করা যায়নি"); return; }
-      toast.success(wasEdit ? "আপডেট হয়েছে" : "গ্রাহক যোগ হয়েছে");
-      setFormOpen(false);
-      await load();
-      // Keep detail dialog open with refreshed data if it was an edit
-      if (wasEdit && selectedKey) {
-        setSelected((prev) => prev); // trigger re-render; useMemo will recompute below
-      } else {
-        setSelected(null);
-      }
-    } catch (e: any) {
-      toast.error(e?.message ?? "সেভ ব্যর্থ হয়েছে");
-    } finally {
-      setSaving(false);
+    const payload = {
+      name: form.name.trim(),
+      phone: form.phone.trim() || null,
+      father_name: form.father_name.trim() || null,
+      area: form.area.trim() || null,
+      nid: form.nid.trim() || null,
+      notes: form.notes.trim() || null,
+    };
+    let err;
+    if (form.id) {
+      ({ error: err } = await supabase.from("customers").update(payload).eq("id", form.id));
+    } else {
+      ({ error: err } = await supabase.from("customers").insert({ ...payload, user_id: user.id }));
     }
+    setSaving(false);
+    if (err) return toast.error(err.message);
+    toast.success(form.id ? "আপডেট হয়েছে" : "গ্রাহক যোগ হয়েছে");
+    setFormOpen(false);
+    setSelected(null);
+    await load();
   };
 
   const deleteCustomer = async () => {
@@ -409,10 +390,10 @@ function CustomersPage() {
           <DialogHeader>
             <DialogTitle>{form.id ? "গ্রাহক এডিট" : "নতুন গ্রাহক"}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); saveCustomer(); }} className="space-y-3">
+          <div className="space-y-3">
             <div>
               <Label>নাম *</Label>
-              <Input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="গ্রাহকের নাম" />
+              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="গ্রাহকের নাম" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -436,17 +417,17 @@ function CustomersPage() {
               <Label>নোট</Label>
               <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
             </div>
-            <DialogFooter className="gap-2 flex-row pt-2">
-              {form.id && (
-                <Button type="button" variant="destructive" size="sm" onClick={deleteCustomer}>
-                  <Trash2 className="h-4 w-4 mr-1" /> মুছুন
-                </Button>
-              )}
-              <div className="flex-1" />
-              <Button type="button" variant="outline" size="sm" onClick={() => setFormOpen(false)}>বাতিল</Button>
-              <Button type="submit" size="sm" disabled={saving}>{saving ? "সেভ হচ্ছে..." : "সেভ"}</Button>
-            </DialogFooter>
-          </form>
+          </div>
+          <DialogFooter className="gap-2 flex-row">
+            {form.id && (
+              <Button variant="destructive" size="sm" onClick={deleteCustomer}>
+                <Trash2 className="h-4 w-4 mr-1" /> মুছুন
+              </Button>
+            )}
+            <div className="flex-1" />
+            <Button variant="outline" size="sm" onClick={() => setFormOpen(false)}>বাতিল</Button>
+            <Button size="sm" onClick={saveCustomer} disabled={saving}>{saving ? "সেভ..." : "সেভ"}</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
