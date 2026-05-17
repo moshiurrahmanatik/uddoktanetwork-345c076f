@@ -127,31 +127,31 @@ function RechargePage() {
       </div>
 
       {/* Hero balance card */}
-      <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary via-primary/90 to-primary/70 p-6 text-primary-foreground shadow-glow sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary via-primary/90 to-primary/70 p-4 text-primary-foreground shadow-glow sm:rounded-3xl sm:p-6 md:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur">
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur sm:text-[11px]">
               <WalletIcon className="h-3.5 w-3.5" /> ওয়ালেট ব্যালেন্স
             </span>
-            <div className="mt-3 text-5xl font-extrabold tracking-tight sm:text-6xl">
+            <div className="mt-3 break-all text-3xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">
               {wLoading ? "—" : isAdmin ? "∞" : `৳${(balance as number).toFixed(2)}`}
             </div>
             {!isAdmin && (
-              <p className="mt-2 text-xs opacity-90 sm:text-sm">
+              <p className="mt-2 text-[11px] opacity-90 sm:text-sm">
                 দৈনিক ২ টাকা চার্জ • ব্যালেন্স ০ হলে অ্যাপ লক
                 {wallet?.last_charged_on && <> • সর্বশেষ: {wallet.last_charged_on}</>}
               </p>
             )}
           </div>
-          <div className="hidden sm:block">
-            <div className="rounded-2xl border border-white/30 bg-white/10 p-4 text-center backdrop-blur">
+          {!isAdmin && (
+            <div className="shrink-0 rounded-2xl border border-white/30 bg-white/10 p-3 text-center backdrop-blur sm:p-4">
               <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">আনুমানিক চলবে</div>
-              <div className="text-2xl font-bold">{Math.max(0, Math.floor((Number(balance) || 0) / 2))}</div>
+              <div className="text-xl font-bold sm:text-2xl">{Math.max(0, Math.floor((Number(balance) || 0) / 2))}</div>
               <div className="text-[10px] opacity-80">দিন</div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
