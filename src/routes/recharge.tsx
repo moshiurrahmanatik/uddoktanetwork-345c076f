@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Wallet as WalletIcon, ArrowLeft, Loader2, Upload, Copy, Check,
   History, CheckCircle2, XCircle, Clock, Gift, Smartphone, Zap, ShieldCheck,
-  Sparkles, Info,
+  Sparkles, Info, TrendingUp, TrendingDown, CalendarDays, Receipt,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
