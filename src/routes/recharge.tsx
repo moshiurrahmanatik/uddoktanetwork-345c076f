@@ -327,7 +327,7 @@ function RechargePage() {
       </Link>
 
       {/* Recharge history */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-bold">
           <History className="h-4 w-4" /> রিচার্জ আবেদনের ইতিহাস
         </h2>
@@ -336,10 +336,10 @@ function RechargePage() {
         ) : (
           <div className="space-y-2">
             {history.map((h) => (
-              <div key={h.id} className="flex items-center justify-between rounded-xl border border-border bg-background p-3 text-xs">
-                <div>
+              <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-background p-3 text-xs">
+                <div className="min-w-0 flex-1">
                   <div className="font-semibold">৳ {h.amount} • {h.method}</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="break-all text-[10px] text-muted-foreground">
                     {new Date(h.created_at).toLocaleString("bn-BD")} • Ref: {h.reference}
                   </div>
                   {h.admin_notes && <div className="mt-0.5 text-[10px] text-destructive">{h.admin_notes}</div>}
@@ -352,15 +352,15 @@ function RechargePage() {
       </div>
 
       {/* Transaction history */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-bold">
           <History className="h-4 w-4" /> ব্যালেন্স লেনদেন
         </h2>
         {txs.length === 0 ? (
           <p className="text-xs text-muted-foreground">কোনো লেনদেন নেই।</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="-mx-4 overflow-x-auto sm:mx-0">
+            <table className="w-full min-w-[480px] text-left text-xs">
               <thead className="text-muted-foreground">
                 <tr>
                   <th className="px-2 py-1.5">তারিখ</th>
@@ -372,7 +372,7 @@ function RechargePage() {
               <tbody className="divide-y divide-border">
                 {txs.map((t) => (
                   <tr key={t.id}>
-                    <td className="px-2 py-1.5 text-muted-foreground">{new Date(t.created_at).toLocaleString("bn-BD")}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{new Date(t.created_at).toLocaleString("bn-BD")}</td>
                     <td className="px-2 py-1.5">{TX_LABEL[t.kind] ?? t.kind}</td>
                     <td className={`px-2 py-1.5 text-right font-semibold ${t.amount >= 0 ? "text-emerald-500" : "text-destructive"}`}>
                       {t.amount >= 0 ? "+" : ""}{t.amount}
