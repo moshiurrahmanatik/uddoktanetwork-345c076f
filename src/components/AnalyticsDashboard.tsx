@@ -347,7 +347,7 @@ export function AnalyticsDashboard() {
     <section className="space-y-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
-          <Activity className="h-5 w-5 text-primary" /> পরিসংখ্যান ও বিশ্লেষণ
+          <Activity className="h-5 w-5 text-primary" /> ​
         </h2>
         <div className="flex items-center gap-2">
           {loading && <span className="text-xs text-muted-foreground animate-pulse">লোড হচ্ছে…</span>}
