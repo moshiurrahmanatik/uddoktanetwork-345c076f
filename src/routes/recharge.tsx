@@ -66,6 +66,15 @@ function RechargePage() {
     if (!methods.includes(method)) setMethod(methods[0]);
   }, [methods, method]);
 
+  const stats = useMemo(() => {
+    const approved = history.filter((h) => h.status === "approved");
+    const pending = history.filter((h) => h.status === "pending");
+    const totalRecharged = approved.reduce((s, h) => s + Number(h.amount || 0), 0);
+    const totalSpent = txs.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+    const days = Math.max(0, Math.floor((Number(balance) || 0) / 2));
+    return { totalRecharged, totalSpent, pendingCount: pending.length, days };
+  }, [history, txs, balance]);
+
   const copyNumber = async () => {
     try {
       await navigator.clipboard.writeText(payNumber);
