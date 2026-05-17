@@ -396,14 +396,46 @@ button, a, input, textarea, select {
 .card-premium:hover::before { opacity: 1; }
 
 .icon-tile {
+  --tile-color: var(--primary);
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 1rem;
   background: linear-gradient(135deg,
-    color-mix(in oklab, var(--primary) 16%, transparent),
-    color-mix(in oklab, var(--primary-glow) 10%, transparent));
-  color: var(--primary);
-  border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent);
+    color-mix(in oklab, var(--tile-color) 22%, transparent),
+    color-mix(in oklab, var(--tile-color) 10%, transparent));
+  color: var(--tile-color);
+  border: 1px solid color-mix(in oklab, var(--tile-color) 30%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in oklab, white 30%, transparent);
+}
+
+/* Auto-rotating colorful palette for tiles/cards/buttons across dashboards.
+   Any element marked .colorize-icons rotates child icon-tile colors,
+   and any direct child with .icon-tile / .auto-tint inherits a unique hue
+   based on its position in the parent. */
+.colorize-icons > *:nth-child(8n+1) { --tile-color: #2563eb; }
+.colorize-icons > *:nth-child(8n+2) { --tile-color: #16a34a; }
+.colorize-icons > *:nth-child(8n+3) { --tile-color: #f59e0b; }
+.colorize-icons > *:nth-child(8n+4) { --tile-color: #db2777; }
+.colorize-icons > *:nth-child(8n+5) { --tile-color: #9333ea; }
+.colorize-icons > *:nth-child(8n+6) { --tile-color: #0ea5e9; }
+.colorize-icons > *:nth-child(8n+7) { --tile-color: #ef4444; }
+.colorize-icons > *:nth-child(8n+8) { --tile-color: #14b8a6; }
+
+/* Apply tint to the icon-tile inside the child even if it's nested */
+.colorize-icons > * .icon-tile,
+.colorize-icons > * .auto-tint {
+  --tile-color: inherit;
+}
+
+/* Generic icon chip: small rounded colored badge for inline icons in cards/buttons */
+.icon-chip {
+  --tile-color: var(--primary);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--tile-color) 16%, transparent);
+  color: var(--tile-color);
+  border: 1px solid color-mix(in oklab, var(--tile-color) 24%, transparent);
+  flex-shrink: 0;
 }
 
 .btn-shine {
