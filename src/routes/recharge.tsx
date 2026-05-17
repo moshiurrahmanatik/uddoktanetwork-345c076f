@@ -179,19 +179,19 @@ function RechargePage() {
           <p className="mb-3 text-xs text-muted-foreground sm:text-sm">
             যেকোনো মোবাইল ব্যাংকিং থেকে নিচের নাম্বারে <strong>Send Money</strong> করুন:
           </p>
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Smartphone className="h-6 w-6" />
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-3 sm:p-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:h-12 sm:w-12">
+              <Smartphone className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">পেমেন্ট নাম্বার</div>
-              <div className="select-all text-2xl font-extrabold tracking-wider sm:text-3xl">{payNumber}</div>
+              <div className="select-all break-all text-xl font-extrabold tracking-wider sm:text-2xl md:text-3xl">{payNumber}</div>
               <div className="text-[11px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}</div>
             </div>
             <button
               onClick={copyNumber}
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90 sm:w-auto"
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? "কপি হয়েছে" : "কপি করুন"}
