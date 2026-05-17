@@ -5,7 +5,7 @@ import {
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity, Settings2 } from "lucide-react";
+import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Settings2 } from "lucide-react";
 import { DrilldownSheet, type DrillFilter } from "@/components/DrilldownSheet";
 import { DashboardCustomize, useDashboardConfig, type WidgetId } from "@/components/DashboardCustomize";
 
@@ -345,19 +345,14 @@ export function AnalyticsDashboard() {
   return (
     <>
     <section className="space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
-          <Activity className="h-5 w-5 text-primary" /> ​
-        </h2>
-        <div className="flex items-center gap-2">
-          {loading && <span className="text-xs text-muted-foreground animate-pulse">লোড হচ্ছে…</span>}
-          <button
-            onClick={() => setCustomizeOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
-          >
-            <Settings2 className="h-3.5 w-3.5" /> কাস্টমাইজ
-          </button>
-        </div>
+      <div className="flex items-center justify-end gap-2">
+        {loading && <span className="text-xs text-muted-foreground animate-pulse">লোড হচ্ছে…</span>}
+        <button
+          onClick={() => setCustomizeOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+        >
+          <Settings2 className="h-3.5 w-3.5" /> কাস্টমাইজ
+        </button>
       </div>
 
       {anyVisible ? (
