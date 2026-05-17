@@ -171,11 +171,11 @@ function RechargePage() {
       )}
 
       {/* Payment instructions card */}
-      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
-        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-5 py-3 text-sm font-bold">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card sm:rounded-3xl">
+        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-3 text-sm font-bold sm:px-5">
           <Smartphone className="h-4 w-4 text-primary" /> ১. পেমেন্ট পাঠান
         </div>
-        <div className="p-5">
+        <div className="p-4 sm:p-5">
           <p className="mb-3 text-xs text-muted-foreground sm:text-sm">
             যেকোনো মোবাইল ব্যাংকিং থেকে নিচের নাম্বারে <strong>Send Money</strong> করুন:
           </p>
