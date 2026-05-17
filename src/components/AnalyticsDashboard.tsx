@@ -5,7 +5,7 @@ import {
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Activity, Settings2 } from "lucide-react";
+import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Settings2 } from "lucide-react";
 import { DrilldownSheet, type DrillFilter } from "@/components/DrilldownSheet";
 import { DashboardCustomize, useDashboardConfig, type WidgetId } from "@/components/DashboardCustomize";
 
