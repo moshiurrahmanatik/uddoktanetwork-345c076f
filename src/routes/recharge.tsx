@@ -351,83 +351,102 @@ function RechargePage() {
         </div>
       </form>
 
-      {/* Referral promo */}
-      <Link
-        to="/referral"
-        className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-transparent p-4 shadow-card transition hover:border-emerald-500/50 hover:shadow-glow"
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-500">
-            <Gift className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-bold">রেফারেল প্রোগ্রাম</div>
-            <div className="text-[11px] text-muted-foreground">বন্ধুদের আমন্ত্রণ জানিয়ে ১০% বোনাস পান →</div>
-          </div>
+      {/* History — tabs */}
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card sm:rounded-3xl">
+        <div className="flex items-center gap-1 border-b border-border bg-muted/30 p-1.5">
+          <TabBtn active={tab === "recharge"} onClick={() => setTab("recharge")}
+            icon={<Receipt className="h-3.5 w-3.5" />} label="রিচার্জ" count={history.length} />
+          <TabBtn active={tab === "tx"} onClick={() => setTab("tx")}
+            icon={<History className="h-3.5 w-3.5" />} label="লেনদেন" count={txs.length} />
         </div>
-        <span className="text-emerald-500">→</span>
-      </Link>
 
-      {/* Recharge history */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold">
-          <History className="h-4 w-4" /> রিচার্জ আবেদনের ইতিহাস
-        </h2>
-        {history.length === 0 ? (
-          <p className="text-xs text-muted-foreground">কোনো আবেদন নেই।</p>
-        ) : (
-          <div className="space-y-2">
-            {history.map((h) => (
-              <div key={h.id} className="flex items-center justify-between rounded-xl border border-border bg-background p-3 text-xs">
-                <div>
-                  <div className="font-semibold">৳ {h.amount} • {h.method}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {new Date(h.created_at).toLocaleString("bn-BD")} • Ref: {h.reference}
+        {tab === "recharge" ? (
+          history.length === 0 ? (
+            <p className="p-6 text-center text-xs text-muted-foreground">কোনো আবেদন নেই।</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {history.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 text-sm font-bold">
+                      <span className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold text-white ${METHOD_LOGOS[h.method]?.color ?? "bg-slate-500"}`}>
+                        {METHOD_LOGOS[h.method]?.label ?? "৳"}
+                      </span>
+                      ৳{h.amount} <span className="text-xs font-medium text-muted-foreground">• {h.method}</span>
+                    </div>
+                    <div className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                      {new Date(h.created_at).toLocaleString("bn-BD")} • <span className="font-mono">{h.reference}</span>
+                    </div>
+                    {h.admin_notes && <div className="mt-0.5 text-[10px] text-destructive">{h.admin_notes}</div>}
                   </div>
-                  {h.admin_notes && <div className="mt-0.5 text-[10px] text-destructive">{h.admin_notes}</div>}
-                </div>
-                <StatusBadge status={h.status} />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Transaction history */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-bold">
-          <History className="h-4 w-4" /> ব্যালেন্স লেনদেন
-        </h2>
-        {txs.length === 0 ? (
-          <p className="text-xs text-muted-foreground">কোনো লেনদেন নেই।</p>
+                  <StatusBadge status={h.status} />
+                </li>
+              ))}
+            </ul>
+          )
+        ) : txs.length === 0 ? (
+          <p className="p-6 text-center text-xs text-muted-foreground">কোনো লেনদেন নেই।</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="text-muted-foreground">
-                <tr>
-                  <th className="px-2 py-1.5">তারিখ</th>
-                  <th className="px-2 py-1.5">ধরন</th>
-                  <th className="px-2 py-1.5 text-right">পরিমাণ</th>
-                  <th className="px-2 py-1.5 text-right">ব্যালেন্স</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {txs.map((t) => (
-                  <tr key={t.id}>
-                    <td className="px-2 py-1.5 text-muted-foreground">{new Date(t.created_at).toLocaleString("bn-BD")}</td>
-                    <td className="px-2 py-1.5">{TX_LABEL[t.kind] ?? t.kind}</td>
-                    <td className={`px-2 py-1.5 text-right font-semibold ${t.amount >= 0 ? "text-emerald-500" : "text-destructive"}`}>
-                      {t.amount >= 0 ? "+" : ""}{t.amount}
-                    </td>
-                    <td className="px-2 py-1.5 text-right">{t.balance_after ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-border">
+            {txs.map((t) => (
+              <li key={t.id} className="flex items-center justify-between gap-3 p-3 sm:p-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${t.amount >= 0 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-destructive/15 text-destructive"}`}>
+                    {t.amount >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold sm:text-sm">{TX_LABEL[t.kind] ?? t.kind}</div>
+                    <div className="text-[10px] text-muted-foreground">{new Date(t.created_at).toLocaleString("bn-BD")}</div>
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className={`text-sm font-bold tabular-nums ${t.amount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+                    {t.amount >= 0 ? "+" : ""}৳{Math.abs(t.amount)}
+                  </div>
+                  {t.balance_after != null && (
+                    <div className="text-[10px] text-muted-foreground">শেষে: ৳{t.balance_after}</div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>
+  );
+}
+
+function StatTile({ icon, label, value, tone }: {
+  icon: React.ReactNode; label: string; value: string;
+  tone: "emerald" | "amber" | "primary" | "muted";
+}) {
+  const tones: Record<string, string> = {
+    emerald: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    amber: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    primary: "border-primary/30 bg-primary/10 text-primary",
+    muted: "border-border bg-muted/40 text-muted-foreground",
+  };
+  return (
+    <div className={`rounded-xl border p-2.5 sm:p-3 ${tones[tone]}`}>
+      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide opacity-90">
+        {icon}<span className="truncate">{label}</span>
+      </div>
+      <div className="mt-1 text-base font-bold text-foreground sm:text-lg">{value}</div>
+    </div>
+  );
+}
+
+function TabBtn({ active, onClick, icon, label, count }: {
+  active: boolean; onClick: () => void; icon: React.ReactNode; label: string; count: number;
+}) {
+  return (
+    <button
+      type="button" onClick={onClick}
+      className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+    >
+      {icon} {label}
+      <span className={`rounded-full px-1.5 text-[10px] ${active ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{count}</span>
+    </button>
   );
 }
 
