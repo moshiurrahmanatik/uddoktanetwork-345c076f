@@ -57,7 +57,7 @@ function DashboardPage() {
       {!isShop && (
         <section>
           <h2 className="mb-3 text-base font-semibold">আপলোড ও সার্চ</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="colorize-icons grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Card to="/birth" icon={<BabyIcon className="h-6 w-6" />} title="জন্ম নিবন্ধন" desc="Excel আপলোড ও সার্চ" />
             <Card to="/voters" icon={<Users className="h-6 w-6" />} title="ভোটার তালিকা" desc="PDF আপলোড ও সার্চ" />
           </div>
