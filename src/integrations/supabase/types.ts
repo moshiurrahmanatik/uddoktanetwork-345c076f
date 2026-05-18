@@ -1434,6 +1434,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_broadcast_notification: {
+        Args: {
+          _body?: string
+          _link?: string
+          _target?: string
+          _title: string
+          _type?: string
+          _user_id?: string
+        }
+        Returns: Json
+      }
       admin_get_overview: { Args: never; Returns: Json }
       admin_get_storage_usage: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
