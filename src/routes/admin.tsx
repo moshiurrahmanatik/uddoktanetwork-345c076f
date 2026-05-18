@@ -24,6 +24,7 @@ import { AuditLogFeed } from "@/components/admin/AuditLogFeed";
 import { WalletConsole } from "@/components/admin/WalletConsole";
 import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { StorageConsole } from "@/components/admin/StorageConsole";
+import { StorageFilesBrowser } from "@/components/admin/StorageFilesBrowser";
 import { StorageUpgradeRequests } from "@/components/admin/StorageUpgradeRequests";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
