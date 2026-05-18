@@ -1445,9 +1445,19 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_bucket_summary: { Args: never; Returns: Json }
       admin_get_overview: { Args: never; Returns: Json }
       admin_get_storage_usage: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
+      admin_list_all_files: {
+        Args: {
+          _bucket?: string
+          _limit?: number
+          _offset?: number
+          _search?: string
+        }
+        Returns: Json
+      }
       approve_recharge: { Args: { _request_id: string }; Returns: Json }
       approve_storage_upgrade: {
         Args: { _approved_mb?: number; _notes?: string; _request_id: string }
