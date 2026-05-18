@@ -23,9 +23,9 @@ export const Route = createFileRoute("/ledger")({
       { name: "description", content: "দৈনিক সেবা, ফি, খরচ ও বকেয়া হিসাব রাখুন এক জায়গায়।" },
       { property: "og:title", content: "দৈনিক হিসাব — UDC Management" },
       { property: "og:description", content: "দৈনিক সেবা, ফি, খরচ ও বকেয়া হিসাব এক জায়গায়।" },
-      { property: "og:url", content: "https://uddoktamanagement.lovable.app/ledger" },
+      { property: "og:url", content: "https://uddoktanetwork.com/ledger" },
     ],
-    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/ledger" }],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/ledger" }],
   }),
   component: () => <RequireAuth><LedgerPage /></RequireAuth>,
 });

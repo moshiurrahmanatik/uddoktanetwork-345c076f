@@ -5,7 +5,7 @@ import { useProfile } from "@/hooks/use-profile";
 import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
 import { toast } from "sonner";
 
-const DEV_URL = "https://uddoktamanagement.lovable.app/about-developer";
+const DEV_URL = "https://uddoktanetwork.com/about-developer";
 const DEV_TITLE = "ডেভেলপার পরিচিতি — মোঃ মোশিউর রহমান আতিক";
 const DEV_DESC = "এই ওয়েবসাইটের নির্মাতা মোঃ মোশিউর রহমান আতিকের পরিচিতি ও যোগাযোগ।";
 
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/about-developer")({
           alternateName: "Md. Moshiur Rahman Atik",
           jobTitle: "Developer",
           url: DEV_URL,
-          worksFor: { "@type": "Organization", name: "উদ্যোক্তা ব্যবস্থাপনা" },
+          worksFor: { "@type": "Organization", name: "উদ্যোক্তা নেটওয়ার্ক" },
         }),
       },
     ],
@@ -125,7 +125,7 @@ function AboutDeveloper() {
           <h2 className="text-base font-semibold">পরিচিতি</h2>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          “উদ্যোক্তা ব্যবস্থাপনা” ওয়েবসাইটটি ইউনিয়ন পরিষদ, পৌরসভা ও সিটি কর্পোরেশনের সেবা প্রদানকারীদের
+          “উদ্যোক্তা নেটওয়ার্ক” ওয়েবসাইটটি ইউনিয়ন পরিষদ, পৌরসভা ও সিটি কর্পোরেশনের সেবা প্রদানকারীদের
           (উদ্যোক্তা/ইউডিসি অপারেটর) জন্য তৈরি করা হয়েছে — দৈনিক হিসাব, আবেদন ট্র্যাকিং, জন্ম নিবন্ধন,
           ভোটার ডাটাবেস, ভি.জি.এফ কর্মসূচি ও আয়ের রিপোর্ট সহজ করতে। এই সম্পূর্ণ সিস্টেমটি ডিজাইন ও
           ডেভেলপ করেছেন <b>মোঃ মোশিউর রহমান আতিক</b>।

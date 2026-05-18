@@ -14,9 +14,9 @@ import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
 
-const SITE_URL = "https://uddoktamanagement.lovable.app";
+const SITE_URL = "https://uddoktanetwork.com";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
-const PAGE_TITLE = "উদ্যোক্তা ব্যবস্থাপনা — UDC ব্যবস্থাপনা প্ল্যাটফর্ম";
+const PAGE_TITLE = "উদ্যোক্তা নেটওয়ার্ক — UDC ব্যবস্থাপনা প্ল্যাটফর্ম";
 const PAGE_DESC = "জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ, NID OCR, দৈনিক হিসাব ও কম্পিউটার দোকান POS — সবকিছু এক প্ল্যাটফর্মে, বাংলায়।";
 
 export const Route = createFileRoute("/")({
@@ -47,14 +47,14 @@ export const Route = createFileRoute("/")({
           "@graph": [
             {
               "@type": "Organization",
-              name: "উদ্যোক্তা ব্যবস্থাপনা",
-              alternateName: "Uddokta Management",
+              name: "উদ্যোক্তা নেটওয়ার্ক",
+              alternateName: "Uddokta Network",
               url: SITE_URL,
               logo: `${SITE_URL}/icon-512.png`,
             },
             {
               "@type": "WebSite",
-              name: "উদ্যোক্তা ব্যবস্থাপনা",
+              name: "উদ্যোক্তা নেটওয়ার্ক",
               url: SITE_URL,
               inLanguage: "bn-BD",
               potentialAction: {
@@ -100,7 +100,7 @@ function HomePage() {
       <section className="hero-mesh relative rounded-3xl px-6 py-10 shadow-glow sm:px-10 sm:py-14">
         <div className="relative z-10 max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা ব্যবস্থাপনা
+            <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা নেটওয়ার্ক
           </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             একটি প্ল্যাটফর্মে উদ্যোক্তার সকল ব্যবস্থাপনা

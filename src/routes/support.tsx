@@ -5,9 +5,9 @@ import { FeedbackSection } from "@/components/FeedbackForm";
 export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
-      { title: "সাপোর্ট পান — সমস্যা রিপোর্ট ও পরামর্শ | উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "সাপোর্ট পান — সমস্যা রিপোর্ট ও পরামর্শ | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "যেকোনো বাগ, প্রশ্ন বা ফিচার রিকোয়েস্ট সরাসরি পাঠান। আমাদের টিম দ্রুত আপনাকে সাহায্য করবে।" },
-      { property: "og:title", content: "সাপোর্ট — উদ্যোক্তা ব্যবস্থাপনা" },
+      { property: "og:title", content: "সাপোর্ট — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "সমস্যা রিপোর্ট বা পরামর্শ পাঠান — আমরা সাহায্য করতে প্রস্তুত।" },
     ],
   }),

@@ -9,13 +9,13 @@ import { StorageMeter } from "@/components/StorageMeter";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "ড্যাশবোর্ড — উদ্যোক্তা ব্যবস্থাপনা" },
-      { name: "description", content: "উদ্যোক্তা ব্যবস্থাপনার ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
-      { property: "og:title", content: "ড্যাশবোর্ড — উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "ড্যাশবোর্ড — উদ্যোক্তা নেটওয়ার্ক" },
+      { name: "description", content: "উদ্যোক্তা নেটওয়ার্কর ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
+      { property: "og:title", content: "ড্যাশবোর্ড — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "ব্যক্তিগত ড্যাশবোর্ড — আপলোড, সার্চ ও ব্যবস্থাপনা।" },
-      { property: "og:url", content: "https://uddoktamanagement.lovable.app/dashboard" },
+      { property: "og:url", content: "https://uddoktanetwork.com/dashboard" },
     ],
-    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/dashboard" }],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/dashboard" }],
   }),
   component: () => (
     <RequireAuth>
@@ -38,7 +38,7 @@ function DashboardPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold">স্বাগতম, {profile?.full_name || profile?.email || "ইউজার"}!</h1>
-            <p className="text-sm opacity-90">{isShop ? "দোকান ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড" : "উদ্যোক্তা ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড"}</p>
+            <p className="text-sm opacity-90">{isShop ? "দোকান ব্যবস্থাপনা — আপনার ব্যক্তিগত ড্যাশবোর্ড" : "উদ্যোক্তা নেটওয়ার্ক — আপনার ব্যক্তিগত ড্যাশবোর্ড"}</p>
           </div>
         </div>
         {isAdmin && (

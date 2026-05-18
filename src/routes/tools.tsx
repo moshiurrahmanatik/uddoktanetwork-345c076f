@@ -533,7 +533,7 @@ function ConvertTool() {
 
 /* ---------------- QR ---------------- */
 function QrTool() {
-  const [text, setText] = useState("https://uddoktamanagement.lovable.app");
+  const [text, setText] = useState("https://uddoktanetwork.com");
   const [src, setSrc] = useState("");
   useEffect(() => {
     if (!text) { setSrc(""); return; }

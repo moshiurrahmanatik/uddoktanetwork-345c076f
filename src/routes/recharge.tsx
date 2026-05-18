@@ -16,7 +16,7 @@ import {
 } from "@/lib/wallet";
 
 export const Route = createFileRoute("/recharge")({
-  head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা ব্যবস্থাপনা" }] }),
+  head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: RechargePage,
 });
 

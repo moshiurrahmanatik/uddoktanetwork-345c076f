@@ -6,16 +6,16 @@ import { FeedbackSection } from "@/components/FeedbackForm";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "যোগাযোগ করুন — ইমেইলে কাস্টম সমাধান | উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "যোগাযোগ করুন — ইমেইলে কাস্টম সমাধান | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "ইমেইল, ফোন বা মেসেজে আমাদের সাথে যোগাযোগ করুন। কাস্টম সমাধান, পার্টনারশিপ ও বিজনেস ইনকোয়েরির জন্য।" },
-      { property: "og:title", content: "যোগাযোগ করুন — উদ্যোক্তা ব্যবস্থাপনা" },
+      { property: "og:title", content: "যোগাযোগ করুন — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "ইমেইলে কাস্টম সমাধান পান — দ্রুত উত্তর গ্যারান্টি।" },
     ],
   }),
   component: ContactPage,
 });
 
-const SUPPORT_EMAIL = "support@uddoktamanagement.app";
+const SUPPORT_EMAIL = "support@uddoktanetwork.app";
 const SUPPORT_PHONE = "01336633277";
 
 function ContactPage() {

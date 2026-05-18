@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getMyReferralStats } from "@/lib/wallet";
 
 export const Route = createFileRoute("/referral")({
-  head: () => ({ meta: [{ title: "রেফারেল প্রোগ্রাম — উদ্যোক্তা ব্যবস্থাপনা" }] }),
+  head: () => ({ meta: [{ title: "রেফারেল প্রোগ্রাম — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: ReferralPage,
 });
 
@@ -62,7 +62,7 @@ function ReferralPage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "উদ্যোক্তা ব্যবস্থাপনা",
+          title: "উদ্যোক্তা নেটওয়ার্ক",
           text: "এই রেফারেল লিংক দিয়ে অ্যাকাউন্ট খুলুন:",
           url: referralLink,
         });

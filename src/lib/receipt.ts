@@ -70,7 +70,7 @@ export async function printReceipt(e: LedgerEntry) {
     </div>
     ${qrDataUrl ? `<div class="qr"><img src="${qrDataUrl}" alt="QR"/></div>
     <div class="verify">যাচাই করুন:<br/>${esc(verifyUrl)}</div>` : ""}
-    <div class="foot">${esc(stamp)}<br/>${esc(org.name || "উদ্যোক্তা ব্যবস্থাপনা")}</div>
+    <div class="foot">${esc(stamp)}<br/>${esc(org.name || "উদ্যোক্তা নেটওয়ার্ক")}</div>
     <button class="noprint" onclick="window.print()" style="margin-top:14px;padding:8px 14px;width:100%">প্রিন্ট</button>
     <script>setTimeout(()=>window.print(),500);</script>
   </body></html>`);

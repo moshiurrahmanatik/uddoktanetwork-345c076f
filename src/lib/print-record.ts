@@ -60,7 +60,7 @@ export function printBirthRecord(r: BirthRecord) {
       ${row("সিরিয়াল", String(r.serial))}
       ${row("সোর্স ফাইল", r.sourceFile, true)}
     </table>
-    <div class="footer"><span>উদ্যোক্তা ব্যবস্থাপনা</span><span>${stamp}</span></div>
+    <div class="footer"><span>উদ্যোক্তা নেটওয়ার্ক</span><span>${stamp}</span></div>
   `;
   openPrint(`জন্ম নিবন্ধন — ${r.name || r.brn}`, html);
 }
@@ -89,7 +89,7 @@ export function printVoter(v: Voter) {
       ${row("সিরিয়াল", String(v.serial))}
       ${row("সোর্স ফাইল", v.sourceFile, true)}
     </table>
-    <div class="footer"><span>উদ্যোক্তা ব্যবস্থাপনা</span><span>${stamp}</span></div>
+    <div class="footer"><span>উদ্যোক্তা নেটওয়ার্ক</span><span>${stamp}</span></div>
   `;
   openPrint(`ভোটার — ${v.name}`, html);
 }

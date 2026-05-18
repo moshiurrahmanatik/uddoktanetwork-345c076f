@@ -44,9 +44,9 @@ export const Route = createFileRoute("/applications")({
       { name: "description", content: "জন্মনিবন্ধন, NID, সনদ ইত্যাদি সব আবেদনের অবস্থা এক জায়গায় ট্র্যাক করুন।" },
       { property: "og:title", content: "আবেদন ট্র্যাকিং — UDC Management" },
       { property: "og:description", content: "সব আবেদনের অবস্থা এক জায়গায় ট্র্যাক করুন।" },
-      { property: "og:url", content: "https://uddoktamanagement.lovable.app/applications" },
+      { property: "og:url", content: "https://uddoktanetwork.com/applications" },
     ],
-    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/applications" }],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/applications" }],
   }),
   component: () => <RequireAuth><AppsPage /></RequireAuth>,
 });

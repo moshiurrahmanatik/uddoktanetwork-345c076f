@@ -4,8 +4,8 @@ import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
 import { TutorialVideos } from "@/components/TutorialVideos";
 
-const HELP_URL = "https://uddoktamanagement.lovable.app/help";
-const HELP_TITLE = "সহায়তা — কিভাবে ব্যবহার করবেন | উদ্যোক্তা ব্যবস্থাপনা";
+const HELP_URL = "https://uddoktanetwork.com/help";
+const HELP_TITLE = "সহায়তা — কিভাবে ব্যবহার করবেন | উদ্যোক্তা নেটওয়ার্ক";
 const HELP_DESC = "ধাপে ধাপে গাইড: জন্ম নিবন্ধন ও ভোটার তালিকা আপলোড, অনুসন্ধান, ফিল্টার, এক্সপোর্ট ও কীবোর্ড শর্টকাট।";
 
 export const Route = createFileRoute("/help")({
@@ -406,7 +406,7 @@ function PrintableManual() {
   return (
     <div id="manual-print" className="text-black" style={{ fontFamily: '"Bornomala", system-ui, sans-serif', lineHeight: 1.6 }}>
       <div style={{ textAlign: "center", borderBottom: "2px solid #1a7a3f", paddingBottom: "16px", marginBottom: "24px" }}>
-        <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#1a7a3f", margin: 0 }}>উদ্যোক্তা ব্যবস্থাপনা</h1>
+        <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#1a7a3f", margin: 0 }}>উদ্যোক্তা নেটওয়ার্ক</h1>
         <p style={{ fontSize: "16px", margin: "8px 0 0", color: "#444" }}>ব্যবহারিক গাইড / User Manual</p>
         <p style={{ fontSize: "11px", margin: "4px 0 0", color: "#888" }}>{new Date().toLocaleDateString("bn-BD")}</p>
       </div>
@@ -474,7 +474,7 @@ function PrintableManual() {
       </p>
 
       <div style={{ marginTop: "32px", paddingTop: "12px", borderTop: "1px solid #ccc", textAlign: "center", fontSize: "10px", color: "#888" }}>
-        © উদ্যোক্তা ব্যবস্থাপনা — User Manual
+        © উদ্যোক্তা নেটওয়ার্ক — User Manual
       </div>
     </div>
   );

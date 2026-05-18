@@ -13,7 +13,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "লগইন / সাইন-আপ — উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "লগইন / সাইন-আপ — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "ফোন নাম্বার দিয়ে দ্রুত লগইন বা সাইন-আপ করুন।" },
     ],
   }),
@@ -490,7 +490,7 @@ function AuthPage() {
         </div>
 
         <p className="mt-3 text-center text-[10px] text-muted-foreground/70">
-          © উদ্যোক্তা ব্যবস্থাপনা
+          © উদ্যোক্তা নেটওয়ার্ক
         </p>
       </main>
     </div>

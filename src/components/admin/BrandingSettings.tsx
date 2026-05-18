@@ -63,9 +63,9 @@ export function BrandingSettings() {
       </header>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="সাইটের নাম (পূর্ণ)" value={draft.siteName} onChange={(v) => update({ siteName: v })} placeholder="উদ্যোক্তা ব্যবস্থাপনা" />
+        <Field label="সাইটের নাম (পূর্ণ)" value={draft.siteName} onChange={(v) => update({ siteName: v })} placeholder="উদ্যোক্তা নেটওয়ার্ক" />
         <Field label="সংক্ষিপ্ত নাম (PWA)" value={draft.shortName} onChange={(v) => update({ shortName: v })} placeholder="উদ্যোক্তা" />
-        <Field label="ট্যাগলাইন" value={draft.tagline} onChange={(v) => update({ tagline: v })} placeholder="Uddokta Management" />
+        <Field label="ট্যাগলাইন" value={draft.tagline} onChange={(v) => update({ tagline: v })} placeholder="Uddokta Network" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -20,9 +20,9 @@ export const Route = createFileRoute("/vgf")({
       { name: "description", content: "ঈদ উৎসব উপলক্ষে সরকারি ত্রাণ সামগ্রী বিতরণ কর্মসূচি পরিচালনা করুন।" },
       { property: "og:title", content: "ভি.জি.এফ (VGF) কর্মসূচি ব্যবস্থাপনা" },
       { property: "og:description", content: "সরকারি ত্রাণ সামগ্রী বিতরণ কর্মসূচি পরিচালনা।" },
-      { property: "og:url", content: "https://uddoktamanagement.lovable.app/vgf" },
+      { property: "og:url", content: "https://uddoktanetwork.com/vgf" },
     ],
-    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/vgf" }],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/vgf" }],
   }),
   component: () => <RequireAuth><VgfPage /></RequireAuth>,
 });

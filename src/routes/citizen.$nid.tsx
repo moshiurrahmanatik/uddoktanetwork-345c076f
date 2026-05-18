@@ -9,7 +9,7 @@ import { previewCitizenshipCertificate, previewBirthCertificate } from "@/lib/ce
 export const Route = createFileRoute("/citizen/$nid")({
   head: () => ({
     meta: [
-      { title: "নাগরিক প্রোফাইল — উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "নাগরিক প্রোফাইল — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "একজন নাগরিকের ভোটার, জন্ম নিবন্ধন, ট্যাক্স ও আবেদন তথ্য এক পেজে।" },
     ],
   }),
