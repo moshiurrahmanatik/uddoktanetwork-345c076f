@@ -48,7 +48,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials" | "notify";
 
 const PAGE_SIZE = 10;
 
