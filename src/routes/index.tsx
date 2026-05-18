@@ -17,7 +17,7 @@ import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 const SITE_URL = "https://uddoktanetwork.com";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
 const PAGE_TITLE = "উদ্যোক্তা নেটওয়ার্ক — UDC ব্যবস্থাপনা প্ল্যাটফর্ম";
-const PAGE_DESC = "জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ, NID OCR, দৈনিক হিসাব ও কম্পিউটার দোকান POS — সবকিছু এক প্ল্যাটফর্মে, বাংলায়।";
+const PAGE_DESC = "জন্ম নিবন্ধন, ভোটার তালিকা ও NID OCR সার্চ; দৈনিক হিসাব, আবেদন ট্র্যাকিং, ভি.জি.এফ, ট্যাক্স, গ্রাহক CRM এবং দোকানের POS — উদ্যোক্তার পুরো ব্যবসা একটাই অ্যাপে, সম্পূর্ণ বাংলায়।";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -103,10 +103,10 @@ function HomePage() {
             <Sparkles className="h-3.5 w-3.5" /> উদ্যোক্তা নেটওয়ার্ক
           </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-            একটি প্ল্যাটফর্মে উদ্যোক্তার সকল ব্যবস্থাপনা
+            উদ্যোক্তার পুরো ব্যবসা — একটাই অ্যাপে
           </h1>
           <p className="mt-2 text-sm opacity-90 sm:text-base">
-            ইউনিয়ন ডিজিটাল সেন্টারের সকল হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা, ভি.জি.এফ কর্মসূচি ও NID OCR — সবকিছু এক জায়গায়।
+            জন্ম নিবন্ধন ও ভোটার সার্চ, NID OCR, দৈনিক আয়-ব্যয়, আবেদন ট্র্যাকিং, ভি.জি.এফ কর্মসূচি, ট্যাক্স আদায়, গ্রাহক CRM এবং কম্পিউটার দোকানের POS — সব কাজ এক জায়গায়, সম্পূর্ণ বাংলায়।
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link to="/birth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant">
