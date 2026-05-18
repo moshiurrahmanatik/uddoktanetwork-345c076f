@@ -729,6 +729,60 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduled_notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          created_by: string | null
+          error: string | null
+          id: string
+          link: string | null
+          scheduled_at: string
+          sent_at: string | null
+          sent_count: number | null
+          status: string
+          target: string
+          target_user_id: string | null
+          title: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          link?: string | null
+          scheduled_at: string
+          sent_at?: string | null
+          sent_count?: number | null
+          status?: string
+          target?: string
+          target_user_id?: string | null
+          title: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          link?: string | null
+          scheduled_at?: string
+          sent_at?: string | null
+          sent_count?: number | null
+          status?: string
+          target?: string
+          target_user_id?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shop_expenses: {
         Row: {
           amount: number
@@ -1446,6 +1500,10 @@ export type Database = {
         Returns: Json
       }
       admin_bucket_summary: { Args: never; Returns: Json }
+      admin_cancel_scheduled_notification: {
+        Args: { _id: string }
+        Returns: Json
+      }
       admin_get_overview: { Args: never; Returns: Json }
       admin_get_storage_usage: { Args: never; Returns: Json }
       admin_get_user_summary: { Args: { _user_id: string }; Returns: Json }
@@ -1455,6 +1513,18 @@ export type Database = {
           _limit?: number
           _offset?: number
           _search?: string
+        }
+        Returns: Json
+      }
+      admin_schedule_notification: {
+        Args: {
+          _body?: string
+          _link?: string
+          _scheduled_at: string
+          _target?: string
+          _title: string
+          _type?: string
+          _user_id?: string
         }
         Returns: Json
       }
@@ -1509,6 +1579,7 @@ export type Database = {
         }
         Returns: string
       }
+      process_scheduled_notifications: { Args: never; Returns: Json }
       recalc_user_storage: { Args: { _user_id: string }; Returns: undefined }
       reject_recharge: {
         Args: { _notes?: string; _request_id: string }
