@@ -55,6 +55,7 @@ const PAGE_SIZE = 10;
 const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { k: "dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
   { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: UsersIcon },
+  { k: "notify", label: "নোটিফিকেশন পাঠান", icon: Bell },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
   { k: "payment", label: "পেমেন্ট সেটিংস", icon: CreditCard },
   { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
