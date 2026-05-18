@@ -281,13 +281,15 @@ function AdminPage() {
 
         {/* Main content */}
         <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            <StatCard icon={UsersIcon} label="মোট ইউজার" value={stats.users} />
-            <StatCard icon={ShieldCheck} label="অপেক্ষমাণ" value={stats.pending} pulse={stats.pending > 0} />
-            <StatCard icon={FileSpreadsheet} label="মোট আপলোড" value={stats.uploads} />
-            <StatCard icon={Database} label="মোট রেকর্ড" value={stats.records} />
-          </div>
+          {/* Stats — only on dashboard tab */}
+          {tab === "dashboard" && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              <StatCard icon={UsersIcon} label="মোট ইউজার" value={stats.users} />
+              <StatCard icon={ShieldCheck} label="অপেক্ষমাণ" value={stats.pending} pulse={stats.pending > 0} />
+              <StatCard icon={FileSpreadsheet} label="মোট আপলোড" value={stats.uploads} />
+              <StatCard icon={Database} label="মোট রেকর্ড" value={stats.records} />
+            </div>
+          )}
 
           <section className="mt-5 min-w-0">
             <div className="mb-4 flex items-center gap-3">
