@@ -8,7 +8,7 @@ import { useStorageStatus, formatBytes } from "@/hooks/use-storage-quota";
 import { RequireAuth } from "@/components/RequireAuth";
 
 export const Route = createFileRoute("/storage-upgrade")({
-  head: () => ({ meta: [{ title: "স্টোরেজ আপগ্রেড — উদ্যোক্তা ব্যবস্থাপনা" }] }),
+  head: () => ({ meta: [{ title: "স্টোরেজ আপগ্রেড — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: () => <RequireAuth><Page /></RequireAuth>,
 });
 

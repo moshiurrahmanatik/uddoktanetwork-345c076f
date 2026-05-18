@@ -14,9 +14,9 @@ export type Branding = {
 };
 
 export const DEFAULT_BRANDING: Branding = {
-  siteName: "উদ্যোক্তা ব্যবস্থাপনা",
+  siteName: "উদ্যোক্তা নেটওয়ার্ক",
   shortName: "উদ্যোক্তা",
-  tagline: "Uddokta Management",
+  tagline: "Uddokta Network",
   logoUrl: udcLogoDefault,
   faviconUrl: "/favicon.png",
 };

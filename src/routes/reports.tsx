@@ -25,9 +25,9 @@ export const Route = createFileRoute("/reports")({
       { name: "description", content: "দিন/সপ্তাহ/মাস ভিত্তিক সেবা ও আয়ের রিপোর্ট, চার্ট এবং বকেয়ার তালিকা।" },
       { property: "og:title", content: "আয়ের রিপোর্ট — UDC Management" },
       { property: "og:description", content: "দিন/সপ্তাহ/মাস ভিত্তিক আয়ের রিপোর্ট ও চার্ট।" },
-      { property: "og:url", content: "https://uddoktamanagement.lovable.app/reports" },
+      { property: "og:url", content: "https://uddoktanetwork.com/reports" },
     ],
-    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/reports" }],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/reports" }],
   }),
   component: () => <RequireAuth><ReportsPage /></RequireAuth>,
 });

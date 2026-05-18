@@ -38,13 +38,13 @@ import { ColumnPickerModal, type PickerColumn } from "@/components/ColumnPickerM
 export const Route = createFileRoute("/birth")({
   head: () => ({
     meta: [
-      { title: "জন্ম নিবন্ধন সার্চ — উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "জন্ম নিবন্ধন সার্চ — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "Excel ফাইল আপলোড করে জন্ম নিবন্ধন সনদের তথ্য অনুসন্ধান, ফিল্টার ও এক্সপোর্ট করুন।" },
-      { property: "og:title", content: "জন্ম নিবন্ধন সার্চ — উদ্যোক্তা ব্যবস্থাপনা" },
+      { property: "og:title", content: "জন্ম নিবন্ধন সার্চ — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "Excel আপলোড করে জন্ম নিবন্ধন তথ্য অনুসন্ধান, ফিল্টার ও এক্সপোর্ট।" },
-      { property: "og:url", content: "https://uddoktamanagement.lovable.app/birth" },
+      { property: "og:url", content: "https://uddoktanetwork.com/birth" },
     ],
-    links: [{ rel: "canonical", href: "https://uddoktamanagement.lovable.app/birth" }],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/birth" }],
   }),
   component: () => <RequireAuth><BirthPage /></RequireAuth>,
 });

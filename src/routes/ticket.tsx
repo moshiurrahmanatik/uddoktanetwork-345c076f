@@ -10,7 +10,7 @@ const searchSchema = z.object({ id: z.string().optional() });
 export const Route = createFileRoute("/ticket")({
   head: () => ({
     meta: [
-      { title: "টিকেট স্ট্যাটাস চেক করুন | উদ্যোক্তা ব্যবস্থাপনা" },
+      { title: "টিকেট স্ট্যাটাস চেক করুন | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "আপনার সাপোর্ট টিকেট আইডি দিয়ে সরাসরি স্ট্যাটাস দেখুন।" },
       { name: "robots", content: "noindex" },
     ],
