@@ -316,6 +316,7 @@ function AdminPage() {
           {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
           {tab === "ads" && <PanelCard><AdsSettings /></PanelCard>}
           {tab === "tutorials" && <PanelCard><TutorialsAdmin /></PanelCard>}
+          {tab === "notify" && <PanelCard><NotificationBroadcaster /></PanelCard>}
 
           {tab === "users" && (
             <PanelCard>
