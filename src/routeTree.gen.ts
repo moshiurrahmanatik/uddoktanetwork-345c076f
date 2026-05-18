@@ -27,6 +27,7 @@ import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as RechargeRouteImport } from './routes/recharge'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PaymentsRouteImport } from './routes/payments'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as LedgerRouteImport } from './routes/ledger'
@@ -152,6 +153,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const PaymentsRoute = PaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotesRoute = NotesRouteImport.update({
@@ -354,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
+  '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
+  '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
@@ -467,6 +475,7 @@ export interface FileRoutesById {
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
+  '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
@@ -525,6 +534,7 @@ export interface FileRouteTypes {
     | '/ledger'
     | '/nid-scan'
     | '/notes'
+    | '/notifications'
     | '/payments'
     | '/profile'
     | '/recharge'
@@ -581,6 +591,7 @@ export interface FileRouteTypes {
     | '/ledger'
     | '/nid-scan'
     | '/notes'
+    | '/notifications'
     | '/payments'
     | '/profile'
     | '/recharge'
@@ -637,6 +648,7 @@ export interface FileRouteTypes {
     | '/ledger'
     | '/nid-scan'
     | '/notes'
+    | '/notifications'
     | '/payments'
     | '/profile'
     | '/recharge'
@@ -694,6 +706,7 @@ export interface RootRouteChildren {
   LedgerRoute: typeof LedgerRoute
   NidScanRoute: typeof NidScanRoute
   NotesRoute: typeof NotesRoute
+  NotificationsRoute: typeof NotificationsRoute
   PaymentsRoute: typeof PaymentsRoute
   ProfileRoute: typeof ProfileRoute
   RechargeRoute: typeof RechargeRoute
@@ -857,6 +870,13 @@ declare module '@tanstack/react-router' {
       path: '/payments'
       fullPath: '/payments'
       preLoaderRoute: typeof PaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notes': {
@@ -1143,6 +1163,7 @@ const rootRouteChildren: RootRouteChildren = {
   LedgerRoute: LedgerRoute,
   NidScanRoute: NidScanRoute,
   NotesRoute: NotesRoute,
+  NotificationsRoute: NotificationsRoute,
   PaymentsRoute: PaymentsRoute,
   ProfileRoute: ProfileRoute,
   RechargeRoute: RechargeRoute,
