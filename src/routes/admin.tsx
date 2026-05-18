@@ -6,8 +6,9 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone, CreditCard,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone, CreditCard, Bell,
 } from "lucide-react";
+import { NotificationBroadcaster } from "@/components/admin/NotificationBroadcaster";
 import { AdsSettings } from "@/components/admin/AdsSettings";
 import { PaymentSettings } from "@/components/admin/PaymentSettings";
 import { signOut } from "@/hooks/use-auth";
@@ -47,13 +48,14 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "wallet" | "audit" | "storage" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials" | "notify";
 
 const PAGE_SIZE = 10;
 
 const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { k: "dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard },
   { k: "users", label: "ইউজার ম্যানেজমেন্ট", icon: UsersIcon },
+  { k: "notify", label: "নোটিফিকেশন পাঠান", icon: Bell },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
   { k: "payment", label: "পেমেন্ট সেটিংস", icon: CreditCard },
   { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
@@ -314,6 +316,7 @@ function AdminPage() {
           {tab === "branding" && <PanelCard><BrandingSettings /></PanelCard>}
           {tab === "ads" && <PanelCard><AdsSettings /></PanelCard>}
           {tab === "tutorials" && <PanelCard><TutorialsAdmin /></PanelCard>}
+          {tab === "notify" && <PanelCard><NotificationBroadcaster /></PanelCard>}
 
           {tab === "users" && (
             <PanelCard>
