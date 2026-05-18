@@ -55,11 +55,11 @@ export function NotificationBroadcaster() {
     setSending(true);
     const { data, error } = await supabase.rpc("admin_broadcast_notification", {
       _title: title.trim(),
-      _body: body.trim() || null,
+      _body: body.trim() || undefined,
       _type: type,
-      _link: link.trim() || null,
+      _link: link.trim() || undefined,
       _target: target,
-      _user_id: userId,
+      _user_id: userId ?? undefined,
     });
     setSending(false);
     if (error) { toast.error(error.message); return; }
