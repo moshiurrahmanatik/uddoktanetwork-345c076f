@@ -6,8 +6,9 @@ import {
   Users as UsersIcon, Database, FileSpreadsheet, Crown, LogOut, Menu,
   Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, AlertTriangle,
   MessageSquare, LayoutDashboard, FolderTree, Settings as SettingsIcon, Globe,
-  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone, CreditCard,
+  Wallet, Activity, Briefcase, Coins, Palette, LayoutGrid, Building2, Store, Megaphone, CreditCard, Bell,
 } from "lucide-react";
+import { NotificationBroadcaster } from "@/components/admin/NotificationBroadcaster";
 import { AdsSettings } from "@/components/admin/AdsSettings";
 import { PaymentSettings } from "@/components/admin/PaymentSettings";
 import { signOut } from "@/hooks/use-auth";
