@@ -63,6 +63,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
   { k: "storage", label: "স্টোরেজ মনিটর", icon: Database },
+  { k: "storage_files", label: "আপলোড ফাইলস", icon: FolderTree },
   { k: "audit", label: "অডিট লগ", icon: Activity },
   { k: "overview", label: "সিস্টেম ওভারভিউ", icon: LayoutGrid },
   { k: "content", label: "কন্টেন্ট ব্রাউজার", icon: FolderTree },
