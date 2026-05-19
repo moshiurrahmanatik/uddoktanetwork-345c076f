@@ -555,232 +555,68 @@ button, a, input, textarea, select {
   opacity: .5;
 }
 
-/* ===========================================================
-   Sonner Toast — Themed, uniform, with live countdown
-   =========================================================== */
-[data-sonner-toaster] {
-  --lv-toast-accent: var(--primary);
-  --lv-toast-accent-soft: color-mix(in oklab, var(--primary) 14%, transparent);
-  font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-[data-sonner-toast].lv-toast {
+/* Sonner toast progress bar — animates over default duration (5s) */
+[data-sonner-toast].toast-with-progress {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 56px 12px 14px;
-  min-height: 60px;
-  width: 100%;
-  border-radius: 14px;
-  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
-  background: var(--card);
-  color: var(--card-foreground);
-  box-shadow:
-    0 1px 0 color-mix(in oklab, var(--foreground) 4%, transparent) inset,
-    0 12px 28px -14px color-mix(in oklab, #000 55%, transparent),
-    0 2px 6px -2px color-mix(in oklab, #000 25%, transparent);
-  overflow: hidden;
-  font-family: inherit;
-  animation: lv-toast-in .36s cubic-bezier(.22,1.1,.36,1) both;
+  overflow: visible;
 }
-
-/* Left accent rail */
-[data-sonner-toast].lv-toast::before {
+[data-sonner-toast].toast-with-progress::after {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--lv-toast-accent);
-}
-
-/* Bottom progress bar — also acts as the visual countdown */
-[data-sonner-toast].lv-toast::after {
-  content: "";
-  position: absolute;
-  left: 0; bottom: 0;
+  left: 0;
+  bottom: 0;
   height: 3px;
   width: 100%;
-  background: linear-gradient(90deg,
-    var(--lv-toast-accent),
-    color-mix(in oklab, var(--lv-toast-accent) 40%, transparent));
+  background: color-mix(in oklab, var(--primary) 75%, transparent);
   transform-origin: left center;
-  animation: lv-toast-progress var(--lv-toast-duration, 5000ms) linear forwards;
+  animation: toast-progress 5000ms linear forwards;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
-[data-sonner-toast].lv-toast:hover::after,
-[data-sonner-toast][data-expanded="true"].lv-toast::after,
-[data-sonner-toast][data-swiping="true"].lv-toast::after {
+[data-sonner-toast][data-type="success"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--success, var(--primary)) 80%, transparent);
+}
+[data-sonner-toast][data-type="error"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--destructive) 80%, transparent);
+}
+[data-sonner-toast][data-type="warning"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--warning, var(--primary)) 80%, transparent);
+}
+[data-sonner-toast].toast-with-progress:hover::after,
+[data-sonner-toast][data-expanded="true"].toast-with-progress::after {
   animation-play-state: paused;
 }
-
-/* Unified theme tokens per data-type — consistent everywhere */
-[data-sonner-toast][data-type="success"].lv-toast {
-  --lv-toast-accent: oklch(0.68 0.16 152);
-  --lv-toast-accent-soft: color-mix(in oklab, oklch(0.68 0.16 152) 14%, transparent);
-}
-[data-sonner-toast][data-type="error"].lv-toast {
-  --lv-toast-accent: oklch(0.62 0.21 27);
-  --lv-toast-accent-soft: color-mix(in oklab, oklch(0.62 0.21 27) 14%, transparent);
-}
-[data-sonner-toast][data-type="warning"].lv-toast {
-  --lv-toast-accent: oklch(0.74 0.16 72);
-  --lv-toast-accent-soft: color-mix(in oklab, oklch(0.74 0.16 72) 14%, transparent);
-}
-[data-sonner-toast][data-type="info"].lv-toast {
-  --lv-toast-accent: oklch(0.62 0.15 235);
-  --lv-toast-accent-soft: color-mix(in oklab, oklch(0.62 0.15 235) 14%, transparent);
-}
-[data-sonner-toast][data-type="loading"].lv-toast {
-  --lv-toast-accent: var(--primary);
-  --lv-toast-accent-soft: color-mix(in oklab, var(--primary) 14%, transparent);
+@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
 }
 
-/* Icon badge — uniform square, themed background */
-[data-sonner-toast].lv-toast [data-icon],
-[data-sonner-toast].lv-toast .lv-toast-icon {
-  width: 36px;
-  height: 36px;
-  margin: 0;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--lv-toast-accent-soft);
-  color: var(--lv-toast-accent);
-  border: 1px solid color-mix(in oklab, var(--lv-toast-accent) 30%, transparent);
-}
-[data-sonner-toast].lv-toast [data-icon] svg,
-[data-sonner-toast].lv-toast .lv-toast-icon svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 2.4;
-}
-[data-sonner-toast].lv-toast .lv-toast-spin {
-  animation: lv-toast-spin 1s linear infinite;
-}
-
-/* Typography — site font */
-[data-sonner-toast].lv-toast .lv-toast-title {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--foreground);
-}
-[data-sonner-toast].lv-toast .lv-toast-desc {
-  font-family: inherit;
-  margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted-foreground);
-}
-
-/* Action / cancel buttons */
-[data-sonner-toast].lv-toast .lv-toast-action {
-  background: var(--lv-toast-accent) !important;
-  color: #fff !important;
-  border-radius: 8px !important;
-  padding: 6px 12px !important;
-  font-weight: 600 !important;
-  font-family: inherit !important;
-}
-[data-sonner-toast].lv-toast .lv-toast-cancel {
-  background: color-mix(in oklab, var(--muted) 80%, transparent) !important;
-  color: var(--muted-foreground) !important;
-  border-radius: 8px !important;
-  padding: 6px 12px !important;
-  font-family: inherit !important;
-}
-
-/* Live countdown badge (injected by Toaster) */
-[data-sonner-toast].lv-toast .lv-toast-timer {
-  position: absolute;
-  top: 8px;
-  right: 38px;
-  min-width: 28px;
-  height: 20px;
-  padding: 0 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: inherit;
-  font-size: 10.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--lv-toast-accent);
-  background: var(--lv-toast-accent-soft);
-  border: 1px solid color-mix(in oklab, var(--lv-toast-accent) 25%, transparent);
-  border-radius: 999px;
-  pointer-events: none;
-  letter-spacing: 0;
-}
-
-/* Close button — always visible, top-right */
-[data-sonner-toast].lv-toast .lv-toast-close {
-  position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
-  left: auto !important;
-  width: 24px !important;
-  height: 24px !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--muted-foreground) !important;
-  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent) !important;
-  opacity: 0 !important;
-  transform: translateY(-2px) !important;
-  transition: opacity .18s ease, transform .18s ease, background .18s ease, color .18s ease !important;
-  box-shadow: none !important;
-}
-[data-sonner-toast].lv-toast:hover .lv-toast-close,
-[data-sonner-toast][data-expanded="true"].lv-toast .lv-toast-close {
+/* Sonner close button — make it clearly visible */
+[data-sonner-toast] [data-close-button] {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 9999px !important;
   opacity: 1 !important;
-  transform: translateY(0) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  top: 8px !important;
+  left: auto !important;
+  right: 8px !important;
+  transform: none !important;
+  z-index: 2 !important;
 }
-[data-sonner-toast].lv-toast:hover .lv-toast-timer {
-  opacity: 0;
-  transition: opacity .15s ease;
-}
-[data-sonner-toast].lv-toast .lv-toast-close:hover {
+[data-sonner-toast] [data-close-button]:hover {
   background: var(--destructive) !important;
   color: var(--destructive-foreground) !important;
   border-color: var(--destructive) !important;
 }
-[data-sonner-toast].lv-toast .lv-toast-close svg {
-  width: 12px !important;
-  height: 12px !important;
+[data-sonner-toast] [data-close-button] svg {
+  width: 14px !important;
+  height: 14px !important;
   stroke-width: 2.5 !important;
 }
-
-/* Animations */
-@keyframes lv-toast-in {
-  0%   { opacity: 0; transform: translateY(-10px) scale(.98); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes lv-toast-progress {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
-}
-@keyframes lv-toast-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Mobile */
-@media (max-width: 480px) {
-  [data-sonner-toast].lv-toast {
-    padding: 11px 50px 11px 12px;
-    border-radius: 12px;
-    min-height: 56px;
-  }
-  [data-sonner-toast].lv-toast [data-icon],
-  [data-sonner-toast].lv-toast .lv-toast-icon {
-    width: 32px; height: 32px; border-radius: 9px;
-  }
-  [data-sonner-toast].lv-toast .lv-toast-timer {
-    right: 36px;
-    font-size: 10px;
-  }
-}
-
-
