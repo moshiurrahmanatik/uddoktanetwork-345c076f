@@ -136,7 +136,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" />
         <Scripts />
       </body>
     </html>
