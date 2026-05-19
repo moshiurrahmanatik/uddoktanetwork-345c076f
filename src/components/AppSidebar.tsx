@@ -75,7 +75,6 @@ export function AppSidebar() {
 
   const accountItems = [
     ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
-    ...(user ? [{ to: "/notifications", label: "নোটিফিকেশন ইনবক্স", icon: BellRing, color: "#f43f5e" }] : []),
     ...(user && !isAdmin ? [
       { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
       { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },
