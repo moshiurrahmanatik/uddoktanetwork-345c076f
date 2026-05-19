@@ -311,6 +311,15 @@ export function NotificationBell() {
                 </ul>
               )}
             </div>
+            <div className="border-t border-border bg-muted/30 px-3 py-2">
+              <Link
+                to="/notifications"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+              >
+                সব নোটিফিকেশন দেখুন <ExternalLink className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
         </>
       )}
