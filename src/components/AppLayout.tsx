@@ -18,6 +18,7 @@ import { Search } from "lucide-react";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { useBranding } from "@/lib/branding";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 import { AdSlot } from "@/components/AdSlot";
 import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
 import { DateTimeBadge } from "@/components/DateTimeBadge";
@@ -28,6 +29,7 @@ export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const branding = useBranding();
   const { user, loading: authLoading } = useAuth();
+  const { isAdmin } = useProfile();
   useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><div className="fixed bottom-3 right-3 z-40"><DateTimeBadge /></div><AnimationDebugBadge /></ConfirmDialogProvider>);
@@ -113,9 +115,9 @@ export function AppLayout() {
               <span>খুঁজুন...</span>
               <kbd className="absolute right-2 inline-flex items-center rounded border border-border/60 bg-background/60 px-2 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">⌘K</kbd>
             </button>
-            <BalanceBadge />
+            {!isAdmin && <BalanceBadge />}
             <div className="hidden sm:block"><ThemeToggle /></div>
-            <NotificationBell />
+            {!isAdmin && <NotificationBell />}
             <UserMenu />
           </div>
         </header>
