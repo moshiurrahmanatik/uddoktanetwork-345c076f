@@ -18,6 +18,7 @@ import { Search } from "lucide-react";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { useBranding } from "@/lib/branding";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 import { AdSlot } from "@/components/AdSlot";
 import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
 import { DateTimeBadge } from "@/components/DateTimeBadge";
