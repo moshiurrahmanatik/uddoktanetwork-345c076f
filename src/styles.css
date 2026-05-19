@@ -620,3 +620,102 @@ button, a, input, textarea, select {
   height: 14px !important;
   stroke-width: 2.5 !important;
 }
+
+/* ===== Font utility: Bornomala (matches site body font) ===== */
+.font-bornomala,
+.font-bornomala * {
+  font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Force sonner toasts to use the site font everywhere */
+[data-sonner-toaster],
+[data-sonner-toaster] *,
+[data-sonner-toast],
+[data-sonner-toast] * {
+  font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== Unified icon badges per toast type ===== */
+[data-sonner-toast] [data-icon] {
+  margin-right: 0.5rem;
+}
+.toast-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--primary);
+  border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
+}
+.toast-icon-success {
+  background: color-mix(in oklab, var(--success) 16%, transparent);
+  color: var(--success);
+  border-color: color-mix(in oklab, var(--success) 32%, transparent);
+}
+.toast-icon-error {
+  background: color-mix(in oklab, var(--destructive) 16%, transparent);
+  color: var(--destructive);
+  border-color: color-mix(in oklab, var(--destructive) 32%, transparent);
+}
+.toast-icon-warning {
+  background: color-mix(in oklab, var(--warning) 18%, transparent);
+  color: var(--warning);
+  border-color: color-mix(in oklab, var(--warning) 34%, transparent);
+}
+.toast-icon-info {
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--primary);
+  border-color: color-mix(in oklab, var(--primary) 28%, transparent);
+}
+.toast-icon-loading {
+  background: color-mix(in oklab, var(--muted-foreground) 16%, transparent);
+  color: var(--muted-foreground);
+  border-color: color-mix(in oklab, var(--muted-foreground) 28%, transparent);
+}
+
+/* Neutralize sonner's default rich-color tinting so our theme stays uniform */
+[data-sonner-toast][data-styled="true"][data-type="success"],
+[data-sonner-toast][data-styled="true"][data-type="error"],
+[data-sonner-toast][data-styled="true"][data-type="warning"],
+[data-sonner-toast][data-styled="true"][data-type="info"] {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* ===== Countdown chip injected by ToastCountdownEnhancer ===== */
+.toast-countdown-chip {
+  position: absolute;
+  bottom: 6px;
+  right: 44px;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--muted) 80%, transparent);
+  color: var(--muted-foreground);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  font-family: "Bornomala", system-ui, sans-serif;
+}
+[data-sonner-toast][data-type="success"] .toast-countdown-chip {
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success);
+  border-color: color-mix(in oklab, var(--success) 28%, transparent);
+}
+[data-sonner-toast][data-type="error"] .toast-countdown-chip {
+  background: color-mix(in oklab, var(--destructive) 14%, transparent);
+  color: var(--destructive);
+  border-color: color-mix(in oklab, var(--destructive) 28%, transparent);
+}
+[data-sonner-toast][data-type="warning"] .toast-countdown-chip {
+  background: color-mix(in oklab, var(--warning) 16%, transparent);
+  color: var(--warning);
+  border-color: color-mix(in oklab, var(--warning) 30%, transparent);
+}
