@@ -84,7 +84,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#16a34a" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "উদ্যোক্তা" },
+      { name: "apple-mobile-web-app-title", content: "উদ্যোক্তা নেটওয়ার্ক" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { property: "og:title", content: "উদ্যোক্তা নেটওয়ার্ক — Uddokta Network" },
       { name: "twitter:title", content: "উদ্যোক্তা নেটওয়ার্ক — Uddokta Network" },
