@@ -1,7 +1,7 @@
 {
   "name": "উদ্যোক্তা নেটওয়ার্ক",
-  "short_name": "UDC",
-  "description": "ইউনিয়ন ডিজিটাল কেন্দ্র ব্যবস্থাপনা সিস্টেম",
+  "short_name": "উদ্যোক্তা",
+  "description": "উদ্যোক্তার পুরো ব্যবসা — একটাই অ্যাপে",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
