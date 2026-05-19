@@ -29,6 +29,7 @@ export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const branding = useBranding();
   const { user, loading: authLoading } = useAuth();
+  const { isAdmin } = useProfile();
   useEffect(() => { startReminderLoop(); }, []);
   const isAdminRoute = path.startsWith("/admin");
   if (isAdminRoute) return (<ConfirmDialogProvider><RouteLoader /><CommandPalette /><Outlet /><div className="fixed bottom-3 right-3 z-40"><DateTimeBadge /></div><AnimationDebugBadge /></ConfirmDialogProvider>);
