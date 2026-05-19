@@ -555,188 +555,52 @@ button, a, input, textarea, select {
   opacity: .5;
 }
 
-/* ============================================================
-   Sonner toasts — unified Uddokta Network theme
-   ============================================================ */
-
-/* Animated countdown integer (for visual remaining-time chip) */
-@property --ud-toast-remain {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 5;
-}
-
-/* Force the site's Bornomala font on every toast surface */
-[data-sonner-toaster],
-[data-sonner-toaster] *,
-[data-sonner-toast],
-[data-sonner-toast] * {
-  font-family: "Bornomala", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
-  font-feature-settings: "cv11", "ss01";
-}
-
-/* Base card */
-[data-sonner-toast].ud-toast {
-  --ud-accent: var(--primary);
-  --ud-accent-soft: color-mix(in oklab, var(--primary) 14%, transparent);
+/* Sonner toast progress bar — animates over default duration (5s) */
+[data-sonner-toast].toast-with-progress {
   position: relative;
-  overflow: hidden;
-  padding: 14px 48px 14px 14px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in oklab, var(--ud-accent) 28%, var(--border));
-  background:
-    linear-gradient(180deg,
-      color-mix(in oklab, var(--ud-accent) 6%, var(--card)),
-      var(--card));
-  color: var(--foreground);
-  box-shadow:
-    0 10px 30px -12px color-mix(in oklab, var(--ud-accent) 35%, transparent),
-    0 2px 6px rgba(0,0,0,0.06);
-  gap: 12px;
-  align-items: flex-start;
+  overflow: visible;
 }
-
-/* Per-type accent color tokens */
-[data-sonner-toast][data-type="success"].ud-toast {
-  --ud-accent: oklch(0.68 0.17 150);
-}
-[data-sonner-toast][data-type="error"].ud-toast {
-  --ud-accent: var(--destructive);
-}
-[data-sonner-toast][data-type="warning"].ud-toast {
-  --ud-accent: oklch(0.78 0.16 75);
-}
-[data-sonner-toast][data-type="info"].ud-toast,
-[data-sonner-toast][data-type="default"].ud-toast {
-  --ud-accent: var(--primary);
-}
-[data-sonner-toast][data-type="loading"].ud-toast {
-  --ud-accent: color-mix(in oklab, var(--primary) 70%, var(--muted-foreground));
-}
-
-/* Left accent bar */
-[data-sonner-toast].ud-toast::before {
+[data-sonner-toast].toast-with-progress::after {
   content: "";
   position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 4px;
-  background: var(--ud-accent);
-  border-radius: 14px 0 0 14px;
-}
-
-/* Bottom progress bar — animates over duration */
-[data-sonner-toast].ud-toast::after {
-  content: "";
-  position: absolute;
-  left: 0; bottom: 0;
+  left: 0;
+  bottom: 0;
   height: 3px;
   width: 100%;
-  background: var(--ud-accent);
+  background: color-mix(in oklab, var(--primary) 75%, transparent);
   transform-origin: left center;
-  animation: ud-toast-progress 5000ms linear forwards;
-  border-bottom-left-radius: 14px;
-  border-bottom-right-radius: 14px;
+  animation: toast-progress 5000ms linear forwards;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
-[data-sonner-toast].ud-toast:hover::after,
-[data-sonner-toast].ud-toast[data-expanded="true"]::after {
+[data-sonner-toast][data-type="success"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--success, var(--primary)) 80%, transparent);
+}
+[data-sonner-toast][data-type="error"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--destructive) 80%, transparent);
+}
+[data-sonner-toast][data-type="warning"].toast-with-progress::after {
+  background: color-mix(in oklab, var(--warning, var(--primary)) 80%, transparent);
+}
+[data-sonner-toast].toast-with-progress:hover::after,
+[data-sonner-toast][data-expanded="true"].toast-with-progress::after {
   animation-play-state: paused;
 }
-@keyframes ud-toast-progress {
+@keyframes toast-progress {
   from { transform: scaleX(1); }
   to   { transform: scaleX(0); }
 }
 
-/* Icon badge */
-[data-sonner-toast].ud-toast [data-icon] {
-  margin: 0;
-  width: auto;
-  height: auto;
-}
-.ud-toast-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--ud-accent) 18%, transparent);
-  color: var(--ud-accent);
-  border: 1px solid color-mix(in oklab, var(--ud-accent) 35%, transparent);
-  flex-shrink: 0;
-}
-
-/* Typography */
-.ud-toast-title {
-  font-weight: 700;
-  font-size: 0.95rem;
-  line-height: 1.35;
-  color: var(--foreground);
-}
-.ud-toast-desc {
-  color: var(--muted-foreground) !important;
-  font-size: 0.825rem;
-  line-height: 1.45;
-  margin-top: 2px;
-}
-
-/* Countdown chip — bottom-right, shows remaining seconds in Bengali numerals */
-[data-sonner-toast].ud-toast > [data-content] {
-  padding-bottom: 18px;
-}
-[data-sonner-toast].ud-toast > [data-content]::after {
-  content: counter(ud-toast-remain, bengali) "সে";
-  counter-reset: ud-toast-remain var(--ud-toast-remain);
-  position: absolute;
-  right: 48px;
-  bottom: 8px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ud-accent) 14%, transparent);
-  color: var(--ud-accent);
-  border: 1px solid color-mix(in oklab, var(--ud-accent) 30%, transparent);
-  --ud-toast-remain: 5;
-  animation: ud-toast-countdown 5000ms linear forwards;
-  pointer-events: none;
-}
-[data-sonner-toast].ud-toast:hover > [data-content]::after,
-[data-sonner-toast].ud-toast[data-expanded="true"] > [data-content]::after {
-  animation-play-state: paused;
-}
-@keyframes ud-toast-countdown {
-  0%   { --ud-toast-remain: 5; }
-  20%  { --ud-toast-remain: 4; }
-  40%  { --ud-toast-remain: 3; }
-  60%  { --ud-toast-remain: 2; }
-  80%  { --ud-toast-remain: 1; }
-  100% { --ud-toast-remain: 0; }
-}
-
-/* Action / cancel buttons */
-.ud-toast-action {
-  background: var(--ud-accent) !important;
-  color: var(--primary-foreground) !important;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-}
-.ud-toast-cancel {
-  background: var(--muted) !important;
-  color: var(--muted-foreground) !important;
-  border-radius: 8px !important;
-}
-
-/* Close button */
+/* Sonner close button — make it clearly visible */
 [data-sonner-toast] [data-close-button] {
   background: var(--card) !important;
   color: var(--foreground) !important;
-  border: 1px solid color-mix(in oklab, var(--ud-accent) 35%, var(--border)) !important;
-  width: 28px !important;
-  height: 28px !important;
+  border: 1px solid var(--border) !important;
+  width: 32px !important;
+  height: 32px !important;
   border-radius: 9999px !important;
   opacity: 1 !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -747,12 +611,12 @@ button, a, input, textarea, select {
   z-index: 2 !important;
 }
 [data-sonner-toast] [data-close-button]:hover {
-  background: var(--ud-accent) !important;
-  color: var(--primary-foreground) !important;
-  border-color: var(--ud-accent) !important;
+  background: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+  border-color: var(--destructive) !important;
 }
 [data-sonner-toast] [data-close-button] svg {
-  width: 13px !important;
-  height: 13px !important;
+  width: 14px !important;
+  height: 14px !important;
   stroke-width: 2.5 !important;
 }
