@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/EmptyState";
 export const Route = createFileRoute("/events")({
   component: EventsPage,
   head: () => ({ meta: [
-    { title: "ক্যালেন্ডার ও ইভেন্ট | UDC Management" },
+    { title: "ক্যালেন্ডার ও ইভেন্ট | উদ্যোক্তা নেটওয়ার্ক" },
     { name: "description", content: "মিটিং, ডেডলাইন ও ইভেন্ট ট্র্যাকিং" },
   ]}),
 });

@@ -14,7 +14,7 @@ import { installmentStore, type Installment } from "@/lib/installment-store";
 export const Route = createFileRoute("/payments")({
   component: PaymentsPage,
   head: () => ({ meta: [
-    { title: "পেমেন্ট ট্র্যাকিং | UDC Management" },
+    { title: "পেমেন্ট ট্র্যাকিং | উদ্যোক্তা নেটওয়ার্ক" },
     { name: "description", content: "কিস্তি ও আংশিক পরিশোধ রেকর্ড" },
   ]}),
 });

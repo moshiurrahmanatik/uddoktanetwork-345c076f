@@ -20,7 +20,7 @@ import { toBnDigits } from "@/lib/utils";
 export const Route = createFileRoute("/tools")({
   head: () => ({
     meta: [
-      { title: "টুলস ও ক্যালকুলেটর — UDC Management" },
+      { title: "টুলস ও ক্যালকুলেটর — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "বয়স, EMI, ট্যাক্স, ইউনিট কনভার্টার, QR জেনারেটর, ইমেজ কম্প্রেস — উদ্যোক্তা ও দোকানের দৈনন্দিন কাজের জন্য সবকিছু এক জায়গায়।" },
     ],
   }),

@@ -21,9 +21,9 @@ import { exportListPdf } from "@/lib/list-pdf";
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
-      { title: "আয়ের রিপোর্ট — UDC Management" },
+      { title: "আয়ের রিপোর্ট — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "দিন/সপ্তাহ/মাস ভিত্তিক সেবা ও আয়ের রিপোর্ট, চার্ট এবং বকেয়ার তালিকা।" },
-      { property: "og:title", content: "আয়ের রিপোর্ট — UDC Management" },
+      { property: "og:title", content: "আয়ের রিপোর্ট — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "দিন/সপ্তাহ/মাস ভিত্তিক আয়ের রিপোর্ট ও চার্ট।" },
       { property: "og:url", content: "https://uddoktanetwork.com/reports" },
     ],

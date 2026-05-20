@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 export const Route = createFileRoute("/complaints")({
   component: ComplaintsPage,
   head: () => ({ meta: [
-    { title: "অভিযোগ ও আবেদন | UDC Management" },
+    { title: "অভিযোগ ও আবেদন | উদ্যোক্তা নেটওয়ার্ক" },
     { name: "description", content: "নাগরিক অভিযোগ ও আবেদন জমা ও ব্যবস্থাপনা" },
   ]}),
 });

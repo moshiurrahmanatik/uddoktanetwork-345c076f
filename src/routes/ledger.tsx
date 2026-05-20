@@ -19,9 +19,9 @@ import { printReceipt } from "@/lib/receipt";
 export const Route = createFileRoute("/ledger")({
   head: () => ({
     meta: [
-      { title: "দৈনিক হিসাব — UDC Management" },
+      { title: "দৈনিক হিসাব — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "দৈনিক সেবা, ফি, খরচ ও বকেয়া হিসাব রাখুন এক জায়গায়।" },
-      { property: "og:title", content: "দৈনিক হিসাব — UDC Management" },
+      { property: "og:title", content: "দৈনিক হিসাব — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "দৈনিক সেবা, ফি, খরচ ও বকেয়া হিসাব এক জায়গায়।" },
       { property: "og:url", content: "https://uddoktanetwork.com/ledger" },
     ],

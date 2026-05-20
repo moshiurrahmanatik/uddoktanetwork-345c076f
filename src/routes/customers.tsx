@@ -19,9 +19,9 @@ import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
 export const Route = createFileRoute("/customers")({
   head: () => ({
     meta: [
-      { title: "গ্রাহক CRM — UDC Management" },
+      { title: "গ্রাহক CRM — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "নাম/মোবাইল দিয়ে দ্রুত গ্রাহক খুঁজে নিন এবং তাদের সেবা-হিস্ট্রি দেখুন।" },
-      { property: "og:title", content: "গ্রাহক CRM — UDC Management" },
+      { property: "og:title", content: "গ্রাহক CRM — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "গ্রাহক খুঁজুন ও সেবা-হিস্ট্রি দেখুন।" },
       { property: "og:url", content: "https://uddoktanetwork.com/customers" },
     ],

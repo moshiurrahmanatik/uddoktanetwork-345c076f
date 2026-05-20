@@ -10,7 +10,7 @@ import { confirm } from "@/components/ConfirmDialog";
 export const Route = createFileRoute("/lists/")({
   head: () => ({
     meta: [
-      { title: "কাস্টম তালিকা — UDC Management" },
+      { title: "কাস্টম তালিকা — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "অটোরিকশা চালক, খেলোয়াড় প্রভৃতি কাস্টম তালিকা তৈরি করুন NID/জন্ম নিবন্ধন স্ক্যান করে।" },
     ],
   }),

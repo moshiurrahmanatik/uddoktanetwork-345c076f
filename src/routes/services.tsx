@@ -13,7 +13,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "সরকারি সেবা — দ্রুত এক্সেস | UDC Management" },
+      { title: "সরকারি সেবা — দ্রুত এক্সেস | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "বাংলাদেশের সকল সরকারি সেবা — NID, জন্ম নিবন্ধন, পাসপোর্ট, ভূমি, কর, পুলিশ, শিক্ষা, স্বাস্থ্য, ইউটিলিটি বিল — এক ক্লিকে এক্সেস।" },
     ],
   }),
