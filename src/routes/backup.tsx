@@ -11,7 +11,7 @@ import { markBackupDone } from "@/components/BackupReminderGate";
 export const Route = createFileRoute("/backup")({
   component: BackupPage,
   head: () => ({ meta: [
-    { title: "ব্যাকআপ ও পুনরুদ্ধার | UDC Management" },
+    { title: "ব্যাকআপ ও পুনরুদ্ধার | উদ্যোক্তা নেটওয়ার্ক" },
     { name: "description", content: "সম্পূর্ণ ডেটা ব্যাকআপ ও রিস্টোর" },
   ]}),
 });

@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/EmptyState";
 export const Route = createFileRoute("/notes")({
   head: () => ({
     meta: [
-      { title: "নোটপ্যাড | UDC Management" },
+      { title: "নোটপ্যাড | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "ব্যক্তিগত নোট ও মনে রাখার তথ্য সংরক্ষণ করুন।" },
     ],
   }),

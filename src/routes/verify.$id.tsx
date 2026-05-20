@@ -8,7 +8,7 @@ import { formatReceiptNo } from "@/lib/utils";
 export const Route = createFileRoute("/verify/$id")({
   head: () => ({
     meta: [
-      { title: "রসিদ যাচাই — UDC Management" },
+      { title: "রসিদ যাচাই — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "QR কোড স্ক্যান করে রসিদের সত্যতা যাচাই করুন।" },
     ],
   }),

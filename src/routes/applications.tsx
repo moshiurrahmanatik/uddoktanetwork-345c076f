@@ -40,9 +40,9 @@ export const Route = createFileRoute("/applications")({
   }),
   head: () => ({
     meta: [
-      { title: "আবেদন ট্র্যাকিং — UDC Management" },
+      { title: "আবেদন ট্র্যাকিং — উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "জন্মনিবন্ধন, NID, সনদ ইত্যাদি সব আবেদনের অবস্থা এক জায়গায় ট্র্যাক করুন।" },
-      { property: "og:title", content: "আবেদন ট্র্যাকিং — UDC Management" },
+      { property: "og:title", content: "আবেদন ট্র্যাকিং — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "সব আবেদনের অবস্থা এক জায়গায় ট্র্যাক করুন।" },
       { property: "og:url", content: "https://uddoktanetwork.com/applications" },
     ],

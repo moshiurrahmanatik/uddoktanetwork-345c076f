@@ -10,7 +10,7 @@ import { confirm } from "@/components/ConfirmDialog";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
 export const Route = createFileRoute("/lists/$listId")({
-  head: () => ({ meta: [{ title: "তালিকা সদস্য — UDC Management" }] }),
+  head: () => ({ meta: [{ title: "তালিকা সদস্য — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: () => <RequireAuth><ListDetailPage /></RequireAuth>,
 });
 

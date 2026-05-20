@@ -11,7 +11,7 @@ export const Route = createFileRoute("/birth-ocr")({
   component: BirthOcrPage,
   head: () => ({
     meta: [
-      { title: "জন্ম নিবন্ধন OCR স্ক্যানার | UDC Management" },
+      { title: "জন্ম নিবন্ধন OCR স্ক্যানার | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "জন্ম নিবন্ধন সনদের ছবি থেকে অটো তথ্য বের করুন" },
     ],
   }),

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/birth-ocr-batch")({
   component: BatchOcrPage,
   head: () => ({ meta: [
-    { title: "জন্ম নিবন্ধন ব্যাচ OCR | UDC Management" },
+    { title: "জন্ম নিবন্ধন ব্যাচ OCR | উদ্যোক্তা নেটওয়ার্ক" },
     { name: "description", content: "একসাথে একাধিক জন্ম নিবন্ধন সনদ স্ক্যান করুন" },
   ]}),
 });

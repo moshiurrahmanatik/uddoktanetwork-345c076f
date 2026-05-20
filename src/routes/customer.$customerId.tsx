@@ -22,7 +22,7 @@ import {
 
 export const Route = createFileRoute("/customer/$customerId")({
   head: () => ({
-    meta: [{ title: "গ্রাহক প্রোফাইল — UDC Management" }],
+    meta: [{ title: "গ্রাহক প্রোফাইল — উদ্যোক্তা নেটওয়ার্ক" }],
   }),
   component: () => <RequireAuth><CustomerEditPage /></RequireAuth>,
 });

@@ -16,7 +16,7 @@ import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 
 const SITE_URL = "https://uddoktanetwork.com";
 const OG_IMAGE = `${SITE_URL}/og-landing.jpg`;
-const PAGE_TITLE = "উদ্যোক্তা নেটওয়ার্ক — UDC ব্যবস্থাপনা প্ল্যাটফর্ম";
+const PAGE_TITLE = "উদ্যোক্তা নেটওয়ার্ক — ডিজিটাল ব্যবস্থাপনা প্ল্যাটফর্ম";
 const PAGE_DESC = "জন্ম নিবন্ধন, ভোটার তালিকা ও NID OCR সার্চ; দৈনিক হিসাব, আবেদন ট্র্যাকিং, ভি.জি.এফ, ট্যাক্স, গ্রাহক CRM এবং দোকানের POS — উদ্যোক্তার পুরো ব্যবসা একটাই অ্যাপে, সম্পূর্ণ বাংলায়।";
 
 export const Route = createFileRoute("/")({

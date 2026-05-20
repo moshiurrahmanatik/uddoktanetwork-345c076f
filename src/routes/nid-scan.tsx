@@ -10,7 +10,7 @@ export const Route = createFileRoute("/nid-scan")({
   component: NidScanPage,
   head: () => ({
     meta: [
-      { title: "NID OCR স্ক্যানার | UDC Management" },
+      { title: "NID OCR স্ক্যানার | উদ্যোক্তা নেটওয়ার্ক" },
       { name: "description", content: "এনআইডি কার্ডের ছবি থেকে অটো তথ্য বের করুন" },
     ],
   }),
