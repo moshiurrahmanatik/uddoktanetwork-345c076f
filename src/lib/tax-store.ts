@@ -407,8 +407,20 @@ export async function listTaxUploads(): Promise<TaxUploadRecord[]> {
 export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("লগইন প্রয়োজন");
-  const total = Number(input.total_tax) || 0;
-  const paid = Number(input.paid_amount) || 0;
+  const cleanMap = (m: Record<string, number> | undefined | null) => {
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(m ?? {})) {
+      const n = Number(v) || 0;
+      if (n > 0) out[k] = n;
+    }
+    return out;
+  };
+  const yd = cleanMap(input.yearly_dues);
+  const yp = cleanMap(input.yearly_paid);
+  const sumDues = Object.values(yd).reduce((a, b) => a + b, 0);
+  const sumPaid = Object.values(yp).reduce((a, b) => a + b, 0);
+  const total = Number(input.total_tax) || sumDues || 0;
+  const paid = input.paid_amount != null ? Number(input.paid_amount) : sumPaid;
   const due = input.due_amount != null ? Number(input.due_amount) : Math.max(0, total - paid);
   const { data, error } = await supabase
     .from("tax_records")
@@ -424,6 +436,8 @@ export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord
       total_tax: total,
       paid_amount: paid,
       due_amount: due,
+      yearly_dues: yd,
+      yearly_paid: yp,
       year: input.year || null,
       notes: input.notes || null,
     })
