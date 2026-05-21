@@ -74,16 +74,22 @@ export function AnalyticsDashboard() {
     (async () => {
       setLoading(true);
       try {
-        const [birth, voter, tax, ledger] = await Promise.all([
-          supabase.from("birth_records").select("ward").limit(5000),
+        const since14 = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const [birth, voter, tax, ledger, apps] = await Promise.all([
+          supabase.from("birth_records").select("ward,gender").limit(5000),
           supabase.from("voter_records").select("ward,gender").limit(10000),
           supabase.from("tax_records").select("total_tax,paid_amount,due_amount").limit(10000),
           supabase
             .from("ledger_entries")
             .select("entry_date,kind,customer_fee,govt_fee,quantity,expense_amount,paid")
-            .gte("entry_date", new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10))
+            .gte("entry_date", since14)
             .order("entry_date", { ascending: true })
             .limit(2000),
+          supabase
+            .from("applications")
+            .select("status,app_type,custom_type,created_at")
+            .limit(5000),
         ]);
         if (cancelled) return;
 
@@ -91,6 +97,7 @@ export function AnalyticsDashboard() {
         const voterRows = voter.data ?? [];
         const taxRows = tax.data ?? [];
         const ledRows = ledger.data ?? [];
+        const appRows = (apps.data ?? []) as any[];
 
         const wardCount = (rows: { ward: string | null }[]) => {
           const m = new Map<string, number>();
@@ -108,8 +115,8 @@ export function AnalyticsDashboard() {
           let m = 0, f = 0, o = 0;
           for (const r of rows) {
             const g = (r.gender || "").toLowerCase();
-            if (g.startsWith("m") || g.includes("পুরুষ")) m++;
-            else if (g.startsWith("f") || g.includes("মহিলা") || g.includes("নারী")) f++;
+            if (g.startsWith("m") || g.includes("পুরুষ") || g.includes("ছেলে")) m++;
+            else if (g.startsWith("f") || g.includes("মহিলা") || g.includes("নারী") || g.includes("মেয়ে")) f++;
             else o++;
           }
           const arr = [
@@ -148,6 +155,29 @@ export function AnalyticsDashboard() {
             income: Math.round(v.income),
             expense: Math.round(v.expense),
           }));
+        const ledgerTrend = recentLedger.map((r) => ({ date: r.date, net: r.income - r.expense }));
+
+        // Applications aggregation
+        const statusMap = new Map<string, number>();
+        const typeMap = new Map<string, number>();
+        let appsDelivered = 0, appsPending = 0, appsToday = 0;
+        for (const a of appRows) {
+          const s = (a.status || "new") as AppStatus;
+          statusMap.set(s, (statusMap.get(s) || 0) + 1);
+          if (s === "delivered") appsDelivered++; else appsPending++;
+          const tKey = a.app_type === "other" && a.custom_type ? a.custom_type : a.app_type;
+          const tLabel = a.app_type === "other" && a.custom_type ? a.custom_type : (APP_TYPE_LABEL[a.app_type] || a.app_type);
+          typeMap.set(tLabel, (typeMap.get(tLabel) || 0) + 1);
+          if (typeof a.created_at === "string" && a.created_at.slice(0, 10) === todayStr) appsToday++;
+          void tKey;
+        }
+        const appsByStatus = [...statusMap.entries()]
+          .map(([key, value]) => ({ key: key as AppStatus, name: APP_STATUS_LABEL[key as AppStatus] || key, value }))
+          .sort((a, b) => b.value - a.value);
+        const appsByType = [...typeMap.entries()]
+          .map(([name, value]) => ({ name, value }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 7);
 
         setStats({
           birthCount: birthRows.length,
@@ -159,7 +189,15 @@ export function AnalyticsDashboard() {
           voterByWard: wardCount(voterRows as any),
           voterByGender: genderCount(voterRows as any),
           birthByWard: wardCount(birthRows as any),
+          birthByGender: genderCount(birthRows as any),
           recentLedger,
+          ledgerTrend,
+          appsTotal: appRows.length,
+          appsDelivered,
+          appsPending,
+          appsToday,
+          appsByStatus,
+          appsByType,
         });
       } finally {
         if (!cancelled) setLoading(false);
