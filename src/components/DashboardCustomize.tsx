@@ -4,9 +4,14 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide
 
 export type WidgetId =
   | "kpis"
+  | "appsKpi"
   | "progress"
+  | "ledgerTrend"
   | "taxPie"
   | "genderPie"
+  | "birthGender"
+  | "appStatus"
+  | "appTypes"
   | "voterByWard"
   | "birthByWard"
   | "ledger";
@@ -15,9 +20,14 @@ export type WidgetConfig = { id: WidgetId; visible: boolean };
 
 export const WIDGET_LABELS: Record<WidgetId, string> = {
   kpis: "মূল KPI কার্ড",
+  appsKpi: "আবেদন সারাংশ KPI",
   progress: "ট্যাক্স সংগ্রহ অগ্রগতি",
+  ledgerTrend: "নিট মুনাফা প্রবণতা",
   taxPie: "ট্যাক্স বিন্যাস (পাই)",
   genderPie: "ভোটার লিঙ্গ অনুপাত",
+  birthGender: "জন্ম নিবন্ধন লিঙ্গ অনুপাত",
+  appStatus: "আবেদনের অবস্থা",
+  appTypes: "শীর্ষ আবেদন ধরন",
   voterByWard: "ওয়ার্ড অনুযায়ী ভোটার",
   birthByWard: "ওয়ার্ড অনুযায়ী জন্ম নিবন্ধন",
   ledger: "১৪ দিনের আয় ও খরচ",
@@ -25,9 +35,14 @@ export const WIDGET_LABELS: Record<WidgetId, string> = {
 
 export const DEFAULT_CONFIG: WidgetConfig[] = [
   { id: "kpis", visible: true },
+  { id: "appsKpi", visible: true },
   { id: "progress", visible: true },
+  { id: "ledgerTrend", visible: true },
   { id: "taxPie", visible: true },
   { id: "genderPie", visible: true },
+  { id: "birthGender", visible: true },
+  { id: "appStatus", visible: true },
+  { id: "appTypes", visible: true },
   { id: "voterByWard", visible: true },
   { id: "birthByWard", visible: true },
   { id: "ledger", visible: true },
