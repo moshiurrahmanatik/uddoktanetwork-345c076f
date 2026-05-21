@@ -1079,6 +1079,7 @@ export type Database = {
           ward: string | null
           year: string | null
           yearly_dues: Json
+          yearly_paid: Json
         }
         Insert: {
           address?: string | null
@@ -1102,6 +1103,7 @@ export type Database = {
           ward?: string | null
           year?: string | null
           yearly_dues?: Json
+          yearly_paid?: Json
         }
         Update: {
           address?: string | null
@@ -1125,6 +1127,7 @@ export type Database = {
           ward?: string | null
           year?: string | null
           yearly_dues?: Json
+          yearly_paid?: Json
         }
         Relationships: []
       }
