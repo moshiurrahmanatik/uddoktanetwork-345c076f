@@ -63,11 +63,12 @@ export async function printReceipt(e: LedgerEntry) {
       ${govt > 0 ? `<tr><td class="l" style="font-size:10px">— সরকারি ফি অন্তর্ভুক্ত</td><td class="r" style="font-size:10px">${bnTk(govt)}</td></tr>` : ""}
     </table>
     <div class="total"><span>মোট</span><span>${bnTk(total)}</span></div>
-    <div class="center" style="margin-top:6px">
-      <span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;background:${e.paid ? "#d1fae5" : "#fee2e2"};color:${e.paid ? "#047857" : "#b91c1c"}">
-        ${e.paid ? "✓ পরিশোধিত" : `বকেয়া ${bnTk(Number(e.due_amount))}`}
+    <div class="center" style="margin-top:8px">
+      <span style="display:inline-block;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:${e.paid ? "linear-gradient(90deg,#16a34a,#059669)" : "linear-gradient(90deg,#ef4444,#dc2626)"};box-shadow:0 2px 6px rgba(0,0,0,0.15)">
+        ${e.paid ? "✓ পরিশোধিত" : `⚠ বকেয়া ${bnTk(Number(e.due_amount))}`}
       </span>
     </div>
+    <button class="noprint" onclick="window.print()" style="margin-top:14px;padding:10px 14px;width:100%;background:linear-gradient(90deg,#16a34a,#0ea5e9);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">প্রিন্ট</button>
     ${qrDataUrl ? `<div class="qr"><img src="${qrDataUrl}" alt="QR"/></div>
     <div class="verify">যাচাই করুন:<br/>${esc(verifyUrl)}</div>` : ""}
     <div class="foot">${esc(stamp)}<br/>${esc(org.name || "উদ্যোক্তা নেটওয়ার্ক")}</div>
