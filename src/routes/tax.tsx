@@ -27,6 +27,7 @@ import {
   addTaxRecordsManual,
   updateTaxRecord,
   deleteTaxRecord,
+  payYear,
   type TaxRecord,
   type TaxUploadRecord,
   type TaxWardSummary,
@@ -61,6 +62,8 @@ const empty = {
   due_amount: "",
   year: "",
   notes: "",
+  yearly_dues: {} as Record<string, string>,
+  yearly_paid: {} as Record<string, string>,
 };
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
@@ -421,8 +424,8 @@ function TaxPage() {
   const yearCols = useMemo(() => {
     const set = new Set<string>();
     filtered.forEach((r) => {
-      const y = (r.yearly_dues ?? {}) as Record<string, number>;
-      Object.keys(y).forEach((k) => set.add(k));
+      Object.keys((r.yearly_dues ?? {}) as Record<string, number>).forEach((k) => set.add(k));
+      Object.keys((r.yearly_paid ?? {}) as Record<string, number>).forEach((k) => set.add(k));
     });
     const bnDigit = "০১২৩৪৫৬৭৮৯";
     const sortKey = (s: string) => {
@@ -501,6 +504,10 @@ function TaxPage() {
 
   const startEdit = (r: TaxRecord) => {
     setEditId(r.id);
+    const ydStr: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.yearly_dues ?? {})) ydStr[k] = String(v ?? "");
+    const ypStr: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.yearly_paid ?? {})) ypStr[k] = String(v ?? "");
     setForm({
       holding_no: r.holding_no ?? "",
       taxpayer_name: r.taxpayer_name ?? "",
@@ -514,8 +521,32 @@ function TaxPage() {
       due_amount: String(r.due_amount ?? ""),
       year: r.year ?? "",
       notes: r.notes ?? "",
+      yearly_dues: ydStr,
+      yearly_paid: ypStr,
     });
     setShowForm(true);
+  };
+
+  // Quick "pay one year" — prompts for amount and writes to yearly_paid.
+  const onQuickPay = async (r: TaxRecord, year: string) => {
+    const dueForYear = Number((r.yearly_dues ?? {})[year]) || Number(r.total_tax) || 0;
+    const paidForYear = Number((r.yearly_paid ?? {})[year]) || 0;
+    const balance = Math.max(0, dueForYear - paidForYear);
+    const raw = window.prompt(
+      `${r.taxpayer_name || "করদাতা"} — অর্থবছর ${year}\nধার্য: ৳${dueForYear.toLocaleString("bn-BD")} | ইতিমধ্যে জমা: ৳${paidForYear.toLocaleString("bn-BD")}\nএবার কত টাকা জমা হবে?`,
+      String(balance || ""),
+    );
+    if (raw == null) return;
+    const amt = Number(String(raw).replace(/[^\d.\-]/g, ""));
+    if (!Number.isFinite(amt) || amt <= 0) { toast.error("সঠিক পরিমাণ দিন"); return; }
+    try {
+      await payYear(r.id, year, amt);
+      toast.success(`${year} — ৳${amt.toLocaleString("bn-BD")} জমা হয়েছে`);
+      await reloadRecords(wardFilter || null);
+      await reloadSummary();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -526,6 +557,14 @@ function TaxPage() {
     }
     setBusy(true);
     try {
+      const toNumMap = (m: Record<string, string>): Record<string, number> => {
+        const out: Record<string, number> = {};
+        for (const [k, v] of Object.entries(m)) {
+          const n = Number(v);
+          if (Number.isFinite(n) && n > 0) out[k] = n;
+        }
+        return out;
+      };
       const payload = {
         holding_no: form.holding_no || null,
         taxpayer_name: form.taxpayer_name || null,
@@ -537,6 +576,8 @@ function TaxPage() {
         total_tax: Number(form.total_tax) || 0,
         paid_amount: Number(form.paid_amount) || 0,
         due_amount: form.due_amount ? Number(form.due_amount) : undefined,
+        yearly_dues: toNumMap(form.yearly_dues),
+        yearly_paid: toNumMap(form.yearly_paid),
         year: form.year || null,
         notes: form.notes || null,
       };
@@ -825,6 +866,75 @@ function TaxPage() {
               <Label>মন্তব্য</Label>
               <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
             </div>
+            <div className="md:col-span-3 rounded-lg border border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-emerald-500/5 p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <Label className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  বছরভিত্তিক ধার্য ও জমা
+                </Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const y = window.prompt("নতুন অর্থবছর (যেমন: ২০২৫-২০২৬)", "");
+                    if (!y) return;
+                    setForm((f) => ({
+                      ...f,
+                      yearly_dues: { ...f.yearly_dues, [y]: f.yearly_dues[y] ?? "" },
+                      yearly_paid: { ...f.yearly_paid, [y]: f.yearly_paid[y] ?? "" },
+                    }));
+                  }}
+                >
+                  <Plus className="h-3 w-3" /> বছর যোগ
+                </Button>
+              </div>
+              {Object.keys({ ...form.yearly_dues, ...form.yearly_paid }).length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  বছরভিত্তিক হিসাব নেই। উপরের বোতাম দিয়ে অর্থবছর যোগ করুন (যেমন ২০২৫-২০২৬)।
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 px-1 text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span>অর্থবছর</span>
+                    <span>ধার্য (৳)</span>
+                    <span>জমা (৳)</span>
+                    <span className="w-6"></span>
+                  </div>
+                  {Array.from(new Set([...Object.keys(form.yearly_dues), ...Object.keys(form.yearly_paid)])).map((y) => (
+                    <div key={y} className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2">
+                      <div className="rounded-md bg-amber-500/10 px-2 py-1.5 text-sm font-medium text-amber-700 dark:text-amber-300">{y}</div>
+                      <Input
+                        type="number"
+                        placeholder="0"
+                        value={form.yearly_dues[y] ?? ""}
+                        onChange={(e) => setForm((f) => ({ ...f, yearly_dues: { ...f.yearly_dues, [y]: e.target.value } }))}
+                      />
+                      <Input
+                        type="number"
+                        placeholder="0"
+                        value={form.yearly_paid[y] ?? ""}
+                        onChange={(e) => setForm((f) => ({ ...f, yearly_paid: { ...f.yearly_paid, [y]: e.target.value } }))}
+                      />
+                      <button
+                        type="button"
+                        className="rounded p-1 text-destructive hover:bg-destructive/10"
+                        onClick={() => setForm((f) => {
+                          const yd = { ...f.yearly_dues }; delete yd[y];
+                          const yp = { ...f.yearly_paid }; delete yp[y];
+                          return { ...f, yearly_dues: yd, yearly_paid: yp };
+                        })}
+                        title="বছর মুছুন"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  <p className="pt-1 text-[11px] text-muted-foreground">
+                    টিপস: বছরভিত্তিক হিসাব থাকলে মোট কর/আদায়/বকেয়া স্বয়ংক্রিয়ভাবে যোগফল থেকে হিসাব হবে।
+                  </p>
+                </div>
+              )}
+            </div>
             <div className="md:col-span-3 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditId(null); setForm(empty); }}>
                 <X className="h-4 w-4" /> বাতিল
@@ -1000,6 +1110,7 @@ function TaxPage() {
             <tbody>
               {filtered.map((r, idx) => {
                 const yd = (r.yearly_dues ?? {}) as Record<string, number>;
+                const yp = (r.yearly_paid ?? {}) as Record<string, number>;
                 const isSel = selected.has(r.id);
                 const tier = tierMap.get(r.id);
                 return (
@@ -1030,11 +1141,36 @@ function TaxPage() {
                     <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
                       {fmt(r.due_amount)}
                     </td>
-                    {yearCols.map((y) => (
-                      <td key={y} className="p-2 text-right text-muted-foreground">
-                        {yd[y] ? fmt(yd[y]) : "—"}
-                      </td>
-                    ))}
+                    {yearCols.map((y) => {
+                      const due = Number(yd[y]) || 0;
+                      const paid = Number(yp[y]) || 0;
+                      const bal = Math.max(0, due - paid);
+                      const state = due === 0 && paid === 0 ? "empty" : bal <= 0 && due > 0 ? "ok" : paid > 0 ? "partial" : "due";
+                      const cls =
+                        state === "ok" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
+                        : state === "partial" ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
+                        : state === "due" ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20"
+                        : "hover:bg-accent text-muted-foreground";
+                      return (
+                        <td key={y} className="p-1">
+                          <button
+                            type="button"
+                            onClick={() => onQuickPay(r, y)}
+                            className={`block w-full rounded-md px-2 py-1 text-right text-xs font-semibold transition-colors ${cls}`}
+                            title={`${y} — ধার্য ${due.toLocaleString("bn-BD")} | জমা ${paid.toLocaleString("bn-BD")} | বকেয়া ${bal.toLocaleString("bn-BD")} (ক্লিক করে জমা দিন)`}
+                          >
+                            {state === "empty" ? "+ জমা" : (
+                              <span className="flex flex-col leading-tight">
+                                <span>{toBnDigits(String(paid))}/{toBnDigits(String(due || paid))}</span>
+                                {state === "ok" && <span className="text-[9px] font-normal">✓ পরিশোধিত</span>}
+                                {state === "partial" && <span className="text-[9px] font-normal">আংশিক</span>}
+                                {state === "due" && <span className="text-[9px] font-normal">বকেয়া</span>}
+                              </span>
+                            )}
+                          </button>
+                        </td>
+                      );
+                    })}
                     <td className="p-2">
                       <div className="flex gap-1">
                         <button onClick={() => printOne(r, "print")} className="rounded p-1 text-primary hover:bg-primary/10" aria-label="print" title="রসিদ প্রিন্ট">

@@ -17,6 +17,7 @@ export type TaxRecord = {
   paid_amount: number;
   due_amount: number;
   yearly_dues: Record<string, number>;
+  yearly_paid: Record<string, number>;
   year: string | null;
   notes: string | null;
   source_file: string | null;
@@ -406,8 +407,20 @@ export async function listTaxUploads(): Promise<TaxUploadRecord[]> {
 export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("লগইন প্রয়োজন");
-  const total = Number(input.total_tax) || 0;
-  const paid = Number(input.paid_amount) || 0;
+  const cleanMap = (m: Record<string, number> | undefined | null) => {
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(m ?? {})) {
+      const n = Number(v) || 0;
+      if (n > 0) out[k] = n;
+    }
+    return out;
+  };
+  const yd = cleanMap(input.yearly_dues);
+  const yp = cleanMap(input.yearly_paid);
+  const sumDues = Object.values(yd).reduce((a, b) => a + b, 0);
+  const sumPaid = Object.values(yp).reduce((a, b) => a + b, 0);
+  const total = Number(input.total_tax) || sumDues || 0;
+  const paid = input.paid_amount != null ? Number(input.paid_amount) : sumPaid;
   const due = input.due_amount != null ? Number(input.due_amount) : Math.max(0, total - paid);
   const { data, error } = await supabase
     .from("tax_records")
@@ -423,6 +436,8 @@ export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord
       total_tax: total,
       paid_amount: paid,
       due_amount: due,
+      yearly_dues: yd,
+      yearly_paid: yp,
       year: input.year || null,
       notes: input.notes || null,
     })
@@ -433,22 +448,89 @@ export async function addTaxRecord(input: Partial<TaxRecord>): Promise<TaxRecord
 }
 
 export async function updateTaxRecord(id: string, patch: Partial<TaxRecord>) {
-  const total = patch.total_tax != null ? Number(patch.total_tax) : undefined;
-  const paid = patch.paid_amount != null ? Number(patch.paid_amount) : undefined;
-  const due =
-    patch.due_amount != null
-      ? Number(patch.due_amount)
-      : total != null && paid != null
-      ? Math.max(0, total - paid)
-      : undefined;
   const upd: Record<string, unknown> = { ...patch };
   delete upd.raw;
   delete upd.id;
   delete upd.created_at;
-  if (total != null) upd.total_tax = total;
-  if (paid != null) upd.paid_amount = paid;
-  if (due != null) upd.due_amount = due;
+  delete upd.user_id;
+  delete upd.upload_id;
+
+  // Coerce numbers
+  const num = (v: unknown) => {
+    if (v == null || v === "") return 0;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  // If yearly maps are provided, derive totals from them so the row stays consistent.
+  const ydProvided = patch.yearly_dues !== undefined;
+  const ypProvided = patch.yearly_paid !== undefined;
+  if (ydProvided || ypProvided) {
+    // Fetch current row to merge with provided maps when only one side was edited.
+    const { data: cur, error: cErr } = await supabase
+      .from("tax_records")
+      .select("yearly_dues,yearly_paid,total_tax,paid_amount")
+      .eq("id", id)
+      .single();
+    if (cErr) throw cErr;
+    const dues = (ydProvided ? patch.yearly_dues : ((cur as { yearly_dues: Record<string, number> }).yearly_dues ?? {})) ?? {};
+    const paidMap = (ypProvided ? patch.yearly_paid : ((cur as { yearly_paid: Record<string, number> }).yearly_paid ?? {})) ?? {};
+    // Clean maps: drop zero/empty entries to keep storage tidy.
+    const cleanDues: Record<string, number> = {};
+    for (const [k, v] of Object.entries(dues)) { const n = num(v); if (n > 0) cleanDues[k] = n; }
+    const cleanPaid: Record<string, number> = {};
+    for (const [k, v] of Object.entries(paidMap)) { const n = num(v); if (n > 0) cleanPaid[k] = n; }
+    upd.yearly_dues = cleanDues;
+    upd.yearly_paid = cleanPaid;
+
+    const sumDues = Object.values(cleanDues).reduce((a, b) => a + b, 0);
+    const sumPaid = Object.values(cleanPaid).reduce((a, b) => a + b, 0);
+    // Only auto-recompute when user didn't explicitly send new totals.
+    if (patch.total_tax == null && sumDues > 0) upd.total_tax = sumDues;
+    if (patch.paid_amount == null) upd.paid_amount = sumPaid;
+    if (patch.due_amount == null) {
+      const totalForDue = patch.total_tax != null ? num(patch.total_tax) : (sumDues > 0 ? sumDues : num((cur as { total_tax: number }).total_tax));
+      upd.due_amount = Math.max(0, totalForDue - sumPaid);
+    }
+  } else {
+    const total = patch.total_tax != null ? num(patch.total_tax) : undefined;
+    const paid = patch.paid_amount != null ? num(patch.paid_amount) : undefined;
+    if (total != null) upd.total_tax = total;
+    if (paid != null) upd.paid_amount = paid;
+    if (patch.due_amount != null) {
+      upd.due_amount = num(patch.due_amount);
+    } else if (total != null && paid != null) {
+      upd.due_amount = Math.max(0, total - paid);
+    }
+  }
+
   const { error } = await supabase.from("tax_records").update(upd as never).eq("id", id);
+  if (error) throw error;
+}
+
+// Record a payment against a specific fiscal year. Adds to the existing per-year
+// paid amount and recomputes overall paid / due totals from the yearly maps.
+export async function payYear(id: string, year: string, amount: number, opts?: { replace?: boolean }) {
+  const add = Number(amount) || 0;
+  if (!year) throw new Error("অর্থবছর দিন");
+  const { data: cur, error: cErr } = await supabase
+    .from("tax_records")
+    .select("yearly_dues,yearly_paid,total_tax")
+    .eq("id", id)
+    .single();
+  if (cErr) throw cErr;
+  const dues = ((cur as { yearly_dues: Record<string, number> }).yearly_dues ?? {});
+  const paidMap = { ...((cur as { yearly_paid: Record<string, number> }).yearly_paid ?? {}) };
+  const prev = Number(paidMap[year]) || 0;
+  const next = opts?.replace ? add : prev + add;
+  if (next > 0) paidMap[year] = next; else delete paidMap[year];
+  const sumPaid = Object.values(paidMap).reduce((a, b) => a + Number(b || 0), 0);
+  const sumDues = Object.values(dues).reduce((a, b) => a + Number(b || 0), 0);
+  const total = sumDues > 0 ? sumDues : (Number((cur as { total_tax: number }).total_tax) || 0);
+  const { error } = await supabase
+    .from("tax_records")
+    .update({ yearly_paid: paidMap, paid_amount: sumPaid, due_amount: Math.max(0, total - sumPaid) } as never)
+    .eq("id", id);
   if (error) throw error;
 }
 
@@ -461,3 +543,4 @@ export async function deleteTaxUpload(uploadId: string) {
   await supabase.from("tax_records").delete().eq("upload_id", uploadId);
   await supabase.from("uploads").delete().eq("id", uploadId);
 }
+
