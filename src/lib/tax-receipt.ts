@@ -35,6 +35,7 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
   const total = Number(r.total_tax) || 0;
   const paid = Number(r.paid_amount) || 0;
   const due = Number(r.due_amount) || Math.max(0, total - paid);
+  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (due <= 0 ? 100 : 0);
 
   const yearly = (r.yearly_dues ?? {}) as Record<string, number>;
   const yearEntries = Object.entries(yearly).filter(([, v]) => Number(v) > 0);
@@ -45,15 +46,18 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
   return `
     <div class="receipt">
       ${renderOrgPrintHeader(orgStore.get())}
-      <div class="title">ইউনিয়ন কর রসিদ</div>
-      <table class="kv">
-        <tr><td class="l">রসিদ নং</td><td class="r mono">${esc(formatReceiptNo(r.id))}</td></tr>
-        <tr><td class="l">তারিখ</td><td class="r">${esc(new Date().toLocaleDateString("bn-BD"))}</td></tr>
-        ${r.holding_no ? `<tr><td class="l">হোল্ডিং নং</td><td class="r">${esc(r.holding_no)}</td></tr>` : ""}
-        ${r.ward ? `<tr><td class="l">ওয়ার্ড</td><td class="r">${esc(r.ward)}</td></tr>` : ""}
-        ${r.year ? `<tr><td class="l">অর্থবছর</td><td class="r">${esc(r.year)}</td></tr>` : ""}
-      </table>
-      <div class="sec">করদাতার তথ্য</div>
+      <div class="title-wrap">
+        <span class="title-badge">কর রসিদ</span>
+        <div class="title">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-cell"><span class="meta-l">রসিদ নং</span><span class="meta-r mono">${esc(formatReceiptNo(r.id))}</span></div>
+        <div class="meta-cell"><span class="meta-l">তারিখ</span><span class="meta-r">${esc(new Date().toLocaleDateString("bn-BD"))}</span></div>
+        ${r.holding_no ? `<div class="meta-cell"><span class="meta-l">হোল্ডিং</span><span class="meta-r">${esc(r.holding_no)}</span></div>` : ""}
+        ${r.ward ? `<div class="meta-cell"><span class="meta-l">ওয়ার্ড</span><span class="meta-r">${esc(r.ward)}</span></div>` : ""}
+        ${r.year ? `<div class="meta-cell"><span class="meta-l">অর্থবছর</span><span class="meta-r">${esc(r.year)}</span></div>` : ""}
+      </div>
+      <div class="sec sec-blue">করদাতার তথ্য</div>
       <table class="kv">
         ${r.taxpayer_name ? `<tr><td class="l">নাম</td><td class="r">${esc(r.taxpayer_name)}</td></tr>` : ""}
         ${r.father_name ? `<tr><td class="l">পিতা/স্বামী</td><td class="r">${esc(r.father_name)}</td></tr>` : ""}
@@ -61,21 +65,23 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         ${r.mobile ? `<tr><td class="l">মোবাইল</td><td class="r">${esc(r.mobile)}</td></tr>` : ""}
         ${r.nid ? `<tr><td class="l">NID</td><td class="r">${esc(r.nid)}</td></tr>` : ""}
       </table>
-      ${yearRows ? `<div class="sec">বার্ষিক ধার্য</div><table class="kv">${yearRows}</table>` : ""}
-      <div class="sec">হিসাব</div>
-      <table class="kv">
-        <tr><td class="l">মোট কর</td><td class="r">${bnTk(total)}</td></tr>
-        <tr><td class="l">আদায়কৃত</td><td class="r">${bnTk(paid)}</td></tr>
-      </table>
-      <div class="due-row"><span>বকেয়া</span><span class="${due > 0 ? "bad" : "good"}">${bnTk(due)}</span></div>
+      ${yearRows ? `<div class="sec sec-amber">বার্ষিক ধার্য</div><table class="kv">${yearRows}</table>` : ""}
+      <div class="sec sec-green">হিসাব</div>
+      <div class="amount-grid">
+        <div class="amt amt-total"><div class="amt-l">মোট কর</div><div class="amt-v">${bnTk(total)}</div></div>
+        <div class="amt amt-paid"><div class="amt-l">আদায়কৃত</div><div class="amt-v">${bnTk(paid)}</div></div>
+        <div class="amt ${due > 0 ? "amt-due" : "amt-clear"}"><div class="amt-l">বকেয়া</div><div class="amt-v">${bnTk(due)}</div></div>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="progress-label">${pct}% পরিশোধিত</div>
       <div class="status-wrap">
         <span class="status ${due <= 0 ? "ok" : "bad-bg"}">
-          ${due <= 0 ? "✓ সম্পূর্ণ পরিশোধিত" : "বকেয়া রয়েছে"}
+          ${due <= 0 ? "✓ সম্পূর্ণ পরিশোধিত" : "⚠ বকেয়া রয়েছে"}
         </span>
       </div>
       ${qrDataUrl ? `<div class="qr"><img src="${qrDataUrl}" alt="QR"/></div>
       <div class="verify">যাচাই করুন:<br/>${esc(verifyUrl)}</div>` : ""}
-      <div class="foot">${esc(new Date().toLocaleString("bn-BD"))}<br/>${esc(orgStore.get().name || "ইউনিয়ন পরিষদ")}</div>
+      <div class="foot">${esc(new Date().toLocaleString("bn-BD"))}<br/><b>${esc(orgStore.get().name || "ইউনিয়ন পরিষদ")}</b></div>
     </div>
   `;
 }
@@ -86,37 +92,54 @@ function buildStyles(paperWidth: PaperWidth): string {
     ${NIKOSH_FONT_CSS}
     @page { size: ${is80 ? "80mm auto" : "A4"}; margin: ${is80 ? "4mm" : "12mm"}; }
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{background:#fff}
+    html,body{background:#f1f5f9}
     body{font-family:${PRINT_FONT_FAMILY};color:#111;padding:${is80 ? "6px" : "0"};font-size:${is80 ? "12px" : "13px"};line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .receipt{width:${is80 ? "calc(80mm - 8mm)" : "100%"};max-width:${is80 ? "72mm" : "190mm"};margin:0 auto ${is80 ? "0" : "10mm"};padding:${is80 ? "0" : "6mm"};${is80 ? "" : "border:1px solid #000;border-radius:4px;"}page-break-after:always}
+    .receipt{width:${is80 ? "calc(80mm - 8mm)" : "100%"};max-width:${is80 ? "72mm" : "190mm"};margin:0 auto ${is80 ? "0" : "10mm"};padding:${is80 ? "0" : "8mm"};background:#fff;${is80 ? "" : "border-radius:14px;border:1px solid #cbd5e1;box-shadow:0 4px 20px rgba(14,124,74,0.10);"}page-break-after:always;position:relative;overflow:hidden}
     .receipt:last-child{page-break-after:auto}
-    .title{font-size:${is80 ? "13px" : "16px"};font-weight:700;margin:8px 0 6px;text-align:center;border-top:1px dashed #555;border-bottom:1px dashed #555;padding:5px 0;letter-spacing:.5px}
+    ${is80 ? "" : `.receipt::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#16a34a,#0ea5e9,#f59e0b,#ef4444);border-radius:14px 14px 0 0}`}
+    .title-wrap{text-align:center;margin:10px 0 8px;padding:8px 6px;background:linear-gradient(135deg,#ecfdf5,#e0f2fe);border-radius:10px;border:1px dashed #16a34a}
+    .title-badge{display:inline-block;background:linear-gradient(90deg,#16a34a,#0ea5e9);color:#fff;font-size:${is80 ? "10px" : "11px"};font-weight:700;padding:2px 10px;border-radius:99px;letter-spacing:.5px}
+    .title{font-size:${is80 ? "13px" : "17px"};font-weight:800;margin-top:4px;color:#0e3b22;letter-spacing:.3px}
+    .meta-grid{display:grid;grid-template-columns:${is80 ? "1fr" : "1fr 1fr"};gap:4px 10px;margin:8px 0;padding:6px 8px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0}
+    .meta-cell{display:flex;justify-content:space-between;font-size:${is80 ? "11px" : "12px"};padding:2px 0;border-bottom:1px dotted #cbd5e1}
+    .meta-cell:last-child{border-bottom:none}
+    .meta-l{color:#64748b;font-weight:500}
+    .meta-r{font-weight:700;color:#0f172a}
+    .meta-r.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#0ea5e9}
     table.kv{width:100%;font-size:${is80 ? "11px" : "12px"};margin-top:4px;border-collapse:collapse}
-    table.kv td{padding:2px 0;vertical-align:top;line-height:1.4}
-    td.l{color:#555;width:42%;padding-right:4px}
-    td.r{text-align:right;font-weight:600;word-break:break-word}
-    td.r.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px}
-    .sec{margin-top:8px;border-top:1px dashed #555;padding-top:5px;font-size:${is80 ? "11px" : "12px"};font-weight:700;letter-spacing:.3px}
-    .due-row{margin-top:6px;border-top:1px dashed #555;padding-top:5px;display:flex;justify-content:space-between;font-weight:700;font-size:${is80 ? "13px" : "14px"}}
-    .due-row .bad{color:#b91c1c}
-    .due-row .good{color:#047857}
-    .status-wrap{text-align:center;margin-top:6px}
-    .status{display:inline-block;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:600}
-    .status.ok{background:#d1fae5;color:#047857}
-    .status.bad-bg{background:#fee2e2;color:#b91c1c}
-    .qr{margin:10px auto 4px;text-align:center;display:flex;justify-content:center}
+    table.kv td{padding:4px 6px;vertical-align:top;line-height:1.4;border-bottom:1px dotted #e2e8f0}
+    table.kv tr:last-child td{border-bottom:none}
+    td.l{color:#64748b;width:42%;padding-right:4px;font-weight:500}
+    td.r{text-align:right;font-weight:700;word-break:break-word;color:#0f172a}
+    .sec{margin-top:10px;padding:5px 10px;font-size:${is80 ? "11px" : "12px"};font-weight:700;letter-spacing:.3px;color:#fff;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .sec-blue{background:linear-gradient(90deg,#0ea5e9,#0284c7)}
+    .sec-green{background:linear-gradient(90deg,#16a34a,#059669)}
+    .sec-amber{background:linear-gradient(90deg,#f59e0b,#d97706)}
+    .amount-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+    .amt{padding:8px 6px;border-radius:8px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .amt-l{font-size:${is80 ? "9px" : "10px"};font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
+    .amt-v{font-size:${is80 ? "11px" : "13px"};font-weight:800;margin-top:2px}
+    .amt-total{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e40af}
+    .amt-paid{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46}
+    .amt-due{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b}
+    .amt-clear{background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#166534}
+    .progress{margin-top:8px;height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+    .progress-bar{height:100%;background:linear-gradient(90deg,#16a34a,#0ea5e9);border-radius:99px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .progress-label{font-size:10px;color:#64748b;text-align:center;margin-top:3px;font-weight:600}
+    .status-wrap{text-align:center;margin-top:8px}
+    .status{display:inline-block;padding:5px 16px;border-radius:99px;font-size:11px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .status.ok{background:linear-gradient(90deg,#16a34a,#059669);color:#fff;box-shadow:0 2px 6px rgba(22,163,74,0.3)}
+    .status.bad-bg{background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;box-shadow:0 2px 6px rgba(239,68,68,0.3)}
+    .qr{margin:10px auto 4px;text-align:center;display:flex;justify-content:center;padding:6px;background:#fff;border:2px dashed #16a34a;border-radius:10px;width:fit-content}
     .qr img{width:${is80 ? "110px" : "130px"};height:${is80 ? "110px" : "130px"};display:block;image-rendering:pixelated}
-    .verify{font-size:10px;color:#555;text-align:center;word-break:break-all;line-height:1.35;margin-top:2px}
-    .foot{margin-top:8px;text-align:center;font-size:10px;color:#666;border-top:1px dashed #555;padding-top:5px;line-height:1.4}
+    .verify{font-size:10px;color:#64748b;text-align:center;word-break:break-all;line-height:1.35;margin-top:4px}
+    .foot{margin-top:10px;text-align:center;font-size:10px;color:#475569;padding:8px;background:linear-gradient(90deg,#ecfdf5,#e0f2fe);border-radius:8px;line-height:1.5}
     ${ORG_PRINT_CSS}
-    .org-header{margin-bottom:4px;border-bottom-width:1px}
-    .org-name{font-size:${is80 ? "13px" : "15px"}}
-    .org-sub{font-size:${is80 ? "10px" : "11px"}}
     .toolbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:8px;display:flex;gap:8px;justify-content:center;z-index:10}
-    .toolbar button{padding:6px 14px;border:1px solid #333;background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
-    .toolbar button.primary{background:#111;color:#fff}
+    .toolbar button{padding:6px 14px;border:1px solid #0e7c4a;background:#fff;color:#0e7c4a;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
+    .toolbar button.primary{background:linear-gradient(90deg,#16a34a,#0ea5e9);color:#fff;border-color:transparent}
     .hint{text-align:center;font-size:11px;color:#666;padding:4px 8px 8px}
-    @media print{.toolbar,.hint{display:none}}
+    @media print{.toolbar,.hint{display:none}body{background:#fff}.receipt{box-shadow:none;border:none}}
   `;
 }
 

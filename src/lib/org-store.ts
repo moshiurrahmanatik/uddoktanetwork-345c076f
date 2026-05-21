@@ -137,18 +137,18 @@ export function renderOrgPrintFooter(org: OrgInfo = orgStore.get(), opts?: { sig
 }
 
 export const ORG_PRINT_CSS = `
-  .org-header { display:flex; align-items:center; gap:12px; border-bottom:2px solid #1a7a3f; padding-bottom:8px; margin-bottom:10px; }
-  .org-logo { width:54px; height:54px; object-fit:contain; }
+  .org-header { display:flex; align-items:center; gap:12px; padding:10px 14px; margin-bottom:12px; border-radius:10px; background:linear-gradient(135deg,#0e7c4a 0%,#16a34a 45%,#0ea5e9 100%); color:#fff; box-shadow:0 2px 0 rgba(0,0,0,0.08); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .org-logo { width:56px; height:56px; object-fit:contain; background:#fff; border-radius:8px; padding:4px; }
   .org-h-text { flex:1; text-align:center; }
-  .org-pre { font-size:11px; color:#555; }
-  .org-name { font-size:18px; font-weight:700; color:#0e3b22; }
-  .org-sub { font-size:11px; color:#555; }
+  .org-pre { font-size:11px; color:#e6fff2; opacity:.95; }
+  .org-name { font-size:19px; font-weight:800; color:#fff; letter-spacing:.3px; }
+  .org-sub { font-size:11px; color:#eafff4; }
   .sig-row { margin-top:36px; display:flex; justify-content:space-around; gap:12px; }
   .sig-block { text-align:center; min-width:140px; }
-  .sig-line { border-top:1px solid #333; margin-bottom:4px; padding-top:24px; }
-  .sig-name { font-weight:700; font-size:12px; }
-  .sig-role { font-size:11px; color:#555; }
-  .org-footer { margin-top:14px; padding-top:6px; border-top:1px dashed #999; text-align:center; font-size:11px; color:#666; }
+  .sig-line { border-top:1.5px solid #0e7c4a; margin-bottom:4px; padding-top:24px; }
+  .sig-name { font-weight:700; font-size:12px; color:#0e3b22; }
+  .sig-role { font-size:11px; color:#16a34a; }
+  .org-footer { margin-top:14px; padding:8px 10px; border-radius:8px; background:linear-gradient(90deg,#ecfdf5,#e0f2fe); text-align:center; font-size:11px; color:#0f3b22; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 `;
 
 function escHtml(s: string) {

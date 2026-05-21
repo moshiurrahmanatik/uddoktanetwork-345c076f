@@ -47,15 +47,18 @@ export function exportListPdf<T>(opts: Opts<T>) {
       ${NIKOSH_FONT_CSS}
       @page { size: A4 ${orientation}; margin: ${margin}; }
       *{box-sizing:border-box}
-      body{font-family:${PRINT_FONT_FAMILY};color:#111;margin:0;padding:4mm}
-      h1{margin:6px 0 2px;font-size:16px;text-align:center}
-      .meta{font-size:11px;color:#555;text-align:center;margin-bottom:8px}
+      body{font-family:${PRINT_FONT_FAMILY};color:#111;margin:0;padding:4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      h1{margin:8px 0 2px;font-size:17px;text-align:center;color:#0e3b22;background:linear-gradient(90deg,#ecfdf5,#e0f2fe,#fef3c7);padding:6px 10px;border-radius:8px;border-left:4px solid #16a34a;border-right:4px solid #0ea5e9}
+      .meta{font-size:11px;color:#555;text-align:center;margin:4px 0 8px}
       table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
       thead{display:table-header-group}
       tfoot{display:table-footer-group}
       tr,td,th{page-break-inside:avoid;break-inside:avoid}
-      th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}
-      th{background:#e8f3ee;font-weight:700}
+      th,td{border:1px solid #c7d2dc;padding:5px 6px;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}
+      th{background:linear-gradient(180deg,#0e7c4a,#16a34a);color:#fff;font-weight:700;border-color:#0e7c4a}
+      tbody tr:nth-child(even) td{background:#f1f9f4}
+      tbody tr:nth-child(odd) td{background:#ffffff}
+      tbody tr:hover td{background:#e0f2fe}
       ${ORG_PRINT_CSS}
       .sig-row{page-break-inside:avoid}
       @media print{.noprint{display:none}}
