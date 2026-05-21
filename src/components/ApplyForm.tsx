@@ -22,6 +22,23 @@ export function ApplyForm({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  const doUpdate = async () =>
+    supabase
+      .from("profiles")
+      .update({
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        org_name: orgName.trim(),
+        org_union: orgUnion.trim() || null,
+        org_upazila: orgUpazila.trim() || null,
+        org_district: orgDistrict.trim() || null,
+        address: address.trim() || null,
+        status: "pending",
+        submitted_at: new Date().toISOString(),
+        notes: null,
+      } as any)
+      .eq("user_id", user!.id);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -32,22 +49,30 @@ export function ApplyForm({
     }
     setBusy(true);
     try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({
-          full_name: fullName.trim(),
-          phone: phone.trim(),
-          org_name: orgName.trim(),
-          org_union: orgUnion.trim() || null,
-          org_upazila: orgUpazila.trim() || null,
-          org_district: orgDistrict.trim() || null,
-          address: address.trim() || null,
-          status: "pending",
-          submitted_at: new Date().toISOString(),
-          notes: null,
-        } as any)
-        .eq("user_id", user.id);
-      if (error) throw error;
+      // Refresh token proactively if it's near/after expiry to avoid "JWT expired".
+      const { data: sd } = await supabase.auth.getSession();
+      const exp = sd.session?.expires_at ?? 0;
+      const now = Math.floor(Date.now() / 1000);
+      if (!sd.session || exp - now < 60) {
+        await supabase.auth.refreshSession();
+      }
+
+      let { error } = await doUpdate();
+      if (error) {
+        const msg = (error.message || "").toLowerCase();
+        const expired = msg.includes("jwt") || msg.includes("expired") || (error as any).code === "PGRST301";
+        if (expired) {
+          const { error: rErr } = await supabase.auth.refreshSession();
+          if (rErr) {
+            await supabase.auth.signOut();
+            throw new Error("সেশন মেয়াদোত্তীর্ণ হয়েছে। অনুগ্রহ করে আবার লগইন করুন।");
+          }
+          const retry = await doUpdate();
+          if (retry.error) throw retry.error;
+        } else {
+          throw error;
+        }
+      }
       onSubmitted();
     } catch (e: any) {
       setErr(e?.message ?? "জমা দিতে সমস্যা হয়েছে");
