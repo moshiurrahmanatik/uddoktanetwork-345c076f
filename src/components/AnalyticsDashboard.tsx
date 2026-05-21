@@ -168,13 +168,13 @@ export function AnalyticsDashboard() {
       fullWidth: true,
       node: (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`}
+          <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`} tone="indigo"
             onClick={() => openDrill({ kind: "tax", status: "all" }, "সকল ট্যাক্স রেকর্ড")} />
           <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success"
             onClick={() => openDrill({ kind: "tax", status: "paid" }, "আদায়কৃত ট্যাক্স")} />
           <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger"
             onClick={() => openDrill({ kind: "tax", status: "due" }, "বকেয়া করদাতা")} />
-          <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স"
+          <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স" tone="violet"
             onClick={() => openDrill({ kind: "voter" }, "সকল ভোটার")} />
         </div>
       ),
@@ -183,18 +183,19 @@ export function AnalyticsDashboard() {
       available: stats.taxTotal > 0,
       fullWidth: true,
       node: (
-        <div className="card-premium p-5">
-          <div className="mb-3 flex items-end justify-between">
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-emerald-500/10 via-card to-sky-500/10 border-emerald-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="relative mb-3 flex items-end justify-between">
             <div>
-              <div className="text-xs text-muted-foreground">ট্যাক্স সংগ্রহ অগ্রগতি</div>
-              <div className="mt-0.5 text-lg font-bold">{bn(collectionRate)}% সম্পন্ন</div>
+              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">ট্যাক্স সংগ্রহ অগ্রগতি</div>
+              <div className="mt-0.5 text-2xl font-bold bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent">{bn(collectionRate)}% সম্পন্ন</div>
             </div>
             <div className="text-right text-xs text-muted-foreground">
               {tk(stats.taxPaid)} / {tk(stats.taxTotal)}
             </div>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all"
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-violet-500 transition-all shadow-glow"
               style={{ width: `${Math.min(100, collectionRate)}%` }} />
           </div>
         </div>
