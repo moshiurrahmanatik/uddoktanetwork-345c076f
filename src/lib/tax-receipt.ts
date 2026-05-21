@@ -38,9 +38,17 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
   const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (due <= 0 ? 100 : 0);
 
   const yearly = (r.yearly_dues ?? {}) as Record<string, number>;
-  const yearEntries = Object.entries(yearly).filter(([, v]) => Number(v) > 0);
-  const yearRows = opts.showYearlyDues && yearEntries.length
-    ? yearEntries.map(([k, v]) => `<tr><td class="l">${esc(k)}</td><td class="r">${bnTk(v)}</td></tr>`).join("")
+  const yearlyPaid = (r.yearly_paid ?? {}) as Record<string, number>;
+  const yearKeys = Array.from(new Set([...Object.keys(yearly), ...Object.keys(yearlyPaid)]))
+    .filter((k) => (Number(yearly[k]) || 0) > 0 || (Number(yearlyPaid[k]) || 0) > 0);
+  const yearRows = opts.showYearlyDues && yearKeys.length
+    ? yearKeys.map((k) => {
+        const d = Number(yearly[k]) || 0;
+        const p = Number(yearlyPaid[k]) || 0;
+        const bal = Math.max(0, d - p);
+        const cls = bal <= 0 && d > 0 ? "yr-ok" : (p > 0 ? "yr-part" : "yr-due");
+        return `<tr class="${cls}"><td class="l">${esc(k)}</td><td class="r">${bnTk(d)}</td><td class="r">${bnTk(p)}</td><td class="r">${bnTk(bal)}</td></tr>`;
+      }).join("")
     : "";
 
   return `
