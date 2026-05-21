@@ -123,6 +123,11 @@ function buildStyles(paperWidth: PaperWidth): string {
     .sec-blue{background:linear-gradient(90deg,#0ea5e9,#0284c7)}
     .sec-green{background:linear-gradient(90deg,#16a34a,#059669)}
     .sec-amber{background:linear-gradient(90deg,#f59e0b,#d97706)}
+    table.kv.yr thead th{background:#fef3c7;color:#92400e;font-size:${is80 ? "10px" : "11px"};padding:4px 6px;text-align:right;border-bottom:1px solid #fcd34d}
+    table.kv.yr thead th.l{text-align:left}
+    table.kv.yr tr.yr-ok td{background:#ecfdf5}
+    table.kv.yr tr.yr-part td{background:#fffbeb}
+    table.kv.yr tr.yr-due td{background:#fef2f2}
     .amount-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
     .amt{padding:8px 6px;border-radius:8px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .amt-l{font-size:${is80 ? "9px" : "10px"};font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
