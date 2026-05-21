@@ -62,6 +62,8 @@ const empty = {
   due_amount: "",
   year: "",
   notes: "",
+  yearly_dues: {} as Record<string, string>,
+  yearly_paid: {} as Record<string, string>,
 };
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
