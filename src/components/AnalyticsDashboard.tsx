@@ -399,26 +399,54 @@ function Kpi({
   label, value, icon, hint, tone, onClick,
 }: {
   label: string; value: string; icon: React.ReactNode; hint?: string;
-  tone?: "success" | "danger";
+  tone?: "success" | "danger" | "indigo" | "violet";
   onClick?: () => void;
 }) {
-  const toneCls =
-    tone === "success" ? "text-success" :
-    tone === "danger" ? "text-destructive" :
-    "text-primary";
+  const palette: Record<string, { bg: string; ring: string; icon: string; value: string; chip: string }> = {
+    success: {
+      bg: "bg-gradient-to-br from-emerald-500/15 via-card to-teal-500/10",
+      ring: "border-emerald-500/40",
+      icon: "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30",
+      value: "text-emerald-700 dark:text-emerald-300",
+      chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+    },
+    danger: {
+      bg: "bg-gradient-to-br from-rose-500/15 via-card to-orange-500/10",
+      ring: "border-rose-500/40",
+      icon: "bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-lg shadow-rose-500/30",
+      value: "text-rose-700 dark:text-rose-300",
+      chip: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+    },
+    indigo: {
+      bg: "bg-gradient-to-br from-indigo-500/15 via-card to-sky-500/10",
+      ring: "border-indigo-500/40",
+      icon: "bg-gradient-to-br from-indigo-500 to-sky-500 text-white shadow-lg shadow-indigo-500/30",
+      value: "text-indigo-700 dark:text-indigo-300",
+      chip: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+    },
+    violet: {
+      bg: "bg-gradient-to-br from-violet-500/15 via-card to-fuchsia-500/10",
+      ring: "border-violet-500/40",
+      icon: "bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/30",
+      value: "text-violet-700 dark:text-violet-300",
+      chip: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+    },
+  };
+  const p = palette[tone ?? "indigo"];
   const Tag: any = onClick ? "button" : "div";
   return (
     <Tag
       onClick={onClick}
-      className={`card-premium relative overflow-hidden p-4 text-left ${onClick ? "cursor-pointer transition hover:-translate-y-0.5 hover:shadow-elegant" : ""}`}
+      className={`card-premium relative overflow-hidden p-4 text-left ${p.bg} ${p.ring} ${onClick ? "cursor-pointer transition hover:-translate-y-0.5 hover:shadow-elegant" : ""}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
+      <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[11px] text-muted-foreground">{label}</div>
-          <div className={`mt-1 truncate font-mono text-lg font-bold sm:text-xl ${toneCls}`}>{value}</div>
-          {hint && <div className="mt-0.5 truncate text-[10px] text-muted-foreground">{hint}</div>}
+          <div className="truncate text-[11px] font-medium text-muted-foreground">{label}</div>
+          <div className={`mt-1 truncate font-mono text-lg font-bold sm:text-xl ${p.value}`}>{value}</div>
+          {hint && <div className={`mt-1 inline-block truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.chip}`}>{hint}</div>}
         </div>
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 ${toneCls}`}>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${p.icon}`}>
           {icon}
         </div>
       </div>
