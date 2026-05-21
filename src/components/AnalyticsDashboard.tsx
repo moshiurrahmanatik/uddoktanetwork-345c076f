@@ -168,13 +168,13 @@ export function AnalyticsDashboard() {
       fullWidth: true,
       node: (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`}
+          <Kpi label="মোট ট্যাক্স" value={tk(stats.taxTotal)} icon={<Landmark className="h-5 w-5" />} hint={`${bn(stats.taxCount)} রেকর্ড`} tone="indigo"
             onClick={() => openDrill({ kind: "tax", status: "all" }, "সকল ট্যাক্স রেকর্ড")} />
           <Kpi label="আদায় হয়েছে" value={tk(stats.taxPaid)} icon={<Wallet className="h-5 w-5" />} hint={`${bn(collectionRate)}% সংগ্রহ`} tone="success"
             onClick={() => openDrill({ kind: "tax", status: "paid" }, "আদায়কৃত ট্যাক্স")} />
           <Kpi label="বকেয়া" value={tk(stats.taxDue)} icon={<AlertCircle className="h-5 w-5" />} tone="danger"
             onClick={() => openDrill({ kind: "tax", status: "due" }, "বকেয়া করদাতা")} />
-          <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স"
+          <Kpi label="মোট নথি" value={bn(stats.birthCount + stats.voterCount + stats.taxCount)} icon={<TrendingUp className="h-5 w-5" />} hint="জন্ম + ভোটার + ট্যাক্স" tone="violet"
             onClick={() => openDrill({ kind: "voter" }, "সকল ভোটার")} />
         </div>
       ),
@@ -183,18 +183,19 @@ export function AnalyticsDashboard() {
       available: stats.taxTotal > 0,
       fullWidth: true,
       node: (
-        <div className="card-premium p-5">
-          <div className="mb-3 flex items-end justify-between">
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-emerald-500/10 via-card to-sky-500/10 border-emerald-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="relative mb-3 flex items-end justify-between">
             <div>
-              <div className="text-xs text-muted-foreground">ট্যাক্স সংগ্রহ অগ্রগতি</div>
-              <div className="mt-0.5 text-lg font-bold">{bn(collectionRate)}% সম্পন্ন</div>
+              <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">ট্যাক্স সংগ্রহ অগ্রগতি</div>
+              <div className="mt-0.5 text-2xl font-bold bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent">{bn(collectionRate)}% সম্পন্ন</div>
             </div>
             <div className="text-right text-xs text-muted-foreground">
               {tk(stats.taxPaid)} / {tk(stats.taxTotal)}
             </div>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all"
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-violet-500 transition-all shadow-glow"
               style={{ width: `${Math.min(100, collectionRate)}%` }} />
           </div>
         </div>
@@ -203,9 +204,10 @@ export function AnalyticsDashboard() {
     taxPie: {
       available: stats.taxTotal > 0,
       node: (
-        <div className="card-premium p-5">
-          <h3 className="mb-2 text-sm font-bold">ট্যাক্স বিন্যাস</h3>
-          <div className="h-56">
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-emerald-500/10 via-card to-rose-500/10 border-emerald-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-rose-500/20 blur-3xl" />
+          <h3 className="relative mb-2 text-sm font-bold bg-gradient-to-r from-emerald-600 to-rose-600 bg-clip-text text-transparent">ট্যাক্স বিন্যাস</h3>
+          <div className="relative h-56">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -216,8 +218,8 @@ export function AnalyticsDashboard() {
                       d?.name === "বকেয়া" ? "বকেয়া করদাতা" : "আদায়কৃত ট্যাক্স")}
                   style={{ cursor: "pointer" }}
                 >
-                  <Cell fill="hsl(var(--success))" />
-                  <Cell fill="hsl(var(--destructive))" />
+                  <Cell fill="#10b981" />
+                  <Cell fill="#f43f5e" />
                 </Pie>
                 <Tooltip formatter={(v: number) => tk(v)}
                   contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
@@ -231,11 +233,12 @@ export function AnalyticsDashboard() {
     genderPie: {
       available: stats.voterByGender.length > 0,
       node: (
-        <div className="card-premium p-5">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-            <Users className="h-4 w-4" /> ভোটার লিঙ্গ অনুপাত
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-sky-500/10 via-card to-pink-500/10 border-sky-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-pink-500/20 blur-3xl" />
+          <h3 className="relative mb-2 flex items-center gap-2 text-sm font-bold bg-gradient-to-r from-sky-600 to-pink-600 bg-clip-text text-transparent">
+            <Users className="h-4 w-4 text-sky-600" /> ভোটার লিঙ্গ অনুপাত
           </h3>
-          <div className="h-56">
+          <div className="relative h-56">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={stats.voterByGender} dataKey="value" nameKey="name" outerRadius={80}
@@ -246,7 +249,7 @@ export function AnalyticsDashboard() {
                   }}
                   style={{ cursor: "pointer" }}
                 >
-                  {stats.voterByGender.map((_, i) => (<Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />))}
+                  {stats.voterByGender.map((_, i) => (<Cell key={i} fill={["#0ea5e9", "#ec4899", "#a78bfa"][i % 3]} />))}
                 </Pie>
                 <Tooltip formatter={(v: number) => bn(v)}
                   contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
@@ -259,19 +262,26 @@ export function AnalyticsDashboard() {
     voterByWard: {
       available: stats.voterByWard.length > 0,
       node: (
-        <div className="card-premium p-5">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-            <Users className="h-4 w-4" /> ওয়ার্ড অনুযায়ী ভোটার
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-indigo-500/10 via-card to-violet-500/10 border-indigo-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-500/20 blur-3xl" />
+          <h3 className="relative mb-2 flex items-center gap-2 text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+            <Users className="h-4 w-4 text-indigo-600" /> ওয়ার্ড অনুযায়ী ভোটার
           </h3>
-          <div className="h-56">
+          <div className="relative h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.voterByWard}>
+                <defs>
+                  <linearGradient id="gradVoter" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6366f1" />
+                    <stop offset="100%" stopColor="#a78bfa" />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <Tooltip formatter={(v: number) => bn(v)}
                   contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
-                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                <Bar dataKey="value" fill="url(#gradVoter)" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
                   onClick={(d: any) => openDrill({ kind: "voter", ward: d?.name }, `ওয়ার্ড ${d?.name} — ভোটার`)} />
               </BarChart>
             </ResponsiveContainer>
@@ -282,19 +292,26 @@ export function AnalyticsDashboard() {
     birthByWard: {
       available: stats.birthByWard.length > 0,
       node: (
-        <div className="card-premium p-5">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-            <BabyIcon className="h-4 w-4" /> ওয়ার্ড অনুযায়ী জন্ম নিবন্ধন
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-amber-500/10 via-card to-orange-500/10 border-amber-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-orange-500/20 blur-3xl" />
+          <h3 className="relative mb-2 flex items-center gap-2 text-sm font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+            <BabyIcon className="h-4 w-4 text-amber-600" /> ওয়ার্ড অনুযায়ী জন্ম নিবন্ধন
           </h3>
-          <div className="h-56">
+          <div className="relative h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.birthByWard}>
+                <defs>
+                  <linearGradient id="gradBirth" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f59e0b" />
+                    <stop offset="100%" stopColor="#fb923c" />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <Tooltip formatter={(v: number) => bn(v)}
                   contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
-                <Bar dataKey="value" fill="hsl(var(--accent))" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
+                <Bar dataKey="value" fill="url(#gradBirth)" radius={[6, 6, 0, 0]} style={{ cursor: "pointer" }}
                   onClick={(d: any) => openDrill({ kind: "birth", ward: d?.name }, `ওয়ার্ড ${d?.name} — জন্ম নিবন্ধন`)} />
               </BarChart>
             </ResponsiveContainer>
@@ -306,26 +323,38 @@ export function AnalyticsDashboard() {
       available: stats.recentLedger.length > 0,
       fullWidth: true,
       node: (
-        <div className="card-premium p-5">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
-            <Wallet className="h-4 w-4" /> গত ১৪ দিনের আয় ও খরচ
+        <div className="card-premium relative overflow-hidden p-5 bg-gradient-to-br from-emerald-500/10 via-card to-rose-500/10 border-emerald-500/30">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-10 -bottom-10 h-32 w-32 rounded-full bg-rose-500/20 blur-3xl" />
+          <h3 className="relative mb-2 flex items-center gap-2 text-sm font-bold bg-gradient-to-r from-emerald-600 to-rose-600 bg-clip-text text-transparent">
+            <Wallet className="h-4 w-4 text-emerald-600" /> গত ১৪ দিনের আয় ও খরচ
           </h3>
-          <div className="h-64">
+          <div className="relative h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.recentLedger}>
+                <defs>
+                  <linearGradient id="gradIncome" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10b981" />
+                    <stop offset="100%" stopColor="#34d399" />
+                  </linearGradient>
+                  <linearGradient id="gradExpense" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f43f5e" />
+                    <stop offset="100%" stopColor="#fb7185" />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} />
                 <Tooltip formatter={(v: number) => tk(v)}
                   contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12 }} />
                 <Legend />
-                <Bar dataKey="income" name="আয়" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                <Bar dataKey="income" name="আয়" fill="url(#gradIncome)" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
                   onClick={(d: any) => {
                     const date = (d?.payload?.date || "").replace(/\//g, "-");
                     const yr = new Date().getFullYear();
                     openDrill({ kind: "ledger", date: date ? `${yr}-${date}` : undefined }, `${d?.payload?.date} — লেজার`);
                   }} />
-                <Bar dataKey="expense" name="খরচ" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
+                <Bar dataKey="expense" name="খরচ" fill="url(#gradExpense)" radius={[4, 4, 0, 0]} style={{ cursor: "pointer" }}
                   onClick={(d: any) => {
                     const date = (d?.payload?.date || "").replace(/\//g, "-");
                     const yr = new Date().getFullYear();
@@ -398,26 +427,54 @@ function Kpi({
   label, value, icon, hint, tone, onClick,
 }: {
   label: string; value: string; icon: React.ReactNode; hint?: string;
-  tone?: "success" | "danger";
+  tone?: "success" | "danger" | "indigo" | "violet";
   onClick?: () => void;
 }) {
-  const toneCls =
-    tone === "success" ? "text-success" :
-    tone === "danger" ? "text-destructive" :
-    "text-primary";
+  const palette: Record<string, { bg: string; ring: string; icon: string; value: string; chip: string }> = {
+    success: {
+      bg: "bg-gradient-to-br from-emerald-500/15 via-card to-teal-500/10",
+      ring: "border-emerald-500/40",
+      icon: "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30",
+      value: "text-emerald-700 dark:text-emerald-300",
+      chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+    },
+    danger: {
+      bg: "bg-gradient-to-br from-rose-500/15 via-card to-orange-500/10",
+      ring: "border-rose-500/40",
+      icon: "bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-lg shadow-rose-500/30",
+      value: "text-rose-700 dark:text-rose-300",
+      chip: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+    },
+    indigo: {
+      bg: "bg-gradient-to-br from-indigo-500/15 via-card to-sky-500/10",
+      ring: "border-indigo-500/40",
+      icon: "bg-gradient-to-br from-indigo-500 to-sky-500 text-white shadow-lg shadow-indigo-500/30",
+      value: "text-indigo-700 dark:text-indigo-300",
+      chip: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+    },
+    violet: {
+      bg: "bg-gradient-to-br from-violet-500/15 via-card to-fuchsia-500/10",
+      ring: "border-violet-500/40",
+      icon: "bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/30",
+      value: "text-violet-700 dark:text-violet-300",
+      chip: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+    },
+  };
+  const p = palette[tone ?? "indigo"];
   const Tag: any = onClick ? "button" : "div";
   return (
     <Tag
       onClick={onClick}
-      className={`card-premium relative overflow-hidden p-4 text-left ${onClick ? "cursor-pointer transition hover:-translate-y-0.5 hover:shadow-elegant" : ""}`}
+      className={`card-premium relative overflow-hidden p-4 text-left ${p.bg} ${p.ring} ${onClick ? "cursor-pointer transition hover:-translate-y-0.5 hover:shadow-elegant" : ""}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
+      <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[11px] text-muted-foreground">{label}</div>
-          <div className={`mt-1 truncate font-mono text-lg font-bold sm:text-xl ${toneCls}`}>{value}</div>
-          {hint && <div className="mt-0.5 truncate text-[10px] text-muted-foreground">{hint}</div>}
+          <div className="truncate text-[11px] font-medium text-muted-foreground">{label}</div>
+          <div className={`mt-1 truncate font-mono text-lg font-bold sm:text-xl ${p.value}`}>{value}</div>
+          {hint && <div className={`mt-1 inline-block truncate rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.chip}`}>{hint}</div>}
         </div>
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 ${toneCls}`}>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${p.icon}`}>
           {icon}
         </div>
       </div>
