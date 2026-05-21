@@ -424,8 +424,8 @@ function TaxPage() {
   const yearCols = useMemo(() => {
     const set = new Set<string>();
     filtered.forEach((r) => {
-      const y = (r.yearly_dues ?? {}) as Record<string, number>;
-      Object.keys(y).forEach((k) => set.add(k));
+      Object.keys((r.yearly_dues ?? {}) as Record<string, number>).forEach((k) => set.add(k));
+      Object.keys((r.yearly_paid ?? {}) as Record<string, number>).forEach((k) => set.add(k));
     });
     const bnDigit = "০১২৩৪৫৬৭৮৯";
     const sortKey = (s: string) => {
