@@ -1110,6 +1110,7 @@ function TaxPage() {
             <tbody>
               {filtered.map((r, idx) => {
                 const yd = (r.yearly_dues ?? {}) as Record<string, number>;
+                const yp = (r.yearly_paid ?? {}) as Record<string, number>;
                 const isSel = selected.has(r.id);
                 const tier = tierMap.get(r.id);
                 return (
@@ -1140,11 +1141,36 @@ function TaxPage() {
                     <td className={`p-2 text-right font-semibold ${(r.due_amount ?? 0) > 0 ? "text-destructive" : ""}`}>
                       {fmt(r.due_amount)}
                     </td>
-                    {yearCols.map((y) => (
-                      <td key={y} className="p-2 text-right text-muted-foreground">
-                        {yd[y] ? fmt(yd[y]) : "—"}
-                      </td>
-                    ))}
+                    {yearCols.map((y) => {
+                      const due = Number(yd[y]) || 0;
+                      const paid = Number(yp[y]) || 0;
+                      const bal = Math.max(0, due - paid);
+                      const state = due === 0 && paid === 0 ? "empty" : bal <= 0 && due > 0 ? "ok" : paid > 0 ? "partial" : "due";
+                      const cls =
+                        state === "ok" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
+                        : state === "partial" ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
+                        : state === "due" ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20"
+                        : "hover:bg-accent text-muted-foreground";
+                      return (
+                        <td key={y} className="p-1">
+                          <button
+                            type="button"
+                            onClick={() => onQuickPay(r, y)}
+                            className={`block w-full rounded-md px-2 py-1 text-right text-xs font-semibold transition-colors ${cls}`}
+                            title={`${y} — ধার্য ${due.toLocaleString("bn-BD")} | জমা ${paid.toLocaleString("bn-BD")} | বকেয়া ${bal.toLocaleString("bn-BD")} (ক্লিক করে জমা দিন)`}
+                          >
+                            {state === "empty" ? "+ জমা" : (
+                              <span className="flex flex-col leading-tight">
+                                <span>{toBnDigits(String(paid))}/{toBnDigits(String(due || paid))}</span>
+                                {state === "ok" && <span className="text-[9px] font-normal">✓ পরিশোধিত</span>}
+                                {state === "partial" && <span className="text-[9px] font-normal">আংশিক</span>}
+                                {state === "due" && <span className="text-[9px] font-normal">বকেয়া</span>}
+                              </span>
+                            )}
+                          </button>
+                        </td>
+                      );
+                    })}
                     <td className="p-2">
                       <div className="flex gap-1">
                         <button onClick={() => printOne(r, "print")} className="rounded p-1 text-primary hover:bg-primary/10" aria-label="print" title="রসিদ প্রিন্ট">
