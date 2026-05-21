@@ -71,8 +71,8 @@ export async function printReceipt(e: LedgerEntry) {
     <button class="noprint" onclick="window.print()" style="margin-top:14px;padding:10px 14px;width:100%;background:linear-gradient(90deg,#16a34a,#0ea5e9);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">প্রিন্ট</button>
     ${qrDataUrl ? `<div class="qr"><img src="${qrDataUrl}" alt="QR"/></div>
     <div class="verify">যাচাই করুন:<br/>${esc(verifyUrl)}</div>` : ""}
-    <div class="foot">${esc(stamp)}<br/>${esc(org.name || "উদ্যোক্তা নেটওয়ার্ক")}</div>
-    <button class="noprint" onclick="window.print()" style="margin-top:14px;padding:8px 14px;width:100%">প্রিন্ট</button>
+    <div class="foot">${esc(stamp)}<br/><b>${esc(org.name || "উদ্যোক্তা নেটওয়ার্ক")}</b></div>
+    <button class="noprint" onclick="window.print()" style="margin-top:14px;padding:10px 14px;width:100%;background:linear-gradient(90deg,#16a34a,#0ea5e9);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">প্রিন্ট</button>
     <script>setTimeout(()=>window.print(),500);</script>
   </body></html>`);
   w.document.close();
