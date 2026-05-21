@@ -866,6 +866,75 @@ function TaxPage() {
               <Label>মন্তব্য</Label>
               <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
             </div>
+            <div className="md:col-span-3 rounded-lg border border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-emerald-500/5 p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <Label className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+                  বছরভিত্তিক ধার্য ও জমা
+                </Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const y = window.prompt("নতুন অর্থবছর (যেমন: ২০২৫-২০২৬)", "");
+                    if (!y) return;
+                    setForm((f) => ({
+                      ...f,
+                      yearly_dues: { ...f.yearly_dues, [y]: f.yearly_dues[y] ?? "" },
+                      yearly_paid: { ...f.yearly_paid, [y]: f.yearly_paid[y] ?? "" },
+                    }));
+                  }}
+                >
+                  <Plus className="h-3 w-3" /> বছর যোগ
+                </Button>
+              </div>
+              {Object.keys({ ...form.yearly_dues, ...form.yearly_paid }).length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  বছরভিত্তিক হিসাব নেই। উপরের বোতাম দিয়ে অর্থবছর যোগ করুন (যেমন ২০২৫-২০২৬)।
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 px-1 text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span>অর্থবছর</span>
+                    <span>ধার্য (৳)</span>
+                    <span>জমা (৳)</span>
+                    <span className="w-6"></span>
+                  </div>
+                  {Array.from(new Set([...Object.keys(form.yearly_dues), ...Object.keys(form.yearly_paid)])).map((y) => (
+                    <div key={y} className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2">
+                      <div className="rounded-md bg-amber-500/10 px-2 py-1.5 text-sm font-medium text-amber-700 dark:text-amber-300">{y}</div>
+                      <Input
+                        type="number"
+                        placeholder="0"
+                        value={form.yearly_dues[y] ?? ""}
+                        onChange={(e) => setForm((f) => ({ ...f, yearly_dues: { ...f.yearly_dues, [y]: e.target.value } }))}
+                      />
+                      <Input
+                        type="number"
+                        placeholder="0"
+                        value={form.yearly_paid[y] ?? ""}
+                        onChange={(e) => setForm((f) => ({ ...f, yearly_paid: { ...f.yearly_paid, [y]: e.target.value } }))}
+                      />
+                      <button
+                        type="button"
+                        className="rounded p-1 text-destructive hover:bg-destructive/10"
+                        onClick={() => setForm((f) => {
+                          const yd = { ...f.yearly_dues }; delete yd[y];
+                          const yp = { ...f.yearly_paid }; delete yp[y];
+                          return { ...f, yearly_dues: yd, yearly_paid: yp };
+                        })}
+                        title="বছর মুছুন"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  <p className="pt-1 text-[11px] text-muted-foreground">
+                    টিপস: বছরভিত্তিক হিসাব থাকলে মোট কর/আদায়/বকেয়া স্বয়ংক্রিয়ভাবে যোগফল থেকে হিসাব হবে।
+                  </p>
+                </div>
+              )}
+            </div>
             <div className="md:col-span-3 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditId(null); setForm(empty); }}>
                 <X className="h-4 w-4" /> বাতিল
