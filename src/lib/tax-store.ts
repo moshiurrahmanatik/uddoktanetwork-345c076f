@@ -17,6 +17,7 @@ export type TaxRecord = {
   paid_amount: number;
   due_amount: number;
   yearly_dues: Record<string, number>;
+  yearly_paid: Record<string, number>;
   year: string | null;
   notes: string | null;
   source_file: string | null;
