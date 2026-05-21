@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
+  AreaChart, Area,
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Settings2 } from "lucide-react";
+import { TrendingUp, Wallet, AlertCircle, Users, BabyIcon, Landmark, Settings2, FileText, ClipboardList, CheckCircle2, Clock } from "lucide-react";
 import { DrilldownSheet, type DrillFilter } from "@/components/DrilldownSheet";
 import { DashboardCustomize, useDashboardConfig, type WidgetId } from "@/components/DashboardCustomize";
+import { STATUS_LABEL as APP_STATUS_LABEL, APP_TYPE_LABEL, type AppStatus } from "@/lib/applications";
 
 type Stats = {
   birthCount: number;
