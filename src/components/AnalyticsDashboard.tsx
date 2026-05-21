@@ -21,13 +21,24 @@ type Stats = {
   voterByWard: { name: string; value: number }[];
   voterByGender: { name: string; value: number }[];
   birthByWard: { name: string; value: number }[];
+  birthByGender: { name: string; value: number }[];
   recentLedger: { date: string; income: number; expense: number }[];
+  ledgerTrend: { date: string; net: number }[];
+  appsTotal: number;
+  appsDelivered: number;
+  appsPending: number;
+  appsToday: number;
+  appsByStatus: { name: string; value: number; key: AppStatus }[];
+  appsByType: { name: string; value: number }[];
 };
 
 const EMPTY: Stats = {
   birthCount: 0, voterCount: 0, taxCount: 0,
   taxTotal: 0, taxPaid: 0, taxDue: 0,
-  voterByWard: [], voterByGender: [], birthByWard: [], recentLedger: [],
+  voterByWard: [], voterByGender: [], birthByWard: [], birthByGender: [],
+  recentLedger: [], ledgerTrend: [],
+  appsTotal: 0, appsDelivered: 0, appsPending: 0, appsToday: 0,
+  appsByStatus: [], appsByType: [],
 };
 
 const PIE_COLORS = [
