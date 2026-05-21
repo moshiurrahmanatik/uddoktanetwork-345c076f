@@ -27,6 +27,7 @@ import {
   addTaxRecordsManual,
   updateTaxRecord,
   deleteTaxRecord,
+  payYear,
   type TaxRecord,
   type TaxUploadRecord,
   type TaxWardSummary,
