@@ -504,6 +504,10 @@ function TaxPage() {
 
   const startEdit = (r: TaxRecord) => {
     setEditId(r.id);
+    const ydStr: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.yearly_dues ?? {})) ydStr[k] = String(v ?? "");
+    const ypStr: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.yearly_paid ?? {})) ypStr[k] = String(v ?? "");
     setForm({
       holding_no: r.holding_no ?? "",
       taxpayer_name: r.taxpayer_name ?? "",
@@ -517,8 +521,32 @@ function TaxPage() {
       due_amount: String(r.due_amount ?? ""),
       year: r.year ?? "",
       notes: r.notes ?? "",
+      yearly_dues: ydStr,
+      yearly_paid: ypStr,
     });
     setShowForm(true);
+  };
+
+  // Quick "pay one year" — prompts for amount and writes to yearly_paid.
+  const onQuickPay = async (r: TaxRecord, year: string) => {
+    const dueForYear = Number((r.yearly_dues ?? {})[year]) || Number(r.total_tax) || 0;
+    const paidForYear = Number((r.yearly_paid ?? {})[year]) || 0;
+    const balance = Math.max(0, dueForYear - paidForYear);
+    const raw = window.prompt(
+      `${r.taxpayer_name || "করদাতা"} — অর্থবছর ${year}\nধার্য: ৳${dueForYear.toLocaleString("bn-BD")} | ইতিমধ্যে জমা: ৳${paidForYear.toLocaleString("bn-BD")}\nএবার কত টাকা জমা হবে?`,
+      String(balance || ""),
+    );
+    if (raw == null) return;
+    const amt = Number(String(raw).replace(/[^\d.\-]/g, ""));
+    if (!Number.isFinite(amt) || amt <= 0) { toast.error("সঠিক পরিমাণ দিন"); return; }
+    try {
+      await payYear(r.id, year, amt);
+      toast.success(`${year} — ৳${amt.toLocaleString("bn-BD")} জমা হয়েছে`);
+      await reloadRecords(wardFilter || null);
+      await reloadSummary();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -529,6 +557,14 @@ function TaxPage() {
     }
     setBusy(true);
     try {
+      const toNumMap = (m: Record<string, string>): Record<string, number> => {
+        const out: Record<string, number> = {};
+        for (const [k, v] of Object.entries(m)) {
+          const n = Number(v);
+          if (Number.isFinite(n) && n > 0) out[k] = n;
+        }
+        return out;
+      };
       const payload = {
         holding_no: form.holding_no || null,
         taxpayer_name: form.taxpayer_name || null,
@@ -540,6 +576,8 @@ function TaxPage() {
         total_tax: Number(form.total_tax) || 0,
         paid_amount: Number(form.paid_amount) || 0,
         due_amount: form.due_amount ? Number(form.due_amount) : undefined,
+        yearly_dues: toNumMap(form.yearly_dues),
+        yearly_paid: toNumMap(form.yearly_paid),
         year: form.year || null,
         notes: form.notes || null,
       };
