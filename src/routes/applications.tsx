@@ -232,10 +232,101 @@ function AppsPage() {
         ))}
       </div>
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="নাম, মোবাইল, NID, ট্র্যাকিং নং..." className="pl-9" />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="নাম, মোবাইল, NID, ট্র্যাকিং নং, মন্তব্য..." className="pl-9" />
+        </div>
+        <Button
+          type="button"
+          variant={showAdvanced || activeAdvancedCount > 0 ? "default" : "outline"}
+          size="sm"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="gap-1.5"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          উন্নত ফিল্টার
+          {activeAdvancedCount > 0 && (
+            <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground/20 px-1.5 text-[10px] font-bold">
+              {bn(activeAdvancedCount)}
+            </span>
+          )}
+        </Button>
       </div>
+
+      {showAdvanced && (
+        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card p-4 shadow-card">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              <Filter className="h-4 w-4" /> উন্নত ফিল্টার
+            </div>
+            {activeAdvancedCount > 0 && (
+              <button onClick={clearAdvanced} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive">
+                <XIcon className="h-3.5 w-3.5" /> সব সাফ করুন
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <Label className="mb-1 block text-xs">আবেদনের ধরন</Label>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent className="max-h-72">
+                  <SelectItem value="all">সব ধরন</SelectItem>
+                  {APP_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">ট্র্যাকিং নম্বর</Label>
+              <Input value={trackingQuery} onChange={(e) => setTrackingQuery(e.target.value)} placeholder="ট্র্যাকিং নং দিয়ে খুঁজুন" />
+            </div>
+            <div>
+              <Label className="mb-1 block text-xs">তারিখের ভিত্তি</Label>
+              <Select value={dateField} onValueChange={(v) => setDateField(v as any)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="created_at">তৈরির তারিখ</SelectItem>
+                  <SelectItem value="expected_date">ডেলিভারি তারিখ</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="mb-1 block text-xs">শুরু</Label>
+                <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+              </div>
+              <div>
+                <Label className="mb-1 block text-xs">শেষ</Label>
+                <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+            <span>মোট মিল: <b className="text-foreground">{bn(filtered.length)}</b> / {bn(apps.length)}</span>
+            <div className="flex flex-wrap gap-1">
+              {(["আজ", "৭ দিন", "৩০ দিন"] as const).map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    const days = [0, 7, 30][i];
+                    const to = new Date().toISOString().slice(0, 10);
+                    const from = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+                    setDateFrom(from); setDateTo(to);
+                  }}
+                  className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] hover:bg-muted"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
 
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
