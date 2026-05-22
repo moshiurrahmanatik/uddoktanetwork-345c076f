@@ -279,6 +279,21 @@ export function NidScanner({
         >
           <UploadIcon className="h-4 w-4" /> গ্যালারি
         </button>
+        <QrUploadBridge
+          purpose={qrPurpose}
+          label="ফোন → QR"
+          onUploaded={async (url) => {
+            try {
+              const r = await fetch(url);
+              const blob = await r.blob();
+              const f = new File([blob], `phone-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
+              await accept(f, singleSide ? "front" : (front ? "back" : "front"));
+              toast.success("ফোনের ছবি যুক্ত হয়েছে");
+            } catch {
+              toast.error("ছবি লোড করা যায়নি");
+            }
+          }}
+        />
         {(front || back) && (
           <button onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-muted/50">
             <X className="h-4 w-4" /> রিসেট
