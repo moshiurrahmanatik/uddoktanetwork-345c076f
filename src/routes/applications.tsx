@@ -399,16 +399,17 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
           </div>
         </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {!isLast && (
-          <Button size="sm" onClick={onAdvance} className="h-8 gap-1">
-            <ChevronRight className="h-3.5 w-3.5" /> পরের ধাপ: {STATUS_LABEL[STATUS_FLOW[idx + 1]]}
+        <div className="mt-3 flex flex-wrap gap-2">
+          {!isLast && (
+            <Button size="sm" onClick={onAdvance} className={`h-8 gap-1 bg-gradient-to-r ${grad} text-white hover:opacity-90`}>
+              <ChevronRight className="h-3.5 w-3.5" /> পরের ধাপ: {STATUS_LABEL[STATUS_FLOW[idx + 1]]}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" onClick={onEdit} className="h-8">এডিট</Button>
+          <Button size="sm" variant="outline" onClick={onDelete} className="h-8 gap-1 text-destructive hover:text-destructive">
+            <Trash2 className="h-3.5 w-3.5" /> মুছুন
           </Button>
-        )}
-        <Button size="sm" variant="outline" onClick={onEdit} className="h-8">এডিট</Button>
-        <Button size="sm" variant="outline" onClick={onDelete} className="h-8 gap-1 text-destructive hover:text-destructive">
-          <Trash2 className="h-3.5 w-3.5" /> মুছুন
-        </Button>
+        </div>
       </div>
     </div>
   );
