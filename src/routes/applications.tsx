@@ -125,14 +125,28 @@ function AppsPage() {
         const lvl = deliveryAlert(a.expected_date, a.status);
         if (lvl !== alertFilter) return false;
       }
+      if (typeFilter !== "all" && a.app_type !== typeFilter) return false;
+      if (trackingQuery.trim()) {
+        const t = trackingQuery.trim().toLowerCase();
+        if (!(a.tracking_no ?? "").toLowerCase().includes(t)) return false;
+      }
+      if (dateFrom || dateTo) {
+        const v = dateField === "expected_date" ? a.expected_date : a.created_at?.slice(0, 10);
+        if (!v) return false;
+        if (dateFrom && v < dateFrom) return false;
+        if (dateTo && v > dateTo) return false;
+      }
       if (query) {
         const q = query.toLowerCase();
-        const hay = [a.applicant_name, a.applicant_phone, a.applicant_nid, a.tracking_no, a.custom_type].filter(Boolean).join(" ").toLowerCase();
+        const hay = [a.applicant_name, a.applicant_phone, a.applicant_nid, a.tracking_no, a.custom_type, a.notes].filter(Boolean).join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [apps, filter, alertFilter, query]);
+  }, [apps, filter, alertFilter, query, typeFilter, trackingQuery, dateFrom, dateTo, dateField]);
+
+  const activeAdvancedCount = (typeFilter !== "all" ? 1 : 0) + (trackingQuery.trim() ? 1 : 0) + (dateFrom || dateTo ? 1 : 0);
+  const clearAdvanced = () => { setTypeFilter("all"); setTrackingQuery(""); setDateFrom(""); setDateTo(""); };
 
   const advanceStatus = async (a: Application) => {
     const idx = STATUS_FLOW.indexOf(a.status);
