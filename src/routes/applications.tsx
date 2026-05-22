@@ -181,6 +181,22 @@ function AppsPage() {
         </div>
       </section>
 
+      {/* Revenue summary tiles */}
+      {apps.length > 0 && (() => {
+        const totalRev = apps.reduce((s, a) => s + Number(a.customer_fee || 0), 0);
+        const totalDue = apps.filter(a => !a.paid).reduce((s, a) => s + Number(a.customer_fee || 0), 0);
+        const totalPaid = totalRev - totalDue;
+        const completed = apps.filter(a => a.status === STATUS_FLOW[STATUS_FLOW.length - 1]).length;
+        return (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <SummaryTile label="মোট আবেদন" value={bn(apps.length)} grad="from-indigo-500 to-purple-500" />
+            <SummaryTile label="সম্পন্ন" value={bn(completed)} grad="from-emerald-500 to-teal-500" />
+            <SummaryTile label="আদায়" value={bnTk(totalPaid)} grad="from-sky-500 to-blue-500" />
+            <SummaryTile label="বকেয়া" value={bnTk(totalDue)} grad="from-rose-500 to-red-500" />
+          </div>
+        );
+      })()}
+
       {/* Alert tiles */}
       {(alertCounts.overdue + alertCounts.today + alertCounts.soon) > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
