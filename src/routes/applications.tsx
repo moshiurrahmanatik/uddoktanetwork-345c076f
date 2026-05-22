@@ -258,6 +258,18 @@ function AppsPage() {
   );
 }
 
+function SummaryTile({ label, value, grad }: { label: string; value: string; grad: string }) {
+  return (
+    <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${grad} p-3 text-white shadow-card`}>
+      <div className="absolute -right-3 -top-3 h-16 w-16 rounded-full bg-white/10 blur-xl" />
+      <div className="relative z-10">
+        <div className="text-[10px] font-semibold uppercase tracking-wide opacity-90">{label}</div>
+        <div className="mt-0.5 truncate font-mono text-lg font-bold sm:text-xl">{value}</div>
+      </div>
+    </div>
+  );
+}
+
 function FilterChip({ label, active, onClick, tone }: { label: string; active: boolean; onClick: () => void; tone?: string }) {
   return (
     <button onClick={onClick}
