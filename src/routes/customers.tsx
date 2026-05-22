@@ -541,15 +541,26 @@ function NewCustomerDialog({
           </div>
         ) : (
           <>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setScanOpen(true)}
-              className="w-full gap-2 border-dashed"
-            >
-              <ScanLine className="h-4 w-4 text-success" />
-              NID / জন্মনিবন্ধন স্ক্যান করে দ্রুত পূরণ
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setScanOpen(true)}
+                className="flex-1 gap-2 border-dashed"
+              >
+                <ScanLine className="h-4 w-4 text-success" />
+                NID / জন্মনিবন্ধন স্ক্যান
+              </Button>
+              <QrUploadBridge
+                purpose="nid"
+                label="ফোন থেকে আপলোড"
+                onUploaded={(fileUrl) => {
+                  setNotes((p) => p ? `${p}\n📎 ছবি: ${fileUrl}` : `📎 ছবি: ${fileUrl}`);
+                  toast.success("ছবি যুক্ত হয়েছে — মন্তব্যে লিংক যুক্ত হলো");
+                }}
+              />
+            </div>
+
 
             {dupShow && (
               <div className="rounded-xl border-2 border-warning/60 bg-warning/10 p-3 space-y-2">
