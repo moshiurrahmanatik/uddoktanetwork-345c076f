@@ -21,6 +21,7 @@ import {
   bn, bnTk, deliveryAlert, ALERT_TONE, alertLabel,
   type AppStatus, type Application, type DeliveryAlert,
 } from "@/lib/applications";
+import { QrUploadBridge } from "@/components/QrUploadBridge";
 
 type AppsSearch = {
   new?: string;
