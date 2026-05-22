@@ -313,51 +313,91 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
     : alert === "today" ? "ring-1 ring-amber-500/40"
     : alert === "soon" ? "ring-1 ring-blue-500/40" : "";
 
-  return (
-    <div className={`card-premium p-4 sm:p-5 animate-fade-in ${alertBorder}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_TONE[app.status]}`}>
-              {STATUS_LABEL[app.status]}
-            </span>
-            <span className="text-xs text-muted-foreground">{typeLabel}</span>
-            {alert && alert !== "later" && (
-              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${ALERT_TONE[alert]}`}>
-                {alert === "overdue" ? <AlertTriangle className="h-3 w-3" /> : alert === "today" ? <Clock className="h-3 w-3" /> : <CalendarClock className="h-3 w-3" />}
-                {alertLabel(alert, app.expected_date!)}
-              </span>
-            )}
-            {!app.paid && (
-              <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
-                বকেয়া {bnTk(Number(app.customer_fee))}
-              </span>
-            )}
-          </div>
-          <div className="mt-1.5 truncate text-base font-bold sm:text-lg">{app.applicant_name}</div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-            {app.applicant_phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{app.applicant_phone}</span>}
-            {app.applicant_nid && <span>NID: {app.applicant_nid}</span>}
-            {app.tracking_no && <span>ট্র্যাকিং: {app.tracking_no}</span>}
-            {app.expected_date && <span>প্রত্যাশিত: {app.expected_date}</span>}
-          </div>
-        </div>
-        <div className="text-right">
-          <div className="text-sm font-bold">{bnTk(Number(app.customer_fee))}</div>
-          {Number(app.govt_fee) > 0 && <div className="text-[10px] text-muted-foreground">সরকারি {bnTk(Number(app.govt_fee))}</div>}
-        </div>
-      </div>
+  // Color accent per app type
+  const typeGradMap: Record<string, string> = {
+    birth_new: "from-emerald-500 to-teal-500",
+    birth_correction: "from-teal-500 to-cyan-500",
+    nid_new: "from-indigo-500 to-purple-500",
+    nid_correction: "from-purple-500 to-fuchsia-500",
+    citizenship: "from-amber-500 to-orange-500",
+    other: "from-slate-500 to-zinc-500",
+  };
+  const grad = typeGradMap[app.app_type] || "from-sky-500 to-blue-500";
+  const initial = (app.applicant_name || "?").trim().charAt(0).toUpperCase();
 
-      {/* Progress */}
-      <div className="mt-4">
-        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-          <span>ধাপ {bn(idx + 1)} / {bn(STATUS_FLOW.length)}</span>
-          <span>{bn(Math.round(progress))}%</span>
+  return (
+    <div className={`card-premium relative overflow-hidden p-0 animate-fade-in ${alertBorder}`}>
+      <div className={`h-1.5 w-full bg-gradient-to-r ${grad}`} />
+      <div className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${grad} text-base font-bold text-white shadow-md`}>
+              {initial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_TONE[app.status]}`}>
+                  {STATUS_LABEL[app.status]}
+                </span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{typeLabel}</span>
+                {alert && alert !== "later" && (
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${ALERT_TONE[alert]}`}>
+                    {alert === "overdue" ? <AlertTriangle className="h-3 w-3" /> : alert === "today" ? <Clock className="h-3 w-3" /> : <CalendarClock className="h-3 w-3" />}
+                    {alertLabel(alert, app.expected_date!)}
+                  </span>
+                )}
+                {!app.paid && (
+                  <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                    বকেয়া {bnTk(Number(app.customer_fee))}
+                  </span>
+                )}
+              </div>
+              <div className="mt-1 truncate text-base font-bold leading-snug sm:text-lg">{app.applicant_name}</div>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                {app.applicant_phone && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+                    <Phone className="h-2.5 w-2.5" />{app.applicant_phone}
+                  </span>
+                )}
+                {app.applicant_nid && (
+                  <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-300">
+                    NID: {app.applicant_nid}
+                  </span>
+                )}
+                {app.tracking_no && (
+                  <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
+                    ট্র্যাকিং: {app.tracking_no}
+                  </span>
+                )}
+                {app.expected_date && (
+                  <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                    প্রত্যাশিত: {app.expected_date}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-base font-bold">{bnTk(Number(app.customer_fee))}</div>
+            {Number(app.govt_fee) > 0 && <div className="text-[10px] text-muted-foreground">সরকারি {bnTk(Number(app.govt_fee))}</div>}
+            {app.paid && (
+              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                <Check className="h-2.5 w-2.5" /> পরিশোধিত
+              </div>
+            )}
+          </div>
         </div>
-        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all" style={{ width: `${progress}%` }} />
+
+        {/* Progress */}
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+            <span>ধাপ {bn(idx + 1)} / {bn(STATUS_FLOW.length)}</span>
+            <span>{bn(Math.round(progress))}%</span>
+          </div>
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
+            <div className={`h-full rounded-full bg-gradient-to-r ${grad} transition-all`} style={{ width: `${progress}%` }} />
+          </div>
         </div>
-      </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {!isLast && (
