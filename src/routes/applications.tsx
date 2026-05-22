@@ -63,6 +63,12 @@ function AppsPage() {
   const [filter, setFilter] = usePersistentState<"all" | AppStatus>("apps.filter", "all");
   const [alertFilter, setAlertFilter] = usePersistentState<"all" | "overdue" | "today" | "soon">("apps.alertFilter", search.alert ?? "all");
   const [query, setQuery] = usePersistentState<string>("apps.query", "");
+  const [typeFilter, setTypeFilter] = usePersistentState<string>("apps.type", "all");
+  const [trackingQuery, setTrackingQuery] = usePersistentState<string>("apps.tracking", "");
+  const [dateFrom, setDateFrom] = usePersistentState<string>("apps.dateFrom", "");
+  const [dateTo, setDateTo] = usePersistentState<string>("apps.dateTo", "");
+  const [dateField, setDateField] = usePersistentState<"created_at" | "expected_date">("apps.dateField", "created_at");
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   // Auto-open dialog with prefill from search params
   useEffect(() => {
