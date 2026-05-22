@@ -797,23 +797,43 @@ function TaxPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Card className="p-3">
-          <p className="text-xs text-muted-foreground">মোট রেকর্ড</p>
-          <p className="text-lg font-bold">{filtered.length.toLocaleString("bn-BD")}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="text-xs text-muted-foreground">মোট কর</p>
-          <p className="text-lg font-bold">{fmt(totals.total)}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="text-xs text-muted-foreground">আদায়</p>
-          <p className="text-lg font-bold text-green-600">{fmt(totals.paid)}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="text-xs text-muted-foreground">বকেয়া</p>
-          <p className="text-lg font-bold text-destructive">{fmt(totals.due)}</p>
-        </Card>
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/60 p-3 dark:from-blue-950/40 dark:to-blue-900/20">
+            <p className="text-xs font-medium text-blue-700 dark:text-blue-300">মোট রেকর্ড</p>
+            <p className="text-lg font-bold text-blue-900 dark:text-blue-100">{filtered.length.toLocaleString("bn-BD")}</p>
+          </Card>
+          <Card className="border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/60 p-3 dark:from-amber-950/40 dark:to-amber-900/20">
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-300">মোট ধার্য কর</p>
+            <p className="text-lg font-bold text-amber-900 dark:text-amber-100">{fmt(totals.total)}</p>
+          </Card>
+          <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100/60 p-3 dark:from-emerald-950/40 dark:to-emerald-900/20">
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">মোট আদায়</p>
+            <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{fmt(totals.paid)}</p>
+          </Card>
+          <Card className="border-rose-200 bg-gradient-to-br from-rose-50 to-rose-100/60 p-3 dark:from-rose-950/40 dark:to-rose-900/20">
+            <p className="text-xs font-medium text-rose-700 dark:text-rose-300">মোট বকেয়া</p>
+            <p className="text-lg font-bold text-rose-700 dark:text-rose-300">{fmt(totals.due)}</p>
+          </Card>
+        </div>
+        {filtered.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-emerald-300/60 bg-gradient-to-r from-emerald-50/60 via-sky-50/60 to-amber-50/60 p-2.5 dark:from-emerald-950/20 dark:via-sky-950/20 dark:to-amber-950/20">
+            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">📊 বার্ষিক প্রতিবেদন এক্সপোর্ট:</span>
+            <Button size="sm" variant="outline" className="h-8 gap-1 border-emerald-300 bg-white hover:bg-emerald-50"
+              onClick={() => exportTaxExcel(filtered, { scopeLabel: wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড" })}>
+              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" /> Excel
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1 border-rose-300 bg-white hover:bg-rose-50"
+              onClick={() => exportTaxPdf(filtered, { scopeLabel: wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড" })}>
+              <FileDown className="h-3.5 w-3.5 text-rose-700" /> PDF
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1 border-amber-300 bg-white hover:bg-amber-50"
+              onClick={() => exportTaxExcel(filtered, { onlyPaid: true, title: "আদায়কৃত কর প্রতিবেদন", scopeLabel: wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড" })}>
+              <Download className="h-3.5 w-3.5 text-amber-700" /> শুধু আদায়কৃত (Excel)
+            </Button>
+            <span className="ml-auto text-[11px] text-muted-foreground">বছরভিত্তিক ধার্য / আদায় / বকেয়া অন্তর্ভুক্ত</span>
+          </div>
+        )}
       </div>
 
       {showForm && (
