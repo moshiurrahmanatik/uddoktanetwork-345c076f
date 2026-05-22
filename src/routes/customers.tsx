@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
 import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
+import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
