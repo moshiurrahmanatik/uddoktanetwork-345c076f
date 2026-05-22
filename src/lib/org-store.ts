@@ -94,12 +94,16 @@ export function useOrg(): OrgInfo {
 // ---- Print helpers (shared by all PDF/print exports) ----
 
 /**
- * Nikosh font CSS — uses Maateen's hosted Bangla web fonts.
- * Loads via @import to avoid CORS / preflight issues in print windows.
+ * Bornomala font CSS — same font as used in the main website UI.
+ * Loaded with absolute URLs so print/PDF windows can resolve the @font-face files.
  */
-export const NIKOSH_FONT_CSS = `@import url('https://fonts.maateen.me/nikosh/font.css');`;
+export const NIKOSH_FONT_CSS = `
+@font-face{font-family:'Bornomala';src:url('https://banglawebfonts.pages.dev/fonts/bornomala/bornomala-regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Bornomala';src:url('https://banglawebfonts.pages.dev/fonts/bornomala/bornomala-bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+`;
 
-export const PRINT_FONT_FAMILY = `'Nikosh', 'SutonnyMJ', 'Bornomala Unicode', 'Noto Sans Bengali', system-ui, sans-serif`;
+export const PRINT_FONT_FAMILY = `'Bornomala', 'Noto Sans Bengali', 'SolaimanLipi', system-ui, sans-serif`;
+
 
 /** HTML for the standard print header (org name + address line). */
 export function renderOrgPrintHeader(org: OrgInfo = orgStore.get()): string {
