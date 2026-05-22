@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
 import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
+import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
@@ -680,52 +681,95 @@ function CustomerDetailModal({
   };
 
   const printCard = () => {
-    const safeName = (name || customer.name || "").replace(/</g, "&lt;");
+    const org = orgStore.get();
+    const esc = (s: string) => (s ?? "").toString().replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c] as string));
+    const safeName = esc(name || customer.name || "");
+    const orgLine = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
+    const initials = (name || customer.name || "?").trim().slice(0, 1);
     const html = `
 <!doctype html><html lang="bn"><head><meta charset="utf-8"/>
 <title>গ্রাহক কার্ড — ${safeName}</title>
 <style>
-  body{font-family:"Bornomala",system-ui,sans-serif;margin:0;padding:24px;background:#f3f4f6}
-  .card{width:340px;margin:auto;border:2px solid #1a7a3f;border-radius:14px;padding:18px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.08)}
-  .head{background:linear-gradient(135deg,#2da55a,#1a7a3f);color:#fff;margin:-18px -18px 14px;padding:14px 18px;border-radius:12px 12px 0 0;text-align:center}
-  .head h1{margin:0;font-size:16px;letter-spacing:.5px}
-  .head .sub{font-size:11px;opacity:.9;margin-top:2px}
-  .name{font-size:20px;font-weight:700;text-align:center;margin:8px 0 4px}
-  .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
+  ${NIKOSH_FONT_CSS}
+  *{box-sizing:border-box}
+  body{font-family:${PRINT_FONT_FAMILY};margin:0;padding:28px 16px;background:linear-gradient(135deg,#fef3c7 0%,#dbeafe 50%,#fce7f3 100%);min-height:100vh}
+  .bar{text-align:center;margin-bottom:18px}
+  .bar button{padding:10px 22px;margin:0 4px;border:0;border-radius:10px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .p{background:linear-gradient(135deg,#16a34a,#0d7a4d);color:#fff}
+  .c{background:#fff;color:#374151;border:1px solid #d1d5db !important}
+  .card{width:360px;margin:auto;border-radius:20px;background:#fff;box-shadow:0 20px 50px -10px rgba(0,0,0,.25),0 0 0 4px rgba(255,255,255,.6);overflow:hidden;position:relative}
+  .card::before{content:"";position:absolute;inset:0;border-radius:20px;padding:3px;background:linear-gradient(135deg,#16a34a,#2563eb,#db2777);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .head{background:linear-gradient(135deg,#16a34a 0%,#0d9488 50%,#2563eb 100%);color:#fff;padding:18px 18px 22px;text-align:center;position:relative;overflow:hidden}
+  .head::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(255,255,255,.25),transparent 60%);pointer-events:none}
+  .org{font-size:13px;font-weight:700;letter-spacing:.3px;position:relative}
+  .org-sub{font-size:10.5px;opacity:.9;margin-top:2px;position:relative}
+  .badge{display:inline-block;margin-top:8px;padding:4px 12px;background:rgba(255,255,255,.22);backdrop-filter:blur(4px);border-radius:999px;font-size:11px;letter-spacing:1px;font-weight:700;position:relative}
+  .body{padding:18px 18px 16px;position:relative}
+  .avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f97316);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin:-50px auto 8px;border:4px solid #fff;box-shadow:0 6px 16px rgba(249,115,22,.4);position:relative;z-index:2}
+  .name{font-size:21px;font-weight:700;text-align:center;margin:6px 0 2px;color:#0f172a}
+  .father{text-align:center;font-size:11.5px;color:#64748b;margin-bottom:10px}
+  .rows{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #cbd5e1;font-size:12.5px;gap:8px}
   .row:last-child{border-bottom:none}
-  .row b{color:#374151;font-weight:600}
-  .foot{margin-top:12px;text-align:center;font-size:11px;color:#6b7280}
-  .qr{margin:10px auto;text-align:center}
-  .qr img{width:96px;height:96px}
-  @media print { body{background:#fff} .no-print{display:none} }
-  .bar{text-align:center;margin-bottom:16px}
-  .bar button{padding:8px 18px;margin:0 4px;border:0;border-radius:6px;font-family:inherit;cursor:pointer}
-  .p{background:#1a7a3f;color:#fff}
-  .c{background:#e5e7eb}
+  .row b{color:#1e293b;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+  .row span{color:#0f172a;font-weight:500;text-align:right;word-break:break-all}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .stat{padding:8px;border-radius:10px;text-align:center}
+  .s1{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e40af}
+  .s2{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#9d174d}
+  .stat .v{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace}
+  .stat .l{font-size:10px;opacity:.8}
+  .qr-wrap{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff;border:1px dashed #94a3b8;border-radius:12px;padding:10px;margin-top:6px}
+  .qr-wrap img{width:84px;height:84px}
+  .qr-note{font-size:10px;color:#475569;text-align:left;max-width:140px;line-height:1.4}
+  .foot{margin-top:10px;text-align:center;font-size:10.5px;color:#64748b;padding-top:8px;border-top:1px solid #e2e8f0}
+  .foot b{color:#16a34a}
+  @media print { body{background:#fff;padding:0} .no-print{display:none} .card{box-shadow:none;margin:0 auto} }
 </style></head>
 <body>
 <div class="bar no-print">
-  <button class="p" onclick="window.print()">প্রিন্ট করুন</button>
-  <button class="c" onclick="window.close()">বন্ধ করুন</button>
+  <button class="p" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
+  <button class="c" onclick="window.close()">✕ বন্ধ</button>
 </div>
 <div class="card">
   <div class="head">
-    <h1>গ্রাহক পরিচিতি কার্ড</h1>
-    <div class="sub">CUSTOMER ID CARD</div>
+    <div class="org">${esc(org.name || "ডিজিটাল সেবা কেন্দ্র")}</div>
+    ${orgLine ? `<div class="org-sub">${esc(orgLine)}</div>` : ""}
+    <div class="badge">গ্রাহক পরিচিতি কার্ড</div>
   </div>
-  <div class="name">${safeName}</div>
-  <div class="row"><b>মোবাইল</b><span>${(phone || customer.phone || "—").toString().replace(/</g,"&lt;")}</span></div>
-  <div class="row"><b>NID / জন্ম নিবন্ধন</b><span>${(nid || customer.nid || "—").toString().replace(/</g,"&lt;")}</span></div>
-  <div class="row"><b>গ্রাহক ID</b><span style="font-family:monospace;font-size:11px">${customer.id.slice(0,8).toUpperCase()}</span></div>
-  <div class="row"><b>মোট সেবা</b><span>${servicesCount.toLocaleString("bn-BD")} টি</span></div>
-  <div class="qr">
-    <img alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent("CUST:" + customer.id)}"/>
+  <div class="body">
+    <div class="avatar">${esc(initials)}</div>
+    <div class="name">${safeName}</div>
+    ${customer.father_name ? `<div class="father">পিতা/স্বামী: ${esc(customer.father_name)}</div>` : ""}
+
+    <div class="rows">
+      <div class="row"><b>📱 মোবাইল</b><span class="mono">${esc(phone || customer.phone || "—")}</span></div>
+      <div class="row"><b>🆔 NID</b><span class="mono">${esc(nid || customer.nid || "—")}</span></div>
+      <div class="row"><b>📜 জন্ম নিবন্ধন</b><span class="mono">${esc(birthReg || customer.birth_reg || "—")}</span></div>
+      ${(area || customer.area) ? `<div class="row"><b>📍 এলাকা</b><span>${esc(area || customer.area || "")}</span></div>` : ""}
+      <div class="row"><b>🔖 কার্ড নং</b><span class="mono">${customer.id.slice(0, 8).toUpperCase()}</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat s1"><div class="v">${toBnDigits(servicesCount.toString())}</div><div class="l">মোট সেবা</div></div>
+      <div class="stat s2"><div class="v">${totalDue > 0 ? bnTk(totalDue) : "✓"}</div><div class="l">${totalDue > 0 ? "বকেয়া" : "পরিশোধিত"}</div></div>
+    </div>
+
+    <div class="qr-wrap">
+      <img alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent("CUST:" + customer.id)}"/>
+      <div class="qr-note">এই QR স্ক্যান করে গ্রাহকের প্রোফাইল ও সেবা-হিস্ট্রি দেখুন।</div>
+    </div>
+
+    <div class="foot">
+      ${org.phone ? `📞 ${esc(org.phone)} &nbsp; ` : ""}${org.website ? `🌐 ${esc(org.website)}` : ""}
+      <div style="margin-top:4px">যেকোনো প্রয়োজনে এই কার্ডটি <b>সংরক্ষণে রাখুন</b></div>
+    </div>
   </div>
-  <div class="foot">যেকোনো প্রয়োজনে এই কার্ডটি দেখান</div>
 </div>
 <script>window.onload=()=>{};</script>
 </body></html>`;
-    const w = window.open("", "_blank", "width=520,height=720");
+    const w = window.open("", "_blank", "width=560,height=820");
     if (!w) return toast.error("পপ-আপ অনুমতি দিন");
     w.document.open();
     w.document.write(html);
