@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
 import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
+import { QrUploadBridge } from "@/components/QrUploadBridge";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
