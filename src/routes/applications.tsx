@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import {
-  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock, Sparkles,
+  Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock, Sparkles, X as XIcon, SlidersHorizontal,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/RequireAuth";
