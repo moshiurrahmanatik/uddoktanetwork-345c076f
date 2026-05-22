@@ -15,7 +15,6 @@ import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
 import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
-import { QrUploadBridge } from "@/components/QrUploadBridge";
 
 export const Route = createFileRoute("/customers")({
   head: () => ({
@@ -284,77 +283,49 @@ function CustomersPage() {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="space-y-2">
         {loading ? (
-          <p className="col-span-full text-sm text-muted-foreground py-10 text-center">লোড হচ্ছে…</p>
+          <p className="text-sm text-muted-foreground py-10 text-center">লোড হচ্ছে…</p>
         ) : filtered.length === 0 && !noMatch ? (
-          <p className="col-span-full text-sm text-muted-foreground py-10 text-center">
+          <p className="text-sm text-muted-foreground py-10 text-center">
             এখনো কোনো গ্রাহক যোগ করা হয়নি। "নতুন গ্রাহক" বাটন থেকে শুরু করুন।
           </p>
         ) : (
-          filtered.map((c, idx) => {
+          filtered.map((c) => {
             const agg = aggregates.get(c.id) ?? { count: 0, totalFee: 0, totalDue: 0, lastDate: "" };
             const inactive = c.active === false;
-            const palettes = [
-              { grad: "from-indigo-500 via-purple-500 to-fuchsia-500", chip: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300", ring: "hover:ring-indigo-500/40" },
-              { grad: "from-emerald-500 via-teal-500 to-cyan-500", chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", ring: "hover:ring-emerald-500/40" },
-              { grad: "from-amber-500 via-orange-500 to-rose-500", chip: "bg-amber-500/15 text-amber-700 dark:text-amber-300", ring: "hover:ring-amber-500/40" },
-              { grad: "from-sky-500 via-blue-500 to-indigo-500", chip: "bg-sky-500/15 text-sky-700 dark:text-sky-300", ring: "hover:ring-sky-500/40" },
-              { grad: "from-pink-500 via-rose-500 to-red-500", chip: "bg-pink-500/15 text-pink-700 dark:text-pink-300", ring: "hover:ring-pink-500/40" },
-              { grad: "from-lime-500 via-green-500 to-emerald-500", chip: "bg-lime-500/15 text-lime-700 dark:text-lime-300", ring: "hover:ring-lime-500/40" },
-            ];
-            const p = palettes[idx % palettes.length];
-            const initial = (c.name || "?").trim().charAt(0).toUpperCase();
             return (
               <button
                 key={c.id}
                 onClick={() => setSelected(c)}
-                className={`group relative overflow-hidden rounded-2xl border border-border bg-card text-left shadow-card transition-all hover:-translate-y-0.5 hover:shadow-glow hover:ring-2 ${p.ring} ${inactive ? "opacity-60" : ""}`}
+                className={`w-full text-left rounded-xl border bg-card p-3 hover:bg-accent/50 transition flex items-center gap-3 ${inactive ? "opacity-60" : ""}`}
               >
-                <div className={`h-2 w-full bg-gradient-to-r ${p.grad}`} />
-                <div className="flex items-start gap-3 p-3.5">
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${p.grad} text-lg font-bold text-white shadow-md`}>
-                    {initial}
+                <div className="h-10 w-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                  <User className="h-5 w-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium truncate flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">#{toBnDigits(shortNumId(c.id))}</span>
+                    <span className="truncate">{c.name}</span>
+                    {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[10px] text-muted-foreground">#{toBnDigits(shortNumId(c.id))}</span>
-                      {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
-                      {agg.totalDue > 0 && (
-                        <Badge variant="destructive" className="ml-auto h-4 px-1.5 text-[10px]">
-                          বকেয়া {bnTk(agg.totalDue)}
-                        </Badge>
-                      )}
+                  {c.father_name && (
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      পিতা: {c.father_name}
                     </div>
-                    <div className="mt-0.5 truncate text-base font-bold leading-snug">{c.name}</div>
-                    {c.father_name && (
-                      <div className="truncate text-[11px] text-muted-foreground">পিতা: {c.father_name}</div>
+                  )}
+                  <div className="text-xs text-muted-foreground flex items-center gap-2 truncate">
+                    {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>}
+                    {c.phone && <span>•</span>}
+                    <span>{bn(agg.count)} টি সেবা</span>
+                    {agg.totalDue > 0 && (
+                      <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
+                        বকেয়া {bnTk(agg.totalDue)}
+                      </Badge>
                     )}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      {c.phone && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
-                          <Phone className="h-2.5 w-2.5" />{c.phone}
-                        </span>
-                      )}
-                      {c.area && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
-                          {c.area}
-                        </span>
-                      )}
-                      {c.nid && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-300">
-                          <IdCard className="h-2.5 w-2.5" />NID
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2 flex items-center justify-between text-[11px]">
-                      <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold ${p.chip}`}>
-                        {bn(agg.count)} টি সেবা
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
-                    </div>
                   </div>
                 </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </button>
             );
           })
@@ -542,26 +513,15 @@ function NewCustomerDialog({
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setScanOpen(true)}
-                className="flex-1 gap-2 border-dashed"
-              >
-                <ScanLine className="h-4 w-4 text-success" />
-                NID / জন্মনিবন্ধন স্ক্যান
-              </Button>
-              <QrUploadBridge
-                purpose="nid"
-                label="ফোন থেকে আপলোড"
-                onUploaded={(fileUrl) => {
-                  setNotes((p) => p ? `${p}\n📎 ছবি: ${fileUrl}` : `📎 ছবি: ${fileUrl}`);
-                  toast.success("ছবি যুক্ত হয়েছে — মন্তব্যে লিংক যুক্ত হলো");
-                }}
-              />
-            </div>
-
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setScanOpen(true)}
+              className="w-full gap-2 border-dashed"
+            >
+              <ScanLine className="h-4 w-4 text-success" />
+              NID / জন্মনিবন্ধন স্ক্যান করে দ্রুত পূরণ
+            </Button>
 
             {dupShow && (
               <div className="rounded-xl border-2 border-warning/60 bg-warning/10 p-3 space-y-2">
