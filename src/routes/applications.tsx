@@ -630,8 +630,19 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
           <p className="mt-1 text-[11px] text-muted-foreground">আজকের কাজ পরে যোগ করলে এখানে আসল তারিখ দিন।</p>
         </div>
         <div>
-          <Label>মন্তব্য</Label>
-          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক" />
+          <div className="flex items-center justify-between gap-2">
+            <Label>মন্তব্য / সংযুক্তি</Label>
+            <QrUploadBridge
+              purpose="application"
+              label="ফোন থেকে আপলোড"
+              compact
+              onUploaded={(fileUrl) => {
+                setNotes((p) => p ? `${p}\n📎 ${fileUrl}` : `📎 ${fileUrl}`);
+                toast.success("ছবি যুক্ত হলো");
+              }}
+            />
+          </div>
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ঐচ্ছিক — NID / পেমেন্ট স্ক্রিনশট মোবাইল থেকে আপলোড করতে পারেন" />
         </div>
         <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 p-3">
           <div>
