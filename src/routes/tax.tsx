@@ -820,22 +820,32 @@ function TaxPage() {
         </div>
         {filtered.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-emerald-300/60 bg-gradient-to-r from-emerald-50/60 via-sky-50/60 to-amber-50/60 p-2.5 dark:from-emerald-950/20 dark:via-sky-950/20 dark:to-amber-950/20">
-            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">📊 বার্ষিক প্রতিবেদন এক্সপোর্ট:</span>
+            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">📊 বার্ষিক প্রতিবেদন:</span>
+            <Button size="sm" className="h-8 gap-1"
+              onClick={() => setPreviewOpen(true)}>
+              <FileText className="h-3.5 w-3.5" /> প্রিভিউ ও এক্সপোর্ট
+            </Button>
             <Button size="sm" variant="outline" className="h-8 gap-1 border-emerald-300 bg-white hover:bg-emerald-50"
               onClick={() => exportTaxExcel(filtered, { scopeLabel: wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড" })}>
-              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" /> Excel
+              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" /> Excel (দ্রুত)
             </Button>
             <Button size="sm" variant="outline" className="h-8 gap-1 border-rose-300 bg-white hover:bg-rose-50"
               onClick={() => exportTaxPdf(filtered, { scopeLabel: wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড" })}>
-              <FileDown className="h-3.5 w-3.5 text-rose-700" /> PDF
+              <FileDown className="h-3.5 w-3.5 text-rose-700" /> PDF (দ্রুত)
             </Button>
             <Button size="sm" variant="outline" className="h-8 gap-1 border-amber-300 bg-white hover:bg-amber-50"
               onClick={() => exportTaxExcel(filtered, { onlyPaid: true, title: "আদায়কৃত কর প্রতিবেদন", scopeLabel: wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড" })}>
-              <Download className="h-3.5 w-3.5 text-amber-700" /> শুধু আদায়কৃত (Excel)
+              <Download className="h-3.5 w-3.5 text-amber-700" /> শুধু আদায়কৃত
             </Button>
-            <span className="ml-auto text-[11px] text-muted-foreground">বছরভিত্তিক ধার্য / আদায় / বকেয়া অন্তর্ভুক্ত</span>
+            <span className="ml-auto text-[11px] text-muted-foreground">প্রিভিউতে বছর-রেঞ্জ ও কলাম পরিবর্তন করুন</span>
           </div>
         )}
+        <TaxExportPreview
+          open={previewOpen}
+          onOpenChange={setPreviewOpen}
+          records={filtered}
+          scopeLabel={wardFilter && wardFilter !== "__all__" ? formatWardLabel(wardFilter) : "সব ওয়ার্ড"}
+        />
       </div>
 
       {showForm && (
