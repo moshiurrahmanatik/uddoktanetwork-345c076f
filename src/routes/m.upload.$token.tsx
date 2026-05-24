@@ -22,13 +22,12 @@ function MobileUpload() {
   useEffect(() => {
     (async () => {
       const { data, error } = await supabase
-        .from("upload_sessions")
-        .select("id,purpose,status,expires_at")
-        .eq("id", token).maybeSingle();
-      if (error || !data) { setState("error"); setErrorMsg("সেশন খুঁজে পাওয়া যায়নি"); return; }
-      if (new Date(data.expires_at).getTime() < Date.now()) { setState("expired"); return; }
-      setPurpose(data.purpose);
-      if (data.status === "uploaded") setState("done"); else setState("ready");
+        .rpc("get_upload_session", { p_id: token });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) { setState("error"); setErrorMsg("সেশন খুঁজে পাওয়া যায়নি বা মেয়াদ শেষ"); return; }
+      if (new Date(row.expires_at).getTime() < Date.now()) { setState("expired"); return; }
+      setPurpose(row.purpose);
+      if (row.status === "uploaded") setState("done"); else setState("ready");
     })();
   }, [token]);
 
@@ -48,17 +47,12 @@ function MobileUpload() {
     if (upErr) { setUploading(false); setErrorMsg(upErr.message); return; }
     setProgress(70);
 
-    const { data: pub } = supabase.storage.from("mobile-uploads").getPublicUrl(path);
-    const fileUrl = pub.publicUrl;
-
-    const { error: updErr } = await supabase
-      .from("upload_sessions")
-      .update({ status: "uploaded", file_path: path, file_url: fileUrl })
-      .eq("id", token);
-    if (updErr) { setUploading(false); setErrorMsg(updErr.message); return; }
+    const { data: ok, error: updErr } = await supabase
+      .rpc("submit_upload_session", { p_id: token, p_file_path: path });
+    if (updErr || !ok) { setUploading(false); setErrorMsg(updErr?.message ?? "আপডেট ব্যর্থ"); return; }
 
     setProgress(100);
-    setPreviewUrl(fileUrl);
+    setPreviewUrl(URL.createObjectURL(file));
     setUploading(false);
     setState("done");
   };
