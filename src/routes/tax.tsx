@@ -185,6 +185,7 @@ function TaxPage() {
   });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
   useEffect(() => { try { localStorage.setItem("tax.showYearlyDues", showYearlyDues ? "1" : "0"); } catch {} }, [showYearlyDues]);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
     const n = new Set(s);
