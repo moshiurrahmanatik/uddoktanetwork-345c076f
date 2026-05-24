@@ -1560,6 +1560,15 @@ export type Database = {
       get_receipt: { Args: { p_id: string }; Returns: Json }
       get_storage_status: { Args: never; Returns: Json }
       get_tax_receipt: { Args: { p_id: string }; Returns: Json }
+      get_upload_session: {
+        Args: { p_id: string }
+        Returns: {
+          expires_at: string
+          id: string
+          purpose: string
+          status: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1593,6 +1602,10 @@ export type Database = {
         Returns: Json
       }
       staff_can_delete: { Args: { _user_id: string }; Returns: boolean }
+      submit_upload_session: {
+        Args: { p_file_path: string; p_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       account_status: "pending" | "approved" | "rejected" | "banned"
