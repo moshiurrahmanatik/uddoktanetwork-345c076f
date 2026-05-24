@@ -62,12 +62,17 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
     const ch = supabase.channel(`upload-${id}`)
       .on("postgres_changes",
         { event: "UPDATE", schema: "public", table: "upload_sessions", filter: `id=eq.${id}` },
-        (payload) => {
+        async (payload) => {
           const row = payload.new as SessionRow;
-          if (row.status === "uploaded" && row.file_url) {
+          if (row.status === "uploaded" && row.file_path) {
+            const { data: signed } = await supabase.storage
+              .from("mobile-uploads")
+              .createSignedUrl(row.file_path, 3600);
+            const url = signed?.signedUrl ?? "";
+            if (!url) { toast.error("ছবি লোড করতে ব্যর্থ"); return; }
             setStatus("uploaded");
-            setPreview({ url: row.file_url, path: row.file_path ?? "" });
-            onUploaded(row.file_url, row.file_path ?? "");
+            setPreview({ url, path: row.file_path });
+            onUploaded(url, row.file_path);
             toast.success("ফোন থেকে ছবি এসেছে");
           }
         })
