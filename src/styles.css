@@ -50,8 +50,8 @@
   --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent),
                  0 20px 60px -20px color-mix(in oklab, var(--primary) 35%, transparent);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.5 0.16 150), oklch(0.42 0.16 150));
-  --gradient-hero: linear-gradient(135deg, #2da55a 0%, #1a7a3f 100%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.52 0.17 155), oklch(0.42 0.16 152));
+  --gradient-hero: linear-gradient(135deg, #1f9d56 0%, #14723a 60%, #0d5a2d 100%);
   --gradient-mesh: radial-gradient(at 20% 0%, color-mix(in oklab, var(--primary) 25%, transparent) 0px, transparent 50%),
                    radial-gradient(at 80% 0%, color-mix(in oklab, var(--primary-glow) 18%, transparent) 0px, transparent 50%),
                    radial-gradient(at 50% 100%, color-mix(in oklab, var(--primary) 14%, transparent) 0px, transparent 60%);
