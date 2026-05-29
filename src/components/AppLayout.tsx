@@ -24,8 +24,6 @@ import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
 import { DateTimeBadge } from "@/components/DateTimeBadge";
 import { InstallAppPopup } from "@/components/InstallAppPopup";
 import { BackupReminderGate } from "@/components/BackupReminderGate";
-import { NumeralToggle } from "@/components/NumeralToggle";
-import { AiChatbot } from "@/components/AiChatbot";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -118,7 +116,6 @@ export function AppLayout() {
               <kbd className="absolute right-2 inline-flex items-center rounded border border-border/60 bg-background/60 px-2 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">⌘K</kbd>
             </button>
             {!isAdmin && <BalanceBadge />}
-            <div className="hidden sm:block"><NumeralToggle /></div>
             <div className="hidden sm:block"><ThemeToggle /></div>
             {!isAdmin && <NotificationBell />}
             <UserMenu />
@@ -143,7 +140,6 @@ export function AppLayout() {
 
         <BottomNav />
         <MobileQrScannerFab />
-        <AiChatbot />
         <AnimationDebugBadge />
         <InstallAppPopup />
       </div>

@@ -5,7 +5,6 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { ApplyForm } from "@/components/ApplyForm";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 import { StorageMeter } from "@/components/StorageMeter";
-import { ReferralWidget } from "@/components/ReferralWidget";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -54,7 +53,6 @@ function DashboardPage() {
 
       <DailyChargeNotice />
       <StorageMeter />
-      {!isAdmin && <ReferralWidget />}
 
       {!isShop && (
         <section>
