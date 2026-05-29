@@ -78,10 +78,10 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.025 155);
 
-  /* Primary: Modern emerald — slightly brighter, more saturated */
-  --primary: oklch(0.52 0.17 155);
+  /* Primary: Emerald #059669 (Tailwind emerald-600) — Trusted Green */
+  --primary: oklch(0.583 0.131 162);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-glow: oklch(0.66 0.18 152);
+  --primary-glow: oklch(0.7 0.14 162);
 
   --secondary: oklch(0.96 0.012 150);
   --secondary-foreground: oklch(0.24 0.025 155);
