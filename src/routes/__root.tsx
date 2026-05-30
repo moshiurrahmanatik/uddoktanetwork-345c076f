@@ -81,7 +81,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "উদ্যোক্তা নেটওয়ার্ক — Uddokta Network" },
       { name: "description", content: "উদ্যোক্তা নেটওয়ার্ক — ইউনিয়ন ডিজিটাল সেন্টার ও কম্পিউটার দোকানের হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা ও ভিজিএফ কর্মসূচি ইত্যাদি ব্যবস্থাপনার প্ল্যাটফর্ম।" },
-      { name: "theme-color", content: "#16a34a" },
+      { name: "theme-color", content: "#20BE9E" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "উদ্যোক্তা নেটওয়ার্ক" },
