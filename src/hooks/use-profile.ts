@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export type AccountStatus = "pending" | "approved" | "rejected" | "banned";
-export type AccountType = "udyokta" | "shop";
+export type AccountType = "udyokta" | "shop" | "freelancer";
 
 export type Profile = {
   id: string;

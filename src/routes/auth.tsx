@@ -22,7 +22,7 @@ export const Route = createFileRoute("/auth")({
 
 type Mode = "login" | "signup" | "forgot";
 type LoginBy = "phone" | "email";
-type AccountType = "udyokta" | "shop";
+type AccountType = "udyokta" | "shop" | "freelancer";
 
 const phoneSchema = z.string().trim().regex(/^(?:\+?88)?01[3-9]\d{8}$/, {
   message: "সঠিক বাংলাদেশি মোবাইল নাম্বার দিন (১১ ডিজিট, 01 দিয়ে শুরু)",
@@ -94,9 +94,9 @@ function AuthPage() {
     ]);
     if (rolesErr) { redirectingRef.current = false; throw rolesErr; }
     const isAdmin = !!rolesData?.some((r) => r.role === "admin");
-    const isShop = (prof as any)?.account_type === "shop";
+    const accType = (prof as any)?.account_type;
     toast.success(isAdmin ? "স্বাগতম, সুপার এডমিন" : "স্বাগতম! ড্যাশবোর্ডে নিয়ে যাচ্ছি…");
-    const target = isAdmin ? "/admin" : isShop ? "/shop" : "/dashboard";
+    const target = isAdmin ? "/admin" : accType === "shop" ? "/shop" : accType === "freelancer" ? "/freelancer" : "/dashboard";
     await navigate({ to: target, replace: true });
   };
 
@@ -302,7 +302,7 @@ function AuthPage() {
             {mode === "signup" && (
               <div>
                 <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">অ্যাকাউন্টের ধরন</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button type="button" onClick={() => setAccountType("udyokta")}
                     className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
                       accountType === "udyokta"
@@ -322,6 +322,16 @@ function AuthPage() {
                     <Store className="h-5 w-5" />
                     <span className="font-semibold">দোকানদার</span>
                     <span className="text-[10px] text-muted-foreground">কম্পিউটার দোকান</span>
+                  </button>
+                  <button type="button" onClick={() => setAccountType("freelancer")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "freelancer"
+                        ? "border-primary/60 bg-gradient-to-br from-primary/15 to-accent/15 text-foreground shadow-elegant"
+                        : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
+                    }`}>
+                    <Sparkles className="h-5 w-5" />
+                    <span className="font-semibold">ফ্রিল্যান্সার</span>
+                    <span className="text-[10px] text-muted-foreground">প্রজেক্ট/ইনভয়েস</span>
                   </button>
                 </div>
               </div>

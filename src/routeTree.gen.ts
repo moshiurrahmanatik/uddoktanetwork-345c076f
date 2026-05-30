@@ -48,6 +48,7 @@ import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ListsIndexRouteImport } from './routes/lists.index'
+import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
@@ -59,6 +60,10 @@ import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
 import { Route as ShopDuesRouteImport } from './routes/shop.dues'
 import { Route as ShopCustomersRouteImport } from './routes/shop.customers'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
+import { Route as FreelancerTimeRouteImport } from './routes/freelancer.time'
+import { Route as FreelancerProjectsRouteImport } from './routes/freelancer.projects'
+import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invoices'
+import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clients'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
@@ -260,6 +265,11 @@ const ListsIndexRoute = ListsIndexRouteImport.update({
   path: '/lists/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancerIndexRoute = FreelancerIndexRouteImport.update({
+  id: '/freelancer/',
+  path: '/freelancer/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VgfNewRoute = VgfNewRouteImport.update({
   id: '/vgf_/new',
   path: '/vgf/new',
@@ -313,6 +323,26 @@ const ShopCustomersRoute = ShopCustomersRouteImport.update({
 const ListsListIdRoute = ListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerTimeRoute = FreelancerTimeRouteImport.update({
+  id: '/freelancer/time',
+  path: '/freelancer/time',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerProjectsRoute = FreelancerProjectsRouteImport.update({
+  id: '/freelancer/projects',
+  path: '/freelancer/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerInvoicesRoute = FreelancerInvoicesRouteImport.update({
+  id: '/freelancer/invoices',
+  path: '/freelancer/invoices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerClientsRoute = FreelancerClientsRouteImport.update({
+  id: '/freelancer/clients',
+  path: '/freelancer/clients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
@@ -383,6 +413,10 @@ export interface FileRoutesByFullPath {
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/projects': typeof FreelancerProjectsRoute
+  '/freelancer/time': typeof FreelancerTimeRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
@@ -394,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
+  '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
@@ -440,6 +475,10 @@ export interface FileRoutesByTo {
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/projects': typeof FreelancerProjectsRoute
+  '/freelancer/time': typeof FreelancerTimeRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
@@ -451,6 +490,7 @@ export interface FileRoutesByTo {
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
   '/vgf/new': typeof VgfNewRoute
+  '/freelancer': typeof FreelancerIndexRoute
   '/lists': typeof ListsIndexRoute
   '/shop': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
@@ -498,6 +538,10 @@ export interface FileRoutesById {
   '/admin_/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
+  '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/projects': typeof FreelancerProjectsRoute
+  '/freelancer/time': typeof FreelancerTimeRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
@@ -509,6 +553,7 @@ export interface FileRoutesById {
   '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
   '/vgf_/new': typeof VgfNewRoute
+  '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
@@ -557,6 +602,10 @@ export interface FileRouteTypes {
     | '/admin/$userId'
     | '/citizen/$nid'
     | '/customer/$customerId'
+    | '/freelancer/clients'
+    | '/freelancer/invoices'
+    | '/freelancer/projects'
+    | '/freelancer/time'
     | '/lists/$listId'
     | '/shop/customers'
     | '/shop/dues'
@@ -568,6 +617,7 @@ export interface FileRouteTypes {
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
+    | '/freelancer/'
     | '/lists/'
     | '/shop/'
     | '/m/upload/$token'
@@ -614,6 +664,10 @@ export interface FileRouteTypes {
     | '/admin/$userId'
     | '/citizen/$nid'
     | '/customer/$customerId'
+    | '/freelancer/clients'
+    | '/freelancer/invoices'
+    | '/freelancer/projects'
+    | '/freelancer/time'
     | '/lists/$listId'
     | '/shop/customers'
     | '/shop/dues'
@@ -625,6 +679,7 @@ export interface FileRouteTypes {
     | '/verify/$id'
     | '/vgf/$programId'
     | '/vgf/new'
+    | '/freelancer'
     | '/lists'
     | '/shop'
     | '/m/upload/$token'
@@ -671,6 +726,10 @@ export interface FileRouteTypes {
     | '/admin_/$userId'
     | '/citizen/$nid'
     | '/customer/$customerId'
+    | '/freelancer/clients'
+    | '/freelancer/invoices'
+    | '/freelancer/projects'
+    | '/freelancer/time'
     | '/lists/$listId'
     | '/shop/customers'
     | '/shop/dues'
@@ -682,6 +741,7 @@ export interface FileRouteTypes {
     | '/verify/$id'
     | '/vgf_/$programId'
     | '/vgf_/new'
+    | '/freelancer/'
     | '/lists/'
     | '/shop/'
     | '/m/upload/$token'
@@ -728,6 +788,10 @@ export interface RootRouteChildren {
   AdminUserIdRoute: typeof AdminUserIdRoute
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
+  FreelancerClientsRoute: typeof FreelancerClientsRoute
+  FreelancerInvoicesRoute: typeof FreelancerInvoicesRoute
+  FreelancerProjectsRoute: typeof FreelancerProjectsRoute
+  FreelancerTimeRoute: typeof FreelancerTimeRoute
   ListsListIdRoute: typeof ListsListIdRoute
   ShopCustomersRoute: typeof ShopCustomersRoute
   ShopDuesRoute: typeof ShopDuesRoute
@@ -739,6 +803,7 @@ export interface RootRouteChildren {
   VerifyIdRoute: typeof VerifyIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
   VgfNewRoute: typeof VgfNewRoute
+  FreelancerIndexRoute: typeof FreelancerIndexRoute
   ListsIndexRoute: typeof ListsIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
@@ -1019,6 +1084,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancer/': {
+      id: '/freelancer/'
+      path: '/freelancer'
+      fullPath: '/freelancer/'
+      preLoaderRoute: typeof FreelancerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vgf_/new': {
       id: '/vgf_/new'
       path: '/vgf/new'
@@ -1094,6 +1166,34 @@ declare module '@tanstack/react-router' {
       path: '/lists/$listId'
       fullPath: '/lists/$listId'
       preLoaderRoute: typeof ListsListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/time': {
+      id: '/freelancer/time'
+      path: '/freelancer/time'
+      fullPath: '/freelancer/time'
+      preLoaderRoute: typeof FreelancerTimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/projects': {
+      id: '/freelancer/projects'
+      path: '/freelancer/projects'
+      fullPath: '/freelancer/projects'
+      preLoaderRoute: typeof FreelancerProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/invoices': {
+      id: '/freelancer/invoices'
+      path: '/freelancer/invoices'
+      fullPath: '/freelancer/invoices'
+      preLoaderRoute: typeof FreelancerInvoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/clients': {
+      id: '/freelancer/clients'
+      path: '/freelancer/clients'
+      fullPath: '/freelancer/clients'
+      preLoaderRoute: typeof FreelancerClientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/customer/$customerId': {
@@ -1185,6 +1285,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUserIdRoute: AdminUserIdRoute,
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
+  FreelancerClientsRoute: FreelancerClientsRoute,
+  FreelancerInvoicesRoute: FreelancerInvoicesRoute,
+  FreelancerProjectsRoute: FreelancerProjectsRoute,
+  FreelancerTimeRoute: FreelancerTimeRoute,
   ListsListIdRoute: ListsListIdRoute,
   ShopCustomersRoute: ShopCustomersRoute,
   ShopDuesRoute: ShopDuesRoute,
@@ -1196,6 +1300,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyIdRoute: VerifyIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,
   VgfNewRoute: VgfNewRoute,
+  FreelancerIndexRoute: FreelancerIndexRoute,
   ListsIndexRoute: ListsIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,

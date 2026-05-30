@@ -93,6 +93,9 @@ function HomePage() {
   if (user && profile?.account_type === "shop") {
     return <Navigate to="/shop" replace />;
   }
+  if (user && profile?.account_type === "freelancer") {
+    return <Navigate to="/freelancer" replace />;
+  }
 
   return (
     <div className="space-y-8">

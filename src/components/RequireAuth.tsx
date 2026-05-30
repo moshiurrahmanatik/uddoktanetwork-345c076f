@@ -36,11 +36,12 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   const status = profile?.status ?? "pending";
   const isShop = profile?.account_type === "shop";
+  const isFreelancer = profile?.account_type === "freelancer";
 
   if (status === "approved") return <>{children}</>;
 
-  // Shop accounts are auto-approved at signup; if any old shop is still pending, let them through.
-  if (isShop && status !== "banned") return <>{children}</>;
+  // Shop & Freelancer accounts are auto-approved at signup; let through legacy pending ones.
+  if ((isShop || isFreelancer) && status !== "banned") return <>{children}</>;
 
   if (status === "banned") {
     return (
