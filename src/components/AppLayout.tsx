@@ -142,6 +142,8 @@ export function AppLayout() {
 
         <BottomNav />
         <MobileQrScannerFab />
+        <AiChatbot />
+        <OnboardingTour />
         <AnimationDebugBadge />
         <InstallAppPopup />
       </div>
