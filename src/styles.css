@@ -68,56 +68,55 @@
   --visual-viewport-width: 100vw;
   --visual-viewport-height: 100dvh;
 
-  /* Trusted Green — refined emerald + warm gold accent, cream-tinted off-white */
-  --background: oklch(0.985 0.008 90);
-  --foreground: oklch(0.22 0.025 155);
+  /* Teal Mint — primary #20BE9E (modern teal-green) with warm gold accent */
+  --background: oklch(0.985 0.006 180);
+  --foreground: oklch(0.22 0.025 180);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.025 155);
+  --card-foreground: oklch(0.22 0.025 180);
 
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.025 155);
+  --popover-foreground: oklch(0.22 0.025 180);
 
-  /* Primary: Emerald #059669 (Tailwind emerald-600) — Trusted Green */
-  --primary: oklch(0.583 0.131 162);
+  /* Primary: #20BE9E — Teal Mint */
+  --primary: oklch(0.71 0.115 175);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-glow: oklch(0.7 0.14 162);
+  --primary-glow: oklch(0.8 0.12 175);
 
-  --secondary: oklch(0.96 0.012 150);
-  --secondary-foreground: oklch(0.24 0.025 155);
+  --secondary: oklch(0.96 0.012 180);
+  --secondary-foreground: oklch(0.24 0.025 180);
 
-  --muted: oklch(0.965 0.008 90);
-  --muted-foreground: oklch(0.5 0.02 150);
+  --muted: oklch(0.965 0.008 180);
+  --muted-foreground: oklch(0.5 0.02 180);
 
   /* Accent: Warm gold for highlights / premium feel */
   --accent: oklch(0.94 0.06 85);
   --accent-foreground: oklch(0.3 0.06 70);
 
-  --success: oklch(0.56 0.18 148);
+  --success: oklch(0.66 0.15 165);
   --success-foreground: oklch(0.99 0 0);
 
   --warning: oklch(0.78 0.14 78);
   --warning-foreground: oklch(0.22 0.04 60);
-  --ai: oklch(0.583 0.131 162);
+  --ai: oklch(0.71 0.115 175);
   --ai-foreground: oklch(0.99 0 0);
-  --ai-glow: oklch(0.7 0.14 162);
+  --ai-glow: oklch(0.8 0.12 175);
 
   --destructive: oklch(0.55 0.22 28);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.92 0.01 160);
-  --input: oklch(0.94 0.01 160);
-  --ring: oklch(0.583 0.131 162);
+  --border: oklch(0.92 0.01 180);
+  --input: oklch(0.94 0.01 180);
+  --ring: oklch(0.71 0.115 175);
 
-  --sidebar: oklch(0.985 0.008 90);
-  --sidebar-foreground: oklch(0.24 0.025 160);
-  --sidebar-primary: oklch(0.583 0.131 162);
+  --sidebar: oklch(0.985 0.006 180);
+  --sidebar-foreground: oklch(0.24 0.025 180);
+  --sidebar-primary: oklch(0.71 0.115 175);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.94 0.05 150);
-  --sidebar-accent-foreground: oklch(0.24 0.025 160);
-  --sidebar-border: oklch(0.92 0.01 160);
-  --sidebar-ring: oklch(0.583 0.131 162);
-  --sidebar-ring: oklch(0.52 0.17 155);
+  --sidebar-accent: oklch(0.94 0.05 175);
+  --sidebar-accent-foreground: oklch(0.24 0.025 180);
+  --sidebar-border: oklch(0.92 0.01 180);
+  --sidebar-ring: oklch(0.71 0.115 175);
 }
 .dark {
   /* Deep forest — comfortable for night work */
