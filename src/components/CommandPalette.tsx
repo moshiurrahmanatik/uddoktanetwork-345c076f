@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard, ClipboardList } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard, ClipboardList, Mic, MicOff } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -132,13 +132,58 @@ export function CommandPalette() {
     return false;
   }).slice(0, 5) : [];
 
+  // Voice search (Web Speech API, বাংলা bn-BD)
+  const recogRef = useRef<any>(null);
+  const [listening, setListening] = useState(false);
+  const SpeechRecognition = typeof window !== "undefined"
+    ? ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
+    : null;
+
+  const toggleVoice = () => {
+    if (!SpeechRecognition) {
+      alert("আপনার ব্রাউজার ভয়েস সার্চ সমর্থন করে না। Chrome/Edge ব্যবহার করুন।");
+      return;
+    }
+    if (listening) {
+      recogRef.current?.stop();
+      return;
+    }
+    const r = new SpeechRecognition();
+    r.lang = "bn-BD";
+    r.interimResults = true;
+    r.continuous = false;
+    r.onstart = () => setListening(true);
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    r.onresult = (e: any) => {
+      let txt = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      setQuery(txt);
+    };
+    recogRef.current = r;
+    try { r.start(); } catch {}
+  };
+
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput
-        placeholder="গ্রাহক, জন্ম, ভোটার, ট্যাক্স, পেজ খুঁজুন..."
-        value={query}
-        onValueChange={setQuery}
-      />
+      <div className="relative flex items-center">
+        <CommandInput
+          placeholder="গ্রাহক, জন্ম, ভোটার, ট্যাক্স, পেজ খুঁজুন..."
+          value={query}
+          onValueChange={setQuery}
+          className="pr-12"
+        />
+        <button
+          type="button"
+          onClick={toggleVoice}
+          aria-label={listening ? "ভয়েস বন্ধ" : "বাংলা ভয়েস সার্চ"}
+          className={`absolute right-2 flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+            listening ? "bg-destructive/15 text-destructive animate-pulse" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+        >
+          {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+        </button>
+      </div>
       <CommandList>
         <CommandEmpty>কিছু পাওয়া যায়নি।</CommandEmpty>
         {qDigits.length >= 10 && (

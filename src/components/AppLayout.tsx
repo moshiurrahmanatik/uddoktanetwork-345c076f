@@ -24,6 +24,8 @@ import { AnimationDebugBadge } from "@/components/AnimationDebugBadge";
 import { DateTimeBadge } from "@/components/DateTimeBadge";
 import { InstallAppPopup } from "@/components/InstallAppPopup";
 import { BackupReminderGate } from "@/components/BackupReminderGate";
+import { AiChatbot } from "@/components/AiChatbot";
+import { OnboardingTour } from "@/components/OnboardingTour";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -140,6 +142,8 @@ export function AppLayout() {
 
         <BottomNav />
         <MobileQrScannerFab />
+        <AiChatbot />
+        <OnboardingTour />
         <AnimationDebugBadge />
         <InstallAppPopup />
       </div>
