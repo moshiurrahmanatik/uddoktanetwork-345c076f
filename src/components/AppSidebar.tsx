@@ -72,7 +72,19 @@ export function AppSidebar() {
     { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database, color: "#475569" },
   ];
 
-  const mainItems = isShop ? shopItems : udyoktaItems;
+  const freelancerItems = [
+    { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
+    { to: "/freelancer", label: "ফ্রিল্যান্সার ড্যাশবোর্ড", icon: LayoutDashboard, color: "#7c3aed", exact: true },
+    { to: "/freelancer/projects", label: "প্রজেক্ট", icon: Briefcase, color: "#2563eb" },
+    { to: "/freelancer/clients", label: "ক্লায়েন্ট", icon: Users, color: "#8b5cf6" },
+    { to: "/freelancer/invoices", label: "ইনভয়েস", icon: FileText, color: "#16a34a" },
+    { to: "/freelancer/time", label: "টাইম ট্র্যাকিং", icon: Clock, color: "#f59e0b" },
+    { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
+    { to: "/notes", label: "নোটপ্যাড", icon: StickyNote, color: "#eab308" },
+    { to: "/backup", label: "ব্যাকআপ ও পুনরুদ্ধার", icon: Database, color: "#475569" },
+  ];
+
+  const mainItems = isFreelancer ? freelancerItems : isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
     ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
