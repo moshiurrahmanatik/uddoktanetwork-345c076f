@@ -374,6 +374,12 @@ function MiniStat({ label, value, icon }: { label: string; value: number; icon: 
   );
 }
 
+const steps = [
+  { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ করুন — উদ্যোক্তা বা কম্পিউটার দোকান।" },
+  { n: "২", title: "ডেটা যোগ করুন", desc: "Excel/PDF আপলোড বা NID স্ক্যান — সেকেন্ডে প্রস্তুত।" },
+  { n: "৩", title: "প্রতিদিন ব্যবহার করুন", desc: "সেবা দিন, হিসাব রাখুন, রিপোর্ট দেখুন — সব এক জায়গায়।" },
+];
+
 function GuestLanding() {
   const branding = useBranding();
 
