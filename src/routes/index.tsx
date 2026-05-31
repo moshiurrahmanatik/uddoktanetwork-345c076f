@@ -645,12 +645,6 @@ function GuestLanding() {
         </div>
       </section>
 
-      {/* ========== VIDEO SHOWCASE ========== */}
-      <GuestVideoShowcase />
-
-      {/* ========== INTERACTIVE DEMO SLIDER ========== */}
-      <FeatureDemoSlider />
-
       {/* ========== BENTO FEATURES ========== */}
       <section id="features" className="relative mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
@@ -673,6 +667,15 @@ function GuestLanding() {
           ))}
         </div>
       </section>
+
+
+      {/* ========== INTERACTIVE DEMO SLIDER ========== */}
+      <FeatureDemoSlider />
+
+      {/* ========== VIDEO SHOWCASE ========== */}
+      <GuestVideoShowcase />
+
+      {/* ========== TESTIMONIALS ========== */}
       <section className="relative mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
