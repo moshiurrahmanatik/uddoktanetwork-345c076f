@@ -547,6 +547,22 @@ function GuestLanding() {
         </div>
       </section>
 
+      {/* ========== ROLE SHOWCASE (animated) ========== */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <Sparkles className="h-3.5 w-3.5" /> ৩ ধরনের অ্যাকাউন্ট
+          </span>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">আপনার ভূমিকা বেছে নিন</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">উদ্যোক্তা, কম্পিউটার দোকানদার বা ফ্রিল্যান্সার — সবার জন্য আলাদা ড্যাশবোর্ড।</p>
+        </div>
+        <div className="mt-10 space-y-6">
+          <AnimatedRoleHero role="udyokta" />
+          <AnimatedRoleHero role="shop" />
+          <AnimatedRoleHero role="freelancer" />
+        </div>
+      </section>
+
       {/* ========== HOW IT WORKS ========== */}
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
