@@ -556,10 +556,67 @@ function GuestLanding() {
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">আপনার ভূমিকা বেছে নিন</h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">উদ্যোক্তা, কম্পিউটার দোকানদার বা ফ্রিল্যান্সার — সবার জন্য আলাদা ড্যাশবোর্ড।</p>
         </div>
-        <div className="mt-10 space-y-6">
-          <AnimatedRoleHero role="udyokta" />
-          <AnimatedRoleHero role="shop" />
-          <AnimatedRoleHero role="freelancer" />
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-6 md:grid-rows-2">
+          {/* Large featured tile — Udyokta */}
+          <Link
+            to="/auth"
+            className="group relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/15 via-background to-primary/5 p-6 shadow-elegant transition-all hover:-translate-y-1 hover:shadow-glow md:col-span-4 md:row-span-2 md:p-8"
+          >
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              <div className="absolute -top-16 -left-10 h-64 w-64 rounded-full bg-primary/30 blur-3xl animate-orb" />
+              <div className="absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-accent/30 blur-3xl animate-orb" style={{ animationDelay: "1.5s" }} />
+            </div>
+            <div className="relative z-10 flex h-full flex-col">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">
+                <Users className="h-3.5 w-3.5" /> উদ্যোক্তা
+              </span>
+              <h3 className="mt-4 text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
+                আপনার ডিজিটাল সেন্টারের সব কাজ এক জায়গায়
+              </h3>
+              <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
+                জন্ম নিবন্ধন, ভোটার সার্চ, NID OCR ও আবেদন ট্র্যাকিং — দ্রুত ও নির্ভুল।
+              </p>
+              <div className="mt-auto pt-6">
+                <span className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-all group-hover:-translate-y-0.5">
+                  ড্যাশবোর্ডে যান <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </div>
+          </Link>
+
+          {/* Shop tile */}
+          <Link
+            to="/auth"
+            className="group relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-cyan-500/15 via-background to-sky-500/5 p-6 shadow-elegant transition-all hover:-translate-y-1 hover:shadow-glow md:col-span-2 md:row-span-1"
+          >
+            <div aria-hidden className="pointer-events-none absolute -top-10 -right-10 h-40 w-40 rounded-full bg-cyan-500/25 blur-3xl animate-orb" />
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-600 dark:text-cyan-300 backdrop-blur">
+                <Store className="h-3.5 w-3.5" /> কম্পিউটার দোকান
+              </span>
+              <h3 className="mt-3 text-lg font-bold leading-tight sm:text-xl">POS, স্টক ও বকেয়া — সহজ হিসাব</h3>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                দোকান খুলুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Freelancer tile */}
+          <Link
+            to="/auth"
+            className="group relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-fuchsia-500/15 via-background to-violet-500/5 p-6 shadow-elegant transition-all hover:-translate-y-1 hover:shadow-glow md:col-span-2 md:row-span-1"
+          >
+            <div aria-hidden className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-fuchsia-500/25 blur-3xl animate-orb" style={{ animationDelay: "1s" }} />
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-1 text-xs font-semibold text-fuchsia-600 dark:text-fuchsia-300 backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5" /> ফ্রিল্যান্সার
+              </span>
+              <h3 className="mt-3 text-lg font-bold leading-tight sm:text-xl">ক্লায়েন্ট, প্রজেক্ট ও ইনভয়েস</h3>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                ফ্রিল্যান্সার হাব <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </div>
+          </Link>
         </div>
       </section>
 
