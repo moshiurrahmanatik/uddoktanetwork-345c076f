@@ -123,6 +123,8 @@ function HomePage() {
         </div>
       </section>
 
+      <AnimatedRoleHero role="udyokta" />
+
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <MiniStat label="জন্ম রেকর্ড" value={birthCount} icon={<BabyIcon className="h-4 w-4" />} />
