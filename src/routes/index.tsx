@@ -12,7 +12,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
-import { AnimatedRoleHero } from "@/components/AnimatedRoleHero";
 
 
 const SITE_URL = "https://uddoktanetwork.com";
