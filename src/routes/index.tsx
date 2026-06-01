@@ -442,10 +442,10 @@ function GuestLanding() {
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
             <h1 className="mt-4 text-[1.75rem] font-extrabold leading-[1.25] tracking-tight sm:mt-5 sm:text-4xl sm:leading-[1.2] md:text-5xl lg:text-6xl lg:leading-[1.1]">
-              উদ্যোক্তা ও কম্পিউটার দোকানের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
+              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
             </h1>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:text-lg">
-              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR ও বেচাকেনা — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
+              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR, বেচাকেনা, ক্লায়েন্ট ও ইনভয়েস — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
