@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Wallet, ClipboardList, BabyIcon, ScanLine, ShoppingCart, Package, TrendingDown, BarChart3 } from "lucide-react";
+import { Home, Wallet, ClipboardList, BabyIcon, ScanLine, ShoppingCart, Package, TrendingDown, BarChart3, Briefcase, Users, FileText, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProfile } from "@/hooks/use-profile";
 
@@ -7,6 +7,7 @@ export function BottomNav() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { profile } = useProfile();
   const isShop = profile?.account_type === "shop";
+  const isFreelancer = profile?.account_type === "freelancer";
 
   const udyoktaItems = [
     { to: "/", label: "হোম", icon: Home, exact: true, color: "#2563eb" },
@@ -24,7 +25,15 @@ export function BottomNav() {
     { to: "/shop/reports", label: "রিপোর্ট", icon: BarChart3, color: "#9333ea" },
   ];
 
-  const items = isShop ? shopItems : udyoktaItems;
+  const freelancerItems = [
+    { to: "/freelancer", label: "ড্যাশবোর্ড", icon: Home, exact: true, color: "#7c3aed" },
+    { to: "/freelancer/projects", label: "প্রজেক্ট", icon: Briefcase, color: "#2563eb" },
+    { to: "/freelancer/clients", label: "ক্লায়েন্ট", icon: Users, color: "#8b5cf6" },
+    { to: "/freelancer/invoices", label: "ইনভয়েস", icon: FileText, color: "#16a34a" },
+    { to: "/freelancer/time", label: "টাইম", icon: Clock, color: "#f59e0b" },
+  ];
+
+  const items = isFreelancer ? freelancerItems : isShop ? shopItems : udyoktaItems;
 
   const isActive = (p: string, exact = false) =>
     exact ? path === p : path === p || path.startsWith(p + "/");
