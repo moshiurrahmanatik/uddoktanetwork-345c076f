@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video, Briefcase } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video } from "lucide-react";
 import { TutorialVideos, useTutorials } from "@/components/TutorialVideos";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
@@ -123,16 +123,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Freelancer cross-promo for udyokta users */}
-      <Link to="/freelancer" className="card-premium group flex items-center gap-4 p-5 sm:p-6">
-        <div className="icon-tile h-12 w-12 sm:h-14 sm:w-14"><Briefcase className="h-6 w-6 sm:h-7 sm:w-7" /></div>
-        <div className="flex-1">
-          <h2 className="text-lg font-bold sm:text-xl">ফ্রিল্যান্সার হাব</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-            ক্লায়েন্ট, প্রজেক্ট, ইনভয়েস (USD/BDT) ও টাইম ট্র্যাকিং — আপনি যদি ফ্রিল্যান্সিংও করেন।
-          </p>
-        </div>
-        <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" /></Link>
+      <AnimatedRoleHero role="udyokta" />
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -393,7 +384,6 @@ function GuestLanding() {
     { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, ঠিকানা খুঁজুন।", grad: "from-violet-500 to-fuchsia-600" },
     { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600" },
     { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।", grad: "from-cyan-500 to-sky-600" },
-    { icon: Briefcase, title: "ফ্রিল্যান্সার ওয়ার্কস্পেস", desc: "ক্লায়েন্ট, প্রজেক্ট, ইনভয়েস (USD/BDT) ও টাইম ট্র্যাকিং।", grad: "from-purple-500 to-indigo-600" },
     { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "এক ক্লিকে অফিসিয়াল পোর্টালে যান।", grad: "from-slate-600 to-zinc-700" },
     { icon: ClipboardList, title: "আবেদন ট্র্যাকিং", desc: "জন্মনিবন্ধন, NID, সনদ — ৬ ধাপের অগ্রগতি।", grad: "from-indigo-500 to-blue-600" },
     { icon: Receipt, title: "ট্যাক্স / কর", desc: "করদাতা, কর আদায় ও রসিদের পূর্ণ হিসাব।", grad: "from-emerald-500 to-green-600" },
@@ -409,15 +399,14 @@ function GuestLanding() {
   ];
 
   const steps = [
-    { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ করুন — উদ্যোক্তা, কম্পিউটার দোকান বা ফ্রিল্যান্সার।" },
-    { n: "২", title: "ডেটা যোগ করুন", desc: "Excel/PDF আপলোড, NID স্ক্যান বা ক্লায়েন্ট/প্রজেক্ট যোগ — সেকেন্ডে প্রস্তুত।" },
-    { n: "৩", title: "প্রতিদিন ব্যবহার করুন", desc: "সেবা দিন, ইনভয়েস পাঠান, হিসাব রাখুন, রিপোর্ট দেখুন — সব এক জায়গায়।" },
+    { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ করুন — উদ্যোক্তা বা কম্পিউটার দোকান।" },
+    { n: "২", title: "ডেটা যোগ করুন", desc: "Excel/PDF আপলোড বা NID স্ক্যান — সেকেন্ডে প্রস্তুত।" },
+    { n: "৩", title: "প্রতিদিন ব্যবহার করুন", desc: "সেবা দিন, হিসাব রাখুন, রিপোর্ট দেখুন — সব এক জায়গায়।" },
   ];
 
   const testimonials = [
     { name: "মোঃ রফিকুল ইসলাম", role: "উদ্যোক্তা, রংপুর", quote: "আগে খাতায় হিসাব রাখতাম, এখন এক ক্লিকে দিনশেষের রিপোর্ট পাই। জীবন সহজ হয়ে গেছে।" },
     { name: "সাবিনা আক্তার", role: "UDC, কুমিল্লা", quote: "জন্ম নিবন্ধন সার্চ আগে ঘণ্টা লাগত — এখন ৫ সেকেন্ডে পাই। গ্রাহক খুশি।" },
-    { name: "তানভীর আহমেদ", role: "ফ্রিল্যান্সার, ঢাকা", quote: "ক্লায়েন্ট, প্রজেক্ট আর USD ইনভয়েস — সব এক জায়গায়। আগে ৩-৪টা অ্যাপ লাগত।" },
     { name: "জাহিদ হাসান", role: "কম্পিউটার দোকান, ঢাকা", quote: "ফটোকপি, প্রিন্ট, NID আবেদন — সব সেবার আলাদা হিসাব। মাস শেষে আয় পরিষ্কার।" },
   ];
 
@@ -442,10 +431,10 @@ function GuestLanding() {
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
             <h1 className="mt-4 text-[1.75rem] font-extrabold leading-[1.25] tracking-tight sm:mt-5 sm:text-4xl sm:leading-[1.2] md:text-5xl lg:text-6xl lg:leading-[1.1]">
-              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
+              উদ্যোক্তা ও কম্পিউটার দোকানের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
             </h1>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:text-lg">
-              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR, বেচাকেনা, ক্লায়েন্ট ও ইনভয়েস — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
+              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR ও বেচাকেনা — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -555,24 +544,6 @@ function GuestLanding() {
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ========== 3 ROLES SHOWCASE ========== */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Sparkles className="h-3.5 w-3.5" /> ৩ ভূমিকা · ১ প্ল্যাটফর্ম
-          </span>
-          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">আপনি যেই হোন — আমাদের কাছে সমাধান আছে</h2>
-          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            উদ্যোক্তা, কম্পিউটার দোকানদার, বা ফ্রিল্যান্সার — প্রতিটি ভূমিকার জন্য আলাদা ডিজাইন করা ড্যাশবোর্ড।
-          </p>
-        </div>
-        <div className="mt-10 grid gap-6">
-          <AnimatedRoleHero role="udyokta" />
-          <AnimatedRoleHero role="shop" />
-          <AnimatedRoleHero role="freelancer" />
         </div>
       </section>
 
@@ -700,7 +671,7 @@ function GuestLanding() {
           {[
             { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
             { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
-            { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "তিন ধরনের — উদ্যোক্তা / UDC, কম্পিউটার দোকান এবং ফ্রিল্যান্সার। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
+            { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "দুই ধরনের — উদ্যোক্তা / UDC এবং কম্পিউটার দোকান। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
             { q: "মোবাইল থেকে ব্যবহার করা যাবে?", a: "হ্যাঁ — সম্পূর্ণ মোবাইল ফ্রেন্ডলি। ফোন, ট্যাবলেট ও কম্পিউটার — সব জায়গায় চলবে।" },
             { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।" },
             { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন।" },
