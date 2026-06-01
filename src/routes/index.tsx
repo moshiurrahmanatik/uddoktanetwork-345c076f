@@ -13,6 +13,8 @@ import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 import { AnimatedRoleHero } from "@/components/AnimatedRoleHero";
+import { RolesShowcase } from "@/components/RolesShowcase";
+import { Briefcase } from "lucide-react";
 
 
 const SITE_URL = "https://uddoktanetwork.com";
@@ -124,6 +126,7 @@ function HomePage() {
       </section>
 
       <AnimatedRoleHero role="udyokta" />
+      <RolesShowcase />
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -384,6 +387,7 @@ function GuestLanding() {
     { icon: Users, title: "ভোটার তালিকা", desc: "PDF থেকে নাম, NID, ঠিকানা খুঁজুন।", grad: "from-violet-500 to-fuchsia-600" },
     { icon: HandHeart, title: "ভি.জি.এফ", desc: "ত্রাণ বিতরণ ও সুবিধাভোগী QR ব্যবস্থাপনা।", grad: "from-amber-500 to-orange-600" },
     { icon: Store, title: "কম্পিউটার দোকান POS", desc: "ফটোকপি, প্রিন্ট, NID আবেদন — সেবাভিত্তিক বেচাকেনা।", grad: "from-cyan-500 to-sky-600" },
+    { icon: Briefcase, title: "ফ্রিল্যান্সার ওয়ার্কস্পেস", desc: "ক্লায়েন্ট, প্রজেক্ট, USD/BDT ইনভয়েস ও টাইম ট্র্যাকিং।", grad: "from-fuchsia-500 to-purple-600" },
     { icon: Globe, title: "৭০+ সরকারি সেবা", desc: "এক ক্লিকে অফিসিয়াল পোর্টালে যান।", grad: "from-slate-600 to-zinc-700" },
     { icon: ClipboardList, title: "আবেদন ট্র্যাকিং", desc: "জন্মনিবন্ধন, NID, সনদ — ৬ ধাপের অগ্রগতি।", grad: "from-indigo-500 to-blue-600" },
     { icon: Receipt, title: "ট্যাক্স / কর", desc: "করদাতা, কর আদায় ও রসিদের পূর্ণ হিসাব।", grad: "from-emerald-500 to-green-600" },
@@ -399,7 +403,7 @@ function GuestLanding() {
   ];
 
   const steps = [
-    { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ করুন — উদ্যোক্তা বা কম্পিউটার দোকান।" },
+    { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ — উদ্যোক্তা, কম্পিউটার দোকান অথবা ফ্রিল্যান্সার।" },
     { n: "২", title: "ডেটা যোগ করুন", desc: "Excel/PDF আপলোড বা NID স্ক্যান — সেকেন্ডে প্রস্তুত।" },
     { n: "৩", title: "প্রতিদিন ব্যবহার করুন", desc: "সেবা দিন, হিসাব রাখুন, রিপোর্ট দেখুন — সব এক জায়গায়।" },
   ];
@@ -431,10 +435,10 @@ function GuestLanding() {
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
             <h1 className="mt-4 text-[1.75rem] font-extrabold leading-[1.25] tracking-tight sm:mt-5 sm:text-4xl sm:leading-[1.2] md:text-5xl lg:text-6xl lg:leading-[1.1]">
-              উদ্যোক্তা ও কম্পিউটার দোকানের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
+              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারের <span className="text-shine">সম্পূর্ণ ব্যবস্থাপনা</span>
             </h1>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:text-lg">
-              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR ও বেচাকেনা — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
+              হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR, বেচাকেনা এবং ক্লায়েন্ট/প্রজেক্ট/ইনভয়েস — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -546,6 +550,9 @@ function GuestLanding() {
           </div>
         </div>
       </section>
+
+      {/* ========== ROLES SHOWCASE ========== */}
+      <RolesShowcase />
 
       {/* ========== HOW IT WORKS ========== */}
       <section className="mx-auto max-w-6xl px-4 py-20">
