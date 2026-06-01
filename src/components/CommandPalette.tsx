@@ -328,6 +328,30 @@ export function CommandPalette() {
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
+        <CommandGroup heading="দোকান">
+          <CommandItem onSelect={go("/shop")}>
+            <Store /> দোকান ড্যাশবোর্ড
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="ফ্রিল্যান্সার">
+          <CommandItem onSelect={go("/freelancer")}>
+            <Briefcase /> ফ্রিল্যান্সার ড্যাশবোর্ড
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/projects")}>
+            <Briefcase /> প্রজেক্ট
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/clients")}>
+            <Users /> ক্লায়েন্ট
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/invoices")}>
+            <DollarSign /> ইনভয়েস
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/time")}>
+            <Clock /> টাইম ট্র্যাকিং
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
         <CommandGroup heading="অ্যাকাউন্ট">
           {user && !isAdmin && (
             <CommandItem onSelect={go("/dashboard")}>
