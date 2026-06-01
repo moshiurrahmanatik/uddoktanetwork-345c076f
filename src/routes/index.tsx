@@ -123,7 +123,16 @@ function HomePage() {
         </div>
       </section>
 
-      <AnimatedRoleHero role="udyokta" />
+      {/* Freelancer cross-promo for udyokta users */}
+      <Link to="/freelancer" className="card-premium group flex items-center gap-4 p-5 sm:p-6">
+        <div className="icon-tile h-12 w-12 sm:h-14 sm:w-14"><Briefcase className="h-6 w-6 sm:h-7 sm:w-7" /></div>
+        <div className="flex-1">
+          <h2 className="text-lg font-bold sm:text-xl">ফ্রিল্যান্সার হাব</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+            ক্লায়েন্ট, প্রজেক্ট, ইনভয়েস (USD/BDT) ও টাইম ট্র্যাকিং — আপনি যদি ফ্রিল্যান্সিংও করেন।
+          </p>
+        </div>
+        <ArrowRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" /></Link>
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
