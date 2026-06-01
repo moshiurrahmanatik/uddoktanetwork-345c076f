@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Upload, Search, Keyboard, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn, Wallet, ClipboardList, ScanLine, Receipt, HandHeart, Store, Layers } from "lucide-react";
+import { ArrowLeft, BookOpen, Upload, Search, Keyboard, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn, Wallet, ClipboardList, ScanLine, Receipt, HandHeart, Store, Layers, Briefcase } from "lucide-react";
 import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
 import { TutorialVideos } from "@/components/TutorialVideos";
@@ -213,6 +213,19 @@ const FEATURE_MANUALS: ManualEntry[] = [
       "নতুন বিক্রয় থেকে কার্টে পণ্য যোগ করুন",
       "নগদ/বাকি নির্বাচন → রসিদ প্রিন্ট",
       "স্টক স্বয়ংক্রিয় কমে যাবে; কম হলে এলার্ট",
+    ],
+  },
+  {
+    title: "ফ্রিল্যান্সার ওয়ার্কস্পেস",
+    subtitle: "ক্লায়েন্ট, প্রজেক্ট, ইনভয়েস, টাইম",
+    to: "/freelancer",
+    icon: Briefcase,
+    color: "from-fuchsia-500 to-purple-600",
+    steps: [
+      "ক্লায়েন্ট যোগ করুন (নাম, যোগাযোগ, দেশ)",
+      "প্রজেক্ট তৈরি করুন (বাজেট, ডেডলাইন, রেট)",
+      "USD/BDT ইনভয়েস তৈরি ও পাঠান",
+      "টাইম ট্র্যাক করুন → মাসিক আয় দেখুন",
     ],
   },
   {

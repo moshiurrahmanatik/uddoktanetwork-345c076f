@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard, ClipboardList, Mic, MicOff } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LayoutDashboard, ShieldCheck, LogIn, LogOut, Sun, Moon, Upload, HelpCircle, HandHeart, User as UserIcon, Landmark, FileText, IdCard, ClipboardList, Mic, MicOff, Briefcase, Store, Clock, DollarSign } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -325,6 +325,30 @@ export function CommandPalette() {
           </CommandItem>
           <CommandItem onSelect={go("/help")}>
             <HelpCircle /> সহায়তা গাইড
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="দোকান">
+          <CommandItem onSelect={go("/shop")}>
+            <Store /> দোকান ড্যাশবোর্ড
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="ফ্রিল্যান্সার">
+          <CommandItem onSelect={go("/freelancer")}>
+            <Briefcase /> ফ্রিল্যান্সার ড্যাশবোর্ড
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/projects")}>
+            <Briefcase /> প্রজেক্ট
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/clients")}>
+            <Users /> ক্লায়েন্ট
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/invoices")}>
+            <DollarSign /> ইনভয়েস
+          </CommandItem>
+          <CommandItem onSelect={go("/freelancer/time")}>
+            <Clock /> টাইম ট্র্যাকিং
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
