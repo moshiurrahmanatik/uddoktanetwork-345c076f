@@ -13,6 +13,8 @@ import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
 import { DailyChargeNotice } from "@/components/DailyChargeNotice";
 import { AnimatedRoleHero } from "@/components/AnimatedRoleHero";
+import { RolesShowcase } from "@/components/RolesShowcase";
+import { Briefcase } from "lucide-react";
 
 
 const SITE_URL = "https://uddoktanetwork.com";
