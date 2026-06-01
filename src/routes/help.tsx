@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Upload, Search, Keyboard, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn, Wallet, ClipboardList, ScanLine, Receipt, HandHeart, Store, Layers } from "lucide-react";
+import { ArrowLeft, BookOpen, Upload, Search, Keyboard, BabyIcon, Users, Sparkles, HelpCircle, ChevronRight, Settings as SettingsIcon, LogIn, Wallet, ClipboardList, ScanLine, Receipt, HandHeart, Store, Layers, Briefcase } from "lucide-react";
 import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
 import { TutorialVideos } from "@/components/TutorialVideos";
