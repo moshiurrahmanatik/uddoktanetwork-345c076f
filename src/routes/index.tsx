@@ -75,6 +75,16 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  // The home page (/) ALWAYS shows the public guest landing — regardless of
+  // login state. Role-specific dashboards live on their own routes
+  // (/dashboard, /shop, /freelancer) and are reachable from the sidebar/nav
+  // after login. This prevents any flash of a role dashboard on "/".
+  return <GuestLanding />;
+}
+
+// Kept for reference / not exported. The previous logged-in home view is now
+// reachable only through the dedicated dashboard routes.
+function _UnusedLoggedInHome() {
   const birthCount = useBirthStore((s) => s.records.length);
   const birthFiles = useBirthStore((s) => s.uploads.length);
   const voterCount = useVoterStore((s) => s.voters.length);
@@ -86,9 +96,6 @@ function HomePage() {
     return <GuestLanding />;
   }
 
-  // Wait until both auth and profile are resolved before rendering the
-  // udyokta home — otherwise shop users briefly see the udyokta dashboard
-  // before being redirected to /shop.
   if (authLoading || (user && profileLoading)) {
     return <PageSpinner label="লোড হচ্ছে…" />;
   }
