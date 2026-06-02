@@ -113,11 +113,12 @@ export function RolesShowcase() {
 
               <Link
                 to={r.href}
-                className="btn-shine mt-6 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant"
+                className="btn-shine mt-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant"
               >
                 {r.cta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
+
             </div>
           </article>
         ))}
