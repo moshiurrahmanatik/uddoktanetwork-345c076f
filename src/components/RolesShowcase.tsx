@@ -67,14 +67,10 @@ const ROLES: Role[] = [
 export function RolesShowcase() {
   return (
     <section className="relative mx-auto max-w-6xl overflow-hidden px-4 py-20 sm:py-24">
-      {/* ambient animated background */}
+      {/* subtle ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl animate-orb" />
-        <div className="absolute right-0 top-40 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl animate-orb" style={{ animationDelay: "2s" }} />
-        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl animate-orb" style={{ animationDelay: "4s" }} />
-        {/* subtle dotted grid */}
         <div
-          className="absolute inset-0 opacity-[0.07]"
+          className="absolute inset-0 opacity-[0.05]"
           style={{
             backgroundImage:
               "radial-gradient(currentColor 1px, transparent 1px)",
@@ -82,6 +78,7 @@ export function RolesShowcase() {
           }}
         />
       </div>
+
 
       <div className="mx-auto max-w-2xl text-center animate-fade-in">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background/60 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary backdrop-blur-md">
