@@ -88,24 +88,18 @@ export function RolesShowcase() {
                 height={640}
                 className="block aspect-[16/9] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
               <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/85 px-2.5 py-1 text-[11px] font-semibold text-foreground backdrop-blur">
                 {r.chip}
               </span>
-              <div
-                className="icon-tile absolute -bottom-5 right-4 h-12 w-12"
-                style={{ ["--tile-color" as string]: r.tile }}
-              >
-                <r.Icon className="h-6 w-6" />
-              </div>
             </div>
 
             {/* body */}
-            <div className="flex flex-1 flex-col p-6 sm:p-7">
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
               <h3 className="text-xl font-bold sm:text-2xl">{r.title}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">{r.desc}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{r.desc}</p>
 
-              <ul className="mt-4 space-y-2 text-sm">
+              <ul className="mt-3 space-y-1.5 text-sm">
+
                 {r.bullets.map((b) => (
                   <li key={b} className="flex items-center gap-2">
                     <CheckCircle2
@@ -119,11 +113,12 @@ export function RolesShowcase() {
 
               <Link
                 to={r.href}
-                className="btn-shine mt-6 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant"
+                className="btn-shine mt-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-elegant"
               >
                 {r.cta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
+
             </div>
           </article>
         ))}
