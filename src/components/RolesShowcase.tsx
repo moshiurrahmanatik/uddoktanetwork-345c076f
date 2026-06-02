@@ -64,7 +64,7 @@ export function RolesShowcase() {
           <Sparkles className="h-3.5 w-3.5" /> ৩ ভূমিকা · এক প্ল্যাটফর্ম
         </span>
         <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-          আপনি কোন ভূমিকায় কাজ করেন?
+          আপনার কাজের ক্ষেত্র কোনটি?
         </h2>
         <p className="mt-3 text-sm text-muted-foreground sm:text-base">
           উদ্যোক্তা, কম্পিউটার দোকান কিংবা ফ্রিল্যান্সার — প্রত্যেকের জন্য আলাদা ড্যাশবোর্ড ও ফিচার।
