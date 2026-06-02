@@ -311,7 +311,7 @@ function AuthPage() {
                     }`}>
                     <Building2 className="h-5 w-5" />
                     <span className="font-semibold">উদ্যোক্তা</span>
-                    <span className="text-[10px] text-muted-foreground">ইউনিয়ন/পৌরসভা</span>
+                    <span className="text-[10px] text-muted-foreground">UDC/পৌরসভা/সিটি কর্পোরেশন</span>
                   </button>
                   <button type="button" onClick={() => setAccountType("shop")}
                     className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
