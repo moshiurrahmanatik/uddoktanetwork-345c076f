@@ -7,8 +7,8 @@ type Role = "udyokta" | "shop" | "freelancer";
 const ROLE_CONTENT: Record<Role, { title: string; subtitle: string; cta: string; href: string; icon: React.ReactNode; chip: string }> = {
   udyokta: {
     chip: "উদ্যোক্তা",
-    title: "আপনার ডিজিটাল সেন্টারের সব কাজ এক জায়গায়",
-    subtitle: "জন্ম নিবন্ধন, ভোটার সার্চ, NID OCR ও আবেদন ট্র্যাকিং — দ্রুত ও নির্ভুল।",
+    title: "আপনার নাগরিক সেবা কেন্দ্রের সব কাজ এক জায়গায়",
+    subtitle: "ইউনিয়ন পরিষদ, পৌরসভা, উপজেলা ও সিটি কর্পোরেশন — জন্ম নিবন্ধন, ভোটার সার্চ, NID OCR ও আবেদন ট্র্যাকিং, দ্রুত ও নির্ভুল।",
     cta: "ড্যাশবোর্ডে যান",
     href: "/dashboard",
     icon: <Users className="h-4 w-4" />,
