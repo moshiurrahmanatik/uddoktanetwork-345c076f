@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: PAGE_TITLE },
       { name: "description", content: PAGE_DESC },
-      { name: "keywords", content: "উদ্যোক্তা, UDC, ইউনিয়ন ডিজিটাল সেন্টার, জন্ম নিবন্ধন, ভোটার তালিকা, NID OCR, ভি.জি.এফ, কম্পিউটার দোকান, POS, বাংলা" },
+      { name: "keywords", content: "উদ্যোক্তা, UDC, ইউনিয়ন ডিজিটাল সেন্টার, পৌরসভা, উপজেলা, সিটি কর্পোরেশন, নাগরিক সেবা কেন্দ্র, জন্ম নিবন্ধন, ভোটার তালিকা, NID OCR, ভি.জি.এফ, কম্পিউটার দোকান, POS, বাংলা" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: PAGE_TITLE },
       { property: "og:description", content: PAGE_DESC },
