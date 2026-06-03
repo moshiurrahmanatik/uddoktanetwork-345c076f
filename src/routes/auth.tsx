@@ -224,7 +224,7 @@ function AuthPage() {
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
   return (
-    <div className="relative flex min-h-[100svh] w-full flex-col bg-background text-foreground">
+    <div className="relative flex min-h-[100svh] w-full bg-background text-foreground">
       {/* Themed mesh background — fixed so it never causes scroll/overflow */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden grid-bg">
         <div
@@ -241,34 +241,108 @@ function AuthPage() {
         />
       </div>
 
-      {/* Top bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-5 py-3">
-        <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-          হোমে ফিরুন
-        </Link>
-        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-          </span>
-          সিস্টেম সক্রিয়
-        </div>
-      </header>
+      {/* LEFT — Branding panel (desktop only) */}
+      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background:
+              "linear-gradient(135deg, color-mix(in oklab, var(--primary) 18%, transparent) 0%, color-mix(in oklab, var(--accent) 14%, transparent) 60%, transparent 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-y-0 right-0 -z-10 w-px"
+          style={{ background: "linear-gradient(to bottom, transparent, color-mix(in oklab, var(--border) 80%, transparent), transparent)" }}
+        />
 
-      {/* Center card */}
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 sm:px-5">
-        {/* Brand — compact */}
-        <div className="mb-3 flex flex-col items-center text-center animate-fade-in">
-          <div className="icon-tile h-11 w-11 sm:h-12 sm:w-12">
-            <Fingerprint className="h-5 w-5 sm:h-6 sm:w-6" />
-          </div>
-          <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
-            <span className="text-shine">
-              {mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
+        {/* Logo + back */}
+        <div className="flex items-center justify-between">
+          <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+            হোমে ফিরুন
+          </Link>
+          <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
             </span>
-          </h1>
+            সিস্টেম সক্রিয়
+          </div>
         </div>
+
+        {/* Hero */}
+        <div className="max-w-md animate-fade-in">
+          <div className="icon-tile h-14 w-14">
+            <Fingerprint className="h-7 w-7" />
+          </div>
+          <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight xl:text-4xl">
+            <span className="text-shine">উদ্যোক্তা নেটওয়ার্কে</span>
+            <br />স্বাগতম
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground xl:text-base">
+            ইউনিয়ন পরিষদের ডিজিটাল সেন্টার, পৌরসভা, সিটি কর্পোরেশনের উদ্যোক্তা, কম্পিউটার দোকান কিংবা ফ্রিল্যান্সার — সবার জন্য একটাই সমাধান।
+          </p>
+
+          <ul className="mt-7 space-y-3 text-sm">
+            {[
+              { icon: <Building2 className="h-4 w-4" />, text: "ভূমিকা অনুযায়ী আলাদা ড্যাশবোর্ড ও ফিচার" },
+              { icon: <ShieldCheck className="h-4 w-4" />, text: "এন্ড-টু-এন্ড নিরাপত্তা ও ডেটা সুরক্ষা" },
+              { icon: <Zap className="h-4 w-4" />, text: "দ্রুত হিসাব, রিপোর্ট ও আবেদন ট্র্যাকিং" },
+            ].map((item, i) => (
+              <li key={i} className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+                  {item.icon}
+                </span>
+                <span className="text-foreground/85">{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="text-[11px] text-muted-foreground/70">
+          © উদ্যোক্তা নেটওয়ার্ক · নির্মাতা মোঃ মোশিউর রহমান আতিক
+        </div>
+      </aside>
+
+      {/* RIGHT — Form panel */}
+      <main className="relative z-10 flex w-full flex-1 flex-col lg:w-1/2">
+        {/* Mobile top bar */}
+        <header className="flex items-center justify-between px-5 py-3 lg:hidden">
+          <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+            হোমে
+          </Link>
+          <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+            </span>
+            সক্রিয়
+          </div>
+        </header>
+
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 sm:px-6">
+          {/* Brand — compact, mobile only */}
+          <div className="mb-3 flex flex-col items-center text-center animate-fade-in lg:hidden">
+            <div className="icon-tile h-11 w-11 sm:h-12 sm:w-12">
+              <Fingerprint className="h-5 w-5 sm:h-6 sm:w-6" />
+            </div>
+          </div>
+          <div className="mb-4 w-full text-center lg:text-left">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+              <span className="text-shine">
+                {mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
+              </span>
+            </h1>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+              {mode === "forgot"
+                ? "ফোন বা ইমেইল দিয়ে রিসেট লিংক নিন।"
+                : mode === "signup"
+                  ? "মাত্র কয়েক সেকেন্ডে শুরু করুন।"
+                  : "আপনার অ্যাকাউন্টে প্রবেশ করুন।"}
+            </p>
+          </div>
+
 
         {/* Premium card */}
         <div className="card-premium w-full p-6 sm:p-7 animate-fade-in">
@@ -492,16 +566,17 @@ function AuthPage() {
           </div>
         </div>
 
-        {/* Trust badges */}
-        <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
-          <span className="h-3 w-px bg-border" />
-          <span className="inline-flex items-center gap-1.5"><Zap className="h-3 w-3" /> দ্রুত ও নির্ভরযোগ্য</span>
-        </div>
+          {/* Trust badges */}
+          <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
+            <span className="h-3 w-px bg-border" />
+            <span className="inline-flex items-center gap-1.5"><Zap className="h-3 w-3" /> দ্রুত ও নির্ভরযোগ্য</span>
+          </div>
 
-        <p className="mt-3 text-center text-[10px] text-muted-foreground/70">
-          © উদ্যোক্তা নেটওয়ার্ক
-        </p>
+          <p className="mt-3 text-center text-[10px] text-muted-foreground/70 lg:hidden">
+            © উদ্যোক্তা নেটওয়ার্ক
+          </p>
+        </div>
       </main>
     </div>
   );
