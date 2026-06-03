@@ -564,6 +564,8 @@ function AuthPage() {
               </>
             )}
           </div>
+        </div>
+
 
 
           {/* Trust badges */}
