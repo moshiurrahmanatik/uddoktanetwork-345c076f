@@ -70,6 +70,12 @@ export function AppLayout() {
             <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-2 px-4">
               <DateTimeBadge />
               <p>© {new Date().getFullYear()} {branding.siteName}</p>
+              <p>
+                তৈরি করেছেন{" "}
+                <Link to="/about-developer" className="font-semibold text-primary hover:underline">
+                  মোঃ মোশিউর রহমান আতিক
+                </Link>
+              </p>
             </div>
           </footer>
           <AnimationDebugBadge />
@@ -137,6 +143,12 @@ export function AppLayout() {
           <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-4">
             <DateTimeBadge />
             <p>{branding.siteName}</p>
+            <p>
+              তৈরি করেছেন{" "}
+              <Link to="/about-developer" className="font-semibold text-primary hover:underline">
+                মোঃ মোশিউর রহমান আতিক
+              </Link>
+            </p>
           </div>
         </footer>
 
