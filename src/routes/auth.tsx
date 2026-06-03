@@ -527,7 +527,7 @@ function AuthPage() {
   );
 }
 
-const inputCls = "h-12 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20";
+const inputCls = "h-11 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20";
 
 function Field({ label, icon, valid, children }: {
   label: string; icon: React.ReactNode; valid?: boolean; children: React.ReactNode;
