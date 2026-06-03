@@ -564,7 +564,7 @@ function AuthPage() {
               </>
             )}
           </div>
-        </div>
+
 
           {/* Trust badges */}
           <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
