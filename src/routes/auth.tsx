@@ -566,16 +566,17 @@ function AuthPage() {
           </div>
         </div>
 
-        {/* Trust badges */}
-        <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
-          <span className="h-3 w-px bg-border" />
-          <span className="inline-flex items-center gap-1.5"><Zap className="h-3 w-3" /> দ্রুত ও নির্ভরযোগ্য</span>
-        </div>
+          {/* Trust badges */}
+          <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
+            <span className="h-3 w-px bg-border" />
+            <span className="inline-flex items-center gap-1.5"><Zap className="h-3 w-3" /> দ্রুত ও নির্ভরযোগ্য</span>
+          </div>
 
-        <p className="mt-3 text-center text-[10px] text-muted-foreground/70">
-          © উদ্যোক্তা নেটওয়ার্ক
-        </p>
+          <p className="mt-3 text-center text-[10px] text-muted-foreground/70 lg:hidden">
+            © উদ্যোক্তা নেটওয়ার্ক
+          </p>
+        </div>
       </main>
     </div>
   );
