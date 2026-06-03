@@ -224,391 +224,284 @@ function AuthPage() {
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
   return (
-    <div className="relative flex min-h-[100svh] w-full overflow-hidden bg-background text-foreground">
-      {/* Ambient mesh + dot pattern background */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div className="relative flex min-h-[100svh] w-full flex-col bg-background text-foreground">
+      {/* Themed mesh background — fixed so it never causes scroll/overflow */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden grid-bg">
         <div
-          className="absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              "radial-gradient(color-mix(in oklab, var(--foreground) 18%, transparent) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-            maskImage:
-              "radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent 80%)",
-          }}
+          className="animate-orb absolute -left-32 top-[-10rem] h-[34rem] w-[34rem] rounded-full opacity-60 blur-[120px]"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 60%, transparent) 0%, transparent 70%)" }}
         />
         <div
-          className="animate-orb absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full opacity-60 blur-[120px]"
-          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 65%, transparent) 0%, transparent 70%)" }}
+          className="animate-orb-rev absolute -right-32 top-40 h-[32rem] w-[32rem] rounded-full opacity-50 blur-[120px]"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--accent) 55%, transparent) 0%, transparent 70%)" }}
         />
         <div
-          className="animate-orb-rev absolute -right-40 top-32 h-[34rem] w-[34rem] rounded-full opacity-50 blur-[120px]"
-          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--accent) 60%, transparent) 0%, transparent 70%)" }}
-        />
-        <div
-          className="animate-orb absolute -bottom-40 left-1/3 h-[32rem] w-[32rem] rounded-full opacity-45 blur-[120px]"
-          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 50%, transparent) 0%, transparent 70%)" }}
+          className="animate-orb absolute bottom-[-12rem] left-1/3 h-[30rem] w-[30rem] rounded-full opacity-40 blur-[120px]"
+          style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 45%, transparent) 0%, transparent 70%)" }}
         />
       </div>
 
-      {/* LEFT — Branding panel (desktop) */}
-      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            background:
-              "linear-gradient(135deg, color-mix(in oklab, var(--primary) 14%, transparent) 0%, color-mix(in oklab, var(--accent) 10%, transparent) 55%, transparent 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-y-0 right-0 -z-10 w-px"
-          style={{ background: "linear-gradient(to bottom, transparent, color-mix(in oklab, var(--border) 80%, transparent), transparent)" }}
-        />
+      {/* Top bar */}
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-5 py-3">
+        <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background/80">
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+          হোমে ফিরুন
+        </Link>
+        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+          </span>
+          সিস্টেম সক্রিয়
+        </div>
+      </header>
 
-        <div className="flex items-center justify-between">
-          <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/50 px-3.5 py-2 text-xs font-medium text-foreground/80 backdrop-blur-md transition hover:bg-background/80">
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            হোমে ফিরুন
-          </Link>
-          <div className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-[11px] font-medium text-success backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-            </span>
-            অনলাইন · নিরাপদ
+      {/* Center card */}
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pb-6 pt-2 sm:px-5">
+        {/* Brand — compact */}
+        <div className="mb-3 flex flex-col items-center text-center animate-fade-in">
+          <div className="icon-tile h-11 w-11 sm:h-12 sm:w-12">
+            <Fingerprint className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
+          <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
+            <span className="text-shine">
+              {mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
+            </span>
+          </h1>
         </div>
 
-        <div className="max-w-md animate-fade-in">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-            <Sparkles className="h-3 w-3" /> উদ্যোক্তা নেটওয়ার্ক
-          </div>
-          <h2 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight xl:text-5xl">
-            ডিজিটাল সেবার <br />
-            <span className="text-shine">সম্পূর্ণ ইকোসিস্টেম</span>
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            ইউনিয়ন পরিষদ, পৌরসভা, সিটি কর্পোরেশনের উদ্যোক্তা থেকে কম্পিউটার দোকানের মালিক ও ফ্রিল্যান্সার — সবার কাজকে এক ছাদের নিচে নিয়ে এসেছি।
-          </p>
-
-          <div className="mt-8 grid gap-3">
-            {[
-              { icon: <Building2 className="h-4 w-4" />, title: "রোল-ভিত্তিক ড্যাশবোর্ড", desc: "প্রতিটি পেশার জন্য আলাদা ওয়ার্কস্পেস ও ফিচার" },
-              { icon: <ShieldCheck className="h-4 w-4" />, title: "এন্ড-টু-এন্ড নিরাপত্তা", desc: "RLS ও এনক্রিপশনে সুরক্ষিত আপনার সব তথ্য" },
-              { icon: <Zap className="h-4 w-4" />, title: "বিদ্যুৎগতির পারফরম্যান্স", desc: "হিসাব, রিপোর্ট ও আবেদন এক ক্লিকেই" },
-            ].map((item, i) => (
+        {/* Premium card */}
+        <div className="card-premium w-full p-6 sm:p-7 animate-fade-in">
+          {/* Tabs */}
+          {mode !== "forgot" && (
+            <div className="relative mb-5 grid grid-cols-2 rounded-xl border border-border/60 bg-muted/40 p-1">
               <div
-                key={i}
-                className="group flex items-start gap-3 rounded-2xl border border-border/50 bg-background/40 p-3.5 backdrop-blur-md transition hover:border-primary/40 hover:bg-background/70"
+                className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-elegant transition-transform duration-300"
+                style={{ transform: mode === "signup" ? "translateX(calc(100% + 4px))" : "translateX(0)" }}
+              />
+              <button type="button" onClick={() => switchMode("login")}
+                className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "login" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                লগইন
+              </button>
+              <button type="button" onClick={() => switchMode("signup")}
+                className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "signup" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                সাইন-আপ
+              </button>
+            </div>
+          )}
+
+          {/* Login by */}
+          {mode === "login" && (
+            <div className="mb-4 flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 p-1">
+              <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>ফোন</SegBtn>
+              <SegBtn active={loginBy === "email"} onClick={() => setLoginBy("email")} icon={<Mail className="h-3 w-3" />}>ইমেইল</SegBtn>
+            </div>
+          )}
+
+          <form onSubmit={submit} className="space-y-3.5" noValidate>
+            {mode === "signup" && (
+              <div>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">অ্যাকাউন্টের ধরন</label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button type="button" onClick={() => setAccountType("udyokta")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "udyokta"
+                        ? "border-primary/60 bg-primary/10 text-foreground shadow-elegant"
+                        : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
+                    }`}>
+                    <Building2 className="h-5 w-5" />
+                    <span className="font-semibold">উদ্যোক্তা</span>
+                    <span className="text-[10px] text-muted-foreground">UDC/পৌরসভা/সিটি কর্পোরেশন</span>
+                  </button>
+                  <button type="button" onClick={() => setAccountType("shop")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "shop"
+                        ? "border-accent/60 bg-accent/15 text-foreground shadow-elegant"
+                        : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
+                    }`}>
+                    <Store className="h-5 w-5" />
+                    <span className="font-semibold">দোকানদার</span>
+                    <span className="text-[10px] text-muted-foreground">কম্পিউটার দোকান</span>
+                  </button>
+                  <button type="button" onClick={() => setAccountType("freelancer")}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition ${
+                      accountType === "freelancer"
+                        ? "border-primary/60 bg-gradient-to-br from-primary/15 to-accent/15 text-foreground shadow-elegant"
+                        : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
+                    }`}>
+                    <Sparkles className="h-5 w-5" />
+                    <span className="font-semibold">ফ্রিল্যান্সার</span>
+                    <span className="text-[10px] text-muted-foreground">প্রজেক্ট/ইনভয়েস</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mode === "signup" && (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-[11px] leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground">নোট:</span> অ্যাপ ব্যবহারের জন্য প্রতিদিন একবার <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ আপনার ব্যালেন্স থেকে কাটা হবে। সাইন-আপের পর রিচার্জ করে শুরু করুন।
+              </div>
+            )}
+
+            {mode === "signup" && (
+              <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
+                <input type="text" required autoComplete="name" value={fullName}
+                  onChange={(e) => setFullName(e.target.value)} placeholder="যেমন: রহিম উদ্দিন"
+                  maxLength={100} className={inputCls} />
+              </Field>
+            )}
+
+            {(mode === "signup" || (mode === "login" && loginBy === "phone") || mode === "forgot") && (
+              <Field
+                label={mode === "forgot" ? "ফোন (ঐচ্ছিক)" : "ফোন নাম্বার"}
+                icon={<Phone className="h-4 w-4" />}
+                valid={phone ? phoneValid : undefined}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-accent/15 text-primary ring-1 ring-primary/20 transition group-hover:scale-105">
-                  {item.icon}
-                </span>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-foreground">{item.title}</div>
-                  <div className="text-[12px] leading-snug text-muted-foreground">{item.desc}</div>
+                <input type="tel" inputMode="numeric" autoComplete="tel"
+                  required={mode !== "forgot"} value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX" maxLength={14}
+                  className={inputCls} />
+              </Field>
+            )}
+
+            {(mode === "signup" || (mode === "login" && loginBy === "email") || mode === "forgot") && (
+              <Field
+                label={mode === "login" ? "ইমেইল" : "ইমেইল (ঐচ্ছিক)"}
+                icon={<Mail className="h-4 w-4" />}
+                valid={email ? emailValid : undefined}
+              >
+                <input type="email" autoComplete="email"
+                  required={mode === "login" && loginBy === "email"}
+                  value={email} onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com" maxLength={255}
+                  className={inputCls} />
+              </Field>
+            )}
+
+            {mode === "signup" && (
+              <Field label="রেফারেল কোড (ঐচ্ছিক) — মোবাইল নাম্বার" icon={<Zap className="h-4 w-4" />}>
+                <input type="tel" inputMode="numeric" autoComplete="off" value={referralCode}
+                  onChange={(e) => setReferralCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="রেফারকারীর মোবাইল (যেমন: 01XXXXXXXXX)" maxLength={14}
+                  className={inputCls} />
+              </Field>
+            )}
+
+            {mode !== "forgot" && (
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">পাসওয়ার্ড</label>
+                  {mode === "login" && (
+                    <button type="button" onClick={() => switchMode("forgot")}
+                      className="text-xs font-medium text-primary hover:underline">
+                      ভুলে গেছেন?
+                    </button>
+                  )}
                 </div>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input type={showPassword ? "text" : "password"} required minLength={6} maxLength={72}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyUp={(e) => setCapsOn(e.getModifierState && e.getModifierState("CapsLock"))}
+                    placeholder="••••••••"
+                    className="h-12 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20" />
+                  <button type="button" onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground" tabIndex={-1}>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+
+                {capsOn && (
+                  <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-warning">
+                    <AlertCircle className="h-3 w-3" /> Caps Lock চালু
+                  </p>
+                )}
+
+                {mode === "signup" && password.length > 0 && (
+                  <div className="mt-2.5">
+                    <div className="flex gap-1">
+                      {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i < strength ? strengthColors[strength] : "bg-muted"}`} />
+                      ))}
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      শক্তি: <span className="font-medium text-foreground">{strengthLabels[strength]}</span>
+                    </p>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-        </div>
+            )}
 
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground/80">
-          <div>© {new Date().getFullYear()} উদ্যোক্তা নেটওয়ার্ক</div>
-          <div>নির্মাতা · <span className="font-medium text-foreground/80">মোঃ মোশিউর রহমান আতিক</span></div>
-        </div>
-      </aside>
-
-      {/* RIGHT — Form panel */}
-      <main className="relative z-10 flex w-full flex-1 flex-col lg:w-1/2">
-        <header className="flex items-center justify-between px-5 py-3 lg:hidden">
-          <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur-md transition hover:bg-background/80">
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            হোমে
-          </Link>
-          <div className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1.5 text-[11px] font-medium text-success backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-            </span>
-            অনলাইন
-          </div>
-        </header>
-
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pb-8 pt-2 sm:px-6">
-          <div className="mb-4 flex flex-col items-center text-center animate-fade-in lg:hidden">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-elegant">
-              <Fingerprint className="h-6 w-6" />
-            </div>
-          </div>
-
-          <div className="mb-5 w-full text-center lg:text-left animate-fade-in">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {mode === "forgot" ? "পাসওয়ার্ড " : mode === "signup" ? "শুরু করা যাক " : "ফিরে আসায় "}
-              <span className="text-shine">
-                {mode === "forgot" ? "রিসেট করুন" : mode === "signup" ? "🚀" : "স্বাগতম"}
-              </span>
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {mode === "forgot"
-                ? "নিবন্ধিত ফোন বা ইমেইল দিন — রিসেট লিংক পাঠিয়ে দিচ্ছি।"
-                : mode === "signup"
-                  ? "মাত্র এক মিনিটেই অ্যাকাউন্ট তৈরি — ফ্রি ট্রায়াল উপভোগ করুন।"
-                  : "আপনার অ্যাকাউন্টে প্রবেশ করুন ও কাজ চালিয়ে যান।"}
-            </p>
-          </div>
-
-          <div className="relative animate-fade-in">
-            <div
-              className="absolute -inset-px rounded-3xl opacity-60 blur-md"
-              style={{
-                background:
-                  "linear-gradient(135deg, color-mix(in oklab, var(--primary) 40%, transparent), color-mix(in oklab, var(--accent) 40%, transparent))",
-              }}
-            />
-            <div className="relative rounded-3xl border border-border/60 bg-card/80 p-6 shadow-glow backdrop-blur-xl sm:p-7">
-              {mode !== "forgot" && (
-                <div className="relative mb-5 grid grid-cols-2 rounded-2xl border border-border/60 bg-muted/40 p-1">
-                  <div
-                    className="absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-xl bg-gradient-to-br from-primary to-accent shadow-elegant transition-transform duration-300 ease-out"
-                    style={{ transform: mode === "signup" ? "translateX(calc(100% + 4px))" : "translateX(0)" }}
-                  />
-                  <button type="button" onClick={() => switchMode("login")}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition ${mode === "login" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                    <LogIn className="h-3.5 w-3.5" /> লগইন
-                  </button>
-                  <button type="button" onClick={() => switchMode("signup")}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition ${mode === "signup" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                    <UserPlus className="h-3.5 w-3.5" /> সাইন-আপ
-                  </button>
-                </div>
-              )}
-
-              {mode === "login" && (
-                <div className="mb-4 inline-flex w-full items-center gap-1 rounded-xl border border-border/60 bg-muted/40 p-1">
-                  <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>ফোন দিয়ে</SegBtn>
-                  <SegBtn active={loginBy === "email"} onClick={() => setLoginBy("email")} icon={<Mail className="h-3 w-3" />}>ইমেইল দিয়ে</SegBtn>
-                </div>
-              )}
-
-              <form onSubmit={submit} className="space-y-4" noValidate>
-                {mode === "signup" && (
-                  <div>
-                    <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">আপনি কে?</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { key: "udyokta" as const, icon: <Building2 className="h-5 w-5" />, title: "উদ্যোক্তা", sub: "UDC/পৌর/সিটি" },
-                        { key: "shop" as const, icon: <Store className="h-5 w-5" />, title: "দোকানদার", sub: "কম্পিউটার দোকান" },
-                        { key: "freelancer" as const, icon: <Sparkles className="h-5 w-5" />, title: "ফ্রিল্যান্সার", sub: "প্রজেক্ট/ইনভয়েস" },
-                      ].map((opt) => {
-                        const active = accountType === opt.key;
-                        return (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            onClick={() => setAccountType(opt.key)}
-                            className={`group relative flex flex-col items-center gap-1.5 overflow-hidden rounded-2xl border p-3 text-xs transition-all ${
-                              active
-                                ? "border-primary/60 bg-gradient-to-br from-primary/15 to-accent/10 text-foreground shadow-elegant"
-                                : "border-border/60 bg-muted/30 text-muted-foreground hover:-translate-y-0.5 hover:border-border hover:text-foreground"
-                            }`}
-                          >
-                            <span className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${active ? "bg-gradient-to-br from-primary to-accent text-primary-foreground" : "bg-background text-foreground"}`}>
-                              {opt.icon}
-                            </span>
-                            <span className="font-semibold leading-none">{opt.title}</span>
-                            <span className="text-[10px] leading-none text-muted-foreground">{opt.sub}</span>
-                            {active && (
-                              <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {mode === "signup" && (
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-primary/25 bg-primary/5 p-3 text-[11px] leading-relaxed text-muted-foreground">
-                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span>
-                      <span className="font-semibold text-foreground">নোট:</span> অ্যাপ ব্যবহারের জন্য প্রতিদিন একবার{" "}
-                      <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ ব্যালেন্স থেকে কাটা হবে।
-                    </span>
-                  </div>
-                )}
-
-                {mode === "signup" && (
-                  <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
-                    <input type="text" required autoComplete="name" value={fullName}
-                      onChange={(e) => setFullName(e.target.value)} placeholder="যেমন: রহিম উদ্দিন"
-                      maxLength={100} className={inputCls} />
-                  </Field>
-                )}
-
-                {(mode === "signup" || (mode === "login" && loginBy === "phone") || mode === "forgot") && (
-                  <Field
-                    label={mode === "forgot" ? "ফোন (ঐচ্ছিক)" : "ফোন নাম্বার"}
-                    icon={<Phone className="h-4 w-4" />}
-                    valid={phone ? phoneValid : undefined}
-                  >
-                    <input type="tel" inputMode="numeric" autoComplete="tel"
-                      required={mode !== "forgot"} value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="01XXXXXXXXX" maxLength={14}
-                      className={inputCls} />
-                  </Field>
-                )}
-
-                {(mode === "signup" || (mode === "login" && loginBy === "email") || mode === "forgot") && (
-                  <Field
-                    label={mode === "login" ? "ইমেইল" : "ইমেইল (ঐচ্ছিক)"}
-                    icon={<Mail className="h-4 w-4" />}
-                    valid={email ? emailValid : undefined}
-                  >
-                    <input type="email" autoComplete="email"
-                      required={mode === "login" && loginBy === "email"}
-                      value={email} onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com" maxLength={255}
-                      className={inputCls} />
-                  </Field>
-                )}
-
-                {mode === "signup" && (
-                  <Field label="রেফারেল কোড (ঐচ্ছিক)" icon={<Zap className="h-4 w-4" />}>
-                    <input type="tel" inputMode="numeric" autoComplete="off" value={referralCode}
-                      onChange={(e) => setReferralCode(e.target.value.replace(/\D/g, ""))}
-                      placeholder="রেফারকারীর মোবাইল নাম্বার" maxLength={14}
-                      className={inputCls} />
-                  </Field>
-                )}
-
-                {mode !== "forgot" && (
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">পাসওয়ার্ড</label>
-                      {mode === "login" && (
-                        <button type="button" onClick={() => switchMode("forgot")}
-                          className="text-xs font-medium text-primary hover:underline">
-                          ভুলে গেছেন?
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <input type={showPassword ? "text" : "password"} required minLength={6} maxLength={72}
-                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        onKeyUp={(e) => setCapsOn(e.getModifierState && e.getModifierState("CapsLock"))}
-                        placeholder="••••••••"
-                        className="h-12 w-full rounded-2xl border border-border/60 bg-background/60 pl-10 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20" />
-                      <button type="button" onClick={() => setShowPassword((v) => !v)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground" tabIndex={-1}>
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-
-                    {capsOn && (
-                      <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-warning">
-                        <AlertCircle className="h-3 w-3" /> Caps Lock চালু আছে
-                      </p>
-                    )}
-
-                    {mode === "signup" && password.length > 0 && (
-                      <div className="mt-2.5">
-                        <div className="flex gap-1">
-                          {[0, 1, 2, 3].map((i) => (
-                            <div key={i} className={`h-1.5 flex-1 rounded-full transition-all ${i < strength ? strengthColors[strength] : "bg-muted"}`} />
-                          ))}
-                        </div>
-                        <p className="mt-1.5 text-[11px] text-muted-foreground">
-                          পাসওয়ার্ডের শক্তি: <span className="font-semibold text-foreground">{strengthLabels[strength]}</span>
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {mode === "login" && (
-                  <label className="flex cursor-pointer select-none items-center justify-between gap-3 rounded-2xl border border-border/60 bg-muted/30 px-4 py-3 transition hover:border-primary/40 hover:bg-muted/50">
-                    <span className="flex items-center gap-3">
-                      <span className={`relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${rememberMe ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
-                        {rememberMe && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                      </span>
-                      <span className="text-xs font-semibold text-foreground">আমাকে মনে রাখুন</span>
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">৩০ দিন</span>
-                    <input type="checkbox" className="sr-only" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
-                  </label>
-                )}
-
-                {error && (
-                  <div className="flex items-start gap-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive animate-fade-in">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><span>{error}</span>
-                  </div>
-                )}
-                {info && (
-                  <div className="flex items-start gap-2 rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-xs text-success animate-fade-in">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /><span>{info}</span>
-                  </div>
-                )}
-
-                <button type="submit" disabled={busy}
-                  className="group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-accent px-4 text-sm font-semibold text-primary-foreground shadow-elegant transition-all hover:shadow-glow active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
-                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> :
-                    mode === "forgot" ? <KeyRound className="h-4 w-4" /> :
-                    mode === "signup" ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
-                  <span>
-                    {busy ? "অপেক্ষা করুন…" :
-                      mode === "forgot" ? "রিসেট লিংক পাঠান" :
-                      mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}
+            {mode === "login" && (
+              <label className="flex cursor-pointer select-none items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/30 px-3.5 py-2.5 transition hover:border-border">
+                <span className="flex items-center gap-2.5">
+                  <span className={`relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${rememberMe ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+                    {rememberMe && <Check className="h-3.5 w-3.5" />}
                   </span>
-                  {!busy && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
-                </button>
-              </form>
+                  <span className="text-xs font-medium text-foreground">আমাকে মনে রাখুন</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground">পরেরবারেও লগইন থাকবে</span>
+                <input type="checkbox" className="sr-only" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+              </label>
+            )}
 
-              <div className="mt-5 border-t border-border/60 pt-4 text-center text-xs text-muted-foreground">
-                {mode === "forgot" ? (
-                  <button onClick={() => switchMode("login")} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-                    <ArrowLeft className="h-3 w-3" /> লগইনে ফিরুন
-                  </button>
-                ) : mode === "login" ? (
-                  <>নতুন এখানে?{" "}
-                    <button onClick={() => switchMode("signup")} className="font-semibold text-primary hover:underline">
-                      বিনামূল্যে অ্যাকাউন্ট খুলুন
-                    </button>
-                  </>
-                ) : (
-                  <>আগে থেকেই অ্যাকাউন্ট আছে?{" "}
-                    <button onClick={() => switchMode("login")} className="font-semibold text-primary hover:underline">
-                      লগইন করুন
-                    </button>
-                  </>
-                )}
+            {error && (
+              <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive animate-fade-in">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span>
               </div>
-            </div>
-          </div>
+            )}
+            {info && (
+              <div className="flex items-start gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs text-success animate-fade-in">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{info}</span>
+              </div>
+            )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] text-muted-foreground lg:justify-start">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/50 px-3 py-1 backdrop-blur-md">
-              <ShieldCheck className="h-3 w-3 text-success" /> SSL সুরক্ষিত
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/50 px-3 py-1 backdrop-blur-md">
-              <Zap className="h-3 w-3 text-warning" /> দ্রুত · নির্ভরযোগ্য
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/50 px-3 py-1 backdrop-blur-md">
-              <Fingerprint className="h-3 w-3 text-primary" /> প্রাইভেসি ফার্স্ট
-            </span>
-          </div>
+            <button type="submit" disabled={busy}
+              className="btn-shine group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-elegant transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> :
+                mode === "forgot" ? <KeyRound className="h-4 w-4" /> :
+                mode === "signup" ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+              {busy ? "অপেক্ষা…" :
+                mode === "forgot" ? "রিসেট লিংক পাঠান" :
+                mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}
+              {!busy && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+            </button>
+          </form>
 
-          <p className="mt-4 text-center text-[10px] text-muted-foreground/70 lg:hidden">
-            © {new Date().getFullYear()} উদ্যোক্তা নেটওয়ার্ক
-          </p>
+          <div className="mt-5 text-center text-xs text-muted-foreground">
+            {mode === "forgot" ? (
+              <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
+                ← লগইনে ফিরুন
+              </button>
+            ) : mode === "login" ? (
+              <>নতুন এখানে?{" "}
+                <button onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
+                  অ্যাকাউন্ট তৈরি করুন
+                </button>
+              </>
+            ) : (
+              <>আগে থেকেই অ্যাকাউন্ট আছে?{" "}
+                <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
+                  লগইন
+                </button>
+              </>
+            )}
+          </div>
         </div>
+
+        {/* Trust badges */}
+        <div className="mt-6 flex items-center gap-4 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
+          <span className="h-3 w-px bg-border" />
+          <span className="inline-flex items-center gap-1.5"><Zap className="h-3 w-3" /> দ্রুত ও নির্ভরযোগ্য</span>
+        </div>
+
+        <p className="mt-3 text-center text-[10px] text-muted-foreground/70">
+          © উদ্যোক্তা নেটওয়ার্ক
+        </p>
       </main>
     </div>
   );
