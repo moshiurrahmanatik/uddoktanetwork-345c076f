@@ -224,7 +224,7 @@ function AuthPage() {
   const phoneValid = useMemo(() => phoneSchema.safeParse(normalizePhone(phone)).success, [phone]);
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
-  const title = mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম";
+  const title = mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "উদ্যোক্তা নেটওয়ার্ক - এ স্বাগতম";
   const subtitle = mode === "forgot"
     ? "আপনার ফোন বা ইমেইলে রিসেট লিংক পাঠানো হবে"
     : mode === "signup"
