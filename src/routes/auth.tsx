@@ -492,7 +492,7 @@ function AuthPage() {
           </svg>
 
           {/* Inner glass frame with hero image */}
-          <div className="absolute inset-4 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex items-end justify-center">
+          <div className="absolute inset-0 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex items-end justify-center">
             <img
               src={authHero}
               alt="উদ্যোক্তা নেটওয়ার্ক"
