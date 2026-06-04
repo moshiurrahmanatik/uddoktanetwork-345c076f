@@ -223,258 +223,306 @@ function AuthPage() {
   const phoneValid = useMemo(() => phoneSchema.safeParse(normalizePhone(phone)).success, [phone]);
   const emailValid = useMemo(() => (email ? emailSchema.safeParse(email).success : false), [email]);
 
-  const isSignup = mode === "signup";
-  const isForgot = mode === "forgot";
+  const title = mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম";
+  const subtitle = mode === "forgot"
+    ? "আপনার ফোন বা ইমেইলে রিসেট লিংক পাঠানো হবে"
+    : mode === "signup"
+      ? "কয়েক সেকেন্ডে শুরু করুন"
+      : "অ্যাকাউন্টে প্রবেশ করুন";
 
   return (
-    <div className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/10 px-3 py-4 text-foreground sm:px-6 sm:py-8">
-      {/* Ambient orbs */}
+    <div className="relative flex min-h-[100svh] w-full bg-background text-foreground overflow-hidden">
+      {/* Subtle themed background — fixed, no overflow */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div
-          className="animate-orb absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full opacity-40 blur-[110px]"
+          className="animate-orb absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full opacity-40 blur-[110px]"
           style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 55%, transparent) 0%, transparent 70%)" }}
         />
         <div
-          className="animate-orb-rev absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full opacity-35 blur-[110px]"
+          className="animate-orb-rev absolute -bottom-40 -right-40 h-[28rem] w-[28rem] rounded-full opacity-35 blur-[110px]"
           style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--accent) 50%, transparent) 0%, transparent 70%)" }}
         />
       </div>
 
-      {/* Top bar (always visible, small) */}
-      <div className="absolute left-3 top-3 z-30 sm:left-5 sm:top-5">
-        <Link to="/" className="group inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-3 py-1.5 text-[11px] font-medium text-foreground/80 backdrop-blur transition hover:bg-background">
+      {/* Left brand panel — desktop only */}
+      <aside className="relative hidden lg:flex w-[42%] xl:w-[44%] flex-col justify-between p-10 border-r border-border/40 bg-gradient-to-br from-primary/8 via-background to-accent/8">
+        <Link to="/" className="group inline-flex w-fit items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background">
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-          হোম
+          হোমে ফিরুন
         </Link>
-      </div>
 
-      {/* Animated card */}
-      <div
-        className={`auth-card relative w-full max-w-[920px] overflow-hidden rounded-3xl border border-border/50 bg-card/80 shadow-2xl backdrop-blur-xl ${isSignup ? "is-signup" : ""}`}
-        style={{ minHeight: "min(640px, 92svh)" }}
-      >
-        {/* ====== DESKTOP: dual-panel slider ====== */}
-        <div className="relative hidden lg:block h-full min-h-[640px]">
-          {/* Login form panel — left half by default, slides right when signup */}
-          <div className="auth-pane auth-pane-login absolute inset-y-0 left-0 w-1/2 transition-all duration-700 ease-in-out">
-            <FormShell title="আবার স্বাগতম" subtitle="অ্যাকাউন্টে প্রবেশ করুন">
-              <LoginForm
-                loginBy={loginBy} setLoginBy={setLoginBy}
-                phone={phone} setPhone={setPhone}
-                email={email} setEmail={setEmail}
-                password={password} setPassword={setPassword}
-                showPassword={showPassword} setShowPassword={setShowPassword}
-                capsOn={capsOn} setCapsOn={setCapsOn}
-                rememberMe={rememberMe} setRememberMe={setRememberMe}
-                phoneValid={phoneValid} emailValid={emailValid}
-                busy={busy} error={!isSignup && !isForgot ? error : null} info={!isSignup && !isForgot ? info : null}
-                onForgot={() => switchMode("forgot")}
-                onSubmit={submit}
-                isForgot={isForgot}
-              />
-            </FormShell>
+        <div className="space-y-5">
+          <div className="icon-tile h-14 w-14">
+            <Fingerprint className="h-7 w-7" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight leading-tight">
+              <span className="text-shine">উদ্যোক্তা নেটওয়ার্ক</span>
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground max-w-sm leading-relaxed">
+              উদ্যোক্তা, কম্পিউটার দোকান কিংবা ফ্রিল্যান্সার — সবার জন্য একটিই স্মার্ট প্ল্যাটফর্ম।
+            </p>
           </div>
 
-          {/* Signup form panel — right half by default, slides left when signup */}
-          <div className="auth-pane auth-pane-signup absolute inset-y-0 right-0 w-1/2 transition-all duration-700 ease-in-out">
-            <FormShell title="অ্যাকাউন্ট তৈরি করুন" subtitle="কয়েক সেকেন্ডে শুরু করুন">
-              <SignupForm
-                accountType={accountType} setAccountType={setAccountType}
-                fullName={fullName} setFullName={setFullName}
-                phone={phone} setPhone={setPhone}
-                email={email} setEmail={setEmail}
-                password={password} setPassword={setPassword}
-                referralCode={referralCode} setReferralCode={setReferralCode}
-                showPassword={showPassword} setShowPassword={setShowPassword}
-                capsOn={capsOn} setCapsOn={setCapsOn}
-                phoneValid={phoneValid} emailValid={emailValid}
-                strength={strength} strengthColors={strengthColors} strengthLabels={strengthLabels}
-                busy={busy} error={isSignup ? error : null} info={isSignup ? info : null}
-                onSubmit={submit}
-              />
-            </FormShell>
-          </div>
-
-          {/* Sliding overlay — covers half the card, slides between sides */}
-          <div className="auth-overlay-wrap pointer-events-none absolute inset-y-0 left-1/2 z-20 w-1/2 overflow-hidden transition-transform duration-700 ease-in-out">
-            <div className="auth-overlay relative h-full w-[200%] -translate-x-1/2 bg-gradient-to-br from-primary via-primary to-accent text-primary-foreground transition-transform duration-700 ease-in-out">
-              {/* Decorative rings */}
-              <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
-                <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full border border-white/20" />
-                <div className="absolute -right-24 -bottom-24 h-96 w-96 rounded-full border border-white/15" />
-                <div className="absolute left-1/3 top-1/2 h-40 w-40 rounded-full border border-white/20" />
-              </div>
-
-              {/* Overlay-left panel (shown when user is on signup → invite back to login) */}
-              <div className="auth-overlay-panel auth-overlay-left pointer-events-auto absolute inset-y-0 left-0 flex w-1/2 flex-col items-center justify-center gap-5 px-10 text-center transition-transform duration-700 ease-in-out">
-                <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/15 backdrop-blur">
-                  <Fingerprint className="h-7 w-7" />
-                </div>
-                <h2 className="text-3xl font-bold tracking-tight">আবার স্বাগতম!</h2>
-                <p className="max-w-xs text-sm text-primary-foreground/85 leading-relaxed">
-                  আপনার অ্যাকাউন্ট আছে? লগইন করে ড্যাশবোর্ডে ফিরে যান।
-                </p>
-                <button type="button" onClick={() => switchMode("login")}
-                  className="group mt-2 inline-flex items-center gap-2 rounded-full border-2 border-white/80 px-7 py-2.5 text-sm font-semibold uppercase tracking-wider transition hover:bg-white hover:text-primary">
-                  <LogIn className="h-4 w-4" /> লগইন
-                </button>
-              </div>
-
-              {/* Overlay-right panel (shown when user is on login → invite to signup) */}
-              <div className="auth-overlay-panel auth-overlay-right pointer-events-auto absolute inset-y-0 right-0 flex w-1/2 flex-col items-center justify-center gap-5 px-10 text-center transition-transform duration-700 ease-in-out">
-                <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/15 backdrop-blur">
-                  <Sparkles className="h-7 w-7" />
-                </div>
-                <h2 className="text-3xl font-bold tracking-tight">উদ্যোক্তা নেটওয়ার্ক</h2>
-                <p className="max-w-xs text-sm text-primary-foreground/85 leading-relaxed">
-                  নতুন এখানে? কয়েক সেকেন্ডে অ্যাকাউন্ট তৈরি করে আমাদের সাথে যাত্রা শুরু করুন।
-                </p>
-                <button type="button" onClick={() => switchMode("signup")}
-                  className="group mt-2 inline-flex items-center gap-2 rounded-full border-2 border-white/80 px-7 py-2.5 text-sm font-semibold uppercase tracking-wider transition hover:bg-white hover:text-primary">
-                  <UserPlus className="h-4 w-4" /> সাইন-আপ
-                </button>
-                <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-primary-foreground/80">
-                  <li className="inline-flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</li>
-                  <li className="inline-flex items-center gap-1"><Zap className="h-3 w-3" /> দ্রুত</li>
-                  <li className="inline-flex items-center gap-1"><Sparkles className="h-3 w-3" /> স্মার্ট</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+          <ul className="space-y-2.5 pt-2">
+            {[
+              { i: <ShieldCheck className="h-4 w-4" />, t: "SSL-সুরক্ষিত ও এনক্রিপ্টেড" },
+              { i: <Zap className="h-4 w-4" />, t: "দ্রুত, রেসপন্সিভ অভিজ্ঞতা" },
+              { i: <Sparkles className="h-4 w-4" />, t: "ভিন্ন ভিন্ন ড্যাশবোর্ড ও ফিচার" },
+            ].map((f, idx) => (
+              <li key={idx} className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">{f.i}</span>
+                {f.t}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* ====== MOBILE / TABLET: tabs ====== */}
-        <div className="lg:hidden">
-          <div className="flex flex-col">
-            {/* Decorative banner */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent px-5 pb-6 pt-12 text-primary-foreground">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-white/20" />
-              <div className="pointer-events-none absolute -left-14 -bottom-14 h-44 w-44 rounded-full border border-white/15" />
-              <div className="relative">
-                <div className="mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-white/15 backdrop-blur">
+        <p className="text-[11px] text-muted-foreground/70">© {new Date().getFullYear()} উদ্যোক্তা নেটওয়ার্ক</p>
+      </aside>
+
+      {/* Right form panel — scrolls internally if needed */}
+      <main className="relative z-10 flex flex-1 flex-col min-h-[100svh] overflow-y-auto">
+        {/* Mobile top bar */}
+        <header className="lg:hidden flex shrink-0 items-center justify-between px-4 py-3">
+          <Link to="/" className="group inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/80 backdrop-blur transition hover:bg-background">
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+            হোম
+          </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+            </span>
+            সক্রিয়
+          </span>
+        </header>
+
+        <div className="flex flex-1 items-center justify-center px-4 py-4 sm:px-6 sm:py-6">
+          <div className="w-full max-w-[420px] animate-fade-in">
+            {/* Heading */}
+            <div className="mb-5 lg:mb-6">
+              <div className="lg:hidden mb-3 flex">
+                <div className="icon-tile h-10 w-10">
                   <Fingerprint className="h-5 w-5" />
                 </div>
-                <h1 className="text-xl font-bold tracking-tight">
-                  {isForgot ? "পাসওয়ার্ড রিসেট" : isSignup ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
-                </h1>
-                <p className="mt-1 text-xs text-primary-foreground/85">
-                  {isForgot ? "রিসেট লিংক পাঠানো হবে" : isSignup ? "কয়েক সেকেন্ডে শুরু করুন" : "অ্যাকাউন্টে প্রবেশ করুন"}
-                </p>
               </div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-[26px]">
+                <span className="text-shine">{title}</span>
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
             </div>
 
-            <div className="px-4 pb-5 pt-4 sm:px-6">
-              {!isForgot && (
-                <div className="relative mb-4 grid grid-cols-2 rounded-xl border border-border/60 bg-muted/40 p-1">
-                  <div
-                    className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-elegant transition-transform duration-300"
-                    style={{ transform: isSignup ? "translateX(calc(100% + 4px))" : "translateX(0)" }}
-                  />
-                  <button type="button" onClick={() => switchMode("login")}
-                    className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${!isSignup ? "text-primary-foreground" : "text-muted-foreground"}`}>
-                    লগইন
-                  </button>
-                  <button type="button" onClick={() => switchMode("signup")}
-                    className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${isSignup ? "text-primary-foreground" : "text-muted-foreground"}`}>
-                    সাইন-আপ
-                  </button>
+            {/* Tabs */}
+            {mode !== "forgot" && (
+              <div className="relative mb-4 grid grid-cols-2 rounded-xl border border-border/60 bg-muted/40 p-1">
+                <div
+                  className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-elegant transition-transform duration-300"
+                  style={{ transform: mode === "signup" ? "translateX(calc(100% + 4px))" : "translateX(0)" }}
+                />
+                <button type="button" onClick={() => switchMode("login")}
+                  className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "login" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  লগইন
+                </button>
+                <button type="button" onClick={() => switchMode("signup")}
+                  className={`relative z-10 rounded-lg py-2 text-xs font-semibold transition ${mode === "signup" ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  সাইন-আপ
+                </button>
+              </div>
+            )}
+
+            {/* Login by */}
+            {mode === "login" && (
+              <div className="mb-3 flex items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-1">
+                <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>ফোন</SegBtn>
+                <SegBtn active={loginBy === "email"} onClick={() => setLoginBy("email")} icon={<Mail className="h-3 w-3" />}>ইমেইল</SegBtn>
+              </div>
+            )}
+
+            <form onSubmit={submit} className="space-y-3" noValidate>
+              {mode === "signup" && (
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">অ্যাকাউন্টের ধরন</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {([
+                      { v: "udyokta" as const, i: <Building2 className="h-4 w-4" />, label: "উদ্যোক্তা" },
+                      { v: "shop" as const, i: <Store className="h-4 w-4" />, label: "দোকানদার" },
+                      { v: "freelancer" as const, i: <Sparkles className="h-4 w-4" />, label: "ফ্রিল্যান্সার" },
+                    ]).map((opt) => (
+                      <button key={opt.v} type="button" onClick={() => setAccountType(opt.v)}
+                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2.5 text-[11px] font-semibold transition ${
+                          accountType === opt.v
+                            ? "border-primary/60 bg-primary/10 text-foreground shadow-elegant"
+                            : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
+                        }`}>
+                        {opt.i}
+                        <span>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {isSignup ? (
-                <SignupForm
-                  accountType={accountType} setAccountType={setAccountType}
-                  fullName={fullName} setFullName={setFullName}
-                  phone={phone} setPhone={setPhone}
-                  email={email} setEmail={setEmail}
-                  password={password} setPassword={setPassword}
-                  referralCode={referralCode} setReferralCode={setReferralCode}
-                  showPassword={showPassword} setShowPassword={setShowPassword}
-                  capsOn={capsOn} setCapsOn={setCapsOn}
-                  phoneValid={phoneValid} emailValid={emailValid}
-                  strength={strength} strengthColors={strengthColors} strengthLabels={strengthLabels}
-                  busy={busy} error={error} info={info}
-                  onSubmit={submit}
-                />
-              ) : (
-                <LoginForm
-                  loginBy={loginBy} setLoginBy={setLoginBy}
-                  phone={phone} setPhone={setPhone}
-                  email={email} setEmail={setEmail}
-                  password={password} setPassword={setPassword}
-                  showPassword={showPassword} setShowPassword={setShowPassword}
-                  capsOn={capsOn} setCapsOn={setCapsOn}
-                  rememberMe={rememberMe} setRememberMe={setRememberMe}
-                  phoneValid={phoneValid} emailValid={emailValid}
-                  busy={busy} error={error} info={info}
-                  onForgot={() => switchMode("forgot")}
-                  onSubmit={submit}
-                  isForgot={isForgot}
-                />
+              {mode === "signup" && (
+                <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                  <span className="font-semibold text-foreground">নোট:</span> দৈনিক <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ প্রযোজ্য।
+                </div>
               )}
 
-              <div className="mt-4 text-center text-xs text-muted-foreground">
-                {isForgot ? (
-                  <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
-                    ← লগইনে ফিরুন
+              {mode === "signup" && (
+                <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
+                  <input type="text" required autoComplete="name" value={fullName}
+                    onChange={(e) => setFullName(e.target.value)} placeholder="যেমন: রহিম উদ্দিন"
+                    maxLength={100} className={inputCls} />
+                </Field>
+              )}
+
+              {(mode === "signup" || (mode === "login" && loginBy === "phone") || mode === "forgot") && (
+                <Field
+                  label={mode === "forgot" ? "ফোন (ঐচ্ছিক)" : "ফোন নাম্বার"}
+                  icon={<Phone className="h-4 w-4" />}
+                  valid={phone ? phoneValid : undefined}
+                >
+                  <input type="tel" inputMode="numeric" autoComplete="tel"
+                    required={mode !== "forgot"} value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="01XXXXXXXXX" maxLength={14}
+                    className={inputCls} />
+                </Field>
+              )}
+
+              {(mode === "signup" || (mode === "login" && loginBy === "email") || mode === "forgot") && (
+                <Field
+                  label={mode === "login" ? "ইমেইল" : "ইমেইল (ঐচ্ছিক)"}
+                  icon={<Mail className="h-4 w-4" />}
+                  valid={email ? emailValid : undefined}
+                >
+                  <input type="email" autoComplete="email"
+                    required={mode === "login" && loginBy === "email"}
+                    value={email} onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com" maxLength={255}
+                    className={inputCls} />
+                </Field>
+              )}
+
+              {mode === "signup" && (
+                <Field label="রেফারেল কোড (ঐচ্ছিক)" icon={<Zap className="h-4 w-4" />}>
+                  <input type="tel" inputMode="numeric" autoComplete="off" value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="রেফারকারীর মোবাইল" maxLength={14}
+                    className={inputCls} />
+                </Field>
+              )}
+
+              {mode !== "forgot" && (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">পাসওয়ার্ড</label>
+                    {mode === "login" && (
+                      <button type="button" onClick={() => switchMode("forgot")}
+                        className="text-[11px] font-medium text-primary hover:underline">
+                        ভুলে গেছেন?
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <input type={showPassword ? "text" : "password"} required minLength={6} maxLength={72}
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onKeyUp={(e) => setCapsOn(e.getModifierState && e.getModifierState("CapsLock"))}
+                      placeholder="••••••••"
+                      className="h-11 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20" />
+                    <button type="button" onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground" tabIndex={-1}>
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+
+                  {capsOn && (
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-warning">
+                      <AlertCircle className="h-3 w-3" /> Caps Lock চালু
+                    </p>
+                  )}
+
+                  {mode === "signup" && password.length > 0 && (
+                    <div className="mt-2">
+                      <div className="flex gap-1">
+                        {[0, 1, 2, 3].map((i) => (
+                          <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i < strength ? strengthColors[strength] : "bg-muted"}`} />
+                        ))}
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        শক্তি: <span className="font-medium text-foreground">{strengthLabels[strength]}</span>
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mode === "login" && (
+                <label className="flex cursor-pointer select-none items-center gap-2.5 py-1">
+                  <span className={`relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${rememberMe ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+                    {rememberMe && <Check className="h-3 w-3" />}
+                  </span>
+                  <span className="text-xs font-medium text-foreground">আমাকে মনে রাখুন</span>
+                  <input type="checkbox" className="sr-only" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+                </label>
+              )}
+
+              {error && (
+                <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive animate-fade-in">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span>
+                </div>
+              )}
+              {info && (
+                <div className="flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-success animate-fade-in">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{info}</span>
+                </div>
+              )}
+
+              <button type="submit" disabled={busy}
+                className="btn-shine group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-elegant transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> :
+                  mode === "forgot" ? <KeyRound className="h-4 w-4" /> :
+                  mode === "signup" ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+                {busy ? "অপেক্ষা…" :
+                  mode === "forgot" ? "রিসেট লিংক পাঠান" :
+                  mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}
+                {!busy && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+              </button>
+            </form>
+
+            <div className="mt-4 text-center text-xs text-muted-foreground">
+              {mode === "forgot" ? (
+                <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
+                  ← লগইনে ফিরুন
+                </button>
+              ) : mode === "login" ? (
+                <>নতুন এখানে?{" "}
+                  <button onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
+                    অ্যাকাউন্ট তৈরি করুন
                   </button>
-                ) : !isSignup ? (
-                  <>নতুন এখানে?{" "}
-                    <button onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
-                      অ্যাকাউন্ট তৈরি করুন
-                    </button>
-                  </>
-                ) : (
-                  <>আগে থেকেই অ্যাকাউন্ট আছে?{" "}
-                    <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
-                      লগইন
-                    </button>
-                  </>
-                )}
-              </div>
+                </>
+              ) : (
+                <>আগে থেকেই অ্যাকাউন্ট আছে?{" "}
+                  <button onClick={() => switchMode("login")} className="font-medium text-primary hover:underline">
+                    লগইন
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Trust strip — mobile only, desktop has left panel */}
+            <div className="lg:hidden mt-5 flex items-center justify-center gap-3 text-[10px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> SSL সুরক্ষিত</span>
+              <span className="h-3 w-px bg-border" />
+              <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3" /> দ্রুত</span>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Slider animation styles */}
-      <style>{`
-        /* When .is-signup is active, slide everything */
-        .auth-card.is-signup .auth-pane-login { transform: translateX(100%); opacity: 0; pointer-events: none; }
-        .auth-card.is-signup .auth-pane-signup { transform: translateX(-100%); opacity: 1; pointer-events: auto; z-index: 5; }
-        .auth-card .auth-pane-signup { opacity: 0; pointer-events: none; }
-        .auth-card .auth-pane-login { opacity: 1; pointer-events: auto; z-index: 5; }
-
-        /* Sliding overlay container moves from right half to left half */
-        .auth-card .auth-overlay-wrap { transform: translateX(0); border-radius: 0 1.5rem 1.5rem 0; }
-        .auth-card.is-signup .auth-overlay-wrap { transform: translateX(-100%); border-radius: 1.5rem 0 0 1.5rem; }
-
-        /* Inner overlay shifts so the right messaging shows by default */
-        .auth-card .auth-overlay { transform: translateX(0); }
-        .auth-card.is-signup .auth-overlay { transform: translateX(50%); }
-
-        /* Show/hide the two messages */
-        .auth-card .auth-overlay-left { transform: translateX(-20%); opacity: 0; }
-        .auth-card .auth-overlay-right { transform: translateX(0); opacity: 1; }
-        .auth-card.is-signup .auth-overlay-left { transform: translateX(0); opacity: 1; }
-        .auth-card.is-signup .auth-overlay-right { transform: translateX(20%); opacity: 0; }
-      `}</style>
-    </div>
-  );
-}
-
-/* ---------- Shared shells & inputs ---------- */
-
-function FormShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
-  return (
-    <div className="flex h-full flex-col overflow-y-auto px-8 py-10 xl:px-12">
-      <div className="mb-5">
-        <h2 className="text-2xl font-bold tracking-tight xl:text-[26px]">
-          <span className="text-shine">{title}</span>
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground xl:text-sm">{subtitle}</p>
-      </div>
-      {children}
+      </main>
     </div>
   );
 }
@@ -515,241 +563,3 @@ function SegBtn({ active, onClick, icon, children }: {
   );
 }
 
-function PasswordField({
-  password, setPassword, showPassword, setShowPassword, capsOn, setCapsOn, isSignup,
-}: {
-  password: string; setPassword: (v: string) => void;
-  showPassword: boolean; setShowPassword: (v: (b: boolean) => boolean) => void;
-  capsOn: boolean; setCapsOn: (v: boolean) => void;
-  isSignup: boolean;
-}) {
-  return (
-    <div className="relative">
-      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-      <input type={showPassword ? "text" : "password"} required minLength={6} maxLength={72}
-        autoComplete={isSignup ? "new-password" : "current-password"}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        onKeyUp={(e) => setCapsOn(!!e.getModifierState && e.getModifierState("CapsLock"))}
-        placeholder="••••••••"
-        className="h-11 w-full rounded-xl border border-border/60 bg-background/60 pl-10 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/20" />
-      <button type="button" onClick={() => setShowPassword((v) => !v)}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground" tabIndex={-1}>
-        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-      </button>
-      {capsOn && (
-        <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-warning">
-          <AlertCircle className="h-3 w-3" /> Caps Lock চালু
-        </p>
-      )}
-    </div>
-  );
-}
-
-function SubmitButton({ busy, label, icon }: { busy: boolean; label: string; icon: React.ReactNode }) {
-  return (
-    <button type="submit" disabled={busy}
-      className="btn-shine group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-elegant transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
-      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : icon}
-      {busy ? "অপেক্ষা…" : label}
-      {!busy && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
-    </button>
-  );
-}
-
-function AlertRow({ error, info }: { error: string | null; info: string | null }) {
-  return (
-    <>
-      {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive animate-fade-in">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{error}</span>
-        </div>
-      )}
-      {info && (
-        <div className="flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-success animate-fade-in">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{info}</span>
-        </div>
-      )}
-    </>
-  );
-}
-
-/* ---------- Login form (also handles forgot) ---------- */
-
-function LoginForm(props: {
-  loginBy: LoginBy; setLoginBy: (v: LoginBy) => void;
-  phone: string; setPhone: (v: string) => void;
-  email: string; setEmail: (v: string) => void;
-  password: string; setPassword: (v: string) => void;
-  showPassword: boolean; setShowPassword: (v: (b: boolean) => boolean) => void;
-  capsOn: boolean; setCapsOn: (v: boolean) => void;
-  rememberMe: boolean; setRememberMe: (v: boolean) => void;
-  phoneValid: boolean; emailValid: boolean;
-  busy: boolean; error: string | null; info: string | null;
-  onForgot: () => void; onSubmit: (e: React.FormEvent) => void;
-  isForgot: boolean;
-}) {
-  const {
-    loginBy, setLoginBy, phone, setPhone, email, setEmail, password, setPassword,
-    showPassword, setShowPassword, capsOn, setCapsOn, rememberMe, setRememberMe,
-    phoneValid, emailValid, busy, error, info, onForgot, onSubmit, isForgot,
-  } = props;
-
-  return (
-    <form onSubmit={onSubmit} className="space-y-3" noValidate>
-      {!isForgot && (
-        <div className="mb-1 flex items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-1">
-          <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>ফোন</SegBtn>
-          <SegBtn active={loginBy === "email"} onClick={() => setLoginBy("email")} icon={<Mail className="h-3 w-3" />}>ইমেইল</SegBtn>
-        </div>
-      )}
-
-      {(loginBy === "phone" || isForgot) && (
-        <Field label={isForgot ? "ফোন (ঐচ্ছিক)" : "ফোন নাম্বার"} icon={<Phone className="h-4 w-4" />} valid={phone ? phoneValid : undefined}>
-          <input type="tel" inputMode="numeric" autoComplete="tel" required={!isForgot}
-            value={phone} onChange={(e) => setPhone(e.target.value)}
-            placeholder="01XXXXXXXXX" maxLength={14} className={inputCls} />
-        </Field>
-      )}
-
-      {(loginBy === "email" || isForgot) && (
-        <Field label={isForgot ? "ইমেইল (ঐচ্ছিক)" : "ইমেইল"} icon={<Mail className="h-4 w-4" />} valid={email ? emailValid : undefined}>
-          <input type="email" autoComplete="email" required={!isForgot}
-            value={email} onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com" maxLength={255} className={inputCls} />
-        </Field>
-      )}
-
-      {!isForgot && (
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">পাসওয়ার্ড</label>
-            <button type="button" onClick={onForgot} className="text-[11px] font-medium text-primary hover:underline">
-              ভুলে গেছেন?
-            </button>
-          </div>
-          <PasswordField password={password} setPassword={setPassword}
-            showPassword={showPassword} setShowPassword={setShowPassword}
-            capsOn={capsOn} setCapsOn={setCapsOn} isSignup={false} />
-        </div>
-      )}
-
-      {!isForgot && (
-        <label className="flex cursor-pointer select-none items-center gap-2.5 py-1">
-          <span className={`relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${rememberMe ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
-            {rememberMe && <Check className="h-3 w-3" />}
-          </span>
-          <span className="text-xs font-medium text-foreground">আমাকে মনে রাখুন</span>
-          <input type="checkbox" className="sr-only" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
-        </label>
-      )}
-
-      <AlertRow error={error} info={info} />
-
-      <SubmitButton
-        busy={busy}
-        label={isForgot ? "রিসেট লিংক পাঠান" : "লগইন করুন"}
-        icon={isForgot ? <KeyRound className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
-      />
-    </form>
-  );
-}
-
-/* ---------- Signup form ---------- */
-
-function SignupForm(props: {
-  accountType: AccountType; setAccountType: (v: AccountType) => void;
-  fullName: string; setFullName: (v: string) => void;
-  phone: string; setPhone: (v: string) => void;
-  email: string; setEmail: (v: string) => void;
-  password: string; setPassword: (v: string) => void;
-  referralCode: string; setReferralCode: (v: string) => void;
-  showPassword: boolean; setShowPassword: (v: (b: boolean) => boolean) => void;
-  capsOn: boolean; setCapsOn: (v: boolean) => void;
-  phoneValid: boolean; emailValid: boolean;
-  strength: number; strengthColors: string[]; strengthLabels: string[];
-  busy: boolean; error: string | null; info: string | null;
-  onSubmit: (e: React.FormEvent) => void;
-}) {
-  const {
-    accountType, setAccountType, fullName, setFullName, phone, setPhone, email, setEmail,
-    password, setPassword, referralCode, setReferralCode, showPassword, setShowPassword,
-    capsOn, setCapsOn, phoneValid, emailValid, strength, strengthColors, strengthLabels,
-    busy, error, info, onSubmit,
-  } = props;
-
-  return (
-    <form onSubmit={onSubmit} className="space-y-3" noValidate>
-      <div>
-        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">অ্যাকাউন্টের ধরন</label>
-        <div className="grid grid-cols-3 gap-1.5">
-          {([
-            { v: "udyokta" as const, i: <Building2 className="h-4 w-4" />, label: "উদ্যোক্তা" },
-            { v: "shop" as const, i: <Store className="h-4 w-4" />, label: "দোকানদার" },
-            { v: "freelancer" as const, i: <Sparkles className="h-4 w-4" />, label: "ফ্রিল্যান্সার" },
-          ]).map((opt) => (
-            <button key={opt.v} type="button" onClick={() => setAccountType(opt.v)}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2.5 text-[11px] font-semibold transition ${
-                accountType === opt.v
-                  ? "border-primary/60 bg-primary/10 text-foreground shadow-elegant"
-                  : "border-border/60 bg-muted/30 text-muted-foreground hover:border-border hover:text-foreground"
-              }`}>
-              {opt.i}<span>{opt.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-        <span className="font-semibold text-foreground">নোট:</span> দৈনিক <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ প্রযোজ্য।
-      </div>
-
-      <Field label="পুরো নাম" icon={<UserIcon className="h-4 w-4" />}>
-        <input type="text" required autoComplete="name" value={fullName}
-          onChange={(e) => setFullName(e.target.value)} placeholder="যেমন: রহিম উদ্দিন"
-          maxLength={100} className={inputCls} />
-      </Field>
-
-      <Field label="ফোন নাম্বার" icon={<Phone className="h-4 w-4" />} valid={phone ? phoneValid : undefined}>
-        <input type="tel" inputMode="numeric" autoComplete="tel" required value={phone}
-          onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX"
-          maxLength={14} className={inputCls} />
-      </Field>
-
-      <Field label="ইমেইল (ঐচ্ছিক)" icon={<Mail className="h-4 w-4" />} valid={email ? emailValid : undefined}>
-        <input type="email" autoComplete="email" value={email}
-          onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-          maxLength={255} className={inputCls} />
-      </Field>
-
-      <Field label="রেফারেল কোড (ঐচ্ছিক)" icon={<Zap className="h-4 w-4" />}>
-        <input type="tel" inputMode="numeric" autoComplete="off" value={referralCode}
-          onChange={(e) => setReferralCode(e.target.value.replace(/\D/g, ""))}
-          placeholder="রেফারকারীর মোবাইল" maxLength={14} className={inputCls} />
-      </Field>
-
-      <div>
-        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">পাসওয়ার্ড</label>
-        <PasswordField password={password} setPassword={setPassword}
-          showPassword={showPassword} setShowPassword={setShowPassword}
-          capsOn={capsOn} setCapsOn={setCapsOn} isSignup={true} />
-        {password.length > 0 && (
-          <div className="mt-2">
-            <div className="flex gap-1">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i < strength ? strengthColors[strength] : "bg-muted"}`} />
-              ))}
-            </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              শক্তি: <span className="font-medium text-foreground">{strengthLabels[strength]}</span>
-            </p>
-          </div>
-        )}
-      </div>
-
-      <AlertRow error={error} info={info} />
-
-      <SubmitButton busy={busy} label="অ্যাকাউন্ট তৈরি করুন" icon={<UserPlus className="h-4 w-4" />} />
-    </form>
-  );
-}
