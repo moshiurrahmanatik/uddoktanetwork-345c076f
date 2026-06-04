@@ -492,15 +492,26 @@ function AuthPage() {
           </svg>
 
           {/* Inner glass frame with hero image */}
-          <div className="absolute inset-4 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex items-end justify-center">
-            <img
-              src={authHero}
-              alt="উদ্যোক্তা নেটওয়ার্ক"
-              width={768}
-              height={1024}
-              className="h-full w-full object-contain object-bottom drop-shadow-2xl"
-              loading="lazy"
-            />
+          <div className="absolute inset-4 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex flex-col">
+            {/* Promo text on glass — sits above the image, never over it */}
+            <div className="relative z-10 px-6 pt-6 pb-3 text-white">
+              <h2 className="text-xl font-bold leading-snug drop-shadow-md xl:text-2xl">
+                উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারদের সর্বাধুনিক ডিজিটাল প্ল্যাটফর্ম
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-white/90 xl:text-sm">
+                ইউনিয়ন পরিষদ, পৌরসভা, উপজেলা ও সিটি কর্পোরেশন ব্যবস্থাপনা, ব্যবসা পরিচালনা, ক্লায়েন্ট ম্যানেজমেন্ট, আয়-ব্যয় হিসাব — সবকিছু এক জায়গায়।
+              </p>
+            </div>
+            <div className="relative flex-1 min-h-0 flex items-end justify-center">
+              <img
+                src={authHero}
+                alt="উদ্যোক্তা নেটওয়ার্ক"
+                width={768}
+                height={1024}
+                className="h-full w-full object-contain object-bottom drop-shadow-2xl"
+                loading="lazy"
+              />
+            </div>
           </div>
 
           {/* Floating spark badge */}
