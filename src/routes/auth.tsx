@@ -272,7 +272,7 @@ function AuthPage() {
               <h1 className="text-2xl font-bold tracking-tight uppercase">
                 <span className="text-shine">{title}</span>
               </h1>
-              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
+              <p className="mt-1 text-sm font-light text-muted-foreground/80 sm:text-base">{subtitle}</p>
             </div>
 
             {/* Tab switch */}
