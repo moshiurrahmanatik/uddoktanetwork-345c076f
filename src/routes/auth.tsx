@@ -495,7 +495,7 @@ function AuthPage() {
           <div className="absolute inset-4 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex flex-col">
             {/* Promo text on glass — sits above the image, never over it */}
             <div className="relative z-10 px-6 pt-6 pb-3 text-white">
-              <h2 className="text-xl font-bold leading-snug drop-shadow-md xl:text-2xl">
+              <h2 className="text-xl font-bold leading-snug drop-shadow-md xl:text-2xl text-yellow-300">
                 উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারদের সর্বাধুনিক ডিজিটাল প্ল্যাটফর্ম
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-white/90 xl:text-sm">
