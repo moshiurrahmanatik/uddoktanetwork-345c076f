@@ -5,6 +5,7 @@ import {
   ShieldCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, Check,
   Fingerprint, Zap, Building2, Store, Sparkles,
 } from "lucide-react";
+import authHero from "@/assets/auth-hero.png";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
