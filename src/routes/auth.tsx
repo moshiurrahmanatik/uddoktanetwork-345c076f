@@ -491,8 +491,21 @@ function AuthPage() {
             <path d="M0,420 Q200,340 400,480" stroke="white" strokeWidth="1.5" fill="none" />
           </svg>
 
+          {/* Promotional headline above image */}
+          <div className="absolute left-0 right-0 top-6 z-10 px-8 text-center">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white ring-1 ring-white/30 backdrop-blur-sm">
+              <Zap className="h-3 w-3" fill="currentColor" /> উদ্যোক্তাদের ডিজিটাল প্ল্যাটফর্ম
+            </div>
+            <h2 className="mt-3 text-2xl font-bold leading-tight text-white drop-shadow-md">
+              আপনার ব্যবসা পরিচালনার <br /> সম্পূর্ণ সমাধান
+            </h2>
+            <p className="mt-2 text-sm text-white/85">
+              বিক্রয়, হিসাব, গ্রাহক ও স্টক — সব এক জায়গায়
+            </p>
+          </div>
+
           {/* Inner glass frame with hero image */}
-          <div className="absolute inset-4 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex items-end justify-center">
+          <div className="absolute inset-x-4 bottom-4 top-44 rounded-3xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm overflow-hidden flex items-end justify-center">
             <img
               src={authHero}
               alt="উদ্যোক্তা নেটওয়ার্ক"
