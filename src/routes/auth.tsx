@@ -112,7 +112,7 @@ function AuthPage() {
   }, [user, loading]);
 
   const friendlyError = (m: string) => {
-    if (/Invalid login/i.test(m)) return "ফোন/ইমেইল বা পাসওয়ার্ড ভুল";
+    if (/Invalid login/i.test(m)) return "মোবাইল/ইমেইল বা পাসওয়ার্ড ভুল";
     if (/already registered|already exists|duplicate/i.test(m)) return "এই অ্যাকাউন্ট আগে থেকেই আছে";
     if (/rate limit/i.test(m)) return "অনেকবার চেষ্টা হয়েছে, একটু পরে চেষ্টা করুন";
     if (/Email not confirmed/i.test(m)) return "ইমেইল এখনও যাচাই হয়নি";
