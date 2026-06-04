@@ -501,6 +501,31 @@ function AuthPage() {
               className="h-full w-full object-contain object-bottom drop-shadow-2xl"
               loading="lazy"
             />
+
+            {/* Promo overlay — top */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 p-6 text-white">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-white/30 backdrop-blur-md">
+                <Zap className="h-3 w-3" fill="currentColor" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
+              </div>
+              <h2 className="mt-3 text-3xl font-black leading-tight drop-shadow-lg">
+                আপনার ব্যবসা <br />
+                <span className="bg-gradient-to-r from-amber-200 to-white bg-clip-text text-transparent">
+                  ডিজিটাল ভাবে চালান
+                </span>
+              </h2>
+              <p className="mt-2 max-w-[18rem] text-sm font-medium text-white/90 drop-shadow">
+                বিক্রয়, হিসাব, কাস্টমার, স্টক — সব এক জায়গায়। মোবাইলেই সম্পূর্ণ দোকান ব্যবস্থাপনা।
+              </p>
+            </div>
+
+            {/* Promo overlay — bottom feature pills */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-primary shadow-lg">✓ ফ্রি শুরু</span>
+                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-primary shadow-lg">✓ ক্লাউড ব্যাকআপ</span>
+                <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-primary shadow-lg">✓ AI সহায়ক</span>
+              </div>
+            </div>
           </div>
 
           {/* Floating spark badge */}
