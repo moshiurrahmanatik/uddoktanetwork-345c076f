@@ -15,7 +15,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "লগইন / সাইন-আপ — উদ্যোক্তা নেটওয়ার্ক" },
-      { name: "description", content: "ফোন নাম্বার দিয়ে দ্রুত লগইন বা সাইন-আপ করুন।" },
+      { name: "description", content: "মোবাইল নাম্বার দিয়ে দ্রুত লগইন বা সাইন-আপ করুন।" },
     ],
   }),
   component: AuthPage,
@@ -132,7 +132,7 @@ function AuthPage() {
           phoneSchema.parse(ph);
           target = syntheticEmailForPhone(ph);
         }
-        if (!target) throw new Error("ফোন বা ইমেইল দিন");
+        if (!target) throw new Error("মোবাইল বা ইমেইল দিন");
         const { error } = await supabase.auth.resetPasswordForEmail(target, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
@@ -226,7 +226,7 @@ function AuthPage() {
 
   const title = mode === "forgot" ? "পাসওয়ার্ড রিসেট" : mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "উদ্যোক্তা নেটওয়ার্ক - এ স্বাগতম";
   const subtitle = mode === "forgot"
-    ? "আপনার ফোন বা ইমেইলে রিসেট লিংক পাঠানো হবে"
+    ? "আপনার মোবাইল বা ইমেইলে রিসেট লিংক পাঠানো হবে"
     : mode === "signup"
       ? "কয়েক সেকেন্ডে শুরু করুন"
       : "অ্যাকাউন্টে প্রবেশ করুন";
@@ -296,7 +296,7 @@ function AuthPage() {
             {/* Login by */}
             {mode === "login" && (
               <div className="mb-3 flex items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-1">
-                <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>ফোন</SegBtn>
+                <SegBtn active={loginBy === "phone"} onClick={() => setLoginBy("phone")} icon={<Phone className="h-3 w-3" />}>মোবাইল</SegBtn>
                 <SegBtn active={loginBy === "email"} onClick={() => setLoginBy("email")} icon={<Mail className="h-3 w-3" />}>ইমেইল</SegBtn>
               </div>
             )}
@@ -341,7 +341,7 @@ function AuthPage() {
 
               {(mode === "signup" || (mode === "login" && loginBy === "phone") || mode === "forgot") && (
                 <Field
-                  label={mode === "forgot" ? "ফোন (ঐচ্ছিক)" : "ফোন নাম্বার"}
+                  label={mode === "forgot" ? "মোবাইল (ঐচ্ছিক)" : "মোবাইল নাম্বার"}
                   icon={<Phone className="h-4 w-4" />}
                   valid={phone ? phoneValid : undefined}
                 >
@@ -383,7 +383,7 @@ function AuthPage() {
                     {mode === "login" && (
                       <button type="button" onClick={() => switchMode("forgot")}
                         className="text-[11px] font-medium text-primary hover:underline">
-                        ভুলে গেছেন?
+                        পাসওয়ার্ড ভুলে গেছেন?
                       </button>
                     )}
                   </div>
@@ -452,7 +452,7 @@ function AuthPage() {
                     isSignup ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
                   {busy ? "অপেক্ষা…" :
                     mode === "forgot" ? "রিসেট লিংক পাঠান" :
-                    isSignup ? "অ্যাকাউন্ট তৈরি করুন" : "এখনই লগইন"}
+                    isSignup ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন"}
                 </button>
               </div>
             </form>
@@ -464,7 +464,7 @@ function AuthPage() {
                   ← লগইনে ফিরুন
                 </button>
               ) : mode === "login" ? (
-                <>নতুন এখানে?{" "}
+                <>আপনি কি নতুন? তাহলে{" "}
                   <button onClick={() => switchMode("signup")} className="font-medium text-primary hover:underline">
                     অ্যাকাউন্ট তৈরি করুন
                   </button>
