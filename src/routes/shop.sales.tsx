@@ -18,7 +18,8 @@ export const Route = createFileRoute("/shop/sales")({
 
 type Sale = {
   id: string; sale_date: string; customer_name: string | null; customer_phone: string | null;
-  total: number; paid: number; due: number; payment_method: string | null;
+  subtotal: number; discount: number;
+  total: number; paid: number; due: number; payment_method: string | null; notes: string | null;
 };
 type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null; kind: "product" | "service"; category: string | null };
 type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number };
