@@ -30,8 +30,8 @@ function SalesPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [receiptOpen, setReceiptOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
+  const [editing, setEditing] = useState<Sale | null>(null);
 
   const load = async () => {
     setLoading(true);
