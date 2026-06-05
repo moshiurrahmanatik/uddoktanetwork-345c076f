@@ -662,51 +662,60 @@ function GuestLanding() {
           </p>
         </div>
 
-        {/* Timeline connector — desktop */}
-        <div className="relative mt-14">
-          <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent lg:block" />
+        {/* Vertical alternating timeline */}
+        <div className="relative mx-auto mt-16 max-w-5xl">
+          {/* center spine */}
+          <div aria-hidden className="pointer-events-none absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-primary/10 via-primary/40 to-primary/10 md:left-1/2 md:-translate-x-1/2" />
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {steps.map((s) => (
-              <div
-                key={s.n}
-                className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-6 shadow-card backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant sm:p-7"
-              >
-                {/* gradient accent strip */}
-                <div aria-hidden className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${s.grad}`} />
-                {/* glow blob */}
-                <div aria-hidden className={`pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
-
-                <div className="flex items-start gap-4">
-                  <div className="relative shrink-0">
-                    <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-lg ring-4 ring-background`}>
-                      <s.icon className="h-7 w-7" />
+          <ol className="space-y-10 md:space-y-16">
+            {steps.map((s, i) => {
+              const isLeft = i % 2 === 0;
+              return (
+                <li key={s.n} className="relative md:grid md:grid-cols-2 md:gap-12">
+                  {/* node dot on spine */}
+                  <div aria-hidden className="absolute left-6 top-6 z-10 -translate-x-1/2 md:left-1/2">
+                    <div className={`flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${s.grad} ring-4 ring-background shadow-glow`}>
+                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
                     </div>
-                    <span className="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-foreground text-[11px] font-extrabold text-background">
+                  </div>
+
+                  {/* card */}
+                  <div className={`group relative pl-14 md:pl-0 ${isLeft ? "md:pr-10 md:text-right" : "md:col-start-2 md:pl-10"}`}>
+                    <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-5 shadow-card backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant sm:p-6">
+                      <div aria-hidden className={`pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
+
+                      <div className={`flex items-center gap-3 ${isLeft ? "md:flex-row-reverse md:text-right" : ""}`}>
+                        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-lg`}>
+                          <s.icon className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">ধাপ {s.n}</div>
+                          <div className="text-base font-bold leading-snug sm:text-lg">{s.title}</div>
+                        </div>
+                      </div>
+
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+
+                      <div className={`mt-4 flex flex-wrap gap-1.5 ${isLeft ? "md:justify-end" : ""}`}>
+                        {s.chips.map((c) => (
+                          <span key={c} className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
+                            <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* giant numeral on opposite column (desktop only) */}
+                  <div aria-hidden className={`hidden md:flex md:items-center ${isLeft ? "md:col-start-2 md:justify-start md:pl-10" : "md:col-start-1 md:row-start-1 md:justify-end md:pr-10"}`}>
+                    <span className={`bg-gradient-to-br ${s.grad} bg-clip-text font-extrabold leading-none text-transparent opacity-80 select-none [font-size:clamp(5rem,9vw,9rem)]`}>
                       {s.n}
                     </span>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">ধাপ {s.n}</div>
-                    <div className="mt-1 text-lg font-bold leading-snug sm:text-xl">{s.title}</div>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {s.chips.map((c) => (
-                    <span
-                      key={c}
-                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80"
-                    >
-                      <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
         <div className="mt-12 flex flex-wrap justify-center gap-3">
