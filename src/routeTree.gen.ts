@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as VotersRouteImport } from './routes/voters'
 import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
@@ -70,6 +71,11 @@ import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
 
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VotersRoute = VotersRouteImport.update({
   id: '/voters',
   path: '/voters',
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
+  '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
+  '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
@@ -534,6 +542,7 @@ export interface FileRoutesById {
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
+  '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin_/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
@@ -598,6 +607,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/vgf'
     | '/voters'
+    | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
     | '/citizen/$nid'
@@ -660,6 +670,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/vgf'
     | '/voters'
+    | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
     | '/citizen/$nid'
@@ -722,6 +733,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/vgf'
     | '/voters'
+    | '/workspace'
     | '/admin/feedback'
     | '/admin_/$userId'
     | '/citizen/$nid'
@@ -785,6 +797,7 @@ export interface RootRouteChildren {
   UploadRoute: typeof UploadRoute
   VgfRoute: typeof VgfRoute
   VotersRoute: typeof VotersRoute
+  WorkspaceRoute: typeof WorkspaceRoute
   AdminUserIdRoute: typeof AdminUserIdRoute
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
@@ -811,6 +824,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/voters': {
       id: '/voters'
       path: '/voters'
@@ -1282,6 +1302,7 @@ const rootRouteChildren: RootRouteChildren = {
   UploadRoute: UploadRoute,
   VgfRoute: VgfRoute,
   VotersRoute: VotersRoute,
+  WorkspaceRoute: WorkspaceRoute,
   AdminUserIdRoute: AdminUserIdRoute,
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
