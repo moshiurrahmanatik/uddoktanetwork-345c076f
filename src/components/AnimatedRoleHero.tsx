@@ -83,7 +83,7 @@ export function AnimatedRoleHero({ role = "udyokta" }: { role?: Role }) {
               <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" /> লাইভ
             </div>
             <div className="pointer-events-none absolute bottom-3 right-3 hidden rounded-full bg-background/80 px-2.5 py-1 text-[11px] font-medium shadow-sm backdrop-blur sm:inline-flex animate-fade-in" style={{ animationDelay: "0.3s" }}>
-              ৩ ভূমিকা · এক প্ল্যাটফর্ম
+              এক প্ল্যাটফর্মে সব সেবা
             </div>
           </div>
         </div>
