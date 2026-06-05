@@ -36,6 +36,8 @@ function DuesPage() {
   const [loading, setLoading] = useState(true);
   const [payingId, setPayingId] = useState<string | null>(null);
   const [payAmt, setPayAmt] = useState("");
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editNotes, setEditNotes] = useState("");
 
   const load = async () => {
     if (!user) return;
