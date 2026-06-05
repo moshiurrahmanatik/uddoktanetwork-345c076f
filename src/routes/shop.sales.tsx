@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, ScanLine, Printer } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, ScanLine, Printer, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
