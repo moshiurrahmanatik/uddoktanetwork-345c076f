@@ -488,7 +488,7 @@ function GuestLanding() {
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
             <h1 className="mt-4 text-[1.6rem] font-extrabold leading-[1.3] tracking-tight sm:mt-5 sm:text-[2.25rem] sm:leading-[1.25] md:text-[2.75rem] lg:text-[3.25rem] lg:leading-[1.15]">
-              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারের{" "}
+              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারদের{" "}
               <span className="text-shine block mt-1 sm:mt-2">দৈনন্দিন কাজের সম্পূর্ণ সমাধান</span>
             </h1>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:text-lg">
