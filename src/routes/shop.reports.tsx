@@ -5,9 +5,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download, FileText } from "lucide-react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
-import { exportShopReport } from "@/lib/shop-export";
+import { exportShopReport, printShopReportPdf } from "@/lib/shop-export";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/shop/reports")({
@@ -109,18 +109,25 @@ function ReportsPage() {
         </Card>
       )}
 
-      <Card className="p-3 flex flex-wrap items-center gap-2 bg-muted/30">
-        <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
-        <span className="text-sm font-medium flex-1">Excel এক্সপোর্ট ({from} → {to})</span>
-        <Button size="sm" variant="outline" disabled={exporting} onClick={() => doExport("sales")}>
-          <Download className="h-3 w-3 mr-1" /> বিক্রয়
-        </Button>
-        <Button size="sm" variant="outline" disabled={exporting} onClick={() => doExport("expenses")}>
-          <Download className="h-3 w-3 mr-1" /> খরচ
-        </Button>
-        <Button size="sm" disabled={exporting} onClick={() => doExport("all")}>
-          <Download className="h-3 w-3 mr-1" /> পূর্ণ রিপোর্ট
-        </Button>
+      <Card className="p-3 space-y-2 bg-muted/30">
+        <div className="flex items-center gap-2">
+          <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
+          <span className="text-sm font-medium flex-1">এক্সপোর্ট ({from} → {to})</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={exporting} onClick={() => doExport("sales")}>
+            <Download className="h-3 w-3 mr-1" /> Excel: বিক্রয়
+          </Button>
+          <Button size="sm" variant="outline" disabled={exporting} onClick={() => doExport("expenses")}>
+            <Download className="h-3 w-3 mr-1" /> Excel: খরচ
+          </Button>
+          <Button size="sm" disabled={exporting} onClick={() => doExport("all")}>
+            <Download className="h-3 w-3 mr-1" /> Excel: পূর্ণ
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => printShopReportPdf({ from, to })}>
+            <FileText className="h-3 w-3 mr-1" /> PDF রিপোর্ট
+          </Button>
+        </div>
       </Card>
 
       {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (

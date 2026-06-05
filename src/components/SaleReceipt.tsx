@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
+import { orgStore } from "@/lib/org-store";
 
 export type ReceiptItem = {
   product_name: string;
@@ -27,6 +28,49 @@ export type ReceiptData = {
 
 const bn = (n: number) => Number(n || 0).toLocaleString("bn-BD");
 
+function esc(s: unknown) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+function renderCopy(data: ReceiptData, label: string, shopName: string, shopAddress: string, shopPhone: string) {
+  const itemsHtml = data.items.map((it) => `
+    <tr>
+      <td>${esc(it.product_name)}</td>
+      <td class="r">${bn(it.quantity)}</td>
+      <td class="r">${bn(it.unit_price)}</td>
+      <td class="r">${bn(it.quantity * it.unit_price)}</td>
+    </tr>`).join("");
+  return `
+  <div class="copy">
+    <div class="copy-label">${esc(label)}</div>
+    <div class="head">
+      <h2>${esc(shopName)}</h2>
+      ${shopAddress || shopPhone ? `<p class="muted">${esc(shopAddress)}${shopPhone ? ` • ${esc(shopPhone)}` : ""}</p>` : ""}
+      <div class="title">বিক্রয় রসিদ</div>
+    </div>
+    <div class="meta">
+      <div><b>তারিখ:</b> ${esc(data.date ?? "")}</div>
+      ${data.saleId ? `<div><b>রসিদ #</b> ${esc(data.saleId.slice(0, 8))}</div>` : ""}
+      ${data.customerName ? `<div><b>গ্রাহক:</b> ${esc(data.customerName)}</div>` : ""}
+      ${data.customerPhone ? `<div><b>ফোন:</b> ${esc(data.customerPhone)}</div>` : ""}
+    </div>
+    <table>
+      <thead>
+        <tr><th>পণ্য / সেবা</th><th class="r">পরি.</th><th class="r">দাম</th><th class="r">মোট</th></tr>
+      </thead>
+      <tbody>${itemsHtml}</tbody>
+    </table>
+    <div class="totals">
+      <div class="row"><span>সাবটোটাল</span><span>৳${bn(data.subtotal)}</span></div>
+      ${data.discount > 0 ? `<div class="row"><span>ছাড়</span><span>-৳${bn(data.discount)}</span></div>` : ""}
+      <div class="row total"><span>মোট</span><span>৳${bn(data.total)}</span></div>
+      <div class="row"><span>পরিশোধিত (${esc(data.paymentMethod || "cash")})</span><span>৳${bn(data.paid)}</span></div>
+      ${data.due > 0 ? `<div class="row due"><span>বাকি</span><span>৳${bn(data.due)}</span></div>` : ""}
+    </div>
+    <div class="foot">ধন্যবাদ! আবার আসবেন।</div>
+  </div>`;
+}
+
 export function SaleReceiptDialog({
   open,
   onOpenChange,
@@ -38,118 +82,100 @@ export function SaleReceiptDialog({
 }) {
   if (!data) return null;
 
+  const org = orgStore.get();
+  const shopName = data.shopName || org.name || "আমার দোকান";
+  const shopAddress = data.shopAddress || [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
+  const shopPhone = data.shopPhone || org.phone || "";
+
   const handlePrint = () => {
-    const node = document.getElementById("printable-receipt");
-    if (!node) return;
-    const w = window.open("", "_blank", "width=380,height=640");
+    const w = window.open("", "_blank", "width=820,height=1100");
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>রসিদ</title>
+    w.document.write(`<!doctype html><html><head><title>রসিদ — ${esc(shopName)}</title>
       <meta charset="utf-8"/>
       <style>
-        @page { size: 80mm auto; margin: 0; }
+        @page { size: A4; margin: 10mm; }
         * { box-sizing: border-box; }
-        body { font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; margin: 0; padding: 6mm; color: #000; font-size: 12px; width: 80mm; }
-        h2 { margin: 0; font-size: 16px; text-align: center; }
-        .center { text-align: center; }
-        .row { display: flex; justify-content: space-between; gap: 6px; }
-        .muted { color: #444; font-size: 11px; }
-        hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th, td { text-align: left; padding: 2px 0; }
+        body { font-family: 'Bornomala','Noto Sans Bengali','SolaimanLipi',system-ui,sans-serif; margin: 0; color: #000; font-size: 12px; }
+        .sheet { width: 190mm; margin: 0 auto; }
+        .copy { width: 100%; padding: 6mm; border: 1.5px dashed #555; border-radius: 4px; position: relative; height: 134mm; overflow: hidden; }
+        .copy + .copy { margin-top: 4mm; }
+        .copy-label { position: absolute; top: 4mm; right: 6mm; font-size: 10px; padding: 2px 8px; border: 1px solid #333; border-radius: 99px; font-weight: 700; background: #f3f4f6; }
+        .head { text-align: center; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 6px; }
+        .head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+        .head .muted { margin: 2px 0 0; font-size: 11px; color: #444; }
+        .head .title { margin-top: 4px; font-size: 13px; font-weight: 700; background:#111; color:#fff; display:inline-block; padding: 2px 10px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 11px; margin-bottom: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 3px 4px; text-align: left; }
+        th { background: #f3f4f6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         th.r, td.r { text-align: right; }
-        .total { font-weight: 700; font-size: 13px; }
-      </style></head><body>${node.innerHTML}
-      <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),300);}</script>
+        .totals { margin-top: 6px; margin-left: auto; width: 60%; font-size: 12px; }
+        .totals .row { display: flex; justify-content: space-between; padding: 2px 4px; }
+        .totals .total { font-weight: 800; font-size: 14px; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; margin: 3px 0; }
+        .totals .due { color: #b91c1c; font-weight: 700; }
+        .foot { margin-top: 6px; text-align: center; font-size: 10px; color: #555; border-top: 1px dotted #999; padding-top: 4px; }
+        .noprint { text-align:center; margin-top: 8px; }
+        @media print { .noprint { display: none; } }
+      </style></head><body>
+      <div class="sheet">
+        ${renderCopy(data, "গ্রাহক কপি", shopName, shopAddress, shopPhone)}
+        ${renderCopy(data, "দোকান কপি", shopName, shopAddress, shopPhone)}
+      </div>
+      <div class="noprint">
+        <button onclick="window.print()" style="padding:10px 20px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700">প্রিন্ট</button>
+      </div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),300);</script>
       </body></html>`);
     w.document.close();
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>রসিদ প্রিভিউ</DialogTitle>
         </DialogHeader>
 
-        <div id="printable-receipt" className="bg-white text-black p-3 rounded-md border text-xs font-mono">
-          <h2 style={{ margin: 0, textAlign: "center", fontSize: 16 }}>
-            {data.shopName || "আমার দোকান"}
-          </h2>
-          {(data.shopPhone || data.shopAddress) && (
-            <p className="center muted" style={{ textAlign: "center", margin: "2px 0" }}>
-              {data.shopAddress} {data.shopPhone ? `• ${data.shopPhone}` : ""}
+        <div className="bg-white text-black p-3 rounded-md border text-xs font-mono">
+          <h2 className="text-center font-bold text-base m-0">{shopName}</h2>
+          {(shopAddress || shopPhone) && (
+            <p className="text-center text-[11px] text-gray-600 mt-0.5">
+              {shopAddress} {shopPhone ? `• ${shopPhone}` : ""}
             </p>
           )}
-          <hr />
-          <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>তারিখ:</span><span>{data.date}</span>
-          </div>
-          {data.saleId && (
-            <div className="row muted" style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
-              <span>রসিদ #:</span><span>{data.saleId.slice(0, 8)}</span>
-            </div>
-          )}
-          {data.customerName && (
-            <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>গ্রাহক:</span><span>{data.customerName}</span>
-            </div>
-          )}
-          {data.customerPhone && (
-            <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>ফোন:</span><span>{data.customerPhone}</span>
-            </div>
-          )}
-          <hr />
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: "left" }}>পণ্য</th>
-                <th className="r" style={{ textAlign: "right" }}>পরি.</th>
-                <th className="r" style={{ textAlign: "right" }}>দাম</th>
-                <th className="r" style={{ textAlign: "right" }}>মোট</th>
-              </tr>
-            </thead>
+          <hr className="my-2 border-dashed" />
+          <div className="flex justify-between"><span>তারিখ:</span><span>{data.date}</span></div>
+          {data.customerName && <div className="flex justify-between"><span>গ্রাহক:</span><span>{data.customerName}</span></div>}
+          {data.customerPhone && <div className="flex justify-between"><span>ফোন:</span><span>{data.customerPhone}</span></div>}
+          <hr className="my-2 border-dashed" />
+          <table className="w-full">
+            <thead><tr><th className="text-left">পণ্য</th><th className="text-right">পরি.</th><th className="text-right">দাম</th><th className="text-right">মোট</th></tr></thead>
             <tbody>
               {data.items.map((it, i) => (
                 <tr key={i}>
-                  <td style={{ textAlign: "left" }}>{it.product_name}</td>
-                  <td className="r" style={{ textAlign: "right" }}>{bn(it.quantity)}</td>
-                  <td className="r" style={{ textAlign: "right" }}>{bn(it.unit_price)}</td>
-                  <td className="r" style={{ textAlign: "right" }}>{bn(it.quantity * it.unit_price)}</td>
+                  <td>{it.product_name}</td>
+                  <td className="text-right">{bn(it.quantity)}</td>
+                  <td className="text-right">{bn(it.unit_price)}</td>
+                  <td className="text-right">{bn(it.quantity * it.unit_price)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <hr />
-          <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>সাবটোটাল</span><span>৳{bn(data.subtotal)}</span>
-          </div>
-          {data.discount > 0 && (
-            <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>ছাড়</span><span>-৳{bn(data.discount)}</span>
-            </div>
-          )}
-          <div className="row total" style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 13 }}>
-            <span>মোট</span><span>৳{bn(data.total)}</span>
-          </div>
-          <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>পরিশোধিত ({data.paymentMethod || "cash"})</span><span>৳{bn(data.paid)}</span>
-          </div>
-          {data.due > 0 && (
-            <div className="row" style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>বাকি</span><span>৳{bn(data.due)}</span>
-            </div>
-          )}
-          <hr />
-          <p className="center muted" style={{ textAlign: "center", margin: 0, fontSize: 11 }}>
-            ধন্যবাদ! আবার আসবেন।
-          </p>
+          <hr className="my-2 border-dashed" />
+          <div className="flex justify-between"><span>সাবটোটাল</span><span>৳{bn(data.subtotal)}</span></div>
+          {data.discount > 0 && <div className="flex justify-between"><span>ছাড়</span><span>-৳{bn(data.discount)}</span></div>}
+          <div className="flex justify-between font-bold text-sm"><span>মোট</span><span>৳{bn(data.total)}</span></div>
+          <div className="flex justify-between"><span>পরিশোধিত ({data.paymentMethod || "cash"})</span><span>৳{bn(data.paid)}</span></div>
+          {data.due > 0 && <div className="flex justify-between text-red-600 font-bold"><span>বাকি</span><span>৳{bn(data.due)}</span></div>}
         </div>
 
+        <p className="text-[11px] text-muted-foreground text-center">
+          A4 কাগজে ২টি কপি (গ্রাহক ও দোকান) প্রিন্ট হবে।
+        </p>
         <div className="flex gap-2">
           <Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>বন্ধ</Button>
           <Button className="flex-1" onClick={handlePrint}>
-            <Printer className="h-4 w-4 mr-1" /> প্রিন্ট
+            <Printer className="h-4 w-4 mr-1" /> A4 প্রিন্ট
           </Button>
         </div>
       </DialogContent>
