@@ -666,24 +666,24 @@ function GuestLanding() {
         </div>
 
         {/* Compact 3-column grid */}
-        <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((s) => (
             <li
               key={s.n}
-              className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-5 shadow-card backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant"
+              className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-7 shadow-card backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant"
             >
-              <div aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
-              <span aria-hidden className={`pointer-events-none absolute right-3 top-1 bg-gradient-to-br ${s.grad} bg-clip-text text-5xl font-extrabold leading-none text-transparent opacity-20 select-none`}>
+              <div aria-hidden className={`pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-30`} />
+              <span aria-hidden className={`pointer-events-none absolute right-4 top-2 bg-gradient-to-br ${s.grad} bg-clip-text text-7xl font-extrabold leading-none text-transparent opacity-20 select-none`}>
                 {s.n}
               </span>
 
-              <div className="flex items-center gap-3">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-lg`}>
-                  <s.icon className="h-5 w-5" />
+              <div className="flex items-center gap-4">
+                <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-lg`}>
+                  <s.icon className="h-7 w-7" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">ধাপ {s.n}</div>
-                  <div className="text-sm font-bold leading-snug">{s.title}</div>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">ধাপ {s.n}</div>
+                  <div className="text-lg font-bold leading-snug">{s.title}</div>
                 </div>
               </div>
             </li>
