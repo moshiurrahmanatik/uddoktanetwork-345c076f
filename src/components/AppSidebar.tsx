@@ -86,7 +86,7 @@ export function AppSidebar() {
   const mainItems = isFreelancer ? freelancerItems : isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
-    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
+    ...(user && !isAdmin ? [{ to: "/workspace", label: "আমার ওয়ার্কস্পেস", icon: LayoutDashboard, color: "#2563eb" }] : []),
     ...(user && !isAdmin ? [
       { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
       { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },
