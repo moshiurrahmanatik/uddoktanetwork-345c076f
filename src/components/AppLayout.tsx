@@ -39,9 +39,8 @@ export function AppLayout() {
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
 
-  // Public landing layout for the home page — always show clean layout (no sidebar)
-  // regardless of authentication state, so logged-in users see the guest landing too.
-  const isGuestLanding = path === "/";
+  // Public landing layout for the home page and basic info pages (no sidebar).
+  const isGuestLanding = path === "/" || path === "/support" || path === "/contact" || path === "/about-developer";
   if (isGuestLanding) {
     return (
       <ConfirmDialogProvider>
