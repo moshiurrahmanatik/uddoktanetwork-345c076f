@@ -81,6 +81,12 @@ function DuesPage() {
     setPayAmt("");
     load();
   };
+  const saveNotes = async (id: string) => {
+    const { error } = await supabase.from("shop_sales").update({ notes: editNotes.trim() || null }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("নোট সংরক্ষিত"); setEditId(null); setEditNotes(""); load();
+  };
+
 
   return (
     <div className="space-y-4">
