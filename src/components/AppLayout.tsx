@@ -1,6 +1,6 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { FileText, LogIn } from "lucide-react";
+import { FileText, LogIn, Mail, LifeBuoy, BookOpen, Sparkles, ShieldCheck, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { startReminderLoop } from "@/lib/reminders";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
