@@ -12,6 +12,7 @@ interface SitemapEntry {
 const ENTRIES: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/dashboard", changefreq: "weekly", priority: "0.8" },
+  { path: "/workspace", changefreq: "weekly", priority: "0.7" },
   { path: "/birth", changefreq: "weekly", priority: "0.8" },
   { path: "/voters", changefreq: "weekly", priority: "0.8" },
   { path: "/applications", changefreq: "weekly", priority: "0.8" },
