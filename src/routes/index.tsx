@@ -442,8 +442,9 @@ function GuestLanding() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> বাংলাদেশের #১ উদ্যোক্তা প্ল্যাটফর্ম
             </span>
-            <h1 className="mt-4 text-[1.75rem] font-extrabold leading-[1.25] tracking-tight sm:mt-5 sm:text-4xl sm:leading-[1.2] md:text-5xl lg:text-6xl lg:leading-[1.1]">
-              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারের <span className="text-shine">দৈনন্দিন কাজের সম্পূর্ণ সমাধান</span>
+            <h1 className="mt-4 text-[1.6rem] font-extrabold leading-[1.3] tracking-tight sm:mt-5 sm:text-[2.25rem] sm:leading-[1.25] md:text-[2.75rem] lg:text-[3.25rem] lg:leading-[1.15]">
+              উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারের{" "}
+              <span className="text-shine block mt-1 sm:mt-2">দৈনন্দিন কাজের সম্পূর্ণ সমাধান</span>
             </h1>
             <p className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:text-lg">
               হিসাব, আবেদন, জন্ম নিবন্ধন, ভোটার, ভি.জি.এফ, NID OCR, বেচাকেনা এবং ক্লায়েন্ট/প্রজেক্ট/ইনভয়েস — সব এক প্ল্যাটফর্মে, সম্পূর্ণ বাংলায়।
