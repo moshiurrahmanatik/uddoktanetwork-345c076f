@@ -47,7 +47,6 @@ import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
@@ -261,11 +260,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopIndexRoute = ShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ListsIndexRoute = ListsIndexRouteImport.update({
   id: '/lists/',
   path: '/lists/',
@@ -437,7 +431,6 @@ export interface FileRoutesByFullPath {
   '/vgf/new': typeof VgfNewRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
-  '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesByTo {
@@ -500,7 +493,6 @@ export interface FileRoutesByTo {
   '/vgf/new': typeof VgfNewRoute
   '/freelancer': typeof FreelancerIndexRoute
   '/lists': typeof ListsIndexRoute
-  '/shop': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesById {
@@ -564,7 +556,6 @@ export interface FileRoutesById {
   '/vgf_/new': typeof VgfNewRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
-  '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRouteTypes {
@@ -629,7 +620,6 @@ export interface FileRouteTypes {
     | '/vgf/new'
     | '/freelancer/'
     | '/lists/'
-    | '/shop/'
     | '/m/upload/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -692,7 +682,6 @@ export interface FileRouteTypes {
     | '/vgf/new'
     | '/freelancer'
     | '/lists'
-    | '/shop'
     | '/m/upload/$token'
   id:
     | '__root__'
@@ -755,7 +744,6 @@ export interface FileRouteTypes {
     | '/vgf_/new'
     | '/freelancer/'
     | '/lists/'
-    | '/shop/'
     | '/m/upload/$token'
   fileRoutesById: FileRoutesById
 }
@@ -818,7 +806,6 @@ export interface RootRouteChildren {
   VgfNewRoute: typeof VgfNewRoute
   FreelancerIndexRoute: typeof FreelancerIndexRoute
   ListsIndexRoute: typeof ListsIndexRoute
-  ShopIndexRoute: typeof ShopIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
 }
 
@@ -1090,13 +1077,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/': {
-      id: '/shop/'
-      path: '/shop'
-      fullPath: '/shop/'
-      preLoaderRoute: typeof ShopIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lists/': {
       id: '/lists/'
       path: '/lists'
@@ -1323,9 +1303,17 @@ const rootRouteChildren: RootRouteChildren = {
   VgfNewRoute: VgfNewRoute,
   FreelancerIndexRoute: FreelancerIndexRoute,
   ListsIndexRoute: ListsIndexRoute,
-  ShopIndexRoute: ShopIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
