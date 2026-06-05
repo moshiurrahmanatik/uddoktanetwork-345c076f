@@ -649,44 +649,67 @@ function GuestLanding() {
       <RolesShowcase />
 
       {/* ========== HOW IT WORKS ========== */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
+      <section className="relative mx-auto max-w-6xl px-4 py-20">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-24 -z-10 mx-auto h-72 max-w-3xl rounded-full bg-gradient-to-r from-primary/10 via-fuchsia-500/10 to-amber-500/10 blur-3xl" />
+
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Zap className="h-3.5 w-3.5" /> ৫ ধাপে সম্পূর্ণ ব্যবস্থাপনা
+            <Zap className="h-3.5 w-3.5" /> ৬ ধাপে সম্পূর্ণ ব্যবস্থাপনা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা ও রিপোর্ট — প্ল্যাটফর্মের পুরো যাত্রা এক ঝলকে।
+            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা, রিপোর্ট ও ব্যাকআপ — পুরো যাত্রা ছয়টি সহজ ধাপে।
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {steps.map((s, i) => (
-            <div key={s.n} className="card-premium relative flex flex-col p-6 sm:p-7">
-              <div className="absolute right-5 top-5 font-mono text-6xl font-black text-primary/10">{s.n}</div>
-              <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-md`}>
-                <s.icon className="h-6 w-6" />
+        {/* Timeline connector — desktop */}
+        <div className="relative mt-14">
+          <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent lg:block" />
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {steps.map((s) => (
+              <div
+                key={s.n}
+                className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-6 shadow-card backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant sm:p-7"
+              >
+                {/* gradient accent strip */}
+                <div aria-hidden className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${s.grad}`} />
+                {/* glow blob */}
+                <div aria-hidden className={`pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
+
+                <div className="flex items-start gap-4">
+                  <div className="relative shrink-0">
+                    <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-lg ring-4 ring-background`}>
+                      <s.icon className="h-7 w-7" />
+                    </div>
+                    <span className="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-foreground text-[11px] font-extrabold text-background">
+                      {s.n}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">ধাপ {s.n}</div>
+                    <div className="mt-1 text-lg font-bold leading-snug sm:text-xl">{s.title}</div>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {s.chips.map((c) => (
+                    <span
+                      key={c}
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80"
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">ধাপ {s.n}</span>
-              </div>
-              <div className="mt-1 text-lg font-bold sm:text-xl">{s.title}</div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {s.chips.map((c) => (
-                  <span key={c} className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
-                    {c}
-                  </span>
-                ))}
-              </div>
-              {i < steps.length - 1 && (
-                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary lg:block" />
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
           <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
             <LogIn className="h-4 w-4" /> এখনই শুরু করুন <ArrowRight className="h-4 w-4" />
           </Link>
@@ -695,6 +718,7 @@ function GuestLanding() {
           </a>
         </div>
       </section>
+
 
 
 
