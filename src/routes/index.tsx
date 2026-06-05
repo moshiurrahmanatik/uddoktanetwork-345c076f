@@ -827,7 +827,7 @@ function FeatureDemoSlider() {
       desc: "আজকের আয়, খরচ, বকেয়া ও আবেদনের অগ্রগতি — সব এক স্ক্রিনে।",
       icon: Wallet,
       grad: "from-emerald-500 to-teal-600",
-      href: "/dashboard",
+      href: "/workspace",
       steps: [
         { title: "লগইনের পর হোমে আসুন", detail: "ড্যাশবোর্ড স্বয়ংক্রিয়ভাবে আজকের সব পরিসংখ্যান দেখাবে।" },
         { title: "মূল মেট্রিক্স দেখুন", detail: "নিট আয়, সেবা সংখ্যা, বকেয়া ও গ্রাহক — কার্ডে এক ক্লিকে বিস্তারিত।" },
