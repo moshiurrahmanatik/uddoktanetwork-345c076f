@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, TrendingDown } from "lucide-react";
+import { Plus, Trash2, TrendingDown, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/shop/expenses")({
@@ -22,6 +22,7 @@ function ExpensesPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<Expense[]>([]);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Expense | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -74,29 +75,46 @@ function ExpensesPage() {
               </div>
               <div className="text-right">
                 <p className="font-bold text-rose-600">৳{Number(e.amount).toLocaleString("bn-BD")}</p>
-                <Button size="icon" variant="ghost" onClick={() => remove(e.id)}><Trash2 className="h-4 w-4 text-rose-500" /></Button>
+                <div className="flex gap-1 justify-end">
+                  <Button size="icon" variant="ghost" onClick={() => setEditing(e)}><Pencil className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" onClick={() => remove(e.id)}><Trash2 className="h-4 w-4 text-rose-500" /></Button>
+                </div>
               </div>
             </Card>
           ))}
         </div>
       )}
+
+      <Dialog open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>খরচ এডিট করুন</DialogTitle></DialogHeader>
+          {editing && (
+            <ExpenseForm
+              userId={user?.id ?? ""}
+              initial={editing}
+              onSaved={() => { setEditing(null); load(); }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function ExpenseForm({ userId, onSaved }: { userId: string; onSaved: () => void }) {
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [amount, setAmount] = useState("");
-  const [desc, setDesc] = useState("");
+function ExpenseForm({ userId, onSaved, initial }: { userId: string; onSaved: () => void; initial?: Expense }) {
+  const [date, setDate] = useState(initial?.expense_date ?? new Date().toISOString().slice(0, 10));
+  const [category, setCategory] = useState(initial?.category ?? CATEGORIES[0]);
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
+  const [desc, setDesc] = useState(initial?.description ?? "");
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
     if (!amount || Number(amount) <= 0) return toast.error("পরিমাণ দিন");
     setBusy(true);
-    const { error } = await supabase.from("shop_expenses").insert({
-      user_id: userId, expense_date: date, category, amount: Number(amount), description: desc.trim() || null,
-    });
+    const payload = { expense_date: date, category, amount: Number(amount), description: desc.trim() || null };
+    const { error } = initial
+      ? await supabase.from("shop_expenses").update(payload).eq("id", initial.id)
+      : await supabase.from("shop_expenses").insert({ user_id: userId, ...payload });
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("সংরক্ষিত"); onSaved();

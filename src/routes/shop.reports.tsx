@@ -3,15 +3,19 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
-import { TrendingUp, TrendingDown, DollarSign, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download } from "lucide-react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
+import { exportShopReport } from "@/lib/shop-export";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/shop/reports")({
   head: () => ({ meta: [{ title: "লাভ-ক্ষতি রিপোর্ট — দোকান" }] }),
   component: ReportsPage,
 });
 
-type Range = "today" | "7d" | "30d" | "month" | "all";
+type Range = "today" | "7d" | "30d" | "month" | "year" | "all" | "custom";
 
 function getRangeStart(r: Range): string {
   const now = new Date();
@@ -19,23 +23,31 @@ function getRangeStart(r: Range): string {
   if (r === "7d") { now.setDate(now.getDate() - 7); return now.toISOString().slice(0, 10); }
   if (r === "30d") { now.setDate(now.getDate() - 30); return now.toISOString().slice(0, 10); }
   if (r === "month") return now.toISOString().slice(0, 7) + "-01";
+  if (r === "year") return now.getFullYear() + "-01-01";
   return "1970-01-01";
 }
+
+function todayStr() { return new Date().toISOString().slice(0, 10); }
 
 function ReportsPage() {
   const { user } = useAuth();
   const [range, setRange] = usePersistentState<Range>("shop.reports.range", "30d");
+  const [customFrom, setCustomFrom] = useState<string>(getRangeStart("month"));
+  const [customTo, setCustomTo] = useState<string>(todayStr());
   const [data, setData] = useState({ sales: 0, expenses: 0, due: 0, salesCount: 0 });
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+
+  const from = range === "custom" ? customFrom : getRangeStart(range);
+  const to = range === "custom" ? customTo : todayStr();
 
   useEffect(() => {
     if (!user) return;
-    const start = getRangeStart(range);
     setLoading(true);
     (async () => {
       const [s, e] = await Promise.all([
-        supabase.from("shop_sales").select("total,due").gte("sale_date", start),
-        supabase.from("shop_expenses").select("amount").gte("expense_date", start),
+        supabase.from("shop_sales").select("total,due").gte("sale_date", from).lte("sale_date", to),
+        supabase.from("shop_expenses").select("amount").gte("expense_date", from).lte("expense_date", to),
       ]);
       const sales = (s.data ?? []).reduce((a, r: any) => a + Number(r.total || 0), 0);
       const due = (s.data ?? []).reduce((a, r: any) => a + Number(r.due || 0), 0);
@@ -43,7 +55,7 @@ function ReportsPage() {
       setData({ sales, expenses, due, salesCount: s.data?.length ?? 0 });
       setLoading(false);
     })();
-  }, [user, range]);
+  }, [user, from, to]);
 
   const profit = data.sales - data.expenses;
   const ranges: { key: Range; label: string }[] = [
@@ -51,14 +63,28 @@ function ReportsPage() {
     { key: "7d", label: "৭ দিন" },
     { key: "30d", label: "৩০ দিন" },
     { key: "month", label: "এই মাস" },
+    { key: "year", label: "এই বছর" },
     { key: "all", label: "সর্বমোট" },
+    { key: "custom", label: "কাস্টম" },
   ];
+
+  const doExport = async (scope: "all" | "sales" | "expenses") => {
+    try {
+      setExporting(true);
+      await exportShopReport({ from, to }, scope);
+      toast.success("Excel ডাউনলোড হয়েছে");
+    } catch (e: any) {
+      toast.error(e?.message ?? "ব্যর্থ");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">লাভ-ক্ষতি রিপোর্ট</h1>
-        <p className="text-sm text-muted-foreground">দোকানের আয়-ব্যয়ের সারাংশ</p>
+        <p className="text-sm text-muted-foreground">দোকানের আয়-ব্যয়ের সারাংশ ও এক্সপোর্ট</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -69,6 +95,33 @@ function ReportsPage() {
           </button>
         ))}
       </div>
+
+      {range === "custom" && (
+        <Card className="p-3 grid grid-cols-2 gap-2">
+          <div>
+            <label className="text-xs font-medium">শুরুর তারিখ</label>
+            <Input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} />
+          </div>
+          <div>
+            <label className="text-xs font-medium">শেষ তারিখ</label>
+            <Input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} />
+          </div>
+        </Card>
+      )}
+
+      <Card className="p-3 flex flex-wrap items-center gap-2 bg-muted/30">
+        <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
+        <span className="text-sm font-medium flex-1">Excel এক্সপোর্ট ({from} → {to})</span>
+        <Button size="sm" variant="outline" disabled={exporting} onClick={() => doExport("sales")}>
+          <Download className="h-3 w-3 mr-1" /> বিক্রয়
+        </Button>
+        <Button size="sm" variant="outline" disabled={exporting} onClick={() => doExport("expenses")}>
+          <Download className="h-3 w-3 mr-1" /> খরচ
+        </Button>
+        <Button size="sm" disabled={exporting} onClick={() => doExport("all")}>
+          <Download className="h-3 w-3 mr-1" /> পূর্ণ রিপোর্ট
+        </Button>
+      </Card>
 
       {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (
         <>
