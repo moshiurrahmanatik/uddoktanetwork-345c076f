@@ -145,7 +145,18 @@ function DuesPage() {
                   )}
                 </div>
               </div>
-              {s.notes && <p className="text-xs text-muted-foreground mt-2">{s.notes}</p>}
+              {editId === s.id ? (
+                <div className="mt-2 flex gap-1">
+                  <Input value={editNotes} onChange={(e) => setEditNotes(e.target.value)} placeholder="নোট" className="h-8 text-xs" />
+                  <Button size="sm" onClick={() => saveNotes(s.id)}>সেভ</Button>
+                  <Button size="sm" variant="ghost" onClick={() => { setEditId(null); setEditNotes(""); }}>×</Button>
+                </div>
+              ) : (
+                <button type="button" className="mt-2 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => { setEditId(s.id); setEditNotes(s.notes ?? ""); }}>
+                  <Pencil className="h-3 w-3" /> {s.notes ? s.notes : "নোট যোগ করুন"}
+                </button>
+              )}
             </Card>
           ))}
         </div>
