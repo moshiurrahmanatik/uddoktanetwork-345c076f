@@ -9,6 +9,7 @@ import authHero from "@/assets/auth-hero.png";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useBranding } from "@/lib/branding";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
