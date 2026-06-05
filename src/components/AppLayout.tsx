@@ -1,6 +1,6 @@
 import { Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { FileText, LogIn } from "lucide-react";
+import { FileText, LogIn, Mail, LifeBuoy, BookOpen, Sparkles, ShieldCheck, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { startReminderLoop } from "@/lib/reminders";
 import { RouteLoader } from "@/components/RouteLoader";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -39,9 +39,8 @@ export function AppLayout() {
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
 
-  // Public landing layout for the home page — always show clean layout (no sidebar)
-  // regardless of authentication state, so logged-in users see the guest landing too.
-  const isGuestLanding = path === "/";
+  // Public landing layout for the home page and basic info pages (no sidebar).
+  const isGuestLanding = path === "/" || path === "/support" || path === "/contact" || path === "/about-developer";
   if (isGuestLanding) {
     return (
       <ConfirmDialogProvider>
@@ -71,16 +70,62 @@ export function AppLayout() {
             <Outlet />
             <div className="mx-auto w-full max-w-6xl px-4"><AdSlot placement="footer" /></div>
           </main>
-          <footer className="border-t border-border bg-background py-6 text-center text-xs text-muted-foreground">
-            <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-2 px-4">
-              <DateTimeBadge />
-              <p>© {new Date().getFullYear()} {branding.siteName}</p>
-              <p>
-                তৈরি করেছেন{" "}
-                <Link to="/about-developer" className="font-semibold text-primary hover:underline">
-                  মোঃ মোশিউর রহমান আতিক
-                </Link>
-              </p>
+          <footer className="relative mt-10 border-t border-border bg-gradient-to-b from-background to-muted/30">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+            <div className="mx-auto w-full max-w-6xl px-4 py-12">
+              <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+                <div className="col-span-2">
+                  <Link to="/" className="flex items-center gap-2">
+                    <img src={branding.logoUrl} alt={branding.siteName} className="h-9 w-9 object-contain" width={36} height={36} />
+                    <span className="text-base font-bold">{branding.siteName}</span>
+                  </Link>
+                  <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                    উদ্যোক্তা, কম্পিউটার দোকান ও ফ্রিল্যান্সারদের দৈনন্দিন কাজের সম্পূর্ণ সমাধান — সম্পূর্ণ বাংলায়।
+                  </p>
+                  <div className="mt-4 flex items-center gap-2">
+                    <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:border-primary hover:text-primary"><Facebook className="h-4 w-4" /></a>
+                    <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:border-primary hover:text-primary"><Youtube className="h-4 w-4" /></a>
+                    <a href="mailto:support@uddoktanetwork.com" aria-label="Email" className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:border-primary hover:text-primary"><Mail className="h-4 w-4" /></a>
+                    <Link to="/support" aria-label="Chat" className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:border-primary hover:text-primary"><MessageCircle className="h-4 w-4" /></Link>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-foreground">প্ল্যাটফর্ম</div>
+                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                    <li><Link to="/auth" className="hover:text-primary">লগইন / সাইনআপ</Link></li>
+                    <li><Link to="/services" className="hover:text-primary">সরকারি সেবা</Link></li>
+                    <li><Link to="/help" className="hover:text-primary"><span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" /> সহায়তা গাইড</span></Link></li>
+                    <li><a href="/#features" className="hover:text-primary">ফিচার</a></li>
+                    <li><a href="/#faq" className="hover:text-primary">প্রশ্নোত্তর</a></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-foreground">যোগাযোগ</div>
+                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                    <li><Link to="/support" className="hover:text-primary"><span className="inline-flex items-center gap-1"><LifeBuoy className="h-3.5 w-3.5" /> সাপোর্ট</span></Link></li>
+                    <li><Link to="/contact" className="hover:text-primary"><span className="inline-flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> যোগাযোগ</span></Link></li>
+                    <li><Link to="/about-developer" className="hover:text-primary"><span className="inline-flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" /> ডেভেলপার</span></Link></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> নিরাপদ ও সুরক্ষিত</span>
+                  <DateTimeBadge />
+                </div>
+                <div className="text-center sm:text-right">
+                  <p>© {new Date().getFullYear()} {branding.siteName} — সর্বস্বত্ব সংরক্ষিত</p>
+                  <p className="mt-0.5">
+                    তৈরি করেছেন{" "}
+                    <Link to="/about-developer" className="font-semibold text-primary hover:underline">
+                      মোঃ মোশিউর রহমান আতিক
+                    </Link>
+                  </p>
+                </div>
+              </div>
             </div>
           </footer>
           <AnimationDebugBadge />

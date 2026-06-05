@@ -58,7 +58,7 @@ export function AppSidebar() {
   ];
 
   const shopItems = [
-    { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, color: "#9333ea", exact: true },
+    { to: "/dashboard", label: "দোকান ড্যাশবোর্ড", icon: Store, color: "#9333ea", exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
@@ -86,7 +86,7 @@ export function AppSidebar() {
   const mainItems = isFreelancer ? freelancerItems : isShop ? shopItems : udyoktaItems;
 
   const accountItems = [
-    ...(user && !isAdmin ? [{ to: "/dashboard", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb" }] : []),
+    ...(user && !isAdmin ? [{ to: "/workspace", label: "আমার ওয়ার্কস্পেস", icon: LayoutDashboard, color: "#2563eb" }] : []),
     ...(user && !isAdmin ? [
       { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
       { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },

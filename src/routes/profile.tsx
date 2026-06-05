@@ -47,7 +47,7 @@ function ProfileEditPage() {
       if (error) throw error;
       toast.success("প্রোফাইল আপডেট হয়েছে");
       await refresh();
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/workspace" });
     } catch (err: any) {
       toast.error(err?.message ?? "আপডেট করা যায়নি");
     } finally {
@@ -65,7 +65,7 @@ function ProfileEditPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
-      <Link to="/dashboard" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary">
+      <Link to="/workspace" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary">
         <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
       </Link>
 

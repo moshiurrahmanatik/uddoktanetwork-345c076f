@@ -80,7 +80,7 @@ export function CommandPalette() {
         else if (k === "v") { e.preventDefault(); navigate({ to: "/voters" }); lastG = 0; }
         else if (k === "h") { e.preventDefault(); navigate({ to: "/" }); lastG = 0; }
         else if (k === "s") { e.preventDefault(); navigate({ to: "/settings" }); lastG = 0; }
-        else if (k === "d") { e.preventDefault(); navigate({ to: "/dashboard" }); lastG = 0; }
+        else if (k === "d") { e.preventDefault(); navigate({ to: "/workspace" }); lastG = 0; }
       }
     };
     window.addEventListener("keydown", handler);
@@ -329,7 +329,7 @@ export function CommandPalette() {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="দোকান">
-          <CommandItem onSelect={go("/shop")}>
+          <CommandItem onSelect={go("/dashboard")}>
             <Store /> দোকান ড্যাশবোর্ড
           </CommandItem>
         </CommandGroup>
@@ -354,8 +354,8 @@ export function CommandPalette() {
         <CommandSeparator />
         <CommandGroup heading="অ্যাকাউন্ট">
           {user && !isAdmin && (
-            <CommandItem onSelect={go("/dashboard")}>
-              <LayoutDashboard /> ড্যাশবোর্ড <CommandShortcut>G D</CommandShortcut>
+            <CommandItem onSelect={go("/workspace")}>
+              <LayoutDashboard /> আমার ওয়ার্কস্পেস <CommandShortcut>G D</CommandShortcut>
             </CommandItem>
           )}
           {isAdmin && (

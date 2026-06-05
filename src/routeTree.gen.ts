@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as VotersRouteImport } from './routes/voters'
 import { Route as VgfRouteImport } from './routes/vgf'
 import { Route as UploadRouteImport } from './routes/upload'
@@ -46,7 +47,6 @@ import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
 import { Route as VgfNewRouteImport } from './routes/vgf_.new'
@@ -70,6 +70,11 @@ import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
 
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VotersRoute = VotersRouteImport.update({
   id: '/voters',
   path: '/voters',
@@ -255,11 +260,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopIndexRoute = ShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ListsIndexRoute = ListsIndexRouteImport.update({
   id: '/lists/',
   path: '/lists/',
@@ -409,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
+  '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
@@ -430,7 +431,6 @@ export interface FileRoutesByFullPath {
   '/vgf/new': typeof VgfNewRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
-  '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesByTo {
@@ -471,6 +471,7 @@ export interface FileRoutesByTo {
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
+  '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
@@ -492,7 +493,6 @@ export interface FileRoutesByTo {
   '/vgf/new': typeof VgfNewRoute
   '/freelancer': typeof FreelancerIndexRoute
   '/lists': typeof ListsIndexRoute
-  '/shop': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRoutesById {
@@ -534,6 +534,7 @@ export interface FileRoutesById {
   '/upload': typeof UploadRoute
   '/vgf': typeof VgfRoute
   '/voters': typeof VotersRoute
+  '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin_/$userId': typeof AdminUserIdRoute
   '/citizen/$nid': typeof CitizenNidRoute
@@ -555,7 +556,6 @@ export interface FileRoutesById {
   '/vgf_/new': typeof VgfNewRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
-  '/shop/': typeof ShopIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
 }
 export interface FileRouteTypes {
@@ -598,6 +598,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/vgf'
     | '/voters'
+    | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
     | '/citizen/$nid'
@@ -619,7 +620,6 @@ export interface FileRouteTypes {
     | '/vgf/new'
     | '/freelancer/'
     | '/lists/'
-    | '/shop/'
     | '/m/upload/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -660,6 +660,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/vgf'
     | '/voters'
+    | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
     | '/citizen/$nid'
@@ -681,7 +682,6 @@ export interface FileRouteTypes {
     | '/vgf/new'
     | '/freelancer'
     | '/lists'
-    | '/shop'
     | '/m/upload/$token'
   id:
     | '__root__'
@@ -722,6 +722,7 @@ export interface FileRouteTypes {
     | '/upload'
     | '/vgf'
     | '/voters'
+    | '/workspace'
     | '/admin/feedback'
     | '/admin_/$userId'
     | '/citizen/$nid'
@@ -743,7 +744,6 @@ export interface FileRouteTypes {
     | '/vgf_/new'
     | '/freelancer/'
     | '/lists/'
-    | '/shop/'
     | '/m/upload/$token'
   fileRoutesById: FileRoutesById
 }
@@ -785,6 +785,7 @@ export interface RootRouteChildren {
   UploadRoute: typeof UploadRoute
   VgfRoute: typeof VgfRoute
   VotersRoute: typeof VotersRoute
+  WorkspaceRoute: typeof WorkspaceRoute
   AdminUserIdRoute: typeof AdminUserIdRoute
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
@@ -805,12 +806,18 @@ export interface RootRouteChildren {
   VgfNewRoute: typeof VgfNewRoute
   FreelancerIndexRoute: typeof FreelancerIndexRoute
   ListsIndexRoute: typeof ListsIndexRoute
-  ShopIndexRoute: typeof ShopIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/voters': {
       id: '/voters'
       path: '/voters'
@@ -1070,13 +1077,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/': {
-      id: '/shop/'
-      path: '/shop'
-      fullPath: '/shop/'
-      preLoaderRoute: typeof ShopIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lists/': {
       id: '/lists/'
       path: '/lists'
@@ -1282,6 +1282,7 @@ const rootRouteChildren: RootRouteChildren = {
   UploadRoute: UploadRoute,
   VgfRoute: VgfRoute,
   VotersRoute: VotersRoute,
+  WorkspaceRoute: WorkspaceRoute,
   AdminUserIdRoute: AdminUserIdRoute,
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
@@ -1302,7 +1303,6 @@ const rootRouteChildren: RootRouteChildren = {
   VgfNewRoute: VgfNewRoute,
   FreelancerIndexRoute: FreelancerIndexRoute,
   ListsIndexRoute: ListsIndexRoute,
-  ShopIndexRoute: ShopIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,
 }
 export const routeTree = rootRouteImport

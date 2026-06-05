@@ -97,7 +97,7 @@ function AuthPage() {
     const isAdmin = !!rolesData?.some((r) => r.role === "admin");
     const accType = (prof as any)?.account_type;
     toast.success(isAdmin ? "স্বাগতম, সুপার এডমিন" : "স্বাগতম! ড্যাশবোর্ডে নিয়ে যাচ্ছি…");
-    const target = isAdmin ? "/admin" : accType === "shop" ? "/shop" : accType === "freelancer" ? "/freelancer" : "/dashboard";
+    const target = isAdmin ? "/admin" : accType === "shop" ? "/dashboard" : accType === "freelancer" ? "/freelancer" : "/workspace";
     await navigate({ to: target, replace: true });
   };
 

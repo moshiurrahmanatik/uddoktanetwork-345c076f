@@ -101,7 +101,7 @@ function _UnusedLoggedInHome() {
   }
 
   if (user && profile?.account_type === "shop") {
-    return <Navigate to="/shop" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
   if (user && profile?.account_type === "freelancer") {
     return <Navigate to="/freelancer" replace />;
@@ -436,14 +436,14 @@ function GuestLanding() {
     {
       n: "৩",
       title: "দৈনিক সেবা পরিচালনা",
-      desc: "জন্ম নিবন্ধন ও ভোটার সার্চ, ভি.জি.এফ বিতরণ, ট্যাক্স আদায়, কাস্টম তালিকা, আবেদন ট্র্যাকিং, পেমেন্ট ও গ্রাহক CRM — সব এক জায়গায়।",
+      desc: "জন্ম নিবন্ধন ও ভোটার সার্চ, ভি.জি.এফ বিতরণ, ট্যাক্স আদায়, কাস্টম তালিকা, আবেদন ট্র্যাকিং ও গ্রাহক CRM — সব এক জায়গায়।",
       icon: HandHeart,
       grad: "from-emerald-500 to-teal-600",
       chips: ["আবেদন ট্র্যাকিং", "ভি.জি.এফ", "ট্যাক্স", "গ্রাহক CRM"],
     },
     {
       n: "৪",
-      title: "ব্যবসা ও ফ্রিল্যান্স ম্যানেজমেন্ট",
+      title: "ব্যবসা ও ফ্রিল্যান্স",
       desc: "কম্পিউটার দোকানের জন্য POS, পণ্য/স্টক, বাকির খাতা ও সাপ্লাইয়ার; ফ্রিল্যান্সারের জন্য ক্লায়েন্ট, প্রজেক্ট, USD/BDT ইনভয়েস ও টাইম ট্র্যাকিং।",
       icon: Store,
       grad: "from-fuchsia-500 to-purple-600",
@@ -451,20 +451,60 @@ function GuestLanding() {
     },
     {
       n: "৫",
-      title: "রিপোর্ট, ব্যাকআপ ও বৃদ্ধি",
-      desc: "দিন/মাস/বছরের আয়-ব্যয় চার্ট ও PDF রিপোর্ট, নিরাপদ ক্লাউড ব্যাকআপ, নোটিফিকেশন, ক্যালেন্ডার রিমাইন্ডার এবং রেফারাল বোনাসে আয় বাড়ান।",
+      title: "রিপোর্ট ও বিশ্লেষণ",
+      desc: "দিন/মাস/বছরের আয়-ব্যয় চার্ট, লাভ-ক্ষতির বিশ্লেষণ এবং PDF/Excel রিপোর্ট — এক ক্লিকেই এক্সপোর্ট করে শেয়ার করুন।",
       icon: BarChart3,
       grad: "from-amber-500 to-orange-600",
-      chips: ["রিপোর্ট ও চার্ট", "ক্লাউড ব্যাকআপ", "ক্যালেন্ডার", "রেফারাল বোনাস"],
+      chips: ["চার্ট ও গ্রাফ", "PDF এক্সপোর্ট", "মাসিক রিপোর্ট"],
+    },
+    {
+      n: "৬",
+      title: "ব্যাকআপ ও বৃদ্ধি",
+      desc: "নিরাপদ ক্লাউড ব্যাকআপ, নোটিফিকেশন, ক্যালেন্ডার রিমাইন্ডার এবং রেফারাল প্রোগ্রামে বন্ধু এনে দুজনেই বোনাস পান — ব্যবসা বাড়ান নিশ্চিন্তে।",
+      icon: ShieldCheck,
+      grad: "from-rose-500 to-pink-600",
+      chips: ["ক্লাউড ব্যাকআপ", "ক্যালেন্ডার", "রেফারাল বোনাস"],
     },
   ];
 
 
   const testimonials = [
-    { name: "মোঃ রফিকুল ইসলাম", role: "উদ্যোক্তা, ইউনিয়ন পরিষদ — রংপুর", quote: "আগে খাতায় হিসাব রাখতাম, এখন এক ক্লিকে দিনশেষের রিপোর্ট পাই। জীবন সহজ হয়ে গেছে।" },
-    { name: "সাবিনা আক্তার", role: "UDC, কুমিল্লা", quote: "জন্ম নিবন্ধন সার্চ আগে ঘণ্টা লাগত — এখন ৫ সেকেন্ডে পাই। গ্রাহক খুশি।" },
-    { name: "তানভীর আহমেদ", role: "নাগরিক সেবা কেন্দ্র, সিটি কর্পোরেশন — চট্টগ্রাম", quote: "পৌরসভা ও সিটি কর্পোরেশনের আবেদন ট্র্যাকিং একসাথে — সময় অনেক বাঁচে।" },
-    { name: "জাহিদ হাসান", role: "কম্পিউটার দোকান, ঢাকা", quote: "ফটোকপি, প্রিন্ট, NID আবেদন — সব সেবার আলাদা হিসাব। মাস শেষে আয় পরিষ্কার।" },
+    {
+      name: "মোঃ রফিকুল ইসলাম",
+      role: "উদ্যোক্তা, ইউনিয়ন পরিষদ — রংপুর",
+      quote: "আগে খাতায় হিসাব রাখতাম, এখন এক ক্লিকে দিনশেষের রিপোর্ট পাই। জীবন সহজ হয়ে গেছে।",
+      avatar: "https://i.pravatar.cc/160?img=12",
+    },
+    {
+      name: "সাবিনা আক্তার",
+      role: "UDC, কুমিল্লা",
+      quote: "জন্ম নিবন্ধন সার্চ আগে ঘণ্টা লাগত — এখন ৫ সেকেন্ডে পাই। গ্রাহক খুশি।",
+      avatar: "https://i.pravatar.cc/160?img=45",
+    },
+    {
+      name: "তানভীর আহমেদ",
+      role: "নাগরিক সেবা কেন্দ্র — চট্টগ্রাম",
+      quote: "পৌরসভা ও সিটি কর্পোরেশনের আবেদন ট্র্যাকিং একসাথে — সময় অনেক বাঁচে।",
+      avatar: "https://i.pravatar.cc/160?img=33",
+    },
+    {
+      name: "জাহিদ হাসান",
+      role: "কম্পিউটার দোকান, ঢাকা",
+      quote: "ফটোকপি, প্রিন্ট, NID আবেদন — সব সেবার আলাদা হিসাব। মাস শেষে আয় পরিষ্কার।",
+      avatar: "https://i.pravatar.cc/160?img=15",
+    },
+    {
+      name: "নুসরাত জাহান",
+      role: "ফ্রিল্যান্সার, সিলেট",
+      quote: "USD/BDT ইনভয়েস আর টাইম ট্র্যাকিং একসাথে — ক্লায়েন্টকে প্রফেশনাল রসিদ পাঠাতে পারি।",
+      avatar: "https://i.pravatar.cc/160?img=47",
+    },
+    {
+      name: "আবদুল করিম",
+      role: "পৌরসভা উদ্যোক্তা — খুলনা",
+      quote: "ভি.জি.এফ বিতরণে QR স্ক্যান করেই কাজ হয়, ডুপ্লিকেট আর নেই। দারুণ কাজের সফটওয়্যার।",
+      avatar: "https://i.pravatar.cc/160?img=68",
+    },
   ];
 
   const trustLogos = ["UDC", "ইউনিয়ন পরিষদ", "পৌরসভা", "উপজেলা", "সিটি কর্পোরেশন", "জন্ম নিবন্ধন", "NID সেবা", "ভূমি অফিস", "পাসপোর্ট", "NBR"];
@@ -609,44 +649,67 @@ function GuestLanding() {
       <RolesShowcase />
 
       {/* ========== HOW IT WORKS ========== */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
+      <section className="relative mx-auto max-w-6xl px-4 py-20">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-24 -z-10 mx-auto h-72 max-w-3xl rounded-full bg-gradient-to-r from-primary/10 via-fuchsia-500/10 to-amber-500/10 blur-3xl" />
+
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Zap className="h-3.5 w-3.5" /> ৫ ধাপে সম্পূর্ণ ব্যবস্থাপনা
+            <Zap className="h-3.5 w-3.5" /> ৬ ধাপে সম্পূর্ণ ব্যবস্থাপনা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা ও রিপোর্ট — প্ল্যাটফর্মের পুরো যাত্রা এক ঝলকে।
+            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা, রিপোর্ট ও ব্যাকআপ — পুরো যাত্রা ছয়টি সহজ ধাপে।
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {steps.map((s, i) => (
-            <div key={s.n} className="card-premium relative flex flex-col p-6 sm:p-7">
-              <div className="absolute right-5 top-5 font-mono text-6xl font-black text-primary/10">{s.n}</div>
-              <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-md`}>
-                <s.icon className="h-6 w-6" />
+        {/* Timeline connector — desktop */}
+        <div className="relative mt-14">
+          <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent lg:block" />
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {steps.map((s) => (
+              <div
+                key={s.n}
+                className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-6 shadow-card backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant sm:p-7"
+              >
+                {/* gradient accent strip */}
+                <div aria-hidden className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${s.grad}`} />
+                {/* glow blob */}
+                <div aria-hidden className={`pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
+
+                <div className="flex items-start gap-4">
+                  <div className="relative shrink-0">
+                    <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-lg ring-4 ring-background`}>
+                      <s.icon className="h-7 w-7" />
+                    </div>
+                    <span className="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-foreground text-[11px] font-extrabold text-background">
+                      {s.n}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">ধাপ {s.n}</div>
+                    <div className="mt-1 text-lg font-bold leading-snug sm:text-xl">{s.title}</div>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {s.chips.map((c) => (
+                    <span
+                      key={c}
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80"
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">ধাপ {s.n}</span>
-              </div>
-              <div className="mt-1 text-lg font-bold sm:text-xl">{s.title}</div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {s.chips.map((c) => (
-                  <span key={c} className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
-                    {c}
-                  </span>
-                ))}
-              </div>
-              {i < steps.length - 1 && (
-                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary lg:block" />
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
           <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
             <LogIn className="h-4 w-4" /> এখনই শুরু করুন <ArrowRight className="h-4 w-4" />
           </Link>
@@ -655,6 +718,7 @@ function GuestLanding() {
           </a>
         </div>
       </section>
+
 
 
 
@@ -695,26 +759,34 @@ function GuestLanding() {
             <MessageCircle className="h-3.5 w-3.5" /> ব্যবহারকারীদের কথা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">যাঁরা ইতিমধ্যে ব্যবহার করছেন</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">সারা বাংলাদেশের উদ্যোক্তা, দোকানদার ও ফ্রিল্যান্সারদের অভিজ্ঞতা</p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((t) => (
-            <figure key={t.name} className="card-premium flex flex-col p-6">
-              <div className="text-5xl leading-none text-primary/30">“</div>
-              <blockquote className="-mt-2 text-sm text-foreground/90">{t.quote}</blockquote>
-              <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-sm font-bold text-primary-foreground">
-                  {t.name.slice(0, 1)}
-                </div>
-                <div>
-                  <div className="text-sm font-bold">{t.name}</div>
-                  <div className="text-xs text-muted-foreground">{t.role}</div>
+            <figure key={t.name} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-6 shadow-card backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant">
+              <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl transition-opacity group-hover:opacity-60" />
+              <div className="text-5xl leading-none text-primary/40">“</div>
+              <blockquote className="-mt-2 text-sm leading-relaxed text-foreground/90">{t.quote}</blockquote>
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-border/60 pt-4">
+                <img
+                  src={t.avatar}
+                  alt={t.name}
+                  loading="lazy"
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-primary/30"
+                />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold">{t.name}</div>
+                  <div className="truncate text-xs text-muted-foreground">{t.role}</div>
                 </div>
               </figcaption>
             </figure>
           ))}
         </div>
       </section>
+
 
       {/* ========== SUPPORT / CONTACT ========== */}
       <section id="support" className="mx-auto max-w-6xl px-4 py-20">
@@ -827,7 +899,7 @@ function FeatureDemoSlider() {
       desc: "আজকের আয়, খরচ, বকেয়া ও আবেদনের অগ্রগতি — সব এক স্ক্রিনে।",
       icon: Wallet,
       grad: "from-emerald-500 to-teal-600",
-      href: "/dashboard",
+      href: "/workspace",
       steps: [
         { title: "লগইনের পর হোমে আসুন", detail: "ড্যাশবোর্ড স্বয়ংক্রিয়ভাবে আজকের সব পরিসংখ্যান দেখাবে।" },
         { title: "মূল মেট্রিক্স দেখুন", detail: "নিট আয়, সেবা সংখ্যা, বকেয়া ও গ্রাহক — কার্ডে এক ক্লিকে বিস্তারিত।" },

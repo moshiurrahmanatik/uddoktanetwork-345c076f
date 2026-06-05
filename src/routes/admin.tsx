@@ -209,7 +209,7 @@ function AdminPage() {
       <div className="mx-auto max-w-md rounded-2xl border border-destructive/40 bg-destructive/10 p-6 text-center text-destructive">
         <h2 className="text-lg font-bold">প্রবেশাধিকার নেই</h2>
         <p className="mt-1 text-sm">শুধু সুপার এডমিন এই পৃষ্ঠা দেখতে পারবেন।</p>
-        <Link to="/dashboard" className="mt-4 inline-block text-xs underline">ড্যাশবোর্ডে ফিরুন</Link>
+        <Link to="/workspace" className="mt-4 inline-block text-xs underline">ড্যাশবোর্ডে ফিরুন</Link>
       </div>
     );
   }
@@ -239,7 +239,7 @@ function AdminPage() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <Link
-            to="/dashboard"
+            to="/workspace"
             className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 sm:px-3"
             title="ইউজার প্যানেলে যান"
           >

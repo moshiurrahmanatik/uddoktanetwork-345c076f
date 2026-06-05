@@ -18,7 +18,7 @@ export function BottomNav() {
   ];
 
   const shopItems = [
-    { to: "/shop", label: "ড্যাশবোর্ড", icon: Home, exact: true, color: "#2563eb" },
+    { to: "/dashboard", label: "ড্যাশবোর্ড", icon: Home, exact: true, color: "#2563eb" },
     { to: "/shop/sales", label: "বিক্রি", icon: ShoppingCart, color: "#16a34a" },
     { to: "/shop/products", label: "পণ্য", icon: Package, color: "#0ea5e9" },
     { to: "/shop/expenses", label: "খরচ", icon: TrendingDown, color: "#ef4444" },

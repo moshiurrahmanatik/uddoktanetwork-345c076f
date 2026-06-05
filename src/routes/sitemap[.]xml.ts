@@ -12,6 +12,7 @@ interface SitemapEntry {
 const ENTRIES: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/dashboard", changefreq: "weekly", priority: "0.8" },
+  { path: "/workspace", changefreq: "weekly", priority: "0.7" },
   { path: "/birth", changefreq: "weekly", priority: "0.8" },
   { path: "/voters", changefreq: "weekly", priority: "0.8" },
   { path: "/applications", changefreq: "weekly", priority: "0.8" },
@@ -21,7 +22,6 @@ const ENTRIES: SitemapEntry[] = [
   { path: "/tax", changefreq: "weekly", priority: "0.7" },
   { path: "/vgf", changefreq: "weekly", priority: "0.7" },
   { path: "/services", changefreq: "monthly", priority: "0.7" },
-  { path: "/shop", changefreq: "weekly", priority: "0.7" },
   { path: "/freelancer", changefreq: "weekly", priority: "0.7" },
   { path: "/freelancer/projects", changefreq: "weekly", priority: "0.6" },
   { path: "/freelancer/clients", changefreq: "weekly", priority: "0.6" },
