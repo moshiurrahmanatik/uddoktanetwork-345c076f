@@ -329,7 +329,7 @@ export function CommandPalette() {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="দোকান">
-          <CommandItem onSelect={go("/shop")}>
+          <CommandItem onSelect={go("/dashboard")}>
             <Store /> দোকান ড্যাশবোর্ড
           </CommandItem>
         </CommandGroup>
