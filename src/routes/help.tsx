@@ -205,7 +205,7 @@ const FEATURE_MANUALS: ManualEntry[] = [
   {
     title: "দোকান POS",
     subtitle: "পণ্য, বিক্রয়, স্টক, বাকি",
-    to: "/shop",
+    to: "/dashboard",
     icon: Store,
     color: "from-amber-500 to-orange-500",
     steps: [
