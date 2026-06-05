@@ -52,6 +52,7 @@ function passwordStrength(p: string) {
 
 function AuthPage() {
   const { user, loading } = useAuth();
+  const branding = useBranding();
   const navigate = useNavigate();
   const redirectingRef = useRef(false);
 
