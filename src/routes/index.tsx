@@ -101,7 +101,7 @@ function _UnusedLoggedInHome() {
   }
 
   if (user && profile?.account_type === "shop") {
-    return <Navigate to="/shop" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
   if (user && profile?.account_type === "freelancer") {
     return <Navigate to="/freelancer" replace />;
