@@ -663,9 +663,6 @@ function GuestLanding() {
             <Zap className="h-3.5 w-3.5" /> ৬ ধাপে সম্পূর্ণ ব্যবস্থাপনা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
-          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            সাইনআপ থেকে শুরু করে ব্যবসা পরিচালনা, রিপোর্ট ও ব্যাকআপ — ছয়টি সহজ ধাপে।
-          </p>
         </div>
 
         {/* Compact 3-column grid */}
@@ -686,18 +683,8 @@ function GuestLanding() {
                 </span>
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">ধাপ {s.n}</div>
-                  <div className="text-base font-bold leading-snug">{s.title}</div>
+                  <div className="text-sm font-bold leading-snug">{s.title}</div>
                 </div>
-              </div>
-
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground line-clamp-3">{s.desc}</p>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {s.chips.map((c) => (
-                  <span key={c} className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-2 py-0.5 text-[10px] font-medium text-foreground/80">
-                    <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
-                  </span>
-                ))}
               </div>
             </li>
           ))}
