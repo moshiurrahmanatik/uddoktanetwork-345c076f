@@ -58,7 +58,6 @@ export function AppSidebar() {
   ];
 
   const shopItems = [
-    { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
     { to: "/shop", label: "দোকান ড্যাশবোর্ড", icon: Store, color: "#9333ea", exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },

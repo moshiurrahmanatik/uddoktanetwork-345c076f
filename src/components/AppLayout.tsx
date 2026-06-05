@@ -39,8 +39,9 @@ export function AppLayout() {
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
 
-  // Guest landing: clean public layout for non-authenticated visitors on the home page
-  const isGuestLanding = !authLoading && !user && path === "/";
+  // Public landing layout for the home page — always show clean layout (no sidebar)
+  // regardless of authentication state, so logged-in users see the guest landing too.
+  const isGuestLanding = path === "/";
   if (isGuestLanding) {
     return (
       <ConfirmDialogProvider>
@@ -53,12 +54,16 @@ export function AppLayout() {
             </Link>
             <div className="ml-auto flex items-center gap-2">
               <ThemeToggle />
-              <Link
-                to="/auth"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-card hover:opacity-90 sm:text-sm"
-              >
-                <LogIn className="h-4 w-4" /> লগইন
-              </Link>
+              {user ? (
+                <UserMenu />
+              ) : (
+                <Link
+                  to="/auth"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-card hover:opacity-90 sm:text-sm"
+                >
+                  <LogIn className="h-4 w-4" /> লগইন
+                </Link>
+              )}
             </div>
           </header>
           <main className="flex-1">
