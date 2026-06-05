@@ -5,7 +5,7 @@ import {
   ShieldCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, Check,
   Fingerprint, Zap, Building2, Store, Sparkles,
 } from "lucide-react";
-import { useBranding } from "@/lib/branding";
+import authHero from "@/assets/auth-hero.png";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -51,7 +51,6 @@ function passwordStrength(p: string) {
 
 function AuthPage() {
   const { user, loading } = useAuth();
-  const branding = useBranding();
   const navigate = useNavigate();
   const redirectingRef = useRef(false);
 
@@ -503,16 +502,16 @@ function AuthPage() {
                 ইউনিয়ন পরিষদ, পৌরসভা, উপজেলা ও সিটি কর্পোরেশন ব্যবস্থাপনা, ব্যবসা পরিচালনা, ক্লায়েন্ট ম্যানেজমেন্ট, আয়-ব্যয় হিসাব — সবকিছু এক জায়গায়।
               </p>
             </div>
-            <div className="relative flex-1 min-h-0 flex items-center justify-center p-8">
+            <div className="relative flex-1 min-h-0 flex items-end justify-center">
               <img
-                src={branding.logoUrl}
-                alt={branding.siteName}
-                width={400}
-                height={400}
-                className="max-h-full max-w-full object-contain drop-shadow-2xl"
+                src={authHero}
+                alt="উদ্যোক্তা নেটওয়ার্ক"
+                width={768}
+                height={1024}
+                className="h-full w-full object-contain object-bottom drop-shadow-2xl"
+                loading="lazy"
               />
             </div>
-
           </div>
 
           {/* Floating spark badge */}
