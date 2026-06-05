@@ -612,26 +612,51 @@ function GuestLanding() {
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Zap className="h-3.5 w-3.5" /> ৩ ধাপে শুরু
+            <Zap className="h-3.5 w-3.5" /> ৫ ধাপে সম্পূর্ণ ব্যবস্থাপনা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
-          <p className="mt-3 text-sm text-muted-foreground sm:text-base">কোনো ইনস্টলেশন নেই, কোনো জটিলতা নেই — শুধু সাইনআপ আর কাজ শুরু।</p>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা ও রিপোর্ট — প্ল্যাটফর্মের পুরো যাত্রা এক ঝলকে।
+          </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.n} className="card-premium relative p-6 sm:p-7">
-              <div className="absolute right-5 top-5 font-mono text-5xl font-black text-primary/10">{s.n}</div>
-              <div className="icon-tile mb-4 h-12 w-12 text-lg font-bold">{s.n}</div>
-              <div className="text-lg font-bold">{s.title}</div>
-              <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
+            <div key={s.n} className="card-premium relative flex flex-col p-6 sm:p-7">
+              <div className="absolute right-5 top-5 font-mono text-6xl font-black text-primary/10">{s.n}</div>
+              <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-md`}>
+                <s.icon className="h-6 w-6" />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">ধাপ {s.n}</span>
+              </div>
+              <div className="mt-1 text-lg font-bold sm:text-xl">{s.title}</div>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {s.chips.map((c) => (
+                  <span key={c} className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
+                    {c}
+                  </span>
+                ))}
+              </div>
               {i < steps.length - 1 && (
-                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary md:block" />
+                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary lg:block" />
               )}
             </div>
           ))}
         </div>
+
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
+            <LogIn className="h-4 w-4" /> এখনই শুরু করুন <ArrowRight className="h-4 w-4" />
+          </Link>
+          <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold hover:border-primary hover:text-primary">
+            <Sparkles className="h-4 w-4" /> সব ফিচার দেখুন
+          </a>
+        </div>
       </section>
+
+
 
       {/* ========== BENTO FEATURES ========== */}
       <section id="features" className="relative mx-auto max-w-6xl px-4 py-20">
