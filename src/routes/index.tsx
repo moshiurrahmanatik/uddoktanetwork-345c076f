@@ -655,8 +655,8 @@ function GuestLanding() {
       <RolesShowcase />
 
       {/* ========== HOW IT WORKS ========== */}
-      <section className="relative mx-auto max-w-6xl px-4 py-20">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-24 -z-10 mx-auto h-72 max-w-3xl rounded-full bg-gradient-to-r from-primary/10 via-fuchsia-500/10 to-amber-500/10 blur-3xl" />
+      <section className="relative mx-auto max-w-6xl px-4 py-14">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-16 -z-10 mx-auto h-56 max-w-3xl rounded-full bg-gradient-to-r from-primary/10 via-fuchsia-500/10 to-amber-500/10 blur-3xl" />
 
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -664,67 +664,46 @@ function GuestLanding() {
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা, রিপোর্ট ও ব্যাকআপ — পুরো যাত্রা ছয়টি সহজ ধাপে।
+            সাইনআপ থেকে শুরু করে ব্যবসা পরিচালনা, রিপোর্ট ও ব্যাকআপ — ছয়টি সহজ ধাপে।
           </p>
         </div>
 
-        {/* Vertical alternating timeline */}
-        <div className="relative mx-auto mt-16 max-w-5xl">
-          {/* center spine */}
-          <div aria-hidden className="pointer-events-none absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-primary/10 via-primary/40 to-primary/10 md:left-1/2 md:-translate-x-1/2" />
+        {/* Compact 3-column grid */}
+        <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map((s) => (
+            <li
+              key={s.n}
+              className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-5 shadow-card backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant"
+            >
+              <div aria-hidden className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
+              <span aria-hidden className={`pointer-events-none absolute right-3 top-1 bg-gradient-to-br ${s.grad} bg-clip-text text-5xl font-extrabold leading-none text-transparent opacity-20 select-none`}>
+                {s.n}
+              </span>
 
-          <ol className="space-y-10 md:space-y-16">
-            {steps.map((s, i) => {
-              const isLeft = i % 2 === 0;
-              return (
-                <li key={s.n} className="relative md:grid md:grid-cols-2 md:gap-12">
-                  {/* node dot on spine */}
-                  <div aria-hidden className="absolute left-6 top-6 z-10 -translate-x-1/2 md:left-1/2">
-                    <div className={`flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${s.grad} ring-4 ring-background shadow-glow`}>
-                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                    </div>
-                  </div>
+              <div className="flex items-center gap-3">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-lg`}>
+                  <s.icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">ধাপ {s.n}</div>
+                  <div className="text-base font-bold leading-snug">{s.title}</div>
+                </div>
+              </div>
 
-                  {/* card */}
-                  <div className={`group relative pl-14 md:pl-0 ${isLeft ? "md:pr-10 md:text-right" : "md:col-start-2 md:pl-10"}`}>
-                    <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-5 shadow-card backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant sm:p-6">
-                      <div aria-hidden className={`pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gradient-to-br ${s.grad} opacity-10 blur-2xl transition-opacity group-hover:opacity-25`} />
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground line-clamp-3">{s.desc}</p>
 
-                      <div className={`flex items-center gap-3 ${isLeft ? "md:flex-row-reverse md:text-right" : ""}`}>
-                        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-lg`}>
-                          <s.icon className="h-5 w-5" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground">ধাপ {s.n}</div>
-                          <div className="text-base font-bold leading-snug sm:text-lg">{s.title}</div>
-                        </div>
-                      </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {s.chips.map((c) => (
+                  <span key={c} className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-2 py-0.5 text-[10px] font-medium text-foreground/80">
+                    <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
 
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-
-                      <div className={`mt-4 flex flex-wrap gap-1.5 ${isLeft ? "md:justify-end" : ""}`}>
-                        {s.chips.map((c) => (
-                          <span key={c} className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
-                            <CheckCircle2 className="h-3 w-3 text-primary" /> {c}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* giant numeral on opposite column (desktop only) */}
-                  <div aria-hidden className={`hidden md:flex md:items-center ${isLeft ? "md:col-start-2 md:justify-start md:pl-10" : "md:col-start-1 md:row-start-1 md:justify-end md:pr-10"}`}>
-                    <span className={`bg-gradient-to-br ${s.grad} bg-clip-text font-extrabold leading-none text-transparent opacity-80 select-none [font-size:clamp(5rem,9vw,9rem)]`}>
-                      {s.n}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        <div className="mt-12 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
             <LogIn className="h-4 w-4" /> এখনই শুরু করুন <ArrowRight className="h-4 w-4" />
           </Link>
