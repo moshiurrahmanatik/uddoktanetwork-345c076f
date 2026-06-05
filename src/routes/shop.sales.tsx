@@ -126,6 +126,9 @@ function SalesPage() {
                   <Button size="icon" variant="ghost" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
                     <Printer className="h-4 w-4" />
                   </Button>
+                  <Button size="icon" variant="ghost" onClick={() => setEditing(s)} title="এডিট">
+                    <Pencil className="h-4 w-4" />
+                  </Button>
                   <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
                     <Trash2 className="h-4 w-4 text-rose-500" />
                   </Button>
@@ -136,7 +139,93 @@ function SalesPage() {
         </div>
       )}
       <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
+      <EditSaleDialog
+        sale={editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => { setEditing(null); load(); }}
+      />
     </div>
+  );
+}
+
+function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose: () => void; onSaved: () => void }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [date, setDate] = useState("");
+  const [discount, setDiscount] = useState("0");
+  const [paid, setPaid] = useState("0");
+  const [method, setMethod] = useState("cash");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!sale) return;
+    setName(sale.customer_name ?? "");
+    setPhone(sale.customer_phone ?? "");
+    setDate(sale.sale_date);
+    setDiscount(String(sale.discount ?? 0));
+    setPaid(String(sale.paid ?? 0));
+    setMethod(sale.payment_method ?? "cash");
+    setNotes(sale.notes ?? "");
+  }, [sale]);
+
+  if (!sale) return null;
+  const subtotal = Number(sale.subtotal ?? 0);
+  const total = subtotal - (Number(discount) || 0);
+  const due = total - (Number(paid) || 0);
+
+  const save = async () => {
+    setBusy(true);
+    const { error } = await supabase.from("shop_sales").update({
+      sale_date: date,
+      customer_name: name.trim() || null,
+      customer_phone: phone.trim() || null,
+      discount: Number(discount) || 0,
+      total, paid: Number(paid) || 0, due,
+      payment_method: method,
+      notes: notes.trim() || null,
+    }).eq("id", sale.id);
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("আপডেট হয়েছে");
+    onSaved();
+  };
+
+  return (
+    <Dialog open={!!sale} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>বিক্রয় এডিট</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="গ্রাহকের নাম" />
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="ফোন" />
+          </div>
+          <div>
+            <label className="text-xs font-medium">তারিখ</label>
+            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div className="space-y-1 text-sm">
+            <div className="flex justify-between"><span>সাবটোটাল</span><b>৳{subtotal.toLocaleString("bn-BD")}</b></div>
+            <div className="flex justify-between items-center gap-2"><span>ছাড়</span><Input type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} className="w-24 h-8 text-right" /></div>
+            <div className="flex justify-between text-base"><span>মোট</span><b>৳{total.toLocaleString("bn-BD")}</b></div>
+            <div className="flex justify-between items-center gap-2"><span>পরিশোধিত</span><Input type="number" value={paid} onChange={(e) => setPaid(e.target.value)} className="w-24 h-8 text-right" /></div>
+            <div className="flex justify-between"><span>বাকি</span><b className={due > 0 ? "text-rose-600" : "text-emerald-600"}>৳{due.toLocaleString("bn-BD")}</b></div>
+            <div className="flex gap-2 pt-1">
+              {["cash", "bkash", "nagad", "card"].map((m) => (
+                <button key={m} type="button" onClick={() => setMethod(m)}
+                  className={`px-3 py-1 rounded-md text-xs ${method === m ? "bg-primary text-primary-foreground" : "border"}`}>{m}</button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-medium">নোট</label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+          <p className="text-[11px] text-muted-foreground">দ্রষ্টব্য: আইটেম পরিবর্তনের জন্য বিক্রয়টি মুছে নতুন করে তৈরি করুন।</p>
+          <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ"}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
