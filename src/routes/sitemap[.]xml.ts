@@ -22,7 +22,6 @@ const ENTRIES: SitemapEntry[] = [
   { path: "/tax", changefreq: "weekly", priority: "0.7" },
   { path: "/vgf", changefreq: "weekly", priority: "0.7" },
   { path: "/services", changefreq: "monthly", priority: "0.7" },
-  { path: "/shop", changefreq: "weekly", priority: "0.7" },
   { path: "/freelancer", changefreq: "weekly", priority: "0.7" },
   { path: "/freelancer/projects", changefreq: "weekly", priority: "0.6" },
   { path: "/freelancer/clients", changefreq: "weekly", priority: "0.6" },
