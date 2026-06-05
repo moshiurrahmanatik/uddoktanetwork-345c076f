@@ -569,7 +569,7 @@ function GuestLanding() {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
             <Zap className="h-3.5 w-3.5" /> ৩ ধাপে শুরু
           </span>
-          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কত সহজে শুরু করবেন?</h2>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">কোনো ইনস্টলেশন নেই, কোনো জটিলতা নেই — শুধু সাইনআপ আর কাজ শুরু।</p>
         </div>
 
