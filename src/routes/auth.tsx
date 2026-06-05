@@ -9,6 +9,7 @@ import authHero from "@/assets/auth-hero.png";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useBranding } from "@/lib/branding";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
@@ -51,6 +52,7 @@ function passwordStrength(p: string) {
 
 function AuthPage() {
   const { user, loading } = useAuth();
+  const branding = useBranding();
   const navigate = useNavigate();
   const redirectingRef = useRef(false);
 
@@ -266,8 +268,8 @@ function AuthPage() {
           <div className="mx-auto w-full max-w-sm">
             {/* Heading */}
             <div className="mb-5 text-center">
-              <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-elegant">
-                <Fingerprint className="h-5 w-5" />
+              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 p-2 shadow-elegant">
+                <img src={branding.logoUrl} alt={branding.siteName} className="h-full w-full object-contain" />
               </div>
               <h1 className="text-2xl font-bold tracking-tight uppercase">
                 <span className="text-shine">{title}</span>
