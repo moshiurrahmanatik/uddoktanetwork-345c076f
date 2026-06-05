@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video, BarChart3 } from "lucide-react";
 import { TutorialVideos, useTutorials } from "@/components/TutorialVideos";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
@@ -409,11 +409,56 @@ function GuestLanding() {
     { icon: LifeBuoy, title: "ফিডব্যাক ও সাপোর্ট", desc: "সমস্যা রিপোর্ট ও সরাসরি সাহায্য।", grad: "from-sky-500 to-blue-600" },
   ];
 
-  const steps = [
-    { n: "১", title: "অ্যাকাউন্ট খুলুন", desc: "মাত্র ১ মিনিটে সাইনআপ — উদ্যোক্তা, কম্পিউটার দোকান অথবা ফ্রিল্যান্সার।" },
-    { n: "২", title: "ডেটা যোগ করুন", desc: "Excel/PDF আপলোড বা NID স্ক্যান — সেকেন্ডে প্রস্তুত।" },
-    { n: "৩", title: "প্রতিদিন ব্যবহার করুন", desc: "সেবা দিন, হিসাব রাখুন, রিপোর্ট দেখুন — সব এক জায়গায়।" },
+  const steps: {
+    n: string;
+    title: string;
+    desc: string;
+    icon: typeof Wallet;
+    grad: string;
+    chips: string[];
+  }[] = [
+    {
+      n: "১",
+      title: "অ্যাকাউন্ট খুলুন",
+      desc: "১ মিনিটে সাইনআপ — উদ্যোক্তা / UDC, কম্পিউটার দোকান অথবা ফ্রিল্যান্সার হিসেবে। আপনার ভূমিকা অনুযায়ী মেনু ও ড্যাশবোর্ড স্বয়ংক্রিয়ভাবে সাজানো হবে।",
+      icon: LogIn,
+      grad: "from-blue-500 to-indigo-600",
+      chips: ["৩ ধরনের অ্যাকাউন্ট", "ইমেইল ভেরিফিকেশন", "ক্রেডিট কার্ড লাগে না"],
+    },
+    {
+      n: "২",
+      title: "ডেটা ইমপোর্ট ও OCR",
+      desc: "জন্ম নিবন্ধনের Excel, ভোটার তালিকার PDF আপলোড করুন; NID/জন্মসনদের ছবি থেকে এক ক্লিকে OCR — সিঙ্গেল বা ব্যাচ স্ক্যানে সেকেন্ডে ডেটা প্রস্তুত।",
+      icon: ScanLine,
+      grad: "from-cyan-500 to-sky-600",
+      chips: ["Excel / PDF আপলোড", "NID OCR ৯৯%", "ব্যাচ OCR স্ক্যান"],
+    },
+    {
+      n: "৩",
+      title: "দৈনিক সেবা পরিচালনা",
+      desc: "জন্ম নিবন্ধন ও ভোটার সার্চ, ভি.জি.এফ বিতরণ, ট্যাক্স আদায়, কাস্টম তালিকা, আবেদন ট্র্যাকিং, পেমেন্ট ও গ্রাহক CRM — সব এক জায়গায়।",
+      icon: HandHeart,
+      grad: "from-emerald-500 to-teal-600",
+      chips: ["আবেদন ট্র্যাকিং", "ভি.জি.এফ", "ট্যাক্স", "গ্রাহক CRM"],
+    },
+    {
+      n: "৪",
+      title: "ব্যবসা ও ফ্রিল্যান্স ম্যানেজমেন্ট",
+      desc: "কম্পিউটার দোকানের জন্য POS, পণ্য/স্টক, বাকির খাতা ও সাপ্লাইয়ার; ফ্রিল্যান্সারের জন্য ক্লায়েন্ট, প্রজেক্ট, USD/BDT ইনভয়েস ও টাইম ট্র্যাকিং।",
+      icon: Store,
+      grad: "from-fuchsia-500 to-purple-600",
+      chips: ["POS ও স্টক", "বাকির খাতা", "ইনভয়েস", "টাইম ট্র্যাকিং"],
+    },
+    {
+      n: "৫",
+      title: "রিপোর্ট, ব্যাকআপ ও বৃদ্ধি",
+      desc: "দিন/মাস/বছরের আয়-ব্যয় চার্ট ও PDF রিপোর্ট, নিরাপদ ক্লাউড ব্যাকআপ, নোটিফিকেশন, ক্যালেন্ডার রিমাইন্ডার এবং রেফারাল বোনাসে আয় বাড়ান।",
+      icon: BarChart3,
+      grad: "from-amber-500 to-orange-600",
+      chips: ["রিপোর্ট ও চার্ট", "ক্লাউড ব্যাকআপ", "ক্যালেন্ডার", "রেফারাল বোনাস"],
+    },
   ];
+
 
   const testimonials = [
     { name: "মোঃ রফিকুল ইসলাম", role: "উদ্যোক্তা, ইউনিয়ন পরিষদ — রংপুর", quote: "আগে খাতায় হিসাব রাখতাম, এখন এক ক্লিকে দিনশেষের রিপোর্ট পাই। জীবন সহজ হয়ে গেছে।" },
@@ -567,26 +612,51 @@ function GuestLanding() {
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            <Zap className="h-3.5 w-3.5" /> ৩ ধাপে শুরু
+            <Zap className="h-3.5 w-3.5" /> ৫ ধাপে সম্পূর্ণ ব্যবস্থাপনা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">কীভাবে ব্যবহার করবেন?</h2>
-          <p className="mt-3 text-sm text-muted-foreground sm:text-base">কোনো ইনস্টলেশন নেই, কোনো জটিলতা নেই — শুধু সাইনআপ আর কাজ শুরু।</p>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+            সাইনআপ থেকে শুরু করে দৈনন্দিন সেবা, ব্যবসা পরিচালনা ও রিপোর্ট — প্ল্যাটফর্মের পুরো যাত্রা এক ঝলকে।
+          </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((s, i) => (
-            <div key={s.n} className="card-premium relative p-6 sm:p-7">
-              <div className="absolute right-5 top-5 font-mono text-5xl font-black text-primary/10">{s.n}</div>
-              <div className="icon-tile mb-4 h-12 w-12 text-lg font-bold">{s.n}</div>
-              <div className="text-lg font-bold">{s.title}</div>
-              <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
+            <div key={s.n} className="card-premium relative flex flex-col p-6 sm:p-7">
+              <div className="absolute right-5 top-5 font-mono text-6xl font-black text-primary/10">{s.n}</div>
+              <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-md`}>
+                <s.icon className="h-6 w-6" />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">ধাপ {s.n}</span>
+              </div>
+              <div className="mt-1 text-lg font-bold sm:text-xl">{s.title}</div>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {s.chips.map((c) => (
+                  <span key={c} className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-foreground/80">
+                    {c}
+                  </span>
+                ))}
+              </div>
               {i < steps.length - 1 && (
-                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary md:block" />
+                <ArrowRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-primary lg:block" />
               )}
             </div>
           ))}
         </div>
+
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link to="/auth" className="btn-shine inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elegant">
+            <LogIn className="h-4 w-4" /> এখনই শুরু করুন <ArrowRight className="h-4 w-4" />
+          </Link>
+          <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold hover:border-primary hover:text-primary">
+            <Sparkles className="h-4 w-4" /> সব ফিচার দেখুন
+          </a>
+        </div>
       </section>
+
+
 
       {/* ========== BENTO FEATURES ========== */}
       <section id="features" className="relative mx-auto max-w-6xl px-4 py-20">
