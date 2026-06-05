@@ -479,37 +479,37 @@ function GuestLanding() {
       name: "মোঃ রফিকুল ইসলাম",
       role: "উদ্যোক্তা, ইউনিয়ন পরিষদ — রংপুর",
       quote: "আগে খাতায় হিসাব রাখতাম, এখন এক ক্লিকে দিনশেষের রিপোর্ট পাই। জীবন সহজ হয়ে গেছে।",
-      avatar: "https://i.pravatar.cc/160?img=12",
+      avatar: testimonial1,
     },
     {
       name: "সাবিনা আক্তার",
       role: "UDC, কুমিল্লা",
       quote: "জন্ম নিবন্ধন সার্চ আগে ঘণ্টা লাগত — এখন ৫ সেকেন্ডে পাই। গ্রাহক খুশি।",
-      avatar: "https://i.pravatar.cc/160?img=45",
+      avatar: testimonial2,
     },
     {
       name: "তানভীর আহমেদ",
       role: "নাগরিক সেবা কেন্দ্র — চট্টগ্রাম",
       quote: "পৌরসভা ও সিটি কর্পোরেশনের আবেদন ট্র্যাকিং একসাথে — সময় অনেক বাঁচে।",
-      avatar: "https://i.pravatar.cc/160?img=33",
+      avatar: testimonial3,
     },
     {
       name: "জাহিদ হাসান",
       role: "কম্পিউটার দোকান, ঢাকা",
       quote: "ফটোকপি, প্রিন্ট, NID আবেদন — সব সেবার আলাদা হিসাব। মাস শেষে আয় পরিষ্কার।",
-      avatar: "https://i.pravatar.cc/160?img=15",
+      avatar: testimonial4,
     },
     {
       name: "নুসরাত জাহান",
       role: "ফ্রিল্যান্সার, সিলেট",
       quote: "USD/BDT ইনভয়েস আর টাইম ট্র্যাকিং একসাথে — ক্লায়েন্টকে প্রফেশনাল রসিদ পাঠাতে পারি।",
-      avatar: "https://i.pravatar.cc/160?img=47",
+      avatar: testimonial5,
     },
     {
       name: "আবদুল করিম",
       role: "পৌরসভা উদ্যোক্তা — খুলনা",
       quote: "ভি.জি.এফ বিতরণে QR স্ক্যান করেই কাজ হয়, ডুপ্লিকেট আর নেই। দারুণ কাজের সফটওয়্যার।",
-      avatar: "https://i.pravatar.cc/160?img=68",
+      avatar: testimonial6,
     },
   ];
 
