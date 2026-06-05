@@ -759,26 +759,34 @@ function GuestLanding() {
             <MessageCircle className="h-3.5 w-3.5" /> ব্যবহারকারীদের কথা
           </span>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">যাঁরা ইতিমধ্যে ব্যবহার করছেন</h2>
+          <p className="mt-3 text-sm text-muted-foreground sm:text-base">সারা বাংলাদেশের উদ্যোক্তা, দোকানদার ও ফ্রিল্যান্সারদের অভিজ্ঞতা</p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((t) => (
-            <figure key={t.name} className="card-premium flex flex-col p-6">
-              <div className="text-5xl leading-none text-primary/30">“</div>
-              <blockquote className="-mt-2 text-sm text-foreground/90">{t.quote}</blockquote>
-              <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-sm font-bold text-primary-foreground">
-                  {t.name.slice(0, 1)}
-                </div>
-                <div>
-                  <div className="text-sm font-bold">{t.name}</div>
-                  <div className="text-xs text-muted-foreground">{t.role}</div>
+            <figure key={t.name} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/80 p-6 shadow-card backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-elegant">
+              <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl transition-opacity group-hover:opacity-60" />
+              <div className="text-5xl leading-none text-primary/40">“</div>
+              <blockquote className="-mt-2 text-sm leading-relaxed text-foreground/90">{t.quote}</blockquote>
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-border/60 pt-4">
+                <img
+                  src={t.avatar}
+                  alt={t.name}
+                  loading="lazy"
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-primary/30"
+                />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold">{t.name}</div>
+                  <div className="truncate text-xs text-muted-foreground">{t.role}</div>
                 </div>
               </figcaption>
             </figure>
           ))}
         </div>
       </section>
+
 
       {/* ========== SUPPORT / CONTACT ========== */}
       <section id="support" className="mx-auto max-w-6xl px-4 py-20">
