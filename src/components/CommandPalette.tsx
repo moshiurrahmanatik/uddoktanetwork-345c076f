@@ -354,8 +354,8 @@ export function CommandPalette() {
         <CommandSeparator />
         <CommandGroup heading="অ্যাকাউন্ট">
           {user && !isAdmin && (
-            <CommandItem onSelect={go("/dashboard")}>
-              <LayoutDashboard /> ড্যাশবোর্ড <CommandShortcut>G D</CommandShortcut>
+            <CommandItem onSelect={go("/workspace")}>
+              <LayoutDashboard /> আমার ওয়ার্কস্পেস <CommandShortcut>G D</CommandShortcut>
             </CommandItem>
           )}
           {isAdmin && (
