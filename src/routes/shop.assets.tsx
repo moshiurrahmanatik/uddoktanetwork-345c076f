@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Pencil, Trash2, AlertTriangle, Wrench, Boxes, Banknote, PackagePlus } from "lucide-react";
+import { Plus, Pencil, Trash2, AlertTriangle, Wrench, Boxes, Banknote, PackagePlus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistentState } from "@/hooks/use-persistent-state";
+import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
 
 export const Route = createFileRoute("/shop/assets")({
   head: () => ({ meta: [{ title: "মূলধন ও সম্পদ — দোকান" }] }),
@@ -80,6 +81,36 @@ function AssetsPage() {
     if (error) return toast.error(error.message);
     toast.success("মুছে ফেলা হয়েছে"); load();
   };
+
+  const [syncing, setSyncing] = useState(false);
+  const syncPastSales = async () => {
+    if (!user) return;
+    if (!confirm("পুরানো বিক্রয়গুলো স্ক্যান করে কাগজ/কালি কেটে নেওয়া হবে। চালিয়ে যাবেন?")) return;
+    setSyncing(true);
+    try {
+      const { data: doneTxns } = await supabase.from("shop_consumable_txns")
+        .select("reference_sale_id").not("reference_sale_id", "is", null);
+      const doneIds = new Set((doneTxns ?? []).map((t: any) => t.reference_sale_id));
+      const { data: sales } = await supabase.from("shop_sales").select("id");
+      const pending = ((sales ?? []) as any[]).filter((s) => !doneIds.has(s.id));
+      if (pending.length === 0) { toast.success("সব বিক্রয় ইতিমধ্যে সিঙ্ক হয়েছে"); setSyncing(false); return; }
+      let processed = 0;
+      for (const s of pending) {
+        const { data: items } = await supabase.from("shop_sale_items")
+          .select("product_id,quantity").eq("sale_id", s.id);
+        if (!items?.length) continue;
+        await applyConsumableUsageForSale(user.id, s.id, items.map((it: any) => ({ product_id: it.product_id, quantity: Number(it.quantity) })));
+        processed++;
+      }
+      toast.success(`${processed} টি বিক্রয় সিঙ্ক হয়েছে`);
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message ?? "সিঙ্কে সমস্যা");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
 
   return (
     <div className="space-y-4">
