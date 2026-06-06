@@ -228,7 +228,7 @@ function ProductsPage() {
   );
 }
 
-function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; onSaved: () => void }) {
+function ProductForm({ userId, initial, defaultKind, allowProduct = true, consumables = [], onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; consumables?: ConsumableOpt[]; onSaved: () => void }) {
   const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
@@ -238,6 +238,8 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSave
   const [stock, setStock] = useState(initial?.stock.toString() ?? "0");
   const [minStock, setMinStock] = useState(initial?.min_stock.toString() ?? "0");
   const [barcode, setBarcode] = useState(initial?.barcode ?? "");
+  const [consumableId, setConsumableId] = useState<string>(initial?.consumable_id ?? "");
+  const [consumableQty, setConsumableQty] = useState(initial?.consumable_qty_per_unit ? String(initial.consumable_qty_per_unit) : "");
   const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -257,6 +259,8 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSave
       min_stock: isService ? 0 : (Number(minStock) || 0),
       barcode: isService ? null : (barcode.trim() || null),
       kind,
+      consumable_id: consumableId || null,
+      consumable_qty_per_unit: consumableId ? (Number(consumableQty) || 0) : 0,
     };
     const { error } = initial
       ? await supabase.from("shop_products").update(payload).eq("id", initial.id)
