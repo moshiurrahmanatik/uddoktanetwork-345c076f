@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download, FileText } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download, FileText, Banknote } from "lucide-react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { exportShopReport, printShopReportPdf } from "@/lib/shop-export";
 import { toast } from "sonner";
