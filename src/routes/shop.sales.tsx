@@ -478,8 +478,6 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={addByBarcode} title="পণ্য স্ক্যান করুন" />
     </div>
   );
-    </div>
-  );
 }
 
 function ItemPicker({ products, onPick }: { products: Product[]; onPick: (p: Product) => void }) {
