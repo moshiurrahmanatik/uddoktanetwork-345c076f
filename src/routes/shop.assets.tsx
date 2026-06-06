@@ -183,7 +183,10 @@ function AssetsPage() {
 
       {tab === "consumables" && (
         <>
-          <div className="flex justify-end">
+          <div className="flex justify-between gap-2">
+            <Button variant="outline" size="sm" onClick={syncPastSales} disabled={syncing}>
+              <RefreshCw className={`h-4 w-4 mr-1 ${syncing ? "animate-spin" : ""}`} /> পুরানো বিক্রয় সিঙ্ক
+            </Button>
             <Dialog open={coOpen} onOpenChange={(v) => { setCoOpen(v); if (!v) setCoEdit(null); }}>
               <DialogTrigger asChild><Button onClick={() => setCoEdit(null)}><Plus className="h-4 w-4 mr-1" /> নতুন আইটেম</Button></DialogTrigger>
               <DialogContent>
