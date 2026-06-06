@@ -156,7 +156,9 @@ function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose
   const [paid, setPaid] = useState("0");
   const [method, setMethod] = useState("cash");
   const [notes, setNotes] = useState("");
+  const [items, setItems] = useState<CartItem[]>([]);
   const [busy, setBusy] = useState(false);
+  const [loadingItems, setLoadingItems] = useState(false);
 
   useEffect(() => {
     if (!sale) return;
@@ -167,33 +169,71 @@ function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose
     setPaid(String(sale.paid ?? 0));
     setMethod(sale.payment_method ?? "cash");
     setNotes(sale.notes ?? "");
+    setLoadingItems(true);
+    supabase.from("shop_sale_items")
+      .select("product_id,product_name,quantity,unit_price")
+      .eq("sale_id", sale.id)
+      .then(({ data }) => {
+        setItems((data ?? []).map((it: any) => ({
+          product_id: it.product_id ?? null,
+          product_name: it.product_name,
+          quantity: Number(it.quantity),
+          unit_price: Number(it.unit_price),
+        })));
+        setLoadingItems(false);
+      });
   }, [sale]);
 
   if (!sale) return null;
-  const subtotal = Number(sale.subtotal ?? 0);
+  const subtotal = items.reduce((s, it) => s + it.quantity * it.unit_price, 0);
   const total = subtotal - (Number(discount) || 0);
   const due = total - (Number(paid) || 0);
 
+  const updateItem = (i: number, patch: Partial<CartItem>) =>
+    setItems((c) => c.map((it, idx) => idx === i ? { ...it, ...patch } : it));
+  const removeItem = (i: number) => setItems((c) => c.filter((_, idx) => idx !== i));
+  const addBlank = () => setItems((c) => [...c, { product_id: null, product_name: "", quantity: 1, unit_price: 0 }]);
+
   const save = async () => {
+    if (items.length === 0) return toast.error("কমপক্ষে একটি আইটেম রাখুন");
+    if (items.some((it) => !it.product_name.trim())) return toast.error("সব আইটেমের নাম দিন");
     setBusy(true);
-    const { error } = await supabase.from("shop_sales").update({
+    const { error: uerr } = await supabase.from("shop_sales").update({
       sale_date: date,
       customer_name: name.trim() || null,
       customer_phone: phone.trim() || null,
+      subtotal,
       discount: Number(discount) || 0,
       total, paid: Number(paid) || 0, due,
       payment_method: method,
       notes: notes.trim() || null,
     }).eq("id", sale.id);
+    if (uerr) { setBusy(false); return toast.error(uerr.message); }
+
+    // Replace items
+    await supabase.from("shop_sale_items").delete().eq("sale_id", sale.id);
+    const rows = items.map((it) => ({
+      sale_id: sale.id,
+      user_id: (sale as any).user_id ?? undefined,
+      product_id: it.product_id,
+      product_name: it.product_name.trim(),
+      quantity: it.quantity,
+      unit_price: it.unit_price,
+      line_total: it.quantity * it.unit_price,
+    }));
+    // user_id is required by RLS; fetch from current sale row
+    const { data: srow } = await supabase.from("shop_sales").select("user_id").eq("id", sale.id).single();
+    const uid = (srow as any)?.user_id;
+    const { error: ierr } = await supabase.from("shop_sale_items").insert(rows.map((r) => ({ ...r, user_id: uid })));
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (ierr) return toast.error(ierr.message);
     toast.success("আপডেট হয়েছে");
     onSaved();
   };
 
   return (
     <Dialog open={!!sale} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>বিক্রয় এডিট</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
@@ -204,6 +244,27 @@ function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose
             <label className="text-xs font-medium">তারিখ</label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
+
+          <Card className="p-2 space-y-1">
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-xs font-semibold">আইটেম</p>
+              <Button size="sm" variant="outline" onClick={addBlank}><Plus className="h-3 w-3 mr-1" /> যোগ</Button>
+            </div>
+            {loadingItems ? (
+              <p className="text-xs text-muted-foreground">লোড হচ্ছে…</p>
+            ) : items.length === 0 ? (
+              <p className="text-xs text-muted-foreground text-center py-2">কোনো আইটেম নেই</p>
+            ) : items.map((it, i) => (
+              <div key={i} className="flex items-center gap-1 text-sm">
+                <Input value={it.product_name} onChange={(e) => updateItem(i, { product_name: e.target.value })} placeholder="পণ্য/সেবা" className="flex-1 h-8" />
+                <Input type="number" value={it.quantity} onChange={(e) => updateItem(i, { quantity: Number(e.target.value) || 0 })} className="w-14 h-8" />
+                <span>×</span>
+                <Input type="number" value={it.unit_price} onChange={(e) => updateItem(i, { unit_price: Number(e.target.value) || 0 })} className="w-20 h-8" />
+                <Button size="icon" variant="ghost" onClick={() => removeItem(i)}><X className="h-3 w-3" /></Button>
+              </div>
+            ))}
+          </Card>
+
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>সাবটোটাল</span><b>৳{subtotal.toLocaleString("bn-BD")}</b></div>
             <div className="flex justify-between items-center gap-2"><span>ছাড়</span><Input type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} className="w-24 h-8 text-right" /></div>
@@ -221,7 +282,6 @@ function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose
             <label className="text-xs font-medium">নোট</label>
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
-          <p className="text-[11px] text-muted-foreground">দ্রষ্টব্য: আইটেম পরিবর্তনের জন্য বিক্রয়টি মুছে নতুন করে তৈরি করুন।</p>
           <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ"}</Button>
         </div>
       </DialogContent>
