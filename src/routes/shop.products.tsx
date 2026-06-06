@@ -64,6 +64,7 @@ const COMMON_SERVICES: { name: string; category: string; unit: string; sell_pric
 function ProductsPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<Product[]>([]);
+  const [consumables, setConsumables] = useState<ConsumableOpt[]>([]);
   const [query, setQuery] = usePersistentState("shop.products.q", "");
   const [tab, setTab] = usePersistentState<Kind>("shop.products.tab", "service");
   const [showProducts, setShowProducts] = usePersistentState<boolean>("shop.products.showProducts", false);
@@ -73,8 +74,12 @@ function ProductsPage() {
 
   const load = async () => {
     setLoading(true);
-    const { data } = await supabase.from("shop_products").select("*").order("name");
+    const [{ data }, { data: cd }] = await Promise.all([
+      supabase.from("shop_products").select("*").order("name"),
+      supabase.from("shop_consumables").select("id,name,unit,output_unit").order("name"),
+    ]);
     setItems((data as Product[]) ?? []);
+    setConsumables((cd as ConsumableOpt[]) ?? []);
     setLoading(false);
   };
   useEffect(() => { if (user) load(); }, [user]);
