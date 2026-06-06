@@ -34,7 +34,7 @@ function ReportsPage() {
   const [range, setRange] = usePersistentState<Range>("shop.reports.range", "30d");
   const [customFrom, setCustomFrom] = useState<string>(getRangeStart("month"));
   const [customTo, setCustomTo] = useState<string>(todayStr());
-  const [data, setData] = useState({ sales: 0, expenses: 0, investment: 0, due: 0, salesCount: 0 });
+  const [data, setData] = useState({ sales: 0, expenses: 0, equipment: 0, cogs: 0, due: 0, salesCount: 0 });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
@@ -45,21 +45,23 @@ function ReportsPage() {
     if (!user) return;
     setLoading(true);
     (async () => {
-      const [s, e] = await Promise.all([
+      const [s, e, eq, tx] = await Promise.all([
         supabase.from("shop_sales").select("total,due").gte("sale_date", from).lte("sale_date", to),
-        supabase.from("shop_expenses").select("amount,category").gte("expense_date", from).lte("expense_date", to),
+        supabase.from("shop_expenses").select("amount").gte("expense_date", from).lte("expense_date", to),
+        supabase.from("shop_equipment").select("price"),
+        supabase.from("shop_consumable_txns").select("total_cost").eq("txn_type", "usage").gte("txn_date", from).lte("txn_date", to),
       ]);
       const sales = (s.data ?? []).reduce((a, r: any) => a + Number(r.total || 0), 0);
       const due = (s.data ?? []).reduce((a, r: any) => a + Number(r.due || 0), 0);
-      const allExp = (e.data ?? []) as Array<{ amount: number; category: string }>;
-      const investment = allExp.filter((r) => /বিনিয়োগ|মূলধন/.test(r.category || "")).reduce((a, r) => a + Number(r.amount || 0), 0);
-      const expenses = allExp.reduce((a, r) => a + Number(r.amount || 0), 0) - investment;
-      setData({ sales, expenses, investment, due, salesCount: s.data?.length ?? 0 });
+      const expenses = (e.data ?? []).reduce((a, r: any) => a + Number(r.amount || 0), 0);
+      const equipment = (eq.data ?? []).reduce((a, r: any) => a + Number(r.price || 0), 0);
+      const cogs = (tx.data ?? []).reduce((a, r: any) => a + Number(r.total_cost || 0), 0);
+      setData({ sales, expenses, equipment, cogs, due, salesCount: s.data?.length ?? 0 });
       setLoading(false);
     })();
   }, [user, from, to]);
 
-  const profit = data.sales - data.expenses;
+  const profit = data.sales - data.expenses - data.cogs;
   const ranges: { key: Range; label: string }[] = [
     { key: "today", label: "আজ" },
     { key: "7d", label: "৭ দিন" },
