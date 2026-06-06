@@ -32,7 +32,7 @@ function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
-function renderCopy(data: ReceiptData, label: string, shopName: string, shopAddress: string, shopPhone: string) {
+function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, shopPhone: string) {
   const itemsHtml = data.items.map((it) => `
     <tr>
       <td>${esc(it.product_name)}</td>
@@ -42,7 +42,6 @@ function renderCopy(data: ReceiptData, label: string, shopName: string, shopAddr
     </tr>`).join("");
   return `
   <div class="copy">
-    <div class="copy-label">${esc(label)}</div>
     <div class="head">
       <h2>${esc(shopName)}</h2>
       ${shopAddress || shopPhone ? `<p class="muted">${esc(shopAddress)}${shopPhone ? ` • ${esc(shopPhone)}` : ""}</p>` : ""}
