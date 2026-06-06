@@ -31,7 +31,11 @@ type Product = {
   active: boolean;
   barcode: string | null;
   kind: Kind;
+  consumable_id: string | null;
+  consumable_qty_per_unit: number;
 };
+
+type ConsumableOpt = { id: string; name: string; unit: string; output_unit: string | null };
 
 // Common computer-shop services that owners can seed in one click
 const COMMON_SERVICES: { name: string; category: string; unit: string; sell_price: number }[] = [
