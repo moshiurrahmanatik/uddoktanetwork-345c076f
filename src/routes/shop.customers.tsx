@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Users, Phone, Calendar, ShoppingCart, Wallet, ArrowRight, Plus, UserPlus, ScanLine, Printer, IdCard, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
-import { orgStore } from "@/lib/org-store";
+import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 
 export const Route = createFileRoute("/shop/customers")({
   head: () => ({
