@@ -177,8 +177,9 @@ export async function printShopReportPdf(range: ExportRange) {
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"/>
     <title>আয়-ব্যয় রিপোর্ট — ${esc(shopName)}</title>
     <style>
+      ${NIKOSH_FONT_CSS}
       @page { size: A4; margin: 12mm; }
-      body { font-family: 'Bornomala','Noto Sans Bengali','SolaimanLipi',system-ui,sans-serif; color:#111; font-size: 12px; margin:0; }
+      body { font-family: ${PRINT_FONT_FAMILY}; color:#111; font-size: 12px; margin:0; }
       h1 { margin:0 0 4px; font-size: 22px; text-align:center; }
       .sub { text-align:center; color:#555; font-size:11px; margin-bottom: 8px; border-bottom: 2px solid #111; padding-bottom: 6px; }
       .title { text-align:center; font-size: 15px; font-weight:800; background:#111; color:#fff; padding:4px 12px; display:inline-block; border-radius:4px; margin: 10px auto; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
