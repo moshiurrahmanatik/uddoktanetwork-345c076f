@@ -334,6 +334,26 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, consum
           </div>
         </>
       )}
+      {consumables.length > 0 && (
+        <div className="rounded-md border bg-muted/30 p-2 space-y-2">
+          <p className="text-xs font-semibold">কনজিউমেবল ম্যাপিং (ঐচ্ছিক)</p>
+          <p className="text-[10px] text-muted-foreground">এই {isService ? "সেবা" : "পণ্য"} বিক্রির সময় কোন কাগজ/কালি কতটুকু খরচ হয়?</p>
+          <select value={consumableId} onChange={(e) => setConsumableId(e.target.value)}
+            className="w-full h-9 rounded-md border bg-background px-2 text-sm">
+            <option value="">— কোনো কনজিউমেবল নয় —</option>
+            {consumables.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          {consumableId && (() => {
+            const c = consumables.find((x) => x.id === consumableId);
+            return (
+              <div>
+                <label className="text-xs">প্রতি ইউনিটে কত {c?.output_unit || c?.unit} ব্যবহার?</label>
+                <Input type="number" value={consumableQty} onChange={(e) => setConsumableQty(e.target.value)} placeholder="যেমন: 1, 2, 10" />
+              </div>
+            );
+          })()}
+        </div>
+      )}
       <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}</Button>
       {!isService && (
         <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={(c) => { setBarcode(c); toast.success(`স্ক্যান: ${c}`); }} />
