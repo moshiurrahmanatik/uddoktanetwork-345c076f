@@ -177,7 +177,7 @@ function CustomersPage() {
 
   const printProfile = (c: CustomerProfile) => {
     const org = orgStore.get();
-    const shopName = org.name || "আমার দোকান";
+    const shopName = org.name || "";
     const shopAddress = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
     const w = window.open("", "_blank", "width=820,height=1100");
     if (!w) return;
@@ -359,6 +359,16 @@ function CustomersPage() {
                       }}>
                         <Pencil className="h-3 w-3" />
                       </Button>
+                      <Button size="sm" variant="outline" onClick={async () => {
+                        if (!selected.id) return;
+                        if (!confirm("রেজিস্টার্ড থেকে সাধারণ গ্রাহকে রূপান্তর করবেন? বিক্রয় ইতিহাস থাকবে।")) return;
+                        const { error } = await supabase.from("customers").update({ active: false }).eq("id", selected.id);
+                        if (error) return toast.error(error.message);
+                        toast.success("সাধারণ গ্রাহকে রূপান্তর হয়েছে");
+                        setSelected(null); load();
+                      }} title="সাধারণ গ্রাহকে রূপান্তর">
+                        সাধারণ
+                      </Button>
                       <Button size="sm" variant="outline" onClick={() => selected.id && deleteCustomer(selected.id)}>
                         <Trash2 className="h-3 w-3 text-rose-500" />
                       </Button>
@@ -403,17 +413,28 @@ function CustomersPage() {
 
                 {selected.source === "sale" && !selected.id && (
                   <Card className="p-3 bg-amber-500/5 border-amber-500/30">
-                    <p className="text-xs text-amber-700 mb-2">এই গ্রাহক রেজিস্টার্ড নয় — শুধু বিক্রয় থেকে। প্রোফাইলে সংরক্ষণ করুন।</p>
+                    <p className="text-xs text-amber-700 mb-2">এই গ্রাহক রেজিস্টার্ড নয় — শুধু বিক্রয় থেকে। প্রোফাইলে সংরক্ষণ করলে বিক্রয় ইতিহাস স্বয়ংক্রিয়ভাবে রেজিস্টার্ড প্রোফাইলের সাথে যুক্ত হবে।</p>
                     <Button size="sm" variant="outline" className="w-full" onClick={async () => {
                       if (!user) return;
+                      // If a deactivated customer exists with same phone, reactivate it instead of creating a new one
+                      if (selected.phone) {
+                        const { data: existing } = await supabase.from("customers")
+                          .select("id").eq("user_id", user.id).eq("phone", selected.phone).maybeSingle();
+                        if (existing?.id) {
+                          const { error } = await supabase.from("customers").update({ active: true, name: selected.name }).eq("id", existing.id);
+                          if (error) return toast.error(error.message);
+                          toast.success("রেজিস্টার্ড করা হয়েছে — পুরানো বিক্রয় যুক্ত হয়েছে");
+                          load(); return;
+                        }
+                      }
                       const { error } = await supabase.from("customers").insert({
                         user_id: user.id, name: selected.name, phone: selected.phone, active: true,
                       });
                       if (error) return toast.error(error.message);
-                      toast.success("গ্রাহক সংরক্ষিত");
+                      toast.success("গ্রাহক রেজিস্টার্ড হয়েছে");
                       load();
                     }}>
-                      <UserPlus className="h-3 w-3 mr-1" /> গ্রাহক হিসেবে সংরক্ষণ
+                      <UserPlus className="h-3 w-3 mr-1" /> রেজিস্টার্ড গ্রাহক হিসেবে সংরক্ষণ
                     </Button>
                   </Card>
                 )}

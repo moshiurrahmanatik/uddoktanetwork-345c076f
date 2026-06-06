@@ -142,6 +142,7 @@ function SalesPage() {
       <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
       <EditSaleDialog
         sale={editing}
+        products={products}
         onClose={() => setEditing(null)}
         onSaved={() => { setEditing(null); load(); }}
       />
@@ -149,7 +150,8 @@ function SalesPage() {
   );
 }
 
-function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose: () => void; onSaved: () => void }) {
+
+function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | null; products: Product[]; onClose: () => void; onSaved: () => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -249,8 +251,13 @@ function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose
           <Card className="p-2 space-y-1">
             <div className="flex items-center justify-between mb-1">
               <p className="text-xs font-semibold">আইটেম</p>
-              <Button size="sm" variant="outline" onClick={addBlank}><Plus className="h-3 w-3 mr-1" /> যোগ</Button>
+              <Button size="sm" variant="outline" onClick={addBlank}><Plus className="h-3 w-3 mr-1" /> কাস্টম</Button>
             </div>
+            <ItemPicker products={products} onPick={(p) => setItems((c) => {
+              const idx = c.findIndex((it) => it.product_id === p.id);
+              if (idx >= 0) return c.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1 } : it);
+              return [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }];
+            })} />
             {loadingItems ? (
               <p className="text-xs text-muted-foreground">লোড হচ্ছে…</p>
             ) : items.length === 0 ? (
@@ -265,6 +272,7 @@ function EditSaleDialog({ sale, onClose, onSaved }: { sale: Sale | null; onClose
               </div>
             ))}
           </Card>
+
 
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>সাবটোটাল</span><b>৳{subtotal.toLocaleString("bn-BD")}</b></div>
@@ -468,6 +476,36 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
         {busy ? "সংরক্ষণ…" : "বিক্রয় সংরক্ষণ"}
       </Button>
       <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={addByBarcode} title="পণ্য স্ক্যান করুন" />
+    </div>
+  );
+}
+
+function ItemPicker({ products, onPick }: { products: Product[]; onPick: (p: Product) => void }) {
+  const services = products.filter((p) => p.kind === "service");
+  const stock = products.filter((p) => p.kind !== "service");
+  const [pick, setPick] = useState("");
+  return (
+    <div className="space-y-1.5">
+      {services.length > 0 && (
+        <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto">
+          {services.map((s) => (
+            <button key={s.id} type="button" onClick={() => onPick(s)}
+              className="text-left rounded-md border bg-card hover:border-primary hover:bg-primary/5 px-2 py-1">
+              <p className="text-xs font-medium leading-tight truncate">{s.name}</p>
+              <p className="text-[10px] text-muted-foreground">৳{s.sell_price}</p>
+            </button>
+          ))}
+        </div>
+      )}
+      {stock.length > 0 && (
+        <select value={pick} onChange={(e) => { const p = stock.find((x) => x.id === e.target.value); if (p) { onPick(p); setPick(""); } }}
+          className="w-full h-8 rounded-md border bg-background px-2 text-xs">
+          <option value="">— তালিকা থেকে পণ্য বাছুন —</option>
+          {stock.map((p) => (
+            <option key={p.id} value={p.id}>{p.name} — ৳{p.sell_price}</option>
+          ))}
+        </select>
+      )}
     </div>
   );
 }

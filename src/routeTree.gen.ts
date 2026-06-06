@@ -53,9 +53,11 @@ import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
 import { Route as ShopSuppliersRouteImport } from './routes/shop.suppliers'
+import { Route as ShopSettingsRouteImport } from './routes/shop.settings'
 import { Route as ShopSalesRouteImport } from './routes/shop.sales'
 import { Route as ShopReportsRouteImport } from './routes/shop.reports'
 import { Route as ShopProductsRouteImport } from './routes/shop.products'
+import { Route as ShopHelpRouteImport } from './routes/shop.help'
 import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
 import { Route as ShopDuesRouteImport } from './routes/shop.dues'
 import { Route as ShopCustomersRouteImport } from './routes/shop.customers'
@@ -291,6 +293,11 @@ const ShopSuppliersRoute = ShopSuppliersRouteImport.update({
   path: '/shop/suppliers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopSettingsRoute = ShopSettingsRouteImport.update({
+  id: '/shop/settings',
+  path: '/shop/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopSalesRoute = ShopSalesRouteImport.update({
   id: '/shop/sales',
   path: '/shop/sales',
@@ -304,6 +311,11 @@ const ShopReportsRoute = ShopReportsRouteImport.update({
 const ShopProductsRoute = ShopProductsRouteImport.update({
   id: '/shop/products',
   path: '/shop/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopHelpRoute = ShopHelpRouteImport.update({
+  id: '/shop/help',
+  path: '/shop/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopExpensesRoute = ShopExpensesRouteImport.update({
@@ -429,9 +441,11 @@ export interface FileRoutesByFullPath {
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
+  '/shop/help': typeof ShopHelpRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/reports': typeof ShopReportsRoute
   '/shop/sales': typeof ShopSalesRoute
+  '/shop/settings': typeof ShopSettingsRoute
   '/shop/suppliers': typeof ShopSuppliersRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
@@ -492,9 +506,11 @@ export interface FileRoutesByTo {
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
+  '/shop/help': typeof ShopHelpRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/reports': typeof ShopReportsRoute
   '/shop/sales': typeof ShopSalesRoute
+  '/shop/settings': typeof ShopSettingsRoute
   '/shop/suppliers': typeof ShopSuppliersRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf/$programId': typeof VgfProgramIdRoute
@@ -556,9 +572,11 @@ export interface FileRoutesById {
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
+  '/shop/help': typeof ShopHelpRoute
   '/shop/products': typeof ShopProductsRoute
   '/shop/reports': typeof ShopReportsRoute
   '/shop/sales': typeof ShopSalesRoute
+  '/shop/settings': typeof ShopSettingsRoute
   '/shop/suppliers': typeof ShopSuppliersRoute
   '/verify/$id': typeof VerifyIdRoute
   '/vgf_/$programId': typeof VgfProgramIdRoute
@@ -621,9 +639,11 @@ export interface FileRouteTypes {
     | '/shop/customers'
     | '/shop/dues'
     | '/shop/expenses'
+    | '/shop/help'
     | '/shop/products'
     | '/shop/reports'
     | '/shop/sales'
+    | '/shop/settings'
     | '/shop/suppliers'
     | '/verify/$id'
     | '/vgf/$programId'
@@ -684,9 +704,11 @@ export interface FileRouteTypes {
     | '/shop/customers'
     | '/shop/dues'
     | '/shop/expenses'
+    | '/shop/help'
     | '/shop/products'
     | '/shop/reports'
     | '/shop/sales'
+    | '/shop/settings'
     | '/shop/suppliers'
     | '/verify/$id'
     | '/vgf/$programId'
@@ -747,9 +769,11 @@ export interface FileRouteTypes {
     | '/shop/customers'
     | '/shop/dues'
     | '/shop/expenses'
+    | '/shop/help'
     | '/shop/products'
     | '/shop/reports'
     | '/shop/sales'
+    | '/shop/settings'
     | '/shop/suppliers'
     | '/verify/$id'
     | '/vgf_/$programId'
@@ -810,9 +834,11 @@ export interface RootRouteChildren {
   ShopCustomersRoute: typeof ShopCustomersRoute
   ShopDuesRoute: typeof ShopDuesRoute
   ShopExpensesRoute: typeof ShopExpensesRoute
+  ShopHelpRoute: typeof ShopHelpRoute
   ShopProductsRoute: typeof ShopProductsRoute
   ShopReportsRoute: typeof ShopReportsRoute
   ShopSalesRoute: typeof ShopSalesRoute
+  ShopSettingsRoute: typeof ShopSettingsRoute
   ShopSuppliersRoute: typeof ShopSuppliersRoute
   VerifyIdRoute: typeof VerifyIdRoute
   VgfProgramIdRoute: typeof VgfProgramIdRoute
@@ -1132,6 +1158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopSuppliersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/settings': {
+      id: '/shop/settings'
+      path: '/shop/settings'
+      fullPath: '/shop/settings'
+      preLoaderRoute: typeof ShopSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/sales': {
       id: '/shop/sales'
       path: '/shop/sales'
@@ -1151,6 +1184,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/products'
       fullPath: '/shop/products'
       preLoaderRoute: typeof ShopProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/help': {
+      id: '/shop/help'
+      path: '/shop/help'
+      fullPath: '/shop/help'
+      preLoaderRoute: typeof ShopHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/expenses': {
@@ -1315,9 +1355,11 @@ const rootRouteChildren: RootRouteChildren = {
   ShopCustomersRoute: ShopCustomersRoute,
   ShopDuesRoute: ShopDuesRoute,
   ShopExpensesRoute: ShopExpensesRoute,
+  ShopHelpRoute: ShopHelpRoute,
   ShopProductsRoute: ShopProductsRoute,
   ShopReportsRoute: ShopReportsRoute,
   ShopSalesRoute: ShopSalesRoute,
+  ShopSettingsRoute: ShopSettingsRoute,
   ShopSuppliersRoute: ShopSuppliersRoute,
   VerifyIdRoute: VerifyIdRoute,
   VgfProgramIdRoute: VgfProgramIdRoute,

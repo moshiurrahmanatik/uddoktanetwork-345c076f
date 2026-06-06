@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { orgStore } from "@/lib/org-store";
 
 export type AccountStatus = "pending" | "approved" | "rejected" | "banned";
 export type AccountType = "udyokta" | "shop" | "freelancer";
@@ -47,8 +48,14 @@ export function useProfile() {
     ]);
     setProfile((prof as Profile) ?? null);
     setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+    // Auto-sync profile's org name to orgStore so prints/receipts have a default shop name.
+    try {
+      const orgName = (prof as Profile | null)?.org_name?.trim();
+      if (orgName && !orgStore.get().name) orgStore.set({ name: orgName });
+    } catch { /* ignore */ }
     setLoading(false);
   }, [user]);
+
 
   useEffect(() => {
     if (!authLoading) refresh();

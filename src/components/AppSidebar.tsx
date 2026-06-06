@@ -97,8 +97,8 @@ export function AppSidebar() {
       { to: "/storage", label: "স্টোরেজ ম্যানেজমেন্ট", icon: HardDrive, color: "#0891b2" },
       { to: "/storage-upgrade", label: "স্টোরেজ আপগ্রেড", icon: HardDrive, color: "#0ea5e9" },
     ] : []),
-    { to: "/help", label: "সহায়তা গাইড", icon: HelpCircle, color: "#f59e0b" },
-    { to: "/settings", label: "সেটিংস", icon: Settings, color: "#64748b" },
+    { to: isShop ? "/shop/help" : "/help", label: "সহায়তা গাইড", icon: HelpCircle, color: "#f59e0b" },
+    { to: isShop ? "/shop/settings" : "/settings", label: "সেটিংস", icon: Settings, color: "#64748b" },
     { to: "/about-developer", label: "ডেভেলপার পরিচিতি", icon: Code2, color: "#7c3aed" },
   ];
 
