@@ -16,7 +16,21 @@ export const Route = createFileRoute("/shop/expenses")({
 
 type Expense = { id: string; expense_date: string; category: string; amount: number; description: string | null };
 
-const CATEGORIES = ["ভাড়া", "বিদ্যুৎ", "ইন্টারনেট", "বেতন", "যাতায়াত", "কেনাকাটা", "সাপ্লাইয়ার পেমেন্ট", "অন্যান্য"];
+const CATEGORIES = [
+  "বিনিয়োগ / মূলধন",
+  "পণ্য কেনা",
+  "ভাড়া",
+  "বিদ্যুৎ বিল",
+  "ওয়াইফাই / ইন্টারনেট বিল",
+  "কাগজ / কালি / স্টেশনারি",
+  "বেতন",
+  "যাতায়াত",
+  "সাপ্লাইয়ার পেমেন্ট",
+  "মেরামত / রক্ষণাবেক্ষণ",
+  "ট্যাক্স / লাইসেন্স",
+  "অন্যান্য",
+];
+const INVESTMENT_CATEGORY = "বিনিয়োগ / মূলধন";
 
 function ExpensesPage() {
   const { user } = useAuth();

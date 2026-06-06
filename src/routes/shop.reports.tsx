@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download, FileText } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, Wallet, FileSpreadsheet, Download, FileText, Banknote } from "lucide-react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { exportShopReport, printShopReportPdf } from "@/lib/shop-export";
 import { toast } from "sonner";
@@ -34,7 +34,7 @@ function ReportsPage() {
   const [range, setRange] = usePersistentState<Range>("shop.reports.range", "30d");
   const [customFrom, setCustomFrom] = useState<string>(getRangeStart("month"));
   const [customTo, setCustomTo] = useState<string>(todayStr());
-  const [data, setData] = useState({ sales: 0, expenses: 0, due: 0, salesCount: 0 });
+  const [data, setData] = useState({ sales: 0, expenses: 0, investment: 0, due: 0, salesCount: 0 });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
@@ -47,12 +47,14 @@ function ReportsPage() {
     (async () => {
       const [s, e] = await Promise.all([
         supabase.from("shop_sales").select("total,due").gte("sale_date", from).lte("sale_date", to),
-        supabase.from("shop_expenses").select("amount").gte("expense_date", from).lte("expense_date", to),
+        supabase.from("shop_expenses").select("amount,category").gte("expense_date", from).lte("expense_date", to),
       ]);
       const sales = (s.data ?? []).reduce((a, r: any) => a + Number(r.total || 0), 0);
       const due = (s.data ?? []).reduce((a, r: any) => a + Number(r.due || 0), 0);
-      const expenses = (e.data ?? []).reduce((a, r: any) => a + Number(r.amount || 0), 0);
-      setData({ sales, expenses, due, salesCount: s.data?.length ?? 0 });
+      const allExp = (e.data ?? []) as Array<{ amount: number; category: string }>;
+      const investment = allExp.filter((r) => /বিনিয়োগ|মূলধন/.test(r.category || "")).reduce((a, r) => a + Number(r.amount || 0), 0);
+      const expenses = allExp.reduce((a, r) => a + Number(r.amount || 0), 0) - investment;
+      setData({ sales, expenses, investment, due, salesCount: s.data?.length ?? 0 });
       setLoading(false);
     })();
   }, [user, from, to]);
@@ -135,11 +137,11 @@ function ReportsPage() {
           <Card className={`p-5 bg-gradient-to-br ${profit >= 0 ? "from-emerald-500/10 to-emerald-500/5" : "from-rose-500/10 to-rose-500/5"}`}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">নেট লাভ/ক্ষতি</p>
+                <p className="text-sm text-muted-foreground">নেট লাভ/ক্ষতি (পরিচালন খরচ বাদে)</p>
                 <p className={`text-3xl font-bold ${profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   ৳ {Math.abs(profit).toLocaleString("bn-BD")}
                 </p>
-                <p className="text-xs text-muted-foreground">{profit >= 0 ? "লাভ" : "ক্ষতি"}</p>
+                <p className="text-xs text-muted-foreground">{profit >= 0 ? "লাভ" : "ক্ষতি"} • বিনিয়োগ বাদ</p>
               </div>
               <DollarSign className="h-12 w-12 text-primary/40" />
             </div>
@@ -158,14 +160,22 @@ function ReportsPage() {
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 mb-2">
                 <TrendingDown className="h-5 w-5" />
               </div>
-              <p className="text-xs text-muted-foreground">মোট খরচ</p>
+              <p className="text-xs text-muted-foreground">পরিচালন খরচ (বিদ্যুৎ, ওয়াইফাই, ভাড়া…)</p>
               <p className="text-xl font-bold">৳ {data.expenses.toLocaleString("bn-BD")}</p>
             </Card>
-            <Card className="p-4 col-span-2">
+            <Card className="p-4">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 mb-2">
+                <Banknote className="h-5 w-5" />
+              </div>
+              <p className="text-xs text-muted-foreground">মূলধন বিনিয়োগ</p>
+              <p className="text-xl font-bold">৳ {data.investment.toLocaleString("bn-BD")}</p>
+              <p className="text-[10px] text-muted-foreground">লাভের হিসাব থেকে বাদ</p>
+            </Card>
+            <Card className="p-4">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 mb-2">
                 <Wallet className="h-5 w-5" />
               </div>
-              <p className="text-xs text-muted-foreground">গ্রাহকের বাকি (এই সময়ে)</p>
+              <p className="text-xs text-muted-foreground">গ্রাহকের বাকি</p>
               <p className="text-xl font-bold">৳ {data.due.toLocaleString("bn-BD")}</p>
             </Card>
           </div>

@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
-import { orgStore } from "@/lib/org-store";
+import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 
 export type ReceiptItem = {
   product_name: string;
@@ -32,7 +32,7 @@ function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
-function renderCopy(data: ReceiptData, label: string, shopName: string, shopAddress: string, shopPhone: string) {
+function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, shopPhone: string) {
   const itemsHtml = data.items.map((it) => `
     <tr>
       <td>${esc(it.product_name)}</td>
@@ -42,7 +42,6 @@ function renderCopy(data: ReceiptData, label: string, shopName: string, shopAddr
     </tr>`).join("");
   return `
   <div class="copy">
-    <div class="copy-label">${esc(label)}</div>
     <div class="head">
       <h2>${esc(shopName)}</h2>
       ${shopAddress || shopPhone ? `<p class="muted">${esc(shopAddress)}${shopPhone ? ` • ${esc(shopPhone)}` : ""}</p>` : ""}
@@ -83,7 +82,7 @@ export function SaleReceiptDialog({
   if (!data) return null;
 
   const org = orgStore.get();
-  const shopName = data.shopName || org.name || "আমার দোকান";
+  const shopName = data.shopName || org.name || "দোকান";
   const shopAddress = data.shopAddress || [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
   const shopPhone = data.shopPhone || org.phone || "";
 
@@ -93,23 +92,23 @@ export function SaleReceiptDialog({
     w.document.write(`<!doctype html><html><head><title>রসিদ — ${esc(shopName)}</title>
       <meta charset="utf-8"/>
       <style>
-        @page { size: A4; margin: 10mm; }
+        ${NIKOSH_FONT_CSS}
+        @page { size: A4 portrait; margin: 0; }
         * { box-sizing: border-box; }
-        body { font-family: 'Bornomala','Noto Sans Bengali','SolaimanLipi',system-ui,sans-serif; margin: 0; color: #000; font-size: 12px; }
-        .sheet { width: 190mm; margin: 0 auto; }
-        .copy { width: 100%; padding: 6mm; border: 1.5px dashed #555; border-radius: 4px; position: relative; height: 134mm; overflow: hidden; }
-        .copy + .copy { margin-top: 4mm; }
-        .copy-label { position: absolute; top: 4mm; right: 6mm; font-size: 10px; padding: 2px 8px; border: 1px solid #333; border-radius: 99px; font-weight: 700; background: #f3f4f6; }
+        body { font-family: ${PRINT_FONT_FAMILY}; margin: 0; color: #000; font-size: 12px; }
+        .sheet { width: 210mm; height: 297mm; display: flex; flex-direction: column; }
+        .copy { width: 210mm; height: 148.5mm; padding: 8mm 10mm; border-bottom: 1.5px dashed #555; position: relative; overflow: hidden; }
+        .copy:last-child { border-bottom: none; }
         .head { text-align: center; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 6px; }
-        .head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+        .head h2 { margin: 0; font-size: 22px; font-weight: 800; }
         .head .muted { margin: 2px 0 0; font-size: 11px; color: #444; }
         .head .title { margin-top: 4px; font-size: 13px; font-weight: 700; background:#111; color:#fff; display:inline-block; padding: 2px 10px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 11px; margin-bottom: 6px; }
         table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        th, td { border-bottom: 1px solid #ddd; padding: 3px 4px; text-align: left; }
+        th, td { border-bottom: 1px solid #ddd; padding: 3px 5px; text-align: left; }
         th { background: #f3f4f6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         th.r, td.r { text-align: right; }
-        .totals { margin-top: 6px; margin-left: auto; width: 60%; font-size: 12px; }
+        .totals { margin-top: 6px; margin-left: auto; width: 55%; font-size: 12px; }
         .totals .row { display: flex; justify-content: space-between; padding: 2px 4px; }
         .totals .total { font-weight: 800; font-size: 14px; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; margin: 3px 0; }
         .totals .due { color: #b91c1c; font-weight: 700; }
@@ -118,13 +117,15 @@ export function SaleReceiptDialog({
         @media print { .noprint { display: none; } }
       </style></head><body>
       <div class="sheet">
-        ${renderCopy(data, "গ্রাহক কপি", shopName, shopAddress, shopPhone)}
-        ${renderCopy(data, "দোকান কপি", shopName, shopAddress, shopPhone)}
+        ${renderCopy(data, shopName, shopAddress, shopPhone)}
+        <div class="copy" style="display:flex;align-items:center;justify-content:center;color:#aaa;font-size:11px;border-bottom:none;">
+          এই অংশটি পরবর্তী গ্রাহকের রশিদের জন্য ব্যবহার করুন (কাগজ উল্টে আবার প্রিন্ট দিন)
+        </div>
       </div>
       <div class="noprint">
         <button onclick="window.print()" style="padding:10px 20px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700">প্রিন্ট</button>
       </div>
-      <script>window.onload=()=>setTimeout(()=>window.print(),300);</script>
+      <script>window.onload=()=>setTimeout(()=>window.print(),400);</script>
       </body></html>`);
     w.document.close();
   };
@@ -170,12 +171,12 @@ export function SaleReceiptDialog({
         </div>
 
         <p className="text-[11px] text-muted-foreground text-center">
-          A4 কাগজে ২টি কপি (গ্রাহক ও দোকান) প্রিন্ট হবে।
+          A5 সাইজের গ্রাহক কপি — একটি A4 কাগজে দুইজন গ্রাহকের রশিদ প্রিন্ট দিতে পারবেন।
         </p>
         <div className="flex gap-2">
           <Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>বন্ধ</Button>
           <Button className="flex-1" onClick={handlePrint}>
-            <Printer className="h-4 w-4 mr-1" /> A4 প্রিন্ট
+            <Printer className="h-4 w-4 mr-1" /> প্রিন্ট
           </Button>
         </div>
       </DialogContent>
