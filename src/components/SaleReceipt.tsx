@@ -118,7 +118,9 @@ export function SaleReceiptDialog({
       </style></head><body>
       <div class="sheet">
         ${renderCopy(data, shopName, shopAddress, shopPhone)}
-        ${renderCopy(data, shopName, shopAddress, shopPhone)}
+        <div class="copy" style="display:flex;align-items:center;justify-content:center;color:#aaa;font-size:11px;border-bottom:none;">
+          এই অংশটি পরবর্তী গ্রাহকের রশিদের জন্য ব্যবহার করুন (কাগজ উল্টে আবার প্রিন্ট দিন)
+        </div>
       </div>
       <div class="noprint">
         <button onclick="window.print()" style="padding:10px 20px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700">প্রিন্ট</button>
