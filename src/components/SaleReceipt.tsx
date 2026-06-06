@@ -171,12 +171,12 @@ export function SaleReceiptDialog({
         </div>
 
         <p className="text-[11px] text-muted-foreground text-center">
-          A4 কাগজে ২টি কপি (গ্রাহক ও দোকান) প্রিন্ট হবে।
+          A5 সাইজের গ্রাহক কপি — একটি A4 কাগজে দুইজন গ্রাহকের রশিদ প্রিন্ট দিতে পারবেন।
         </p>
         <div className="flex gap-2">
           <Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>বন্ধ</Button>
           <Button className="flex-1" onClick={handlePrint}>
-            <Printer className="h-4 w-4 mr-1" /> A4 প্রিন্ট
+            <Printer className="h-4 w-4 mr-1" /> প্রিন্ট
           </Button>
         </div>
       </DialogContent>
