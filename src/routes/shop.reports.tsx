@@ -34,7 +34,7 @@ function ReportsPage() {
   const [range, setRange] = usePersistentState<Range>("shop.reports.range", "30d");
   const [customFrom, setCustomFrom] = useState<string>(getRangeStart("month"));
   const [customTo, setCustomTo] = useState<string>(todayStr());
-  const [data, setData] = useState({ sales: 0, expenses: 0, due: 0, salesCount: 0 });
+  const [data, setData] = useState({ sales: 0, expenses: 0, investment: 0, due: 0, salesCount: 0 });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
@@ -47,12 +47,14 @@ function ReportsPage() {
     (async () => {
       const [s, e] = await Promise.all([
         supabase.from("shop_sales").select("total,due").gte("sale_date", from).lte("sale_date", to),
-        supabase.from("shop_expenses").select("amount").gte("expense_date", from).lte("expense_date", to),
+        supabase.from("shop_expenses").select("amount,category").gte("expense_date", from).lte("expense_date", to),
       ]);
       const sales = (s.data ?? []).reduce((a, r: any) => a + Number(r.total || 0), 0);
       const due = (s.data ?? []).reduce((a, r: any) => a + Number(r.due || 0), 0);
-      const expenses = (e.data ?? []).reduce((a, r: any) => a + Number(r.amount || 0), 0);
-      setData({ sales, expenses, due, salesCount: s.data?.length ?? 0 });
+      const allExp = (e.data ?? []) as Array<{ amount: number; category: string }>;
+      const investment = allExp.filter((r) => /বিনিয়োগ|মূলধন/.test(r.category || "")).reduce((a, r) => a + Number(r.amount || 0), 0);
+      const expenses = allExp.reduce((a, r) => a + Number(r.amount || 0), 0) - investment;
+      setData({ sales, expenses, investment, due, salesCount: s.data?.length ?? 0 });
       setLoading(false);
     })();
   }, [user, from, to]);
