@@ -144,6 +144,7 @@ function ProductsPage() {
               initial={editing}
               defaultKind={tab}
               allowProduct={showProducts}
+              consumables={consumables}
               onSaved={() => { setOpen(false); setEditing(null); load(); }}
             />
           </DialogContent>
