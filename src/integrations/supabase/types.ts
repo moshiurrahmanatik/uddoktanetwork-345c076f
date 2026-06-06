@@ -783,6 +783,140 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_consumable_txns: {
+        Row: {
+          consumable_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          quantity: number
+          reference_sale_id: string | null
+          total_cost: number
+          txn_date: string
+          txn_type: string
+          unit_cost: number
+          user_id: string
+        }
+        Insert: {
+          consumable_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          quantity?: number
+          reference_sale_id?: string | null
+          total_cost?: number
+          txn_date?: string
+          txn_type?: string
+          unit_cost?: number
+          user_id: string
+        }
+        Update: {
+          consumable_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          quantity?: number
+          reference_sale_id?: string | null
+          total_cost?: number
+          txn_date?: string
+          txn_type?: string
+          unit_cost?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_consumable_txns_consumable_id_fkey"
+            columns: ["consumable_id"]
+            isOneToOne: false
+            referencedRelation: "shop_consumables"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_consumables: {
+        Row: {
+          created_at: string
+          current_stock: number
+          id: string
+          name: string
+          notes: string | null
+          output_per_unit: number
+          output_unit: string | null
+          reorder_level: number
+          unit: string
+          unit_cost: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_stock?: number
+          id?: string
+          name: string
+          notes?: string | null
+          output_per_unit?: number
+          output_unit?: string | null
+          reorder_level?: number
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_stock?: number
+          id?: string
+          name?: string
+          notes?: string | null
+          output_per_unit?: number
+          output_unit?: string | null
+          reorder_level?: number
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      shop_equipment: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          price: number
+          purchase_date: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          price?: number
+          purchase_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          price?: number
+          purchase_date?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shop_expenses: {
         Row: {
           amount: number
@@ -821,6 +955,8 @@ export type Database = {
           active: boolean
           barcode: string | null
           category: string | null
+          consumable_id: string | null
+          consumable_qty_per_unit: number
           cost_price: number
           created_at: string
           id: string
@@ -838,6 +974,8 @@ export type Database = {
           active?: boolean
           barcode?: string | null
           category?: string | null
+          consumable_id?: string | null
+          consumable_qty_per_unit?: number
           cost_price?: number
           created_at?: string
           id?: string
@@ -855,6 +993,8 @@ export type Database = {
           active?: boolean
           barcode?: string | null
           category?: string | null
+          consumable_id?: string | null
+          consumable_qty_per_unit?: number
           cost_price?: number
           created_at?: string
           id?: string
@@ -868,7 +1008,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "shop_products_consumable_id_fkey"
+            columns: ["consumable_id"]
+            isOneToOne: false
+            referencedRelation: "shop_consumables"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shop_sale_items: {
         Row: {

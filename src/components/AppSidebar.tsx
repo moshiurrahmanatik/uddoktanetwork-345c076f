@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes } from "lucide-react";
 
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
@@ -63,6 +63,7 @@ export function AppSidebar() {
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package, color: "#f59e0b" },
+    { to: "/shop/assets", label: "মূলধন ও সম্পদ", icon: Boxes, color: "#7c3aed" },
     { to: "/shop/customers", label: "গ্রাহক", icon: Users, color: "#6366f1" },
     { to: "/shop/expenses", label: "খরচের হিসাব", icon: TrendingDown, color: "#dc2626" },
     { to: "/shop/dues", label: "বাকির খাতা", icon: Wallet, color: "#ea580c" },

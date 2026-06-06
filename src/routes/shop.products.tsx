@@ -31,7 +31,11 @@ type Product = {
   active: boolean;
   barcode: string | null;
   kind: Kind;
+  consumable_id: string | null;
+  consumable_qty_per_unit: number;
 };
+
+type ConsumableOpt = { id: string; name: string; unit: string; output_unit: string | null };
 
 // Common computer-shop services that owners can seed in one click
 const COMMON_SERVICES: { name: string; category: string; unit: string; sell_price: number }[] = [
@@ -60,6 +64,7 @@ const COMMON_SERVICES: { name: string; category: string; unit: string; sell_pric
 function ProductsPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<Product[]>([]);
+  const [consumables, setConsumables] = useState<ConsumableOpt[]>([]);
   const [query, setQuery] = usePersistentState("shop.products.q", "");
   const [tab, setTab] = usePersistentState<Kind>("shop.products.tab", "service");
   const [showProducts, setShowProducts] = usePersistentState<boolean>("shop.products.showProducts", false);
@@ -69,8 +74,12 @@ function ProductsPage() {
 
   const load = async () => {
     setLoading(true);
-    const { data } = await supabase.from("shop_products").select("*").order("name");
+    const [{ data }, { data: cd }] = await Promise.all([
+      supabase.from("shop_products").select("*").order("name"),
+      supabase.from("shop_consumables").select("id,name,unit,output_unit").order("name"),
+    ]);
     setItems((data as Product[]) ?? []);
+    setConsumables((cd as ConsumableOpt[]) ?? []);
     setLoading(false);
   };
   useEffect(() => { if (user) load(); }, [user]);
@@ -135,6 +144,7 @@ function ProductsPage() {
               initial={editing}
               defaultKind={tab}
               allowProduct={showProducts}
+              consumables={consumables}
               onSaved={() => { setOpen(false); setEditing(null); load(); }}
             />
           </DialogContent>
@@ -218,7 +228,7 @@ function ProductsPage() {
   );
 }
 
-function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; onSaved: () => void }) {
+function ProductForm({ userId, initial, defaultKind, allowProduct = true, consumables = [], onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; consumables?: ConsumableOpt[]; onSaved: () => void }) {
   const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
@@ -228,6 +238,8 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSave
   const [stock, setStock] = useState(initial?.stock.toString() ?? "0");
   const [minStock, setMinStock] = useState(initial?.min_stock.toString() ?? "0");
   const [barcode, setBarcode] = useState(initial?.barcode ?? "");
+  const [consumableId, setConsumableId] = useState<string>(initial?.consumable_id ?? "");
+  const [consumableQty, setConsumableQty] = useState(initial?.consumable_qty_per_unit ? String(initial.consumable_qty_per_unit) : "");
   const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -247,6 +259,8 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSave
       min_stock: isService ? 0 : (Number(minStock) || 0),
       barcode: isService ? null : (barcode.trim() || null),
       kind,
+      consumable_id: consumableId || null,
+      consumable_qty_per_unit: consumableId ? (Number(consumableQty) || 0) : 0,
     };
     const { error } = initial
       ? await supabase.from("shop_products").update(payload).eq("id", initial.id)
@@ -319,6 +333,26 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, onSave
             </div>
           </div>
         </>
+      )}
+      {consumables.length > 0 && (
+        <div className="rounded-md border bg-muted/30 p-2 space-y-2">
+          <p className="text-xs font-semibold">কনজিউমেবল ম্যাপিং (ঐচ্ছিক)</p>
+          <p className="text-[10px] text-muted-foreground">এই {isService ? "সেবা" : "পণ্য"} বিক্রির সময় কোন কাগজ/কালি কতটুকু খরচ হয়?</p>
+          <select value={consumableId} onChange={(e) => setConsumableId(e.target.value)}
+            className="w-full h-9 rounded-md border bg-background px-2 text-sm">
+            <option value="">— কোনো কনজিউমেবল নয় —</option>
+            {consumables.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          {consumableId && (() => {
+            const c = consumables.find((x) => x.id === consumableId);
+            return (
+              <div>
+                <label className="text-xs">প্রতি ইউনিটে কত {c?.output_unit || c?.unit} ব্যবহার?</label>
+                <Input type="number" value={consumableQty} onChange={(e) => setConsumableQty(e.target.value)} placeholder="যেমন: 1, 2, 10" />
+              </div>
+            );
+          })()}
+        </div>
       )}
       <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}</Button>
       {!isService && (

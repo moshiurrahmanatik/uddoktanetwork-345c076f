@@ -59,6 +59,7 @@ import { Route as ShopProductsRouteImport } from './routes/shop.products'
 import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
 import { Route as ShopDuesRouteImport } from './routes/shop.dues'
 import { Route as ShopCustomersRouteImport } from './routes/shop.customers'
+import { Route as ShopAssetsRouteImport } from './routes/shop.assets'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as FreelancerTimeRouteImport } from './routes/freelancer.time'
 import { Route as FreelancerProjectsRouteImport } from './routes/freelancer.projects'
@@ -320,6 +321,11 @@ const ShopCustomersRoute = ShopCustomersRouteImport.update({
   path: '/shop/customers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopAssetsRoute = ShopAssetsRouteImport.update({
+  id: '/shop/assets',
+  path: '/shop/assets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsListIdRoute = ListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
@@ -419,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/projects': typeof FreelancerProjectsRoute
   '/freelancer/time': typeof FreelancerTimeRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/assets': typeof ShopAssetsRoute
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
@@ -481,6 +488,7 @@ export interface FileRoutesByTo {
   '/freelancer/projects': typeof FreelancerProjectsRoute
   '/freelancer/time': typeof FreelancerTimeRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/assets': typeof ShopAssetsRoute
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
@@ -544,6 +552,7 @@ export interface FileRoutesById {
   '/freelancer/projects': typeof FreelancerProjectsRoute
   '/freelancer/time': typeof FreelancerTimeRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/shop/assets': typeof ShopAssetsRoute
   '/shop/customers': typeof ShopCustomersRoute
   '/shop/dues': typeof ShopDuesRoute
   '/shop/expenses': typeof ShopExpensesRoute
@@ -608,6 +617,7 @@ export interface FileRouteTypes {
     | '/freelancer/projects'
     | '/freelancer/time'
     | '/lists/$listId'
+    | '/shop/assets'
     | '/shop/customers'
     | '/shop/dues'
     | '/shop/expenses'
@@ -670,6 +680,7 @@ export interface FileRouteTypes {
     | '/freelancer/projects'
     | '/freelancer/time'
     | '/lists/$listId'
+    | '/shop/assets'
     | '/shop/customers'
     | '/shop/dues'
     | '/shop/expenses'
@@ -732,6 +743,7 @@ export interface FileRouteTypes {
     | '/freelancer/projects'
     | '/freelancer/time'
     | '/lists/$listId'
+    | '/shop/assets'
     | '/shop/customers'
     | '/shop/dues'
     | '/shop/expenses'
@@ -794,6 +806,7 @@ export interface RootRouteChildren {
   FreelancerProjectsRoute: typeof FreelancerProjectsRoute
   FreelancerTimeRoute: typeof FreelancerTimeRoute
   ListsListIdRoute: typeof ListsListIdRoute
+  ShopAssetsRoute: typeof ShopAssetsRoute
   ShopCustomersRoute: typeof ShopCustomersRoute
   ShopDuesRoute: typeof ShopDuesRoute
   ShopExpensesRoute: typeof ShopExpensesRoute
@@ -1161,6 +1174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopCustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/assets': {
+      id: '/shop/assets'
+      path: '/shop/assets'
+      fullPath: '/shop/assets'
+      preLoaderRoute: typeof ShopAssetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists/$listId': {
       id: '/lists/$listId'
       path: '/lists/$listId'
@@ -1291,6 +1311,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreelancerProjectsRoute: FreelancerProjectsRoute,
   FreelancerTimeRoute: FreelancerTimeRoute,
   ListsListIdRoute: ListsListIdRoute,
+  ShopAssetsRoute: ShopAssetsRoute,
   ShopCustomersRoute: ShopCustomersRoute,
   ShopDuesRoute: ShopDuesRoute,
   ShopExpensesRoute: ShopExpensesRoute,
@@ -1308,12 +1329,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
