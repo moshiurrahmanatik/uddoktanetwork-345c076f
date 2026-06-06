@@ -10,6 +10,7 @@ import { Plus, Trash2, X, ShoppingCart, ScanLine, Printer, Pencil } from "lucide
 import { toast } from "sonner";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
+import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
 
 export const Route = createFileRoute("/shop/sales")({
   head: () => ({ meta: [{ title: "বেচাকেনা — দোকান" }] }),
@@ -361,8 +362,11 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       quantity: it.quantity, unit_price: it.unit_price, line_total: it.quantity * it.unit_price,
     }));
     const { error: ie } = await supabase.from("shop_sale_items").insert(items);
+    if (ie) { setBusy(false); return toast.error(ie.message); }
+    try {
+      await applyConsumableUsageForSale(userId, sale.id, cart.map((it) => ({ product_id: it.product_id, quantity: it.quantity })));
+    } catch { /* non-fatal */ }
     setBusy(false);
-    if (ie) return toast.error(ie.message);
     toast.success("বিক্রয় সংরক্ষিত");
     const receipt: ReceiptData = {
       saleId: sale.id,
