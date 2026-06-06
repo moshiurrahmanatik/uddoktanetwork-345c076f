@@ -166,11 +166,19 @@ function ReportsPage() {
               <p className="text-xl font-bold">৳ {data.expenses.toLocaleString("bn-BD")}</p>
             </Card>
             <Card className="p-4">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-fuchsia-500/10 text-fuchsia-600 mb-2">
+                <TrendingDown className="h-5 w-5" />
+              </div>
+              <p className="text-xs text-muted-foreground">কাগজ/কালির খরচ (COGS)</p>
+              <p className="text-xl font-bold">৳ {data.cogs.toLocaleString("bn-BD")}</p>
+              <p className="text-[10px] text-muted-foreground">বিক্রি থেকে অটো হিসাব</p>
+            </Card>
+            <Card className="p-4">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 mb-2">
                 <Banknote className="h-5 w-5" />
               </div>
-              <p className="text-xs text-muted-foreground">মূলধন বিনিয়োগ</p>
-              <p className="text-xl font-bold">৳ {data.investment.toLocaleString("bn-BD")}</p>
+              <p className="text-xs text-muted-foreground">যন্ত্রপাতির মূলধন</p>
+              <p className="text-xl font-bold">৳ {data.equipment.toLocaleString("bn-BD")}</p>
               <p className="text-[10px] text-muted-foreground">লাভের হিসাব থেকে বাদ</p>
             </Card>
             <Card className="p-4">
