@@ -478,4 +478,36 @@ function NewSaleForm({ userId, products, onSaved }: { userId: string; products: 
       <BarcodeScanner open={scanOpen} onOpenChange={setScanOpen} onDetected={addByBarcode} title="পণ্য স্ক্যান করুন" />
     </div>
   );
+    </div>
+  );
+}
+
+function ItemPicker({ products, onPick }: { products: Product[]; onPick: (p: Product) => void }) {
+  const services = products.filter((p) => p.kind === "service");
+  const stock = products.filter((p) => p.kind !== "service");
+  const [pick, setPick] = useState("");
+  return (
+    <div className="space-y-1.5">
+      {services.length > 0 && (
+        <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto">
+          {services.map((s) => (
+            <button key={s.id} type="button" onClick={() => onPick(s)}
+              className="text-left rounded-md border bg-card hover:border-primary hover:bg-primary/5 px-2 py-1">
+              <p className="text-xs font-medium leading-tight truncate">{s.name}</p>
+              <p className="text-[10px] text-muted-foreground">৳{s.sell_price}</p>
+            </button>
+          ))}
+        </div>
+      )}
+      {stock.length > 0 && (
+        <select value={pick} onChange={(e) => { const p = stock.find((x) => x.id === e.target.value); if (p) { onPick(p); setPick(""); } }}
+          className="w-full h-8 rounded-md border bg-background px-2 text-xs">
+          <option value="">— তালিকা থেকে পণ্য বাছুন —</option>
+          {stock.map((p) => (
+            <option key={p.id} value={p.id}>{p.name} — ৳{p.sell_price}</option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
 }
