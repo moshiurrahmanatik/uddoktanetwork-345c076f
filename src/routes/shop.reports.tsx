@@ -137,11 +137,11 @@ function ReportsPage() {
           <Card className={`p-5 bg-gradient-to-br ${profit >= 0 ? "from-emerald-500/10 to-emerald-500/5" : "from-rose-500/10 to-rose-500/5"}`}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">নেট লাভ/ক্ষতি</p>
+                <p className="text-sm text-muted-foreground">নেট লাভ/ক্ষতি (পরিচালন খরচ বাদে)</p>
                 <p className={`text-3xl font-bold ${profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   ৳ {Math.abs(profit).toLocaleString("bn-BD")}
                 </p>
-                <p className="text-xs text-muted-foreground">{profit >= 0 ? "লাভ" : "ক্ষতি"}</p>
+                <p className="text-xs text-muted-foreground">{profit >= 0 ? "লাভ" : "ক্ষতি"} • বিনিয়োগ বাদ</p>
               </div>
               <DollarSign className="h-12 w-12 text-primary/40" />
             </div>
@@ -160,14 +160,22 @@ function ReportsPage() {
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 mb-2">
                 <TrendingDown className="h-5 w-5" />
               </div>
-              <p className="text-xs text-muted-foreground">মোট খরচ</p>
+              <p className="text-xs text-muted-foreground">পরিচালন খরচ (বিদ্যুৎ, ওয়াইফাই, ভাড়া…)</p>
               <p className="text-xl font-bold">৳ {data.expenses.toLocaleString("bn-BD")}</p>
             </Card>
-            <Card className="p-4 col-span-2">
+            <Card className="p-4">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 mb-2">
+                <Banknote className="h-5 w-5" />
+              </div>
+              <p className="text-xs text-muted-foreground">মূলধন বিনিয়োগ</p>
+              <p className="text-xl font-bold">৳ {data.investment.toLocaleString("bn-BD")}</p>
+              <p className="text-[10px] text-muted-foreground">লাভের হিসাব থেকে বাদ</p>
+            </Card>
+            <Card className="p-4">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 mb-2">
                 <Wallet className="h-5 w-5" />
               </div>
-              <p className="text-xs text-muted-foreground">গ্রাহকের বাকি (এই সময়ে)</p>
+              <p className="text-xs text-muted-foreground">গ্রাহকের বাকি</p>
               <p className="text-xl font-bold">৳ {data.due.toLocaleString("bn-BD")}</p>
             </Card>
           </div>
