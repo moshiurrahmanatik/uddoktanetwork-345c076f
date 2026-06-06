@@ -177,7 +177,7 @@ function CustomersPage() {
 
   const printProfile = (c: CustomerProfile) => {
     const org = orgStore.get();
-    const shopName = org.name || "আমার দোকান";
+    const shopName = org.name || "";
     const shopAddress = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
     const w = window.open("", "_blank", "width=820,height=1100");
     if (!w) return;

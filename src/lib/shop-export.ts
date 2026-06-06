@@ -130,7 +130,7 @@ function esc(s: unknown) {
 export async function printShopReportPdf(range: ExportRange) {
   const { from, to } = range;
   const org = orgStore.get();
-  const shopName = org.name || "আমার দোকান";
+  const shopName = org.name || "";
   const shopAddress = [org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", ");
   const shopPhone = org.phone || "";
 

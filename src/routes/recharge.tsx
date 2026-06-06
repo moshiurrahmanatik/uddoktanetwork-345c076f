@@ -198,16 +198,6 @@ function RechargePage() {
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {methods.map((m) => (
-              <span key={m} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold">
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white ${METHOD_LOGOS[m]?.color ?? "bg-slate-500"}`}>
-                  {METHOD_LOGOS[m]?.label ?? "•"}
-                </span>
-                {m}
-              </span>
-            ))}
-          </div>
 
           {payment?.instructions && (
             <div className="mt-3 flex items-start gap-2 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
