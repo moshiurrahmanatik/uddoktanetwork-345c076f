@@ -22,7 +22,7 @@ export function OrgInfoSection() {
       <label className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-3">
         <div>
           <div className="text-sm font-semibold">PDF/Excel এক্সপোর্টে প্রতিষ্ঠানের তথ্য যুক্ত করুন</div>
-          <div className="text-[11px] text-muted-foreground">বন্ধ করলে সব ডাউনলোডে শুধু টাইটেল ও ডেটা থাকবে — হেডার, ফুটার, স্বাক্ষর ব্লক বাদ পড়বে।</div>
+          <div className="text-[11px] text-muted-foreground">বন্ধ করলে সব ডাউনলোডে শুধু টাইটেল ও ডেটা থাকবে।</div>
         </div>
         <input
           type="checkbox"
