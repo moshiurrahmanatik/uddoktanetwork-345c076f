@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Pencil, Trash2, AlertTriangle, Wrench, Boxes, Banknote, PackagePlus, RefreshCw } from "lucide-react";
+import { Plus, Pencil, Trash2, AlertTriangle, Wrench, Boxes, Banknote, PackagePlus, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
