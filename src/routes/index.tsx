@@ -870,29 +870,90 @@ function GuestLanding() {
         </div>
       </section>
 
-      {/* ========== FINAL CTA ========== */}
+      {/* ========== FINAL CTA — Split Card Design ========== */}
       <section className="mx-auto max-w-6xl px-4 pb-24">
-        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20">
-          <div aria-hidden className="animate-orb absolute -top-16 -left-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
-          <div aria-hidden className="animate-orb-rev absolute -bottom-20 -right-12 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl" />
-          <div className="relative z-10 mx-auto max-w-2xl">
-            <h2 className="text-3xl font-extrabold sm:text-4xl">আজই শুরু করুন — একদম বিনামূল্যে</h2>
-            <p className="mt-3 text-sm opacity-90 sm:text-base">
-              ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে। আপনিও যুক্ত হোন — মাত্র ১ মিনিটে।
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link to="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-bold text-foreground shadow-elegant hover:scale-[1.02] transition-transform">
-                <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
-                <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
-              </a>
+        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card shadow-elegant">
+          {/* Decorative gradient blobs */}
+          <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)", backgroundSize: "24px 24px" }} />
+
+          <div className="relative z-10 grid gap-8 p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-12 lg:p-14">
+            {/* Left: copy */}
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <Sparkles className="h-3.5 w-3.5" /> সম্পূর্ণ বিনামূল্যে
+              </span>
+              <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                আজই শুরু করুন —{" "}
+                <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  মাত্র ১ মিনিটে
+                </span>
+              </h2>
+              <p className="mt-4 text-sm text-muted-foreground sm:text-base">
+                ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে যুক্ত। আপনিও যোগ দিন — কোনো কার্ড লাগবে না, কোনো ঝামেলা নেই।
+              </p>
+
+              {/* Stats row */}
+              <div className="mt-6 grid grid-cols-3 gap-3">
+                {[
+                  { v: "৫০০০+", l: "সক্রিয় উদ্যোক্তা" },
+                  { v: "৭০+", l: "সরকারি সেবা" },
+                  { v: "৯৯%", l: "OCR সঠিকতা" },
+                ].map((s) => (
+                  <div key={s.l} className="rounded-xl border border-border/60 bg-background/60 px-3 py-2.5 text-center backdrop-blur">
+                    <div className="text-lg font-extrabold text-primary sm:text-xl">{s.v}</div>
+                    <div className="mt-0.5 text-[10px] text-muted-foreground sm:text-xs">{s.l}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
-              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
-              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ১ মিনিটে সেটআপ</span>
-              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> যেকোনো সময় বাতিল</span>
+
+            {/* Right: action card */}
+            <div className="relative">
+              <div className="rounded-2xl border border-border/60 bg-background/70 p-6 backdrop-blur-md sm:p-7">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-glow">
+                    <LogIn className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold">বিনামূল্যে অ্যাকাউন্ট</div>
+                    <div className="text-xs text-muted-foreground">সাইনআপ → সেটআপ → শুরু</div>
+                  </div>
+                </div>
+
+                <ul className="mt-5 space-y-2.5 text-sm">
+                  {[
+                    "ক্রেডিট কার্ড লাগে না",
+                    "১ মিনিটে সম্পূর্ণ সেটআপ",
+                    "যেকোনো সময় বাতিল করুন",
+                    "সকল ফিচারে অ্যাক্সেস",
+                  ].map((t) => (
+                    <li key={t} className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/15">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+                      </span>
+                      <span className="text-foreground/90">{t}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-6 flex flex-col gap-2.5">
+                  <Link
+                    to="/auth"
+                    className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-glow transition-all hover:-translate-y-0.5 hover:shadow-elegant"
+                  >
+                    বিনামূল্যে অ্যাকাউন্ট খুলুন
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                  <a
+                    href="#faq"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card/60 px-5 py-3 text-sm font-semibold transition-colors hover:border-primary/50 hover:text-primary"
+                  >
+                    <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
