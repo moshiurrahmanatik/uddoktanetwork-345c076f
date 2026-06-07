@@ -354,10 +354,9 @@ function CustomersPage() {
                 </Card>
 
                 <div className="flex flex-wrap gap-2">
-                  <Link to="/shop/sales"
-                    className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1 rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground">
-                    <Plus className="h-3 w-3" /> নতুন বিক্রি
-                  </Link>
+                  <Button size="sm" className="flex-1 min-w-[110px]" onClick={() => setSaleFor(selected)}>
+                    <Plus className="h-3 w-3 mr-1" /> নতুন বিক্রি
+                  </Button>
                   <Button size="sm" variant="outline" className="flex-1 min-w-[110px]" onClick={() => printProfile(selected)}>
                     <Printer className="h-3 w-3 mr-1" /> প্রোফাইল প্রিন্ট
                   </Button>
