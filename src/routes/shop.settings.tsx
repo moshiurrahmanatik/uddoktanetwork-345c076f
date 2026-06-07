@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Store, User, Users, Receipt, Boxes, FileText, HelpCircle } from "lucide-react";
+import { ArrowLeft, Store, User, Users, Receipt, Boxes, FileText, HelpCircle, RefreshCw } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { OrgInfoSection } from "@/components/settings/OrgInfoSection";
 import { StaffSection } from "@/components/settings/StaffSection";
 import { AuditLogSection } from "@/components/settings/AuditLogSection";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/use-profile";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useState } from "react";
 
 export const Route = createFileRoute("/shop/settings")({
   head: () => ({ meta: [{ title: "দোকান সেটিংস" }] }),
