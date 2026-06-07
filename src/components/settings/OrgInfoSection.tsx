@@ -14,7 +14,7 @@ export function OrgInfoSection() {
         </div>
         <div>
           <h2 className="text-base font-semibold">প্রতিষ্ঠানের তথ্য</h2>
-          <p className="text-xs text-muted-foreground">প্রিন্ট/PDF এক্সপোর্টের হেডার, ফুটার ও কর্মকর্তা স্বাক্ষর ব্লকে ব্যবহৃত হবে</p>
+          <p className="text-xs text-muted-foreground">PDF/এক্সপোর্টে প্রতিষ্ঠানের নাম ও যোগাযোগ তথ্য ব্যবহৃত হবে</p>
         </div>
       </div>
 
