@@ -872,73 +872,27 @@ function GuestLanding() {
 
       {/* ========== FINAL CTA ========== */}
       <section className="mx-auto max-w-6xl px-4 pb-24">
-        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/40 backdrop-blur-sm">
-          {/* themed glow accents */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-24 -left-20 h-72 w-72 rounded-full bg-primary/20 blur-[110px]" />
-            <div className="absolute -bottom-28 -right-16 h-80 w-80 rounded-full bg-accent/20 blur-[120px]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_60%)]" />
-          </div>
-
-          <div className="relative z-10 grid items-center gap-10 px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-12">
-            {/* Left: copy + CTAs */}
-            <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                <Sparkles className="h-3.5 w-3.5" /> বিনামূল্যে শুরু
-              </span>
-              <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl md:text-5xl">
-                আজই শুরু করুন —{" "}
-                <span className="bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">
-                  একদম বিনামূল্যে
-                </span>
-              </h2>
-              <p className="mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
-                ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে। আপনিও যুক্ত হোন — মাত্র ১ মিনিটে।
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link
-                  to="/auth"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-glow transition-all hover:-translate-y-0.5 hover:shadow-elegant"
-                >
-                  <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <a
-                  href="#faq"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card/60 px-6 py-3.5 text-sm font-semibold backdrop-blur transition-all hover:border-primary/50 hover:text-primary"
-                >
-                  <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
-                </a>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-success" /> ক্রেডিট কার্ড লাগে না</span>
-                <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-success" /> ১ মিনিটে সেটআপ</span>
-                <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-success" /> যেকোনো সময় বাতিল</span>
-              </div>
+        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20">
+          <div aria-hidden className="animate-orb absolute -top-16 -left-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
+          <div aria-hidden className="animate-orb-rev absolute -bottom-20 -right-12 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl" />
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">আজই শুরু করুন — একদম বিনামূল্যে</h2>
+            <p className="mt-3 text-sm opacity-90 sm:text-base">
+              ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে। আপনিও যুক্ত হোন — মাত্র ১ মিনিটে।
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link to="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-bold text-foreground shadow-elegant hover:scale-[1.02] transition-transform">
+                <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+                <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
+              </a>
             </div>
-
-            {/* Right: stat cards */}
-            <div className="lg:col-span-5">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                <div className="rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary/40">
-                  <div className="text-2xl font-extrabold text-primary sm:text-3xl">৫০০০+</div>
-                  <div className="mt-1 text-xs text-muted-foreground">সক্রিয় উদ্যোক্তা</div>
-                </div>
-                <div className="rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary/40">
-                  <div className="text-2xl font-extrabold text-primary sm:text-3xl">৭০+</div>
-                  <div className="mt-1 text-xs text-muted-foreground">সরকারি সেবা</div>
-                </div>
-                <div className="rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary/40">
-                  <div className="text-2xl font-extrabold text-primary sm:text-3xl">৯৯%</div>
-                  <div className="mt-1 text-xs text-muted-foreground">OCR সঠিকতা</div>
-                </div>
-                <div className="rounded-2xl border border-border/60 bg-card/60 p-4 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary/40">
-                  <div className="text-2xl font-extrabold text-primary sm:text-3xl">২৪/৭</div>
-                  <div className="mt-1 text-xs text-muted-foreground">সাপোর্ট</div>
-                </div>
-              </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ১ মিনিটে সেটআপ</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> যেকোনো সময় বাতিল</span>
             </div>
           </div>
         </div>
