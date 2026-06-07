@@ -802,52 +802,59 @@ function GuestLanding() {
       </section>
 
       {/* ========== FAQ ========== */}
-      <section id="faq" className="relative mx-auto max-w-6xl px-4 py-24">
+      <section id="faq" className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20 lg:py-24">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-10 -z-10 mx-auto h-72 max-w-3xl rounded-full bg-gradient-to-r from-primary/20 via-fuchsia-400/10 to-sky-400/20 blur-3xl" />
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:items-start">
+        <div className="grid gap-8 sm:gap-10 lg:grid-cols-[0.95fr_1.35fr] lg:items-start lg:gap-12">
           {/* Left: heading + helper card */}
-          <div className="lg:sticky lg:top-24">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" /> FAQ
-            </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-              প্রশ্ন আছে?
-              <br />
-              <span className="bg-gradient-to-r from-primary via-fuchsia-500 to-sky-500 bg-clip-text text-transparent">এখানে দ্রুত উত্তর।</span>
-            </h2>
-            <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
-              সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলো এক জায়গায়। উত্তর না পেলে সরাসরি যোগাযোগ করুন।
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-card hover:opacity-90">
-                যোগাযোগ করুন <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link to="/help" className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold hover:border-primary">
-                সম্পূর্ণ গাইড
-              </Link>
+          <div className="flex flex-col lg:sticky lg:top-24">
+            <div className="text-center lg:text-left">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" /> FAQ
+              </span>
+              <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+                প্রশ্ন আছে?
+                <br />
+                <span className="bg-gradient-to-r from-primary via-fuchsia-500 to-sky-500 bg-clip-text text-transparent">এখানে দ্রুত উত্তর।</span>
+              </h2>
+              <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base lg:mx-0">
+                সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলো এক জায়গায়। উত্তর না পেলে সরাসরি যোগাযোগ করুন।
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start">
+                <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-card transition-all hover:-translate-y-0.5 hover:opacity-90">
+                  যোগাযোগ করুন <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link to="/help" className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold transition-all hover:-translate-y-0.5 hover:border-primary">
+                  সম্পূর্ণ গাইড
+                </Link>
+              </div>
             </div>
 
             {/* Illustration card */}
-            <div className="relative mt-8 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-fuchsia-500/10 to-sky-500/15 p-1 shadow-elegant">
-              <div className="relative rounded-[1.35rem] bg-card/60 backdrop-blur p-4">
-                <div aria-hidden className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-fuchsia-400/30 blur-3xl" />
-                <div aria-hidden className="absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-sky-400/30 blur-3xl" />
-                <img
-                  src={faqIllustration}
-                  alt="সহায়তা চরিত্র — প্রশ্নোত্তর"
-                  width={1024}
-                  height={1024}
-                  loading="lazy"
-                  className="relative mx-auto w-full max-w-[280px] drop-shadow-2xl animate-float"
-                />
-                <div className="relative mt-2 grid grid-cols-2 gap-2">
-                  <div className="rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-center backdrop-blur">
-                    <div className="text-lg font-extrabold text-primary">২৪×৭</div>
-                    <div className="text-[10px] font-semibold text-muted-foreground">সাপোর্ট প্রস্তুত</div>
+            <div
+              tabIndex={0}
+              className="group/illu relative mt-6 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-fuchsia-500/10 to-sky-500/15 p-1 shadow-elegant transition-all duration-500 hover:-translate-y-1 hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:mt-8"
+            >
+              <div className="relative rounded-[1.35rem] bg-card/60 p-5 backdrop-blur sm:p-6">
+                <div aria-hidden className="absolute -top-12 -right-12 h-36 w-36 rounded-full bg-fuchsia-400/30 blur-3xl transition-all duration-700 group-hover/illu:scale-125 group-focus/illu:scale-125" />
+                <div aria-hidden className="absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-sky-400/30 blur-3xl transition-all duration-700 group-hover/illu:scale-125 group-focus/illu:scale-125" />
+                <div className="relative mx-auto w-full max-w-[260px] sm:max-w-[300px]">
+                  <img
+                    src={faqIllustration}
+                    alt="সহায়তা চরিত্র — প্রশ্নোত্তর"
+                    width={1024}
+                    height={1024}
+                    loading="lazy"
+                    className="relative w-full drop-shadow-2xl animate-float transition-transform duration-500 group-hover/illu:scale-[1.04] group-focus/illu:scale-[1.04]"
+                  />
+                </div>
+                <div className="relative mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <div className="rounded-2xl border border-border bg-background/70 px-3 py-3 text-center backdrop-blur transition-all group-hover/illu:border-primary/40 group-focus/illu:border-primary/40">
+                    <div className="text-lg font-extrabold text-primary sm:text-xl">২৪×৭</div>
+                    <div className="mt-0.5 text-[10px] font-semibold leading-tight text-muted-foreground sm:text-xs">সাপোর্ট প্রস্তুত</div>
                   </div>
-                  <div className="rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-center backdrop-blur">
-                    <div className="text-lg font-extrabold text-fuchsia-500">&lt; ১ মিন</div>
-                    <div className="text-[10px] font-semibold text-muted-foreground">গড় উত্তর</div>
+                  <div className="rounded-2xl border border-border bg-background/70 px-3 py-3 text-center backdrop-blur transition-all group-hover/illu:border-fuchsia-500/40 group-focus/illu:border-fuchsia-500/40">
+                    <div className="text-lg font-extrabold text-fuchsia-500 sm:text-xl">&lt; ১ মিন</div>
+                    <div className="mt-0.5 text-[10px] font-semibold leading-tight text-muted-foreground sm:text-xs">গড় উত্তর</div>
                   </div>
                 </div>
               </div>
@@ -855,7 +862,7 @@ function GuestLanding() {
           </div>
 
           {/* Right: question cards */}
-          <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-3.5">
             {[
               { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
               { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
@@ -866,20 +873,20 @@ function GuestLanding() {
             ].map((f, i) => (
               <details
                 key={i}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-card/80 backdrop-blur shadow-card transition-all hover:border-primary/50 hover:shadow-elegant open:border-primary/60 open:shadow-elegant"
+                className="group relative overflow-hidden rounded-2xl border border-border bg-card/80 shadow-card backdrop-blur transition-all hover:border-primary/50 hover:shadow-elegant open:border-primary/60 open:shadow-elegant"
               >
                 <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary via-fuchsia-500 to-sky-500 opacity-0 transition-opacity group-open:opacity-100" />
-                <summary className="flex cursor-pointer list-none items-center gap-4 p-5 pr-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary transition-colors group-open:bg-primary group-open:text-primary-foreground">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-4 pr-3 sm:gap-4 sm:p-5 sm:pr-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary transition-colors group-open:bg-primary group-open:text-primary-foreground sm:h-10 sm:w-10 sm:text-sm">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="flex-1 text-sm font-semibold sm:text-base">{f.q}</span>
+                  <span className="flex-1 text-left text-sm font-semibold leading-snug text-foreground sm:text-base">{f.q}</span>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-all group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground">
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                   </span>
                 </summary>
-                <div className="px-5 pb-5 pl-[4.5rem]">
-                  <p className="text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                <div className="px-4 pb-5 pl-[3.25rem] pr-4 sm:px-5 sm:pl-[4.5rem]">
+                  <p className="max-w-prose text-left text-sm leading-[1.75] text-muted-foreground sm:text-[0.95rem]">{f.a}</p>
                 </div>
               </details>
             ))}
