@@ -1,45 +1,122 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, User } from "lucide-react";
+import { ArrowLeft, Store, User, Users, Receipt, Boxes, FileText, HelpCircle } from "lucide-react";
 import { RequireAuth } from "@/components/RequireAuth";
 import { OrgInfoSection } from "@/components/settings/OrgInfoSection";
 import { StaffSection } from "@/components/settings/StaffSection";
 import { AuditLogSection } from "@/components/settings/AuditLogSection";
+import { Card } from "@/components/ui/card";
+import { useProfile } from "@/hooks/use-profile";
 
 export const Route = createFileRoute("/shop/settings")({
   head: () => ({ meta: [{ title: "দোকান সেটিংস" }] }),
   component: () => <RequireAuth><ShopSettings /></RequireAuth>,
 });
 
+const quickLinks = [
+  { to: "/shop/products", icon: Boxes, label: "পণ্য ও সেবা", desc: "তালিকা, দাম, স্টক" },
+  { to: "/shop/sales", icon: Receipt, label: "বেচাকেনা", desc: "নতুন বিক্রয় ও রসিদ" },
+  { to: "/shop/assets", icon: Boxes, label: "মূলধন ও সম্পদ", desc: "যন্ত্রপাতি, কাগজ/কালি" },
+  { to: "/shop/reports", icon: FileText, label: "রিপোর্ট", desc: "আয়-ব্যয়, লাভ" },
+];
+
 function ShopSettings() {
+  const { profile } = useProfile();
+  const shopName = profile?.org_name?.trim() || "আপনার দোকান";
+
   return (
     <div className="space-y-6">
       <div>
         <Link to="/dashboard" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
-          <ArrowLeft className="h-3.5 w-3.5" /> দোকান ড্যাশবোর্ড
+          <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">দোকান সেটিংস</h1>
-        <p className="text-sm text-muted-foreground">দোকানের নাম, ঠিকানা ও কর্মচারী ব্যবস্থাপনা — রসিদ ও প্রিন্টে ব্যবহৃত।</p>
       </div>
 
-      <OrgInfoSection />
-      <StaffSection />
-      <AuditLogSection />
+      {/* Shop branded header */}
+      <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-elegant">
+            <Store className="h-7 w-7" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">দোকান সেটিংস</p>
+            <h1 className="truncate text-2xl font-bold">{shopName}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">রসিদ ও প্রিন্টে এই নাম ব্যবহৃত হয়</p>
+          </div>
+        </div>
+      </Card>
 
+      {/* Quick nav cards */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {quickLinks.map((q) => (
+          <Link key={q.to} to={q.to}
+            className="group rounded-xl border border-border bg-card p-3 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-card">
+            <q.icon className="h-5 w-5 text-primary mb-1.5" />
+            <p className="text-xs font-semibold">{q.label}</p>
+            <p className="text-[10px] text-muted-foreground line-clamp-1">{q.desc}</p>
+          </Link>
+        ))}
+      </div>
+
+      {/* Org info */}
+      <section className="space-y-2">
+        <div className="flex items-center gap-2">
+          <Store className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-bold tracking-tight">দোকানের তথ্য</h2>
+        </div>
+        <OrgInfoSection />
+      </section>
+
+      {/* Staff */}
+      <section className="space-y-2">
+        <div className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-bold tracking-tight">কর্মচারী</h2>
+        </div>
+        <StaffSection />
+      </section>
+
+      {/* Owner profile link */}
       <Link
         to="/profile"
-        className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-elegant"
+        className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-elegant"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <User className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold">মালিকের তথ্য</h2>
-            <p className="text-xs text-muted-foreground">নাম, ফোন, ইমেইল — অ্যাকাউন্ট প্রোফাইলে সম্পাদনা করুন</p>
+            <h3 className="text-sm font-semibold">মালিকের তথ্য</h3>
+            <p className="text-[11px] text-muted-foreground">নাম, ফোন, ইমেইল — অ্যাকাউন্ট প্রোফাইলে সম্পাদনা</p>
           </div>
         </div>
         <span className="text-xs font-semibold text-primary">দেখুন →</span>
       </Link>
+
+      {/* Help shortcut */}
+      <Link
+        to="/shop/help"
+        className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-elegant"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <HelpCircle className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold">দোকান সহায়তা</h3>
+            <p className="text-[11px] text-muted-foreground">দোকান হিসাব ব্যবহারের নির্দেশিকা</p>
+          </div>
+        </div>
+        <span className="text-xs font-semibold text-primary">দেখুন →</span>
+      </Link>
+
+      {/* Audit log */}
+      <section className="space-y-2">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-bold tracking-tight">কার্যকলাপ লগ</h2>
+        </div>
+        <AuditLogSection />
+      </section>
     </div>
   );
 }
