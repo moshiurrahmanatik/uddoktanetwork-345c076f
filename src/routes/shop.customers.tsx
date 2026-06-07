@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,10 +6,12 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Phone, Calendar, ShoppingCart, Wallet, ArrowRight, Plus, UserPlus, ScanLine, Printer, IdCard, Pencil, Trash2 } from "lucide-react";
+import { Users, Phone, Calendar, ShoppingCart, ArrowRight, Plus, UserPlus, ScanLine, Printer, IdCard, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
+import { NewSaleForm, type SaleProduct } from "@/components/shop/NewSaleForm";
+import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 
 export const Route = createFileRoute("/shop/customers")({
   head: () => ({
@@ -55,6 +57,7 @@ function CustomersPage() {
   const { user } = useAuth();
   const [sales, setSales] = useState<Sale[]>([]);
   const [rows, setRows] = useState<CustomerRow[]>([]);
+  const [products, setProducts] = useState<SaleProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<CustomerProfile | null>(null);
@@ -62,26 +65,33 @@ function CustomersPage() {
   const [payAmt, setPayAmt] = useState("");
   const [newOpen, setNewOpen] = useState(false);
   const [editing, setEditing] = useState<CustomerRow | null>(null);
+  const [saleFor, setSaleFor] = useState<CustomerProfile | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const load = async () => {
     if (!user) return;
     setLoading(true);
-    const [s, c] = await Promise.all([
+    const [s, c, p] = await Promise.all([
       supabase.from("shop_sales")
         .select("id,sale_date,customer_name,customer_phone,total,paid,due,payment_method,notes")
         .order("sale_date", { ascending: false }).limit(2000),
       supabase.from("customers")
         .select("id,user_id,name,phone,nid,birth_reg,area,father_name,notes")
         .eq("active", true).order("created_at", { ascending: false }),
+      supabase.from("shop_products")
+        .select("id,name,sell_price,stock,barcode,unit,kind")
+        .eq("active", true).order("name"),
     ]);
     if (s.error) toast.error(s.error.message);
     if (c.error) toast.error(c.error.message);
     setSales((s.data ?? []) as Sale[]);
     setRows((c.data ?? []) as CustomerRow[]);
+    setProducts((p.data ?? []) as SaleProduct[]);
     setLoading(false);
   };
 
   useEffect(() => { load(); }, [user]);
+
 
   const customers = useMemo<CustomerProfile[]>(() => {
     const map = new Map<string, CustomerProfile>();
@@ -344,10 +354,9 @@ function CustomersPage() {
                 </Card>
 
                 <div className="flex flex-wrap gap-2">
-                  <Link to="/shop/sales"
-                    className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1 rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground">
-                    <Plus className="h-3 w-3" /> নতুন বিক্রি
-                  </Link>
+                  <Button size="sm" className="flex-1 min-w-[110px]" onClick={() => setSaleFor(selected)}>
+                    <Plus className="h-3 w-3 mr-1" /> নতুন বিক্রি
+                  </Button>
                   <Button size="sm" variant="outline" className="flex-1 min-w-[110px]" onClick={() => printProfile(selected)}>
                     <Printer className="h-3 w-3 mr-1" /> প্রোফাইল প্রিন্ট
                   </Button>
@@ -416,22 +425,36 @@ function CustomersPage() {
                     <p className="text-xs text-amber-700 mb-2">এই গ্রাহক রেজিস্টার্ড নয় — শুধু বিক্রয় থেকে। প্রোফাইলে সংরক্ষণ করলে বিক্রয় ইতিহাস স্বয়ংক্রিয়ভাবে রেজিস্টার্ড প্রোফাইলের সাথে যুক্ত হবে।</p>
                     <Button size="sm" variant="outline" className="w-full" onClick={async () => {
                       if (!user) return;
+                      const canonName = selected.name;
+                      const canonPhone = selected.phone;
                       // If a deactivated customer exists with same phone, reactivate it instead of creating a new one
                       if (selected.phone) {
                         const { data: existing } = await supabase.from("customers")
                           .select("id").eq("user_id", user.id).eq("phone", selected.phone).maybeSingle();
                         if (existing?.id) {
-                          const { error } = await supabase.from("customers").update({ active: true, name: selected.name }).eq("id", existing.id);
+                          const { error } = await supabase.from("customers").update({ active: true, name: canonName }).eq("id", existing.id);
                           if (error) return toast.error(error.message);
-                          toast.success("রেজিস্টার্ড করা হয়েছে — পুরানো বিক্রয় যুক্ত হয়েছে");
-                          load(); return;
+                        } else {
+                          const { error } = await supabase.from("customers").insert({
+                            user_id: user.id, name: canonName, phone: canonPhone, active: true,
+                          });
+                          if (error) return toast.error(error.message);
                         }
+                      } else {
+                        const { error } = await supabase.from("customers").insert({
+                          user_id: user.id, name: canonName, phone: null, active: true,
+                        });
+                        if (error) return toast.error(error.message);
                       }
-                      const { error } = await supabase.from("customers").insert({
-                        user_id: user.id, name: selected.name, phone: selected.phone, active: true,
-                      });
-                      if (error) return toast.error(error.message);
-                      toast.success("গ্রাহক রেজিস্টার্ড হয়েছে");
+                      // Canonicalize past sales: update all matching sales (by phone or name) to canonical name/phone
+                      const saleIds = selected.sales.map((x) => x.id);
+                      if (saleIds.length) {
+                        await supabase.from("shop_sales")
+                          .update({ customer_name: canonName, customer_phone: canonPhone })
+                          .in("id", saleIds);
+                      }
+                      toast.success("রেজিস্টার্ড হয়েছে — পুরানো বিক্রয় যুক্ত হয়েছে");
+                      setSelected(null);
                       load();
                     }}>
                       <UserPlus className="h-3 w-3 mr-1" /> রেজিস্টার্ড গ্রাহক হিসেবে সংরক্ষণ
@@ -456,6 +479,22 @@ function CustomersPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!saleFor} onOpenChange={(o) => { if (!o) setSaleFor(null); }}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>নতুন বিক্রয় — {saleFor?.name}</DialogTitle></DialogHeader>
+          {saleFor && user && (
+            <NewSaleForm
+              userId={user.id}
+              products={products}
+              initialCustomer={{ id: saleFor.id ?? null, name: saleFor.name, phone: saleFor.phone ?? "" }}
+              onSaved={(r) => { setSaleFor(null); if (r) setReceipt(r); load(); }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <SaleReceiptDialog open={!!receipt} onOpenChange={(o) => { if (!o) setReceipt(null); }} data={receipt} />
     </div>
   );
 }
