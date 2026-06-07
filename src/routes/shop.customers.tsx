@@ -57,6 +57,7 @@ function CustomersPage() {
   const { user } = useAuth();
   const [sales, setSales] = useState<Sale[]>([]);
   const [rows, setRows] = useState<CustomerRow[]>([]);
+  const [products, setProducts] = useState<SaleProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<CustomerProfile | null>(null);
@@ -64,6 +65,8 @@ function CustomersPage() {
   const [payAmt, setPayAmt] = useState("");
   const [newOpen, setNewOpen] = useState(false);
   const [editing, setEditing] = useState<CustomerRow | null>(null);
+  const [saleFor, setSaleFor] = useState<CustomerProfile | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const load = async () => {
     if (!user) return;
