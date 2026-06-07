@@ -128,6 +128,20 @@ function ShopSettings() {
         <span className="text-xs font-semibold text-primary">দেখুন →</span>
       </Link>
 
+      {/* Backfill old sales */}
+      <Card className="p-4 space-y-2">
+        <div className="flex items-center gap-2">
+          <RefreshCw className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-bold tracking-tight">পুরোনো বিক্রয়ের কাগজ/কালি ব্যাকফিল</h2>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          পণ্যে কাগজ/কালি ম্যাপিং সেট করার পর এই বোতাম চাপুন। যে পুরোনো বিক্রয়ের জন্য এখনো খরচ হিসাব হয়নি, সেগুলোর জন্য স্বয়ংক্রিয়ভাবে স্টক ও খরচ লেনদেন তৈরি হবে।
+        </p>
+        <Button size="sm" onClick={runBackfill} disabled={backfilling}>
+          {backfilling ? "চলছে..." : "এখনই ব্যাকফিল করুন"}
+        </Button>
+      </Card>
+
       {/* Audit log */}
       <section className="space-y-2">
         <div className="flex items-center gap-2">
