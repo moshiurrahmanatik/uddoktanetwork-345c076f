@@ -872,74 +872,27 @@ function GuestLanding() {
 
       {/* ========== FINAL CTA ========== */}
       <section className="mx-auto max-w-6xl px-4 pb-24">
-        <div className="relative overflow-hidden rounded-[2rem] border border-border/60 bg-card/40 px-6 py-14 shadow-elegant backdrop-blur-xl sm:px-12 sm:py-20">
-          {/* ambient glows */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-primary/25 blur-[120px]" />
-            <div className="absolute -bottom-24 -right-20 h-80 w-80 rounded-full bg-accent/25 blur-[120px]" />
-            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fuchsia-500/10 blur-[100px]" />
-          </div>
-          {/* subtle grid overlay */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.07]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-              backgroundSize: "44px 44px",
-              maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-            }}
-          />
-
-          <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center">
-            {/* live badge */}
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-              ৫০০০+ উদ্যোক্তা সক্রিয়
-            </span>
-
-            <h2 className="mt-5 bg-gradient-to-br from-foreground via-foreground to-foreground/60 bg-clip-text text-3xl font-extrabold leading-tight tracking-tight text-transparent sm:text-5xl">
-              আজই শুরু করুন — <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">একদম বিনামূল্যে</span>
-            </h2>
-            <p className="mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
-              মাত্র ১ মিনিটে অ্যাকাউন্ট খুলুন এবং আপনার ব্যবসা ডিজিটাল রূপান্তরের যাত্রা শুরু করুন।
+        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20">
+          <div aria-hidden className="animate-orb absolute -top-16 -left-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
+          <div aria-hidden className="animate-orb-rev absolute -bottom-20 -right-12 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl" />
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">আজই শুরু করুন — একদম বিনামূল্যে</h2>
+            <p className="mt-3 text-sm opacity-90 sm:text-base">
+              ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে। আপনিও যুক্ত হোন — মাত্র ১ মিনিটে।
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/auth"
-                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-primary to-accent px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5"
-              >
-                <span aria-hidden className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                <LogIn className="relative h-4 w-4" />
-                <span className="relative">বিনামূল্যে অ্যাকাউন্ট খুলুন</span>
-                <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link to="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-bold text-foreground shadow-elegant hover:scale-[1.02] transition-transform">
+                <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <a
-                href="#faq"
-                className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-background/60 px-6 py-3.5 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:border-primary/50 hover:text-primary"
-              >
+              <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
                 <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
               </a>
             </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground sm:gap-3">
-              {[
-                "ক্রেডিট কার্ড লাগে না",
-                "১ মিনিটে সেটআপ",
-                "যেকোনো সময় বাতিল",
-              ].map((t) => (
-                <span
-                  key={t}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/50 px-3 py-1.5 backdrop-blur"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
-                  {t}
-                </span>
-              ))}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ১ মিনিটে সেটআপ</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> যেকোনো সময় বাতিল</span>
             </div>
           </div>
         </div>
