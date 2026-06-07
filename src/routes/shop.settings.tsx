@@ -26,6 +26,21 @@ const quickLinks = [
 function ShopSettings() {
   const { profile } = useProfile();
   const shopName = profile?.org_name?.trim() || "আপনার দোকান";
+  const [backfilling, setBackfilling] = useState(false);
+
+  const runBackfill = async () => {
+    setBackfilling(true);
+    try {
+      const { data, error } = await (supabase as any).rpc("backfill_shop_consumable_usage", { p_user_id: null });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      toast.success(`ব্যাকফিল সম্পন্ন — ${row?.processed_items ?? 0}টি আইটেম, ${row?.created_txns ?? 0}টি খরচ যুক্ত হয়েছে`);
+    } catch (e: any) {
+      toast.error(e?.message || "ব্যাকফিল ব্যর্থ হয়েছে");
+    } finally {
+      setBackfilling(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
