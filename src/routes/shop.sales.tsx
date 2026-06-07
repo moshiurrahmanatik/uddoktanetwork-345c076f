@@ -25,7 +25,7 @@ type Sale = {
   total: number; paid: number; due: number; payment_method: string | null; notes: string | null;
 };
 type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null; kind: "product" | "service"; category: string | null };
-type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number };
+type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number; extra_consumables?: { consumable_id: string; quantity: number }[] };
 
 function SalesPage() {
   const { user } = useAuth();
