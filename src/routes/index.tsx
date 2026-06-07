@@ -21,8 +21,6 @@ import testimonial3 from "@/assets/testimonial-3.jpg";
 import testimonial4 from "@/assets/testimonial-4.jpg";
 import testimonial5 from "@/assets/testimonial-5.jpg";
 import testimonial6 from "@/assets/testimonial-6.jpg";
-import faqIllustration from "@/assets/faq-illustration.jpg";
-import faqOrb from "@/assets/faq-orb.png";
 
 
 const SITE_URL = "https://uddoktanetwork.com";
@@ -803,96 +801,62 @@ function GuestLanding() {
       </section>
 
       {/* ========== FAQ ========== */}
-      <section id="faq" className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20 lg:py-24">
-        {/* Dramatic hero panel with orb */}
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#0b0b1f] via-[#1a0b2e] to-[#0b1530] px-6 pb-10 pt-14 text-center shadow-glow sm:px-10 sm:pb-14 sm:pt-20">
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, hsl(280 90% 60% / 0.35), transparent 45%), radial-gradient(circle at 80% 20%, hsl(200 90% 60% / 0.3), transparent 50%), radial-gradient(circle at 50% 90%, hsl(320 90% 60% / 0.25), transparent 55%)" } as any} />
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)", backgroundSize: "40px 40px" } as any} />
-
-          <div className="relative mx-auto max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80 backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400 animate-pulse" /> Help Center · FAQ
+      <section id="faq" className="relative mx-auto max-w-6xl px-4 py-24">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-10 -z-10 mx-auto h-72 max-w-3xl rounded-full bg-gradient-to-r from-primary/20 via-fuchsia-400/10 to-sky-400/20 blur-3xl" />
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:items-start">
+          {/* Left: heading + helper card */}
+          <div className="lg:sticky lg:top-24">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" /> FAQ
             </span>
-
-            {/* Floating orb */}
-            <div className="relative mx-auto mt-6 h-40 w-40 sm:h-48 sm:w-48">
-              <div aria-hidden className="absolute inset-0 -z-10 rounded-full bg-fuchsia-500/30 blur-3xl animate-pulse" />
-              <img
-                src={faqOrb}
-                alt="প্রশ্নোত্তর"
-                width={1024}
-                height={1024}
-                loading="lazy"
-                className="h-full w-full object-contain drop-shadow-[0_20px_45px_rgba(217,70,239,0.45)] animate-float"
-              />
-            </div>
-
-            <h2 className="mt-6 text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              উত্তর খুঁজছেন?
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+              প্রশ্ন আছে?
               <br />
-              <span className="bg-gradient-to-r from-fuchsia-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">এক ক্লিকেই পাবেন।</span>
+              <span className="bg-gradient-to-r from-primary via-fuchsia-500 to-sky-500 bg-clip-text text-transparent">এখানে দ্রুত উত্তর।</span>
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
-              সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলো নিচে। উত্তর না পেলে আমাদের টিম সরাসরি সাহায্য করতে প্রস্তুত।
+            <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
+              সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলো এক জায়গায়। উত্তর না পেলে সরাসরি যোগাযোগ করুন।
             </p>
-
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link to="/contact" className="group inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-xs font-bold text-[#0b0b1f] shadow-[0_8px_30px_rgba(255,255,255,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(255,255,255,0.3)] sm:text-sm">
-                যোগাযোগ করুন <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-card hover:opacity-90">
+                যোগাযোগ করুন <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <Link to="/help" className="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/5 px-5 py-3 text-xs font-bold text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-white/10 sm:text-sm">
-                সম্পূর্ণ গাইড দেখুন
+              <Link to="/help" className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold hover:border-primary">
+                সম্পূর্ণ গাইড
               </Link>
-            </div>
-
-            {/* Stats strip */}
-            <div className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-2 rounded-2xl border border-white/15 bg-white/5 p-2 backdrop-blur sm:gap-3 sm:p-3">
-              {[
-                { v: "২৪×৭", l: "সাপোর্ট" },
-                { v: "< ১ মিন", l: "গড় উত্তর" },
-                { v: "৫০০০+", l: "ব্যবহারকারী" },
-              ].map((s) => (
-                <div key={s.l} className="rounded-xl px-2 py-2 text-center sm:py-2.5">
-                  <div className="text-sm font-extrabold text-white sm:text-base">{s.v}</div>
-                  <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 sm:text-[11px]">{s.l}</div>
-                </div>
-              ))}
             </div>
           </div>
-        </div>
 
-        {/* Question cards — 2-column masonry on desktop, stack on mobile */}
-        <div className="mt-10 grid gap-3 sm:gap-4 md:grid-cols-2">
-          {[
-            { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।", tag: "মূল্য" },
-            { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।", tag: "নিরাপত্তা" },
-            { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "তিন ধরনের — উদ্যোক্তা / UDC (ইউনিয়ন পরিষদ, পৌরসভা, উপজেলা ও সিটি কর্পোরেশনের নাগরিক সেবা কেন্দ্র), কম্পিউটার দোকান এবং ফ্রিল্যান্সার। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।", tag: "অ্যাকাউন্ট" },
-            { q: "মোবাইল থেকে ব্যবহার করা যাবে?", a: "হ্যাঁ — সম্পূর্ণ মোবাইল ফ্রেন্ডলি। ফোন, ট্যাবলেট ও কম্পিউটার — সব জায়গায় চলবে।", tag: "ডিভাইস" },
-            { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।", tag: "ফিচার" },
-            { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন।", tag: "শুরু" },
-          ].map((f, i) => (
-            <details
-              key={i}
-              className="group relative h-fit overflow-hidden rounded-2xl border border-border bg-card/80 shadow-card backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-elegant open:border-primary/60 open:shadow-elegant"
-            >
-              <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-fuchsia-500 via-pink-500 to-sky-500 opacity-0 transition-opacity group-open:opacity-100" />
-              <summary className="flex cursor-pointer list-none items-start gap-3 p-4 pr-3 sm:gap-4 sm:p-5">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-fuchsia-500/15 text-xs font-bold text-primary transition-all group-open:from-primary group-open:to-fuchsia-500 group-open:text-primary-foreground sm:h-10 sm:w-10 sm:text-sm">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="flex-1">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-primary/80">{f.tag}</span>
-                  <span className="mt-1 block text-left text-sm font-semibold leading-snug text-foreground sm:text-base">{f.q}</span>
-                </span>
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-all group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                </span>
-              </summary>
-              <div className="px-4 pb-5 pl-[3.5rem] pr-4 sm:px-5 sm:pl-[4.75rem]">
-                <p className="max-w-prose text-left text-sm leading-[1.75] text-muted-foreground sm:text-[0.95rem]">{f.a}</p>
-              </div>
-            </details>
-          ))}
+          {/* Right: question cards */}
+          <div className="space-y-3">
+            {[
+              { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
+              { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
+              { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "তিন ধরনের — উদ্যোক্তা / UDC (ইউনিয়ন পরিষদ, পৌরসভা, উপজেলা ও সিটি কর্পোরেশনের নাগরিক সেবা কেন্দ্র), কম্পিউটার দোকান এবং ফ্রিল্যান্সার। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
+              { q: "মোবাইল থেকে ব্যবহার করা যাবে?", a: "হ্যাঁ — সম্পূর্ণ মোবাইল ফ্রেন্ডলি। ফোন, ট্যাবলেট ও কম্পিউটার — সব জায়গায় চলবে।" },
+              { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।" },
+              { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন।" },
+            ].map((f, i) => (
+              <details
+                key={i}
+                className="group relative overflow-hidden rounded-2xl border border-border bg-card/80 backdrop-blur shadow-card transition-all hover:border-primary/50 hover:shadow-elegant open:border-primary/60 open:shadow-elegant"
+              >
+                <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-primary via-fuchsia-500 to-sky-500 opacity-0 transition-opacity group-open:opacity-100" />
+                <summary className="flex cursor-pointer list-none items-center gap-4 p-5 pr-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary transition-colors group-open:bg-primary group-open:text-primary-foreground">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="flex-1 text-sm font-semibold sm:text-base">{f.q}</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-all group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                  </span>
+                </summary>
+                <div className="px-5 pb-5 pl-[4.5rem]">
+                  <p className="text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                </div>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
