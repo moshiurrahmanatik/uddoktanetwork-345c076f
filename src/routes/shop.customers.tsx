@@ -479,6 +479,22 @@ function CustomersPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!saleFor} onOpenChange={(o) => { if (!o) setSaleFor(null); }}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>নতুন বিক্রয় — {saleFor?.name}</DialogTitle></DialogHeader>
+          {saleFor && user && (
+            <NewSaleForm
+              userId={user.id}
+              products={products}
+              initialCustomer={{ id: saleFor.id ?? null, name: saleFor.name, phone: saleFor.phone ?? "" }}
+              onSaved={(r) => { setSaleFor(null); if (r) setReceipt(r); load(); }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <SaleReceiptDialog open={!!receipt} onOpenChange={(o) => { if (!o) setReceipt(null); }} data={receipt} />
     </div>
   );
 }
