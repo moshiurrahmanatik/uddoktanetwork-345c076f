@@ -826,6 +826,32 @@ function GuestLanding() {
                 সম্পূর্ণ গাইড
               </Link>
             </div>
+
+            {/* Illustration card */}
+            <div className="relative mt-8 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-fuchsia-500/10 to-sky-500/15 p-1 shadow-elegant">
+              <div className="relative rounded-[1.35rem] bg-card/60 backdrop-blur p-4">
+                <div aria-hidden className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-fuchsia-400/30 blur-3xl" />
+                <div aria-hidden className="absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-sky-400/30 blur-3xl" />
+                <img
+                  src={faqIllustration}
+                  alt="সহায়তা চরিত্র — প্রশ্নোত্তর"
+                  width={1024}
+                  height={1024}
+                  loading="lazy"
+                  className="relative mx-auto w-full max-w-[280px] drop-shadow-2xl animate-float"
+                />
+                <div className="relative mt-2 grid grid-cols-2 gap-2">
+                  <div className="rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-center backdrop-blur">
+                    <div className="text-lg font-extrabold text-primary">২৪×৭</div>
+                    <div className="text-[10px] font-semibold text-muted-foreground">সাপোর্ট প্রস্তুত</div>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-center backdrop-blur">
+                    <div className="text-lg font-extrabold text-fuchsia-500">&lt; ১ মিন</div>
+                    <div className="text-[10px] font-semibold text-muted-foreground">গড় উত্তর</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right: question cards */}
