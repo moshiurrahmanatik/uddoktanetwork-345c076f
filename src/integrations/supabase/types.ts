@@ -950,6 +950,36 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_product_consumables: {
+        Row: {
+          consumable_id: string
+          created_at: string
+          id: string
+          manual_select: boolean
+          product_id: string
+          qty_per_unit: number
+          user_id: string
+        }
+        Insert: {
+          consumable_id: string
+          created_at?: string
+          id?: string
+          manual_select?: boolean
+          product_id: string
+          qty_per_unit?: number
+          user_id: string
+        }
+        Update: {
+          consumable_id?: string
+          created_at?: string
+          id?: string
+          manual_select?: boolean
+          product_id?: string
+          qty_per_unit?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       shop_products: {
         Row: {
           active: boolean
@@ -1021,6 +1051,7 @@ export type Database = {
       shop_sale_items: {
         Row: {
           created_at: string
+          extra_consumables: Json
           id: string
           line_total: number
           product_id: string | null
@@ -1032,6 +1063,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          extra_consumables?: Json
           id?: string
           line_total?: number
           product_id?: string | null
@@ -1043,6 +1075,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          extra_consumables?: Json
           id?: string
           line_total?: number
           product_id?: string | null
