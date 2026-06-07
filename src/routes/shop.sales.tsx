@@ -154,8 +154,7 @@ function SalesPage() {
 
 
 function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | null; products: Product[]; onClose: () => void; onSaved: () => void }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [customer, setCustomer] = useState<PickedCustomer>({ id: null, name: "", phone: "" });
   const [date, setDate] = useState("");
   const [discount, setDiscount] = useState("0");
   const [paid, setPaid] = useState("0");
@@ -167,8 +166,7 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
 
   useEffect(() => {
     if (!sale) return;
-    setName(sale.customer_name ?? "");
-    setPhone(sale.customer_phone ?? "");
+    setCustomer({ id: null, name: sale.customer_name ?? "", phone: sale.customer_phone ?? "" });
     setDate(sale.sale_date);
     setDiscount(String(sale.discount ?? 0));
     setPaid(String(sale.paid ?? 0));
@@ -197,16 +195,22 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
   const updateItem = (i: number, patch: Partial<CartItem>) =>
     setItems((c) => c.map((it, idx) => idx === i ? { ...it, ...patch } : it));
   const removeItem = (i: number) => setItems((c) => c.filter((_, idx) => idx !== i));
-  const addBlank = () => setItems((c) => [...c, { product_id: null, product_name: "", quantity: 1, unit_price: 0 }]);
 
   const save = async () => {
     if (items.length === 0) return toast.error("কমপক্ষে একটি আইটেম রাখুন");
     if (items.some((it) => !it.product_name.trim())) return toast.error("সব আইটেমের নাম দিন");
     setBusy(true);
+    // Ensure customer
+    const { data: srow } = await supabase.from("shop_sales").select("user_id").eq("id", sale.id).single();
+    const uid = (srow as any)?.user_id;
+    if (customer.name.trim() && uid) {
+      try { await ensureCustomerSaved(uid, customer); } catch { /* ignore */ }
+    }
+
     const { error: uerr } = await supabase.from("shop_sales").update({
       sale_date: date,
-      customer_name: name.trim() || null,
-      customer_phone: phone.trim() || null,
+      customer_name: customer.name.trim() || null,
+      customer_phone: customer.phone?.trim() || null,
       subtotal,
       discount: Number(discount) || 0,
       total, paid: Number(paid) || 0, due,
@@ -215,23 +219,30 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
     }).eq("id", sale.id);
     if (uerr) { setBusy(false); return toast.error(uerr.message); }
 
-    // Replace items
     await supabase.from("shop_sale_items").delete().eq("sale_id", sale.id);
     const rows = items.map((it) => ({
       sale_id: sale.id,
-      user_id: (sale as any).user_id ?? undefined,
+      user_id: uid,
       product_id: it.product_id,
       product_name: it.product_name.trim(),
       quantity: it.quantity,
       unit_price: it.unit_price,
       line_total: it.quantity * it.unit_price,
     }));
-    // user_id is required by RLS; fetch from current sale row
-    const { data: srow } = await supabase.from("shop_sales").select("user_id").eq("id", sale.id).single();
-    const uid = (srow as any)?.user_id;
-    const { error: ierr } = await supabase.from("shop_sale_items").insert(rows.map((r) => ({ ...r, user_id: uid })));
+    const { error: ierr } = await supabase.from("shop_sale_items").insert(rows);
+    if (ierr) { setBusy(false); return toast.error(ierr.message); }
+
+    // Re-apply consumable usage: delete old txns for this sale then re-run
+    if (uid) {
+      try {
+        await supabase.from("shop_consumable_txns").delete().eq("reference_sale_id", sale.id);
+        await applyConsumableUsageForSale(uid, sale.id, items.map((it) => ({ product_id: it.product_id, quantity: it.quantity })));
+      } catch (e) {
+        console.error("consumable re-apply failed", e);
+      }
+    }
+
     setBusy(false);
-    if (ierr) return toast.error(ierr.message);
     toast.success("আপডেট হয়েছে");
     onSaved();
   };
@@ -241,24 +252,20 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>বিক্রয় এডিট</DialogTitle></DialogHeader>
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="গ্রাহকের নাম" />
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="ফোন" />
-          </div>
+          <CustomerPicker userId={(sale as any).user_id ?? ""} value={customer} onChange={setCustomer} />
           <div>
             <label className="text-xs font-medium">তারিখ</label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
 
           <Card className="p-2 space-y-1">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-xs font-semibold">আইটেম</p>
-              <Button size="sm" variant="outline" onClick={addBlank}><Plus className="h-3 w-3 mr-1" /> কাস্টম</Button>
-            </div>
-            <ItemPicker products={products} onPick={(p) => setItems((c) => {
-              const idx = c.findIndex((it) => it.product_id === p.id);
-              if (idx >= 0) return c.map((it, i) => i === idx ? { ...it, quantity: it.quantity + 1 } : it);
-              return [...c, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.sell_price) }];
+            <p className="text-xs font-semibold mb-1">আইটেম</p>
+            <SearchableItemPicker products={products} onAdd={(it) => setItems((c) => {
+              if (it.product_id) {
+                const idx = c.findIndex((x) => x.product_id === it.product_id);
+                if (idx >= 0) return c.map((x, i) => i === idx ? { ...x, quantity: x.quantity + it.quantity } : x);
+              }
+              return [...c, it];
             })} />
             {loadingItems ? (
               <p className="text-xs text-muted-foreground">লোড হচ্ছে…</p>
@@ -274,7 +281,6 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
               </div>
             ))}
           </Card>
-
 
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>সাবটোটাল</span><b>৳{subtotal.toLocaleString("bn-BD")}</b></div>
