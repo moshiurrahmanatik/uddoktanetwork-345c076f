@@ -1,29 +1,10 @@
-import { useState } from "react";
-import { Building2, Plus, Trash2, Save, UserCog } from "lucide-react";
-import { orgStore, useOrg, type Official } from "@/lib/org-store";
-import { toast } from "sonner";
+import { Building2, Save } from "lucide-react";
+import { orgStore, useOrg } from "@/lib/org-store";
 
 export function OrgInfoSection() {
   const org = useOrg();
-  const [draftOfficial, setDraftOfficial] = useState<Official>({
-    id: "", name: "", designation: "", phone: "",
-  });
-
   const update = (patch: Partial<typeof org>) => orgStore.set(patch);
 
-  const addOfficial = () => {
-    if (!draftOfficial.name.trim() || !draftOfficial.designation.trim()) {
-      toast.error("নাম ও পদবি আবশ্যক"); return;
-    }
-    orgStore.upsertOfficial({ ...draftOfficial, id: crypto.randomUUID() });
-    setDraftOfficial({ id: "", name: "", designation: "", phone: "" });
-    toast.success("কর্মকর্তা যোগ হয়েছে");
-  };
-
-  const removeOfficial = (id: string) => {
-    if (!window.confirm("মুছে ফেলবেন?")) return;
-    orgStore.removeOfficial(id);
-  };
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
