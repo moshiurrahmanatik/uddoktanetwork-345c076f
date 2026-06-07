@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Pencil, Trash2, AlertTriangle, Wrench, Boxes, Banknote, PackagePlus, RefreshCw } from "lucide-react";
+import { Plus, Pencil, Trash2, AlertTriangle, Wrench, Boxes, Banknote, PackagePlus, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
@@ -114,6 +114,101 @@ function AssetsPage() {
     }
   };
 
+  const [presetBusy, setPresetBusy] = useState(false);
+  const runPrinterPreset = async () => {
+    if (!user) return;
+    if (!confirm("৪ রঙের কালি (কালো/সায়ান/ম্যাজেন্টা/হলুদ), ৮০gsm ও ৭০gsm কাগজ, ফটো পেপার, লেমিনেটিং পেপার (আইডি/বড়) এবং প্রিন্ট/ফটোকপি/ফটো প্রিন্ট/লেমিনেটিং সেবা যোগ করা হবে। যেগুলো আগে থেকে আছে সেগুলো বাদ যাবে। চালিয়ে যাবেন?")) return;
+    setPresetBusy(true);
+    try {
+      // 1) Consumables
+      const presetCons = [
+        { name: "কালো কালি (Black)", unit: "ml", output_unit: "পেজ", output_per_unit: 150, current_stock: 0, reorder_level: 10, unit_cost: 5 },
+        { name: "সায়ান কালি (Cyan)", unit: "ml", output_unit: "পেজ", output_per_unit: 200, current_stock: 0, reorder_level: 10, unit_cost: 5 },
+        { name: "ম্যাজেন্টা কালি (Magenta)", unit: "ml", output_unit: "পেজ", output_per_unit: 200, current_stock: 0, reorder_level: 10, unit_cost: 5 },
+        { name: "হলুদ কালি (Yellow)", unit: "ml", output_unit: "পেজ", output_per_unit: 200, current_stock: 0, reorder_level: 10, unit_cost: 5 },
+        { name: "A4 কাগজ (৮০gsm)", unit: "রিম", output_unit: "পাতা", output_per_unit: 500, current_stock: 0, reorder_level: 1, unit_cost: 350 },
+        { name: "A4 কাগজ (৭০gsm)", unit: "রিম", output_unit: "পাতা", output_per_unit: 500, current_stock: 0, reorder_level: 1, unit_cost: 300 },
+        { name: "ফটো পেপার (বক্স)", unit: "বক্স", output_unit: "বক্স", output_per_unit: 1, current_stock: 0, reorder_level: 5, unit_cost: 15 },
+        { name: "লেমিনেটিং পেপার (আইডি কার্ড)", unit: "পিস", output_unit: "পিস", output_per_unit: 1, current_stock: 0, reorder_level: 10, unit_cost: 5 },
+        { name: "লেমিনেটিং পেপার (বড় কাগজ)", unit: "পিস", output_unit: "পিস", output_per_unit: 1, current_stock: 0, reorder_level: 10, unit_cost: 15 },
+      ];
+      const { data: existingCons } = await supabase.from("shop_consumables").select("id,name").eq("user_id", user.id);
+      const existingNames = new Set((existingCons ?? []).map((c: any) => c.name));
+      const toInsert = presetCons.filter((c) => !existingNames.has(c.name)).map((c) => ({ user_id: user.id, ...c }));
+      if (toInsert.length) {
+        const { error } = await supabase.from("shop_consumables").insert(toInsert);
+        if (error) throw error;
+      }
+      const { data: allCons } = await supabase.from("shop_consumables").select("id,name").eq("user_id", user.id);
+      const byName: Record<string, string> = {};
+      (allCons ?? []).forEach((c: any) => { byName[c.name] = c.id; });
+
+      // 2) Services + mappings
+      const blk = byName["কালো কালি (Black)"];
+      const cy = byName["সায়ান কালি (Cyan)"];
+      const mg = byName["ম্যাজেন্টা কালি (Magenta)"];
+      const yl = byName["হলুদ কালি (Yellow)"];
+      const p80 = byName["A4 কাগজ (৮০gsm)"];
+      const p70 = byName["A4 কাগজ (৭০gsm)"];
+      const photo = byName["ফটো পেপার (বক্স)"];
+      const lamId = byName["লেমিনেটিং পেপার (আইডি কার্ড)"];
+      const lamBig = byName["লেমিনেটিং পেপার (বড় কাগজ)"];
+
+      const services: { name: string; price: number; mappings: { cid: string; qty: number; manual?: boolean }[] }[] = [
+        { name: "সাদা-কালো প্রিন্ট", price: 3, mappings: [
+          { cid: blk, qty: 1 }, { cid: p80, qty: 1 },
+        ] },
+        { name: "রঙিন প্রিন্ট", price: 10, mappings: [
+          { cid: blk, qty: 0.5 }, { cid: cy, qty: 0.5 }, { cid: mg, qty: 0.5 }, { cid: yl, qty: 0.5 }, { cid: p80, qty: 1 },
+        ] },
+        { name: "ফটোকপি", price: 2, mappings: [
+          { cid: blk, qty: 1 }, { cid: p70, qty: 1 },
+        ] },
+        { name: "ফটো প্রিন্ট", price: 20, mappings: [
+          { cid: blk, qty: 0.3 }, { cid: cy, qty: 0.3 }, { cid: mg, qty: 0.3 }, { cid: yl, qty: 0.3 },
+          { cid: photo, qty: 0, manual: true },
+        ] },
+        { name: "লেমিনেটিং (আইডি কার্ড)", price: 30, mappings: [
+          { cid: lamId, qty: 0, manual: true },
+        ] },
+        { name: "লেমিনেটিং (বড় কাগজ)", price: 60, mappings: [
+          { cid: lamBig, qty: 0, manual: true },
+        ] },
+      ];
+
+      const { data: existingProds } = await supabase.from("shop_products").select("id,name").eq("user_id", user.id);
+      const existingProdNames = new Map<string, string>((existingProds ?? []).map((p: any) => [p.name, p.id]));
+      for (const s of services) {
+        let prodId = existingProdNames.get(s.name);
+        if (!prodId) {
+          const { data: ins, error } = await supabase.from("shop_products").insert({
+            user_id: user.id, name: s.name, kind: "service", sell_price: s.price, cost_price: 0, unit: "টি", stock: 0,
+          }).select("id").single();
+          if (error || !ins) throw error ?? new Error("পণ্য তৈরি ব্যর্থ");
+          prodId = ins.id;
+        }
+        await supabase.from("shop_product_consumables").delete().eq("product_id", prodId);
+        const rows = s.mappings.filter((m) => m.cid).map((m) => ({
+          user_id: user.id, product_id: prodId, consumable_id: m.cid,
+          qty_per_unit: m.qty, manual_select: !!m.manual,
+        }));
+        if (rows.length) {
+          const { error } = await supabase.from("shop_product_consumables").insert(rows);
+          if (error) throw error;
+        }
+      }
+
+      toast.success("প্রিন্টার প্রিসেট তৈরি হয়েছে! এখন স্টক/দাম আপডেট করে নিন।");
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message ?? "প্রিসেট সেটআপে সমস্যা");
+    } finally {
+      setPresetBusy(false);
+    }
+  };
+
+
+
 
   return (
     <div className="space-y-4">
@@ -186,10 +281,15 @@ function AssetsPage() {
 
       {tab === "consumables" && (
         <>
-          <div className="flex justify-between gap-2">
-            <Button variant="outline" size="sm" onClick={syncPastSales} disabled={syncing}>
-              <RefreshCw className={`h-4 w-4 mr-1 ${syncing ? "animate-spin" : ""}`} /> পুরানো বিক্রয় সিঙ্ক
-            </Button>
+          <div className="flex flex-wrap justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={syncPastSales} disabled={syncing}>
+                <RefreshCw className={`h-4 w-4 mr-1 ${syncing ? "animate-spin" : ""}`} /> পুরানো বিক্রয় সিঙ্ক
+              </Button>
+              <Button variant="secondary" size="sm" onClick={runPrinterPreset} disabled={presetBusy}>
+                <Sparkles className={`h-4 w-4 mr-1 ${presetBusy ? "animate-pulse" : ""}`} /> প্রিন্টার প্রিসেট
+              </Button>
+            </div>
             <Dialog open={coOpen} onOpenChange={(v) => { setCoOpen(v); if (!v) setCoEdit(null); }}>
               <DialogTrigger asChild><Button onClick={() => setCoEdit(null)}><Plus className="h-4 w-4 mr-1" /> নতুন আইটেম</Button></DialogTrigger>
               <DialogContent>
