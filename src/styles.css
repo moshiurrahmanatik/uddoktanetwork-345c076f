@@ -720,96 +720,93 @@ button, a, input, textarea, select {
   border-color: color-mix(in oklab, var(--warning) 30%, transparent);
 }
 
-/* === Gradient FAQ Accordion === */
-.faq-grad-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 16px;
+/* === Themed FAQ Accordion (site palette) === */
+.faq-themed-card {
+  background: color-mix(in oklab, var(--card) 60%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 14px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
+  align-self: start;
 }
-.faq-grad-card:hover {
-  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
-  border-color: rgba(99, 102, 241, 0.2);
+.faq-themed-card:hover {
+  border-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--primary) 10%, transparent);
   transform: translateY(-1px);
 }
-.faq-grad-card[open] {
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 12px 32px rgba(99, 102, 241, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
-  border-color: rgba(99, 102, 241, 0.25);
+.faq-themed-card[open] {
+  background: color-mix(in oklab, var(--card) 85%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  box-shadow: 0 12px 32px color-mix(in oklab, var(--primary) 18%, transparent);
 }
-.faq-grad-trigger {
+.faq-themed-trigger {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 20px 22px;
+  gap: 12px;
+  padding: 14px 16px;
   cursor: pointer;
   list-style: none;
   user-select: none;
-  transition: padding 0.3s ease;
+  transition: padding 0.25s ease;
 }
-.faq-grad-trigger::-webkit-details-marker,
-.faq-grad-trigger::marker { display: none; }
-.faq-grad-card[open] .faq-grad-trigger { padding-bottom: 12px; }
-.faq-grad-icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+.faq-themed-trigger::-webkit-details-marker,
+.faq-themed-trigger::marker { display: none; }
+.faq-themed-card[open] .faq-themed-trigger { padding-bottom: 8px; }
+.faq-themed-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   transition: all 0.3s ease;
 }
-.faq-grad-card[open] .faq-grad-icon-box {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+.faq-themed-card[open] .faq-themed-icon-box {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
-.faq-grad-svg {
-  width: 20px;
-  height: 20px;
-  color: #6366f1;
-  transition: all 0.3s ease;
-}
-.faq-grad-card[open] .faq-grad-svg { color: #fff; }
-.faq-grad-label {
+.faq-themed-label {
   flex: 1;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  color: #1e1b4b;
+  color: var(--foreground);
   line-height: 1.4;
 }
-.faq-grad-chevron {
-  width: 22px;
-  height: 22px;
+.faq-themed-chevron {
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.faq-grad-chevron svg {
+.faq-themed-chevron svg {
   width: 100%;
   height: 100%;
-  color: #9ca3af;
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
   transition: color 0.3s ease;
 }
-.faq-grad-card[open] .faq-grad-chevron { transform: rotate(180deg); }
-.faq-grad-card[open] .faq-grad-chevron svg { color: #6366f1; }
-.faq-grad-content {
-  padding: 0 22px 22px 76px;
+.faq-themed-card[open] .faq-themed-chevron { transform: rotate(180deg); }
+.faq-themed-card[open] .faq-themed-chevron svg { color: var(--primary); }
+.faq-themed-content {
+  padding: 0 16px 16px 62px;
   overflow: hidden;
-  animation: faqGradSlideDown 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: faqThemedSlideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.faq-grad-content p {
-  font-size: 15px;
-  color: #4b5563;
-  line-height: 1.75;
+.faq-themed-content p {
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
 }
-@keyframes faqGradSlideDown {
-  from { opacity: 0; transform: translateY(-10px); }
+@keyframes faqThemedSlideDown {
+  from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
