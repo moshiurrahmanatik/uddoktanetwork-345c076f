@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,10 +6,12 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Phone, Calendar, ShoppingCart, Wallet, ArrowRight, Plus, UserPlus, ScanLine, Printer, IdCard, Pencil, Trash2 } from "lucide-react";
+import { Users, Phone, Calendar, ShoppingCart, ArrowRight, Plus, UserPlus, ScanLine, Printer, IdCard, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
+import { NewSaleForm, type SaleProduct } from "@/components/shop/NewSaleForm";
+import { SaleReceipt, type ReceiptData } from "@/components/SaleReceipt";
 
 export const Route = createFileRoute("/shop/customers")({
   head: () => ({
