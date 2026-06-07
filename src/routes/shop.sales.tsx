@@ -25,7 +25,7 @@ type Sale = {
   total: number; paid: number; due: number; payment_method: string | null; notes: string | null;
 };
 type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null; kind: "product" | "service"; category: string | null };
-type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number };
+type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number; extra_consumables?: { consumable_id: string; quantity: number }[] };
 
 function SalesPage() {
   const { user } = useAuth();
@@ -174,7 +174,7 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
     setNotes(sale.notes ?? "");
     setLoadingItems(true);
     supabase.from("shop_sale_items")
-      .select("product_id,product_name,quantity,unit_price")
+      .select("product_id,product_name,quantity,unit_price,extra_consumables")
       .eq("sale_id", sale.id)
       .then(({ data }) => {
         setItems((data ?? []).map((it: any) => ({
@@ -182,6 +182,7 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
           product_name: it.product_name,
           quantity: Number(it.quantity),
           unit_price: Number(it.unit_price),
+          extra_consumables: Array.isArray(it.extra_consumables) ? it.extra_consumables : [],
         })));
         setLoadingItems(false);
       });
@@ -228,6 +229,7 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
       quantity: it.quantity,
       unit_price: it.unit_price,
       line_total: it.quantity * it.unit_price,
+      extra_consumables: (it.extra_consumables ?? []).filter((e) => e.quantity > 0),
     }));
     const { error: ierr } = await supabase.from("shop_sale_items").insert(rows);
     if (ierr) { setBusy(false); return toast.error(ierr.message); }
@@ -236,7 +238,9 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
     if (uid) {
       try {
         await supabase.from("shop_consumable_txns").delete().eq("reference_sale_id", sale.id);
-        await applyConsumableUsageForSale(uid, sale.id, items.map((it) => ({ product_id: it.product_id, quantity: it.quantity })));
+        await applyConsumableUsageForSale(uid, sale.id, items.map((it) => ({
+          product_id: it.product_id, quantity: it.quantity, extra_consumables: it.extra_consumables,
+        })));
       } catch (e) {
         console.error("consumable re-apply failed", e);
       }

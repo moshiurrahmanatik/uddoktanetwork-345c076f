@@ -17,6 +17,7 @@ export type PickedItem = {
   product_name: string;
   quantity: number;
   unit_price: number;
+  extra_consumables?: { consumable_id: string; quantity: number }[];
 };
 
 /** Searchable product/service picker + custom item entry. Calls onAdd with new item. */

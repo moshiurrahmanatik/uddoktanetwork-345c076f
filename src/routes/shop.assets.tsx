@@ -97,9 +97,12 @@ function AssetsPage() {
       let processed = 0;
       for (const s of pending) {
         const { data: items } = await supabase.from("shop_sale_items")
-          .select("product_id,quantity").eq("sale_id", s.id);
+          .select("product_id,quantity,extra_consumables").eq("sale_id", s.id);
         if (!items?.length) continue;
-        await applyConsumableUsageForSale(user.id, s.id, items.map((it: any) => ({ product_id: it.product_id, quantity: Number(it.quantity) })));
+        await applyConsumableUsageForSale(user.id, s.id, items.map((it: any) => ({
+          product_id: it.product_id, quantity: Number(it.quantity),
+          extra_consumables: Array.isArray(it.extra_consumables) ? it.extra_consumables : [],
+        })));
         processed++;
       }
       toast.success(`${processed} টি বিক্রয় সিঙ্ক হয়েছে`);
