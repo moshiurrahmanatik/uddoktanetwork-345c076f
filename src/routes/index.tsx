@@ -1351,31 +1351,22 @@ function GuestVideoShowcase() {
           </div>
         </div>
 
-        {/* Side benefits — redesigned with gradient accents & icon variety */}
+        {/* Side benefits / playlist preview */}
         <div className="lg:col-span-2">
           <div className="grid gap-3">
             {[
-              { title: "কেন এই প্ল্যাটফর্ম?", desc: "একটি অ্যাপে সব হিসাব, সার্চ, ও OCR — সময় বাঁচান।", Icon: Sparkles, tone: "from-primary/20 to-primary/5", iconBg: "bg-primary/15 text-primary", ring: "group-hover:ring-primary/40" },
-              { title: "সহজ ব্যবহার", desc: "বাংলায় তৈরি, মোবাইল-ফ্রেন্ডলি, কোডিং ছাড়াই চলে।", Icon: Zap, tone: "from-accent/25 to-accent/5", iconBg: "bg-accent/20 text-accent-foreground", ring: "group-hover:ring-accent/40" },
-              { title: "নিরাপদ ও ব্যক্তিগত", desc: "আপনার ডেটা শুধু আপনার — RLS দিয়ে সুরক্ষিত।", Icon: ShieldCheck, tone: "from-success/20 to-success/5", iconBg: "bg-success/15 text-success", ring: "group-hover:ring-success/40" },
-            ].map((b, i) => (
-              <div
-                key={b.title}
-                className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-4 shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-border hover:shadow-elegant ring-1 ring-transparent ${b.ring}`}
-                style={{ animationDelay: `${i * 80}ms` }}
-              >
-                <div aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${b.tone} opacity-60 transition-opacity duration-300 group-hover:opacity-100`} />
-                <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-foreground/5 blur-2xl transition-opacity duration-300 opacity-0 group-hover:opacity-100" />
-                <div className="relative flex items-start gap-3">
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${b.iconBg} shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
-                    <b.Icon className="h-5 w-5" />
+              { title: "কেন এই প্ল্যাটফর্ম?", desc: "একটি অ্যাপে সব হিসাব, সার্চ, ও OCR — সময় বাঁচান।" },
+              { title: "সহজ ব্যবহার", desc: "বাংলায় তৈরি, মোবাইল-ফ্রেন্ডলি, কোডিং ছাড়াই চলে।" },
+              { title: "নিরাপদ ও ব্যক্তিগত", desc: "আপনার ডেটা শুধু আপনার — RLS দিয়ে সুরক্ষিত।" },
+            ].map((b) => (
+              <div key={b.title} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <PlayCircle className="h-5 w-5" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <div className="text-sm font-bold tracking-tight">{b.title}</div>
-                      <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-70" />
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{b.desc}</p>
+                  <div>
+                    <div className="text-sm font-bold">{b.title}</div>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{b.desc}</p>
                   </div>
                 </div>
               </div>
