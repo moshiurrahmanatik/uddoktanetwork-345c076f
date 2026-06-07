@@ -425,22 +425,36 @@ function CustomersPage() {
                     <p className="text-xs text-amber-700 mb-2">এই গ্রাহক রেজিস্টার্ড নয় — শুধু বিক্রয় থেকে। প্রোফাইলে সংরক্ষণ করলে বিক্রয় ইতিহাস স্বয়ংক্রিয়ভাবে রেজিস্টার্ড প্রোফাইলের সাথে যুক্ত হবে।</p>
                     <Button size="sm" variant="outline" className="w-full" onClick={async () => {
                       if (!user) return;
+                      const canonName = selected.name;
+                      const canonPhone = selected.phone;
                       // If a deactivated customer exists with same phone, reactivate it instead of creating a new one
                       if (selected.phone) {
                         const { data: existing } = await supabase.from("customers")
                           .select("id").eq("user_id", user.id).eq("phone", selected.phone).maybeSingle();
                         if (existing?.id) {
-                          const { error } = await supabase.from("customers").update({ active: true, name: selected.name }).eq("id", existing.id);
+                          const { error } = await supabase.from("customers").update({ active: true, name: canonName }).eq("id", existing.id);
                           if (error) return toast.error(error.message);
-                          toast.success("রেজিস্টার্ড করা হয়েছে — পুরানো বিক্রয় যুক্ত হয়েছে");
-                          load(); return;
+                        } else {
+                          const { error } = await supabase.from("customers").insert({
+                            user_id: user.id, name: canonName, phone: canonPhone, active: true,
+                          });
+                          if (error) return toast.error(error.message);
                         }
+                      } else {
+                        const { error } = await supabase.from("customers").insert({
+                          user_id: user.id, name: canonName, phone: null, active: true,
+                        });
+                        if (error) return toast.error(error.message);
                       }
-                      const { error } = await supabase.from("customers").insert({
-                        user_id: user.id, name: selected.name, phone: selected.phone, active: true,
-                      });
-                      if (error) return toast.error(error.message);
-                      toast.success("গ্রাহক রেজিস্টার্ড হয়েছে");
+                      // Canonicalize past sales: update all matching sales (by phone or name) to canonical name/phone
+                      const saleIds = selected.sales.map((x) => x.id);
+                      if (saleIds.length) {
+                        await supabase.from("shop_sales")
+                          .update({ customer_name: canonName, customer_phone: canonPhone })
+                          .in("id", saleIds);
+                      }
+                      toast.success("রেজিস্টার্ড হয়েছে — পুরানো বিক্রয় যুক্ত হয়েছে");
+                      setSelected(null);
                       load();
                     }}>
                       <UserPlus className="h-3 w-3 mr-1" /> রেজিস্টার্ড গ্রাহক হিসেবে সংরক্ষণ
