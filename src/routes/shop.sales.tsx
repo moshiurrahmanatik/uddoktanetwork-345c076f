@@ -174,7 +174,7 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
     setNotes(sale.notes ?? "");
     setLoadingItems(true);
     supabase.from("shop_sale_items")
-      .select("product_id,product_name,quantity,unit_price")
+      .select("product_id,product_name,quantity,unit_price,extra_consumables")
       .eq("sale_id", sale.id)
       .then(({ data }) => {
         setItems((data ?? []).map((it: any) => ({
@@ -182,6 +182,7 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
           product_name: it.product_name,
           quantity: Number(it.quantity),
           unit_price: Number(it.unit_price),
+          extra_consumables: Array.isArray(it.extra_consumables) ? it.extra_consumables : [],
         })));
         setLoadingItems(false);
       });
