@@ -1718,6 +1718,13 @@ export type Database = {
         Returns: Json
       }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
+      backfill_shop_consumable_usage: {
+        Args: { p_user_id?: string }
+        Returns: {
+          created_txns: number
+          processed_items: number
+        }[]
+      }
       charge_daily_fee: { Args: never; Returns: Json }
       check_storage_quota: { Args: { _size_bytes: number }; Returns: Json }
       delete_year_data: {
