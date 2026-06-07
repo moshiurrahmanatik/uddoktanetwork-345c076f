@@ -801,36 +801,25 @@ function GuestLanding() {
       </section>
 
       {/* ========== FAQ ========== */}
-      <section
-        id="faq"
-        className="relative overflow-hidden px-4 py-20 sm:py-24"
-        style={{
-          background:
-            "linear-gradient(135deg, #f0f4ff 0%, #fdf2f8 50%, #faf5ff 100%)",
-        }}
-      >
-        <div className="relative mx-auto w-full max-w-[680px]">
+      <section id="faq" className="relative overflow-hidden px-4 py-16 sm:py-20">
+        <div aria-hidden className="pointer-events-none absolute -top-10 left-1/2 -z-10 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]" />
+        <div aria-hidden className="pointer-events-none absolute bottom-0 right-10 -z-10 h-56 w-56 rounded-full bg-fuchsia-500/10 blur-[100px]" />
+
+        <div className="relative mx-auto w-full max-w-5xl">
           {/* Header */}
-          <div className="mb-9 text-center">
-            <h2
-              className="text-[32px] font-extrabold leading-tight tracking-tight sm:text-[36px]"
-              style={{
-                backgroundImage: "linear-gradient(135deg, #6366f1, #a855f7)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-                letterSpacing: "-0.5px",
-              }}
-            >
-              Frequently Asked Questions
+          <div className="mb-8 text-center">
+            <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+              <span className="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                প্রশ্ন আছে? এখানে উত্তর।
+              </span>
             </h2>
-            <p className="mt-2 text-[15px] sm:text-base" style={{ color: "#6b7280" }}>
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলোর দ্রুত উত্তর
             </p>
           </div>
 
-          {/* FAQ List */}
-          <div className="flex flex-col gap-3">
+          {/* FAQ List — 2 per row on md+ */}
+          <div className="grid gap-3 md:grid-cols-2">
             {[
               { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
               { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
@@ -839,31 +828,23 @@ function GuestLanding() {
               { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।" },
               { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন।" },
             ].map((f, i) => (
-              <details key={i} className="faq-grad-card group">
-                <summary className="faq-grad-trigger">
-                  <span className="faq-grad-icon-box">
-                    <svg
-                      className="faq-grad-svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
+              <details key={i} className="faq-themed-card group">
+                <summary className="faq-themed-trigger">
+                  <span className="faq-themed-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                       <circle cx="12" cy="12" r="10" />
                       <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                       <line x1="12" y1="17" x2="12.01" y2="17" />
                     </svg>
                   </span>
-                  <span className="faq-grad-label">{f.q}</span>
-                  <span className="faq-grad-chevron">
+                  <span className="faq-themed-label">{f.q}</span>
+                  <span className="faq-themed-chevron">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   </span>
                 </summary>
-                <div className="faq-grad-content">
+                <div className="faq-themed-content">
                   <p>{f.a}</p>
                 </div>
               </details>
@@ -871,19 +852,17 @@ function GuestLanding() {
           </div>
 
           {/* CTAs */}
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-[0_8px_24px_-6px_rgba(99,102,241,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-6px_rgba(99,102,241,0.65)]"
-              style={{ backgroundImage: "linear-gradient(135deg, #6366f1, #a855f7)" }}
+              className="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[0_0_24px_-4px_color-mix(in_oklab,var(--primary)_50%,transparent)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_36px_-2px_color-mix(in_oklab,var(--primary)_70%,transparent)]"
             >
               যোগাযোগ করুন
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
               to="/help"
-              className="inline-flex items-center gap-2 rounded-xl border bg-white/70 px-6 py-3 text-sm font-bold backdrop-blur transition-all hover:bg-white"
-              style={{ borderColor: "rgba(99,102,241,0.25)", color: "#1e1b4b" }}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card/60 px-6 py-3 text-sm font-bold backdrop-blur transition-all hover:border-primary/50 hover:bg-card"
             >
               সম্পূর্ণ গাইড
             </Link>
