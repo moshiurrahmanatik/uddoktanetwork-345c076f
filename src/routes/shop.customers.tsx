@@ -71,22 +71,27 @@ function CustomersPage() {
   const load = async () => {
     if (!user) return;
     setLoading(true);
-    const [s, c] = await Promise.all([
+    const [s, c, p] = await Promise.all([
       supabase.from("shop_sales")
         .select("id,sale_date,customer_name,customer_phone,total,paid,due,payment_method,notes")
         .order("sale_date", { ascending: false }).limit(2000),
       supabase.from("customers")
         .select("id,user_id,name,phone,nid,birth_reg,area,father_name,notes")
         .eq("active", true).order("created_at", { ascending: false }),
+      supabase.from("shop_products")
+        .select("id,name,sell_price,stock,barcode,unit,kind")
+        .eq("active", true).order("name"),
     ]);
     if (s.error) toast.error(s.error.message);
     if (c.error) toast.error(c.error.message);
     setSales((s.data ?? []) as Sale[]);
     setRows((c.data ?? []) as CustomerRow[]);
+    setProducts((p.data ?? []) as SaleProduct[]);
     setLoading(false);
   };
 
   useEffect(() => { load(); }, [user]);
+
 
   const customers = useMemo<CustomerProfile[]>(() => {
     const map = new Map<string, CustomerProfile>();
