@@ -870,41 +870,29 @@ function GuestLanding() {
         </div>
       </section>
 
-      {/* ========== FINAL CTA — minimal modern ========== */}
-      <section className="mx-auto max-w-3xl px-4 pb-24">
-        <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 px-6 py-12 text-center backdrop-blur-sm sm:px-10 sm:py-14">
-          <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-          <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> বিনামূল্যে
-            </span>
-            <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-              আজই শুরু করুন
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              ৫০০০+ উদ্যোক্তা যুক্ত আছেন — মাত্র ১ মিনিটে সেটআপ।
+      {/* ========== FINAL CTA ========== */}
+      <section className="mx-auto max-w-6xl px-4 pb-24">
+        <div className="hero-mesh relative overflow-hidden rounded-3xl px-6 py-14 text-center shadow-glow sm:px-12 sm:py-20">
+          <div aria-hidden className="animate-orb absolute -top-16 -left-16 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
+          <div aria-hidden className="animate-orb-rev absolute -bottom-20 -right-12 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl" />
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">আজই শুরু করুন — একদম বিনামূল্যে</h2>
+            <p className="mt-3 text-sm opacity-90 sm:text-base">
+              ৫০০০+ উদ্যোক্তা ইতিমধ্যে আমাদের সাথে। আপনিও যুক্ত হোন — মাত্র ১ মিনিটে।
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/auth"
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90"
-              >
-                বিনামূল্যে অ্যাকাউন্ট খুলুন
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link to="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-bold text-foreground shadow-elegant hover:scale-[1.02] transition-transform">
+                <LogIn className="h-4 w-4" /> বিনামূল্যে অ্যাকাউন্ট খুলুন
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <a
-                href="#faq"
-                className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/60 px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted/50"
-              >
-                প্রশ্নোত্তর
+              <a href="#faq" className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/40 bg-primary-foreground/10 px-6 py-3.5 text-sm font-semibold backdrop-blur hover:bg-primary-foreground/20">
+                <BookOpen className="h-4 w-4" /> প্রশ্নোত্তর দেখুন
               </a>
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-primary/70" /> ক্রেডিট কার্ড লাগে না</span>
-              <span className="opacity-30">·</span>
-              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-primary/70" /> ১ মিনিটে সেটআপ</span>
-              <span className="opacity-30">·</span>
-              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-primary/70" /> যেকোনো সময় বাতিল</span>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs opacity-90">
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ক্রেডিট কার্ড লাগে না</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> ১ মিনিটে সেটআপ</span>
+              <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> যেকোনো সময় বাতিল</span>
             </div>
           </div>
         </div>
