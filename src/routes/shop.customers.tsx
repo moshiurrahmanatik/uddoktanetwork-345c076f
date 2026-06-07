@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 import { NewSaleForm, type SaleProduct } from "@/components/shop/NewSaleForm";
-import { SaleReceipt, type ReceiptData } from "@/components/SaleReceipt";
+import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 
 export const Route = createFileRoute("/shop/customers")({
   head: () => ({
