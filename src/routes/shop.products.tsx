@@ -228,6 +228,8 @@ function ProductsPage() {
   );
 }
 
+type ConsumableMap = { id?: string; consumable_id: string; qty_per_unit: number; manual_select: boolean };
+
 function ProductForm({ userId, initial, defaultKind, allowProduct = true, consumables = [], onSaved }: { userId: string; initial: Product | null; defaultKind: Kind; allowProduct?: boolean; consumables?: ConsumableOpt[]; onSaved: () => void }) {
   const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [name, setName] = useState(initial?.name ?? "");
@@ -238,12 +240,42 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, consum
   const [stock, setStock] = useState(initial?.stock.toString() ?? "0");
   const [minStock, setMinStock] = useState(initial?.min_stock.toString() ?? "0");
   const [barcode, setBarcode] = useState(initial?.barcode ?? "");
-  const [consumableId, setConsumableId] = useState<string>(initial?.consumable_id ?? "");
-  const [consumableQty, setConsumableQty] = useState(initial?.consumable_qty_per_unit ? String(initial.consumable_qty_per_unit) : "");
+  const [mappings, setMappings] = useState<ConsumableMap[]>([]);
   const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const isService = kind === "service";
+
+  // Load existing mappings (or seed legacy single mapping)
+  useEffect(() => {
+    if (!initial?.id) { setMappings([]); return; }
+    supabase.from("shop_product_consumables")
+      .select("id,consumable_id,qty_per_unit,manual_select")
+      .eq("product_id", initial.id)
+      .then(({ data }) => {
+        const rows = (data ?? []) as any[];
+        if (rows.length) {
+          setMappings(rows.map((r) => ({
+            id: r.id, consumable_id: r.consumable_id,
+            qty_per_unit: Number(r.qty_per_unit) || 0,
+            manual_select: !!r.manual_select,
+          })));
+        } else if (initial.consumable_id) {
+          setMappings([{
+            consumable_id: initial.consumable_id,
+            qty_per_unit: Number(initial.consumable_qty_per_unit) || 0,
+            manual_select: false,
+          }]);
+        } else {
+          setMappings([]);
+        }
+      });
+  }, [initial?.id]);
+
+  const addMapping = () => setMappings((m) => [...m, { consumable_id: "", qty_per_unit: 0, manual_select: false }]);
+  const updateMapping = (i: number, patch: Partial<ConsumableMap>) =>
+    setMappings((m) => m.map((x, idx) => idx === i ? { ...x, ...patch } : x));
+  const removeMapping = (i: number) => setMappings((m) => m.filter((_, idx) => idx !== i));
 
   const save = async () => {
     if (!name.trim()) return toast.error("নাম দিন");
@@ -259,14 +291,37 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, consum
       min_stock: isService ? 0 : (Number(minStock) || 0),
       barcode: isService ? null : (barcode.trim() || null),
       kind,
-      consumable_id: consumableId || null,
-      consumable_qty_per_unit: consumableId ? (Number(consumableQty) || 0) : 0,
+      consumable_id: null,
+      consumable_qty_per_unit: 0,
     };
-    const { error } = initial
-      ? await supabase.from("shop_products").update(payload).eq("id", initial.id)
-      : await supabase.from("shop_products").insert(payload);
+    let productId = initial?.id;
+    if (initial) {
+      const { error } = await supabase.from("shop_products").update(payload).eq("id", initial.id);
+      if (error) { setBusy(false); return toast.error(error.message); }
+    } else {
+      const { data, error } = await supabase.from("shop_products").insert(payload).select("id").single();
+      if (error || !data) { setBusy(false); return toast.error(error?.message ?? "ব্যর্থ"); }
+      productId = (data as any).id;
+    }
+
+    // Sync mappings
+    if (productId) {
+      await supabase.from("shop_product_consumables").delete().eq("product_id", productId);
+      const valid = mappings.filter((m) => m.consumable_id && (m.qty_per_unit > 0 || m.manual_select));
+      if (valid.length) {
+        await supabase.from("shop_product_consumables").insert(
+          valid.map((m) => ({
+            user_id: userId,
+            product_id: productId,
+            consumable_id: m.consumable_id,
+            qty_per_unit: m.qty_per_unit,
+            manual_select: m.manual_select,
+          })),
+        );
+      }
+    }
+
     setBusy(false);
-    if (error) return toast.error(error.message);
     toast.success("সংরক্ষিত");
     onSaved();
   };
@@ -295,7 +350,7 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, consum
           <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder={isService ? "ফটোকপি / প্রিন্ট" : "কাগজ"} />
         </div>
         <div>
-          <label className="text-xs font-medium">{isService ? "ইউনিট" : "ইউনিট"}</label>
+          <label className="text-xs font-medium">ইউনিট</label>
           <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={isService ? "পৃষ্ঠা / টি" : "pcs / kg"} />
         </div>
       </div>
@@ -336,22 +391,49 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, consum
       )}
       {consumables.length > 0 && (
         <div className="rounded-md border bg-muted/30 p-2 space-y-2">
-          <p className="text-xs font-semibold">কনজিউমেবল ম্যাপিং (ঐচ্ছিক)</p>
-          <p className="text-[10px] text-muted-foreground">এই {isService ? "সেবা" : "পণ্য"} বিক্রির সময় কোন কাগজ/কালি কতটুকু খরচ হয়?</p>
-          <select value={consumableId} onChange={(e) => setConsumableId(e.target.value)}
-            className="w-full h-9 rounded-md border bg-background px-2 text-sm">
-            <option value="">— কোনো কনজিউমেবল নয় —</option>
-            {consumables.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          {consumableId && (() => {
-            const c = consumables.find((x) => x.id === consumableId);
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold">কাগজ/কালি ম্যাপিং</p>
+            <Button type="button" size="sm" variant="outline" onClick={addMapping}>
+              <Plus className="h-3 w-3 mr-1" /> যোগ
+            </Button>
+          </div>
+          <p className="text-[10px] text-muted-foreground">
+            অটো: প্রতি বিক্রিতে এত পরিমাণ কাটে। ম্যানুয়াল: বিক্রির সময় কতটা ব্যবহৃত আপনি বেছে নেবেন (যেমন ফটো-পেপার, লেমিনেটিং পেপার)।
+          </p>
+          {mappings.map((m, i) => {
+            const c = consumables.find((x) => x.id === m.consumable_id);
             return (
-              <div>
-                <label className="text-xs">প্রতি ইউনিটে কত {c?.output_unit || c?.unit} ব্যবহার?</label>
-                <Input type="number" value={consumableQty} onChange={(e) => setConsumableQty(e.target.value)} placeholder="যেমন: 1, 2, 10" />
+              <div key={i} className="space-y-1 border-t pt-2 first:border-t-0 first:pt-0">
+                <div className="flex gap-1">
+                  <select value={m.consumable_id} onChange={(e) => updateMapping(i, { consumable_id: e.target.value })}
+                    className="flex-1 h-8 rounded-md border bg-background px-2 text-xs">
+                    <option value="">— বেছে নিন —</option>
+                    {consumables.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                  <Button type="button" size="icon" variant="ghost" onClick={() => removeMapping(i)} className="h-8 w-8">
+                    <Trash2 className="h-3 w-3 text-rose-500" />
+                  </Button>
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <label className="flex items-center gap-1">
+                    <input type="checkbox" checked={m.manual_select}
+                      onChange={(e) => updateMapping(i, { manual_select: e.target.checked })} />
+                    <span>ম্যানুয়াল সিলেক্ট</span>
+                  </label>
+                  {!m.manual_select && (
+                    <>
+                      <span className="text-muted-foreground">প্রতি ইউনিটে:</span>
+                      <Input type="number" value={m.qty_per_unit}
+                        onChange={(e) => updateMapping(i, { qty_per_unit: Number(e.target.value) || 0 })}
+                        className="w-16 h-7" />
+                      <span className="text-muted-foreground">{c?.output_unit || c?.unit || ""}</span>
+                    </>
+                  )}
+                </div>
               </div>
             );
-          })()}
+          })}
+          {mappings.length === 0 && <p className="text-[10px] text-muted-foreground italic">এখনো কোনো ম্যাপিং নেই।</p>}
         </div>
       )}
       <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}</Button>
@@ -361,3 +443,4 @@ function ProductForm({ userId, initial, defaultKind, allowProduct = true, consum
     </div>
   );
 }
+
