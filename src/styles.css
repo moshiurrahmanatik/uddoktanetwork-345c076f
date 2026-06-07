@@ -719,3 +719,97 @@ button, a, input, textarea, select {
   color: var(--warning);
   border-color: color-mix(in oklab, var(--warning) 30%, transparent);
 }
+
+/* === Gradient FAQ Accordion === */
+.faq-grad-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+.faq-grad-card:hover {
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-color: rgba(99, 102, 241, 0.2);
+  transform: translateY(-1px);
+}
+.faq-grad-card[open] {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 32px rgba(99, 102, 241, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+  border-color: rgba(99, 102, 241, 0.25);
+}
+.faq-grad-trigger {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 22px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: padding 0.3s ease;
+}
+.faq-grad-trigger::-webkit-details-marker,
+.faq-grad-trigger::marker { display: none; }
+.faq-grad-card[open] .faq-grad-trigger { padding-bottom: 12px; }
+.faq-grad-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+.faq-grad-card[open] .faq-grad-icon-box {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+.faq-grad-svg {
+  width: 20px;
+  height: 20px;
+  color: #6366f1;
+  transition: all 0.3s ease;
+}
+.faq-grad-card[open] .faq-grad-svg { color: #fff; }
+.faq-grad-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e1b4b;
+  line-height: 1.4;
+}
+.faq-grad-chevron {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.faq-grad-chevron svg {
+  width: 100%;
+  height: 100%;
+  color: #9ca3af;
+  transition: color 0.3s ease;
+}
+.faq-grad-card[open] .faq-grad-chevron { transform: rotate(180deg); }
+.faq-grad-card[open] .faq-grad-chevron svg { color: #6366f1; }
+.faq-grad-content {
+  padding: 0 22px 22px 76px;
+  overflow: hidden;
+  animation: faqGradSlideDown 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.faq-grad-content p {
+  font-size: 15px;
+  color: #4b5563;
+  line-height: 1.75;
+}
+@keyframes faqGradSlideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

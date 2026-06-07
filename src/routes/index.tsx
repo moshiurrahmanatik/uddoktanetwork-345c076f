@@ -801,75 +801,92 @@ function GuestLanding() {
       </section>
 
       {/* ========== FAQ ========== */}
-      <section id="faq" className="relative mx-auto max-w-7xl px-4 py-24 sm:py-28">
-        <div aria-hidden className="pointer-events-none absolute -top-10 left-1/2 -z-10 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]" />
-        <div aria-hidden className="pointer-events-none absolute bottom-10 right-10 -z-10 h-60 w-60 rounded-full bg-fuchsia-500/10 blur-[100px]" />
-
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-20 lg:items-start">
-          {/* Left: heading + CTAs */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-              সহায়তা কেন্দ্র
-            </div>
-            <h2 className="text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl">
-              প্রশ্ন আছে?
-              <br />
-              <span className="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">এখানে দ্রুত উত্তর।</span>
+      <section
+        id="faq"
+        className="relative overflow-hidden px-4 py-20 sm:py-24"
+        style={{
+          background:
+            "linear-gradient(135deg, #f0f4ff 0%, #fdf2f8 50%, #faf5ff 100%)",
+        }}
+      >
+        <div className="relative mx-auto w-full max-w-[680px]">
+          {/* Header */}
+          <div className="mb-9 text-center">
+            <h2
+              className="text-[32px] font-extrabold leading-tight tracking-tight sm:text-[36px]"
+              style={{
+                backgroundImage: "linear-gradient(135deg, #6366f1, #a855f7)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+                letterSpacing: "-0.5px",
+              }}
+            >
+              Frequently Asked Questions
             </h2>
-            <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-              সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলো এক জায়গায়। উত্তর না পেলে সরাসরি আমাদের সাথে যোগাযোগ করুন।
+            <p className="mt-2 text-[15px] sm:text-base" style={{ color: "#6b7280" }}>
+              সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলোর দ্রুত উত্তর
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                to="/contact"
-                className="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[0_0_24px_-4px_color-mix(in_oklab,var(--primary)_50%,transparent)] transition-all hover:shadow-[0_0_36px_-2px_color-mix(in_oklab,var(--primary)_70%,transparent)] hover:-translate-y-0.5"
-              >
-                যোগাযোগ করুন
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/help"
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card/60 px-6 py-3 text-sm font-bold backdrop-blur transition-all hover:border-primary/50 hover:bg-card"
-              >
-                সম্পূর্ণ গাইড
-              </Link>
-            </div>
-            <div className="hidden lg:block h-px w-32 bg-gradient-to-r from-primary/50 to-transparent" />
           </div>
 
-          {/* Right: question cards */}
-          <div className="lg:col-span-7 space-y-3">
+          {/* FAQ List */}
+          <div className="flex flex-col gap-3">
             {[
               { q: "এটি কি বিনামূল্যে ব্যবহার করা যাবে?", a: "অ্যাকাউন্ট খোলা ও মূল ফিচার ব্যবহার বিনামূল্যে। কিছু প্রিমিয়াম সেবার জন্য ওয়ালেট রিচার্জ প্রয়োজন হতে পারে।" },
               { q: "আমার তথ্য কি সুরক্ষিত?", a: "হ্যাঁ — সব ডেটা আপনার অ্যাকাউন্টের সাথে যুক্ত এবং Row Level Security দিয়ে সুরক্ষিত। শুধু আপনিই দেখতে পাবেন।" },
-              { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "তিন ধরনের — উদ্যোক্তা / UDC (ইউনিয়ন পরিষদ, পৌরসভা, উপজেলা ও সিটি কর্পোরেশনের নাগরিক সেবা কেন্দ্র), কম্পিউটার দোকান এবং ফ্রিল্যান্সার। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
+              { q: "কোন ধরনের অ্যাকাউন্ট আমি খুলতে পারব?", a: "তিন ধরনের — উদ্যোক্তা / UDC, কম্পিউটার দোকান এবং ফ্রিল্যান্সার। অ্যাকাউন্টের ধরন অনুযায়ী মেনু ও ফিচার স্বয়ংক্রিয়ভাবে সাজানো হবে।" },
               { q: "মোবাইল থেকে ব্যবহার করা যাবে?", a: "হ্যাঁ — সম্পূর্ণ মোবাইল ফ্রেন্ডলি। ফোন, ট্যাবলেট ও কম্পিউটার — সব জায়গায় চলবে।" },
               { q: "জন্ম নিবন্ধন বা ভোটার ফাইল আপলোড কিভাবে কাজ করে?", a: "Excel (.xlsx) বা PDF আপলোড করলেই স্বয়ংক্রিয়ভাবে ডেটা পার্স হয়ে অনুসন্ধানযোগ্য হয়ে যায়। স্ক্যান করা PDF-এর জন্য OCR সাপোর্ট আছে।" },
               { q: "সাইনআপ করার পর কতক্ষণে ব্যবহার শুরু করতে পারব?", a: "ইমেইল ভেরিফিকেশনের পরই সাথে সাথে ব্যবহার শুরু করতে পারবেন।" },
             ].map((f, i) => (
-              <details
-                key={i}
-                className="group rounded-2xl border border-border/60 bg-card/40 backdrop-blur-sm transition-all duration-300 hover:border-primary/40 open:border-primary/50 open:bg-card/70 open:shadow-[0_8px_40px_-12px_color-mix(in_oklab,var(--primary)_30%,transparent)]"
-              >
-                <summary className="flex cursor-pointer list-none items-center gap-4 p-5 sm:p-6">
-                  <span className="font-mono text-xs font-semibold text-primary/70 group-open:text-primary">
-                    {String(i + 1).padStart(2, "0")}
+              <details key={i} className="faq-grad-card group">
+                <summary className="faq-grad-trigger">
+                  <span className="faq-grad-icon-box">
+                    <svg
+                      className="faq-grad-svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
                   </span>
-                  <span className="flex-1 text-base font-semibold text-foreground/90 transition-colors group-open:text-primary sm:text-lg">
-                    {f.q}
-                  </span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted/60 text-muted-foreground transition-all duration-300 group-open:bg-primary/15 group-open:text-primary">
-                    <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <span className="faq-grad-label">{f.q}</span>
+                  <span className="faq-grad-chevron">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   </span>
                 </summary>
-                <div className="mx-5 border-t border-border/50 px-0 pb-6 pt-4 sm:mx-6">
-                  <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{f.a}</p>
+                <div className="faq-grad-content">
+                  <p>{f.a}</p>
                 </div>
               </details>
             ))}
+          </div>
+
+          {/* CTAs */}
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-[0_8px_24px_-6px_rgba(99,102,241,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-6px_rgba(99,102,241,0.65)]"
+              style={{ backgroundImage: "linear-gradient(135deg, #6366f1, #a855f7)" }}
+            >
+              যোগাযোগ করুন
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/help"
+              className="inline-flex items-center gap-2 rounded-xl border bg-white/70 px-6 py-3 text-sm font-bold backdrop-blur transition-all hover:bg-white"
+              style={{ borderColor: "rgba(99,102,241,0.25)", color: "#1e1b4b" }}
+            >
+              সম্পূর্ণ গাইড
+            </Link>
           </div>
         </div>
       </section>
