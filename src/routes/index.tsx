@@ -810,7 +810,7 @@ function GuestLanding() {
           <div className="mb-8 text-center">
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               <span className="bg-gradient-to-r from-primary via-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                প্রশ্ন আছে? এখানে উত্তর।
+                আপনার সকল প্রশ্নের উত্তর এখানে
               </span>
             </h2>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">
