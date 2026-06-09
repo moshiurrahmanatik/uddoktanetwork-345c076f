@@ -163,6 +163,7 @@ function buildStyles(paperWidth: PaperWidth): string {
     table.kv.yr tr.yr-part td{background:#fffbeb}
     table.kv.yr tr.yr-due td{background:#fef2f2}
     table.kv.yr tr.yr-total td{background:#0e3b22;color:#fff;border-top:2px solid #0e3b22;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    table.kv.yr tr.yr-sel td{outline:2px solid #4f46e5;outline-offset:-2px}
     .amount-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
     .amt{padding:8px 6px;border-radius:8px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .amt-l{font-size:${is80 ? "9px" : "10px"};font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
