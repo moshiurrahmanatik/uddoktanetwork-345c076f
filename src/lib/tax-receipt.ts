@@ -16,6 +16,7 @@ export type TaxReceiptOptions = {
   paperWidth?: PaperWidth;        // default "80mm"
   showYearlyDues?: boolean;       // default true
   mode?: PrintMode;               // default "print" (auto window.print)
+  annualYear?: string;            // override fiscal year for "annual tax" + totals
 };
 
 function esc(s: unknown) {
