@@ -1066,6 +1066,11 @@ function TaxPage() {
             >৮০mm থার্মাল</button>
             <button
               type="button"
+              onClick={() => setPaperWidth("a5")}
+              className={`rounded px-2.5 py-1 text-xs font-medium ${paperWidth === "a5" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+            >A5</button>
+            <button
+              type="button"
               onClick={() => setPaperWidth("a4")}
               className={`rounded px-2.5 py-1 text-xs font-medium ${paperWidth === "a4" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
             >A4</button>
