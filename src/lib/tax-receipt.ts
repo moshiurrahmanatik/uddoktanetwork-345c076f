@@ -91,9 +91,9 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         ${r.mobile ? `<tr><td class="l">মোবাইল</td><td class="r">${esc(r.mobile)}</td></tr>` : ""}
         ${r.nid ? `<tr><td class="l">NID</td><td class="r">${esc(r.nid)}</td></tr>` : ""}
       </table>
-      <div class="sec sec-indigo">বার্ষিক কর</div>
+      <div class="sec sec-indigo">বার্ষিক কর${selYear ? ` — ${esc(selYear)}` : ""}</div>
       <div class="annual-box">
-        <div class="annual-l">${r.year ? `${esc(r.year)} অর্থবছরের ধার্য কর` : "এই বছরের ধার্য কর"}</div>
+        <div class="annual-l">${selYear ? `${esc(selYear)} অর্থবছরের ধার্য কর` : "এই বছরের ধার্য কর"}</div>
         <div class="annual-v">${bnTk(annualTax)}</div>
       </div>
       ${yearRows ? `<div class="sec sec-amber">বছরভিত্তিক হিসাব ও বকেয়া</div><table class="kv yr"><thead><tr><th class="l">অর্থবছর</th><th class="r">ধার্য</th><th class="r">জমা</th><th class="r">বকেয়া</th></tr></thead><tbody>${yearRows}</tbody></table>` : ""}
