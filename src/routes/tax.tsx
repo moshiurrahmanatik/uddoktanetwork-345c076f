@@ -176,8 +176,8 @@ function TaxPage() {
   const pdfRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [paperWidth, setPaperWidth] = useState<PaperWidth>(() => {
-    if (typeof window === "undefined") return "80mm";
-    return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "80mm";
+    if (typeof window === "undefined") return "a5";
+    return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "a5";
   });
   const [showYearlyDues, setShowYearlyDues] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
