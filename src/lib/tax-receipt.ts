@@ -199,6 +199,7 @@ export async function printTaxReceipt(
     paperWidth: options.paperWidth ?? "80mm",
     showYearlyDues: options.showYearlyDues ?? true,
     mode: options.mode ?? "print",
+    annualYear: options.annualYear ?? "",
   };
   const list = Array.isArray(records) ? records : [records];
   if (list.length === 0) return;
