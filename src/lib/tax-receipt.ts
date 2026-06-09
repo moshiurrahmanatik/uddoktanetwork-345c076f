@@ -33,15 +33,25 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
     qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 220, margin: 1 });
   } catch { /* ignore */ }
 
-  const total = Number(r.total_tax) || 0;
-  const paid = Number(r.paid_amount) || 0;
-  const due = Number(r.due_amount) || Math.max(0, total - paid);
-  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (due <= 0 ? 100 : 0);
-
   const yearly = (r.yearly_dues ?? {}) as Record<string, number>;
   const yearlyPaid = (r.yearly_paid ?? {}) as Record<string, number>;
   const yearKeys = Array.from(new Set([...Object.keys(yearly), ...Object.keys(yearlyPaid)]))
     .filter((k) => (Number(yearly[k]) || 0) > 0 || (Number(yearlyPaid[k]) || 0) > 0);
+
+  const selYear = opts.annualYear || r.year || "";
+  const hasSel = !!selYear && (Number(yearly[selYear]) > 0 || Number(yearlyPaid[selYear]) > 0);
+
+  // If a fiscal year is selected, totals reflect that year only; otherwise overall record totals.
+  const total = hasSel
+    ? Number(yearly[selYear]) || 0
+    : Number(r.total_tax) || 0;
+  const paid = hasSel
+    ? Number(yearlyPaid[selYear]) || 0
+    : Number(r.paid_amount) || 0;
+  const due = hasSel
+    ? Math.max(0, total - paid)
+    : (Number(r.due_amount) || Math.max(0, total - paid));
+  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (due <= 0 ? 100 : 0);
 
   let sumDemand = 0, sumPaid = 0, sumBal = 0;
   const yearRows = opts.showYearlyDues && yearKeys.length
@@ -51,12 +61,13 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         const bal = Math.max(0, d - p);
         sumDemand += d; sumPaid += p; sumBal += bal;
         const cls = bal <= 0 && d > 0 ? "yr-ok" : (p > 0 ? "yr-part" : "yr-due");
-        return `<tr class="${cls}"><td class="l">${esc(k)}</td><td class="r">${bnTk(d)}</td><td class="r">${bnTk(p)}</td><td class="r">${bnTk(bal)}</td></tr>`;
+        const sel = k === selYear ? " yr-sel" : "";
+        return `<tr class="${cls}${sel}"><td class="l">${esc(k)}${k === selYear ? " ●" : ""}</td><td class="r">${bnTk(d)}</td><td class="r">${bnTk(p)}</td><td class="r">${bnTk(bal)}</td></tr>`;
       }).join("") + `<tr class="yr-total"><td class="l"><b>মোট (বছরভিত্তিক + বকেয়া)</b></td><td class="r"><b>${bnTk(sumDemand)}</b></td><td class="r"><b>${bnTk(sumPaid)}</b></td><td class="r"><b>${bnTk(sumBal)}</b></td></tr>`
     : "";
 
-  // Annual tax = current-year demand if present, else total_tax
-  const annualTax = (r.year && Number(yearly[r.year])) ? Number(yearly[r.year]) : total;
+  // Annual tax = selected-year demand if present, else total_tax
+  const annualTax = hasSel ? Number(yearly[selYear]) || 0 : (Number(r.total_tax) || 0);
 
   return `
     <div class="receipt">
