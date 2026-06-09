@@ -41,15 +41,21 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
   const yearlyPaid = (r.yearly_paid ?? {}) as Record<string, number>;
   const yearKeys = Array.from(new Set([...Object.keys(yearly), ...Object.keys(yearlyPaid)]))
     .filter((k) => (Number(yearly[k]) || 0) > 0 || (Number(yearlyPaid[k]) || 0) > 0);
+
+  let sumDemand = 0, sumPaid = 0, sumBal = 0;
   const yearRows = opts.showYearlyDues && yearKeys.length
     ? yearKeys.map((k) => {
         const d = Number(yearly[k]) || 0;
         const p = Number(yearlyPaid[k]) || 0;
         const bal = Math.max(0, d - p);
+        sumDemand += d; sumPaid += p; sumBal += bal;
         const cls = bal <= 0 && d > 0 ? "yr-ok" : (p > 0 ? "yr-part" : "yr-due");
         return `<tr class="${cls}"><td class="l">${esc(k)}</td><td class="r">${bnTk(d)}</td><td class="r">${bnTk(p)}</td><td class="r">${bnTk(bal)}</td></tr>`;
-      }).join("")
+      }).join("") + `<tr class="yr-total"><td class="l"><b>মোট (বছরভিত্তিক + বকেয়া)</b></td><td class="r"><b>${bnTk(sumDemand)}</b></td><td class="r"><b>${bnTk(sumPaid)}</b></td><td class="r"><b>${bnTk(sumBal)}</b></td></tr>`
     : "";
+
+  // Annual tax = current-year demand if present, else total_tax
+  const annualTax = (r.year && Number(yearly[r.year])) ? Number(yearly[r.year]) : total;
 
   return `
     <div class="receipt">
@@ -73,8 +79,13 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         ${r.mobile ? `<tr><td class="l">মোবাইল</td><td class="r">${esc(r.mobile)}</td></tr>` : ""}
         ${r.nid ? `<tr><td class="l">NID</td><td class="r">${esc(r.nid)}</td></tr>` : ""}
       </table>
-      ${yearRows ? `<div class="sec sec-amber">বছরভিত্তিক হিসাব</div><table class="kv yr"><thead><tr><th class="l">অর্থবছর</th><th class="r">ধার্য</th><th class="r">জমা</th><th class="r">বকেয়া</th></tr></thead><tbody>${yearRows}</tbody></table>` : ""}
-      <div class="sec sec-green">হিসাব</div>
+      <div class="sec sec-indigo">বার্ষিক কর</div>
+      <div class="annual-box">
+        <div class="annual-l">${r.year ? `${esc(r.year)} অর্থবছরের ধার্য কর` : "এই বছরের ধার্য কর"}</div>
+        <div class="annual-v">${bnTk(annualTax)}</div>
+      </div>
+      ${yearRows ? `<div class="sec sec-amber">বছরভিত্তিক হিসাব ও বকেয়া</div><table class="kv yr"><thead><tr><th class="l">অর্থবছর</th><th class="r">ধার্য</th><th class="r">জমা</th><th class="r">বকেয়া</th></tr></thead><tbody>${yearRows}</tbody></table>` : ""}
+      <div class="sec sec-green">সর্বমোট হিসাব</div>
       <div class="amount-grid">
         <div class="amt amt-total"><div class="amt-l">মোট কর</div><div class="amt-v">${bnTk(total)}</div></div>
         <div class="amt amt-paid"><div class="amt-l">আদায়কৃত</div><div class="amt-v">${bnTk(paid)}</div></div>
