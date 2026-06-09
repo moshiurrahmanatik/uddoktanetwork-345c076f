@@ -1085,6 +1085,19 @@ function TaxPage() {
             />
             বার্ষিক ধার্য দেখান
           </label>
+          <label className="inline-flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-muted-foreground">বার্ষিক কর বছর:</span>
+            <select
+              value={annualYear}
+              onChange={(e) => setAnnualYear(e.target.value)}
+              className="rounded-md border border-input bg-background px-2 py-1 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+              <option value="">স্বয়ংক্রিয় (রেকর্ডের বছর)</option>
+              {yearCols.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </label>
         </div>
         {selected.size > 0 && (
           <div className="flex flex-wrap items-center gap-2">
