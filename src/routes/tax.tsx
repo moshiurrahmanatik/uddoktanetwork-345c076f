@@ -185,6 +185,7 @@ function TaxPage() {
   });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
   useEffect(() => { try { localStorage.setItem("tax.showYearlyDues", showYearlyDues ? "1" : "0"); } catch {} }, [showYearlyDues]);
+  const [annualYear, setAnnualYear] = usePersistentState<string>("tax.annualYear", "");
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
@@ -193,11 +194,11 @@ function TaxPage() {
     return n;
   });
   const printOne = (r: TaxRecord, mode: "print" | "download") =>
-    printTaxReceipt(r, { paperWidth, showYearlyDues, mode });
+    printTaxReceipt(r, { paperWidth, showYearlyDues, mode, annualYear });
   const printSelected = (mode: "print" | "download") => {
     const list = records.filter((r) => selected.has(r.id));
     if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
-    printTaxReceipt(list, { paperWidth, showYearlyDues, mode });
+    printTaxReceipt(list, { paperWidth, showYearlyDues, mode, annualYear });
   };
 
   // Fast initial load: only ward summary + uploads list (no full record set).
