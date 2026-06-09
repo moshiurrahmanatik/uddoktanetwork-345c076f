@@ -185,6 +185,7 @@ function TaxPage() {
   });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
   useEffect(() => { try { localStorage.setItem("tax.showYearlyDues", showYearlyDues ? "1" : "0"); } catch {} }, [showYearlyDues]);
+  const [annualYear, setAnnualYear] = usePersistentState<string>("tax.annualYear", "");
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
@@ -193,11 +194,11 @@ function TaxPage() {
     return n;
   });
   const printOne = (r: TaxRecord, mode: "print" | "download") =>
-    printTaxReceipt(r, { paperWidth, showYearlyDues, mode });
+    printTaxReceipt(r, { paperWidth, showYearlyDues, mode, annualYear });
   const printSelected = (mode: "print" | "download") => {
     const list = records.filter((r) => selected.has(r.id));
     if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
-    printTaxReceipt(list, { paperWidth, showYearlyDues, mode });
+    printTaxReceipt(list, { paperWidth, showYearlyDues, mode, annualYear });
   };
 
   // Fast initial load: only ward summary + uploads list (no full record set).
@@ -1083,6 +1084,19 @@ function TaxPage() {
               className="h-3.5 w-3.5 accent-primary"
             />
             বার্ষিক ধার্য দেখান
+          </label>
+          <label className="inline-flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-muted-foreground">বার্ষিক কর বছর:</span>
+            <select
+              value={annualYear}
+              onChange={(e) => setAnnualYear(e.target.value)}
+              className="rounded-md border border-input bg-background px-2 py-1 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+              <option value="">স্বয়ংক্রিয় (রেকর্ডের বছর)</option>
+              {yearCols.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
           </label>
         </div>
         {selected.size > 0 && (

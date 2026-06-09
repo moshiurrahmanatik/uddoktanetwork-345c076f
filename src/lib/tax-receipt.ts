@@ -16,6 +16,7 @@ export type TaxReceiptOptions = {
   paperWidth?: PaperWidth;        // default "80mm"
   showYearlyDues?: boolean;       // default true
   mode?: PrintMode;               // default "print" (auto window.print)
+  annualYear?: string;            // override fiscal year for "annual tax" + totals
 };
 
 function esc(s: unknown) {
@@ -32,15 +33,25 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
     qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 220, margin: 1 });
   } catch { /* ignore */ }
 
-  const total = Number(r.total_tax) || 0;
-  const paid = Number(r.paid_amount) || 0;
-  const due = Number(r.due_amount) || Math.max(0, total - paid);
-  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (due <= 0 ? 100 : 0);
-
   const yearly = (r.yearly_dues ?? {}) as Record<string, number>;
   const yearlyPaid = (r.yearly_paid ?? {}) as Record<string, number>;
   const yearKeys = Array.from(new Set([...Object.keys(yearly), ...Object.keys(yearlyPaid)]))
     .filter((k) => (Number(yearly[k]) || 0) > 0 || (Number(yearlyPaid[k]) || 0) > 0);
+
+  const selYear = opts.annualYear || r.year || "";
+  const hasSel = !!selYear && (Number(yearly[selYear]) > 0 || Number(yearlyPaid[selYear]) > 0);
+
+  // If a fiscal year is selected, totals reflect that year only; otherwise overall record totals.
+  const total = hasSel
+    ? Number(yearly[selYear]) || 0
+    : Number(r.total_tax) || 0;
+  const paid = hasSel
+    ? Number(yearlyPaid[selYear]) || 0
+    : Number(r.paid_amount) || 0;
+  const due = hasSel
+    ? Math.max(0, total - paid)
+    : (Number(r.due_amount) || Math.max(0, total - paid));
+  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (due <= 0 ? 100 : 0);
 
   let sumDemand = 0, sumPaid = 0, sumBal = 0;
   const yearRows = opts.showYearlyDues && yearKeys.length
@@ -50,12 +61,13 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         const bal = Math.max(0, d - p);
         sumDemand += d; sumPaid += p; sumBal += bal;
         const cls = bal <= 0 && d > 0 ? "yr-ok" : (p > 0 ? "yr-part" : "yr-due");
-        return `<tr class="${cls}"><td class="l">${esc(k)}</td><td class="r">${bnTk(d)}</td><td class="r">${bnTk(p)}</td><td class="r">${bnTk(bal)}</td></tr>`;
+        const sel = k === selYear ? " yr-sel" : "";
+        return `<tr class="${cls}${sel}"><td class="l">${esc(k)}${k === selYear ? " ●" : ""}</td><td class="r">${bnTk(d)}</td><td class="r">${bnTk(p)}</td><td class="r">${bnTk(bal)}</td></tr>`;
       }).join("") + `<tr class="yr-total"><td class="l"><b>মোট (বছরভিত্তিক + বকেয়া)</b></td><td class="r"><b>${bnTk(sumDemand)}</b></td><td class="r"><b>${bnTk(sumPaid)}</b></td><td class="r"><b>${bnTk(sumBal)}</b></td></tr>`
     : "";
 
-  // Annual tax = current-year demand if present, else total_tax
-  const annualTax = (r.year && Number(yearly[r.year])) ? Number(yearly[r.year]) : total;
+  // Annual tax = selected-year demand if present, else total_tax
+  const annualTax = hasSel ? Number(yearly[selYear]) || 0 : (Number(r.total_tax) || 0);
 
   return `
     <div class="receipt">
@@ -79,9 +91,9 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         ${r.mobile ? `<tr><td class="l">মোবাইল</td><td class="r">${esc(r.mobile)}</td></tr>` : ""}
         ${r.nid ? `<tr><td class="l">NID</td><td class="r">${esc(r.nid)}</td></tr>` : ""}
       </table>
-      <div class="sec sec-indigo">বার্ষিক কর</div>
+      <div class="sec sec-indigo">বার্ষিক কর${selYear ? ` — ${esc(selYear)}` : ""}</div>
       <div class="annual-box">
-        <div class="annual-l">${r.year ? `${esc(r.year)} অর্থবছরের ধার্য কর` : "এই বছরের ধার্য কর"}</div>
+        <div class="annual-l">${selYear ? `${esc(selYear)} অর্থবছরের ধার্য কর` : "এই বছরের ধার্য কর"}</div>
         <div class="annual-v">${bnTk(annualTax)}</div>
       </div>
       ${yearRows ? `<div class="sec sec-amber">বছরভিত্তিক হিসাব ও বকেয়া</div><table class="kv yr"><thead><tr><th class="l">অর্থবছর</th><th class="r">ধার্য</th><th class="r">জমা</th><th class="r">বকেয়া</th></tr></thead><tbody>${yearRows}</tbody></table>` : ""}
@@ -151,6 +163,7 @@ function buildStyles(paperWidth: PaperWidth): string {
     table.kv.yr tr.yr-part td{background:#fffbeb}
     table.kv.yr tr.yr-due td{background:#fef2f2}
     table.kv.yr tr.yr-total td{background:#0e3b22;color:#fff;border-top:2px solid #0e3b22;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    table.kv.yr tr.yr-sel td{outline:2px solid #4f46e5;outline-offset:-2px}
     .amount-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
     .amt{padding:8px 6px;border-radius:8px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .amt-l{font-size:${is80 ? "9px" : "10px"};font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
@@ -187,6 +200,7 @@ export async function printTaxReceipt(
     paperWidth: options.paperWidth ?? "80mm",
     showYearlyDues: options.showYearlyDues ?? true,
     mode: options.mode ?? "print",
+    annualYear: options.annualYear ?? "",
   };
   const list = Array.isArray(records) ? records : [records];
   if (list.length === 0) return;
