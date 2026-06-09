@@ -9,7 +9,7 @@ import {
 import type { TaxRecord } from "@/lib/tax-store";
 import { formatReceiptNo } from "@/lib/utils";
 
-export type PaperWidth = "80mm" | "a4";
+export type PaperWidth = "80mm" | "a5" | "a4";
 export type PrintMode = "print" | "download";
 
 export type TaxReceiptOptions = {
