@@ -179,13 +179,7 @@ function TaxPage() {
     if (typeof window === "undefined") return "a5";
     return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "a5";
   });
-  const [showYearlyDues, setShowYearlyDues] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    return localStorage.getItem("tax.showYearlyDues") !== "0";
-  });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
-  useEffect(() => { try { localStorage.setItem("tax.showYearlyDues", showYearlyDues ? "1" : "0"); } catch {} }, [showYearlyDues]);
-  const [annualYear, setAnnualYear] = usePersistentState<string>("tax.annualYear", "");
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
@@ -194,11 +188,11 @@ function TaxPage() {
     return n;
   });
   const printOne = (r: TaxRecord, mode: "print" | "download") =>
-    printTaxReceipt(r, { paperWidth, showYearlyDues, mode, annualYear });
+    printTaxReceipt(r, { paperWidth, mode });
   const printSelected = (mode: "print" | "download") => {
     const list = records.filter((r) => selected.has(r.id));
     if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
-    printTaxReceipt(list, { paperWidth, showYearlyDues, mode, annualYear });
+    printTaxReceipt(list, { paperWidth, mode });
   };
 
   // Fast initial load: only ward summary + uploads list (no full record set).
