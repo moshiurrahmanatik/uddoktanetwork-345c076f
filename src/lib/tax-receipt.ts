@@ -206,7 +206,7 @@ export async function printTaxReceipt(
   const list = Array.isArray(records) ? records : [records];
   if (list.length === 0) return;
 
-  const winWidth = opts.paperWidth === "80mm" ? 420 : opts.paperWidth === "a5" ? 640 : 820;
+  const winWidth = opts.paperWidth === "80mm" ? 420 : 820;
   const w = window.open("", "_blank", `width=${winWidth},height=820`);
   if (!w) { alert("পপআপ অনুমতি দিন"); return; }
 
