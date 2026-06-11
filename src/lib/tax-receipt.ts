@@ -81,13 +81,14 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
     <div class="receipt">
       ${renderOrgPrintHeader(orgStore.get())}
       <div class="r-head">
-        <div class="r-tag">কর রসিদ</div>
-        <div class="r-title">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
-        <div class="r-meta">
-          <span><b>রসিদ নং:</b> <span class="mono">${esc(formatReceiptNo(r.id))}</span></span>
-          <span><b>তারিখ:</b> ${esc(new Date().toLocaleDateString("bn-BD"))}</span>
-          <span><b>অর্থবছর:</b> ${esc(annual.year)}</span>
-        </div>
+        <div class="r-title">কর রসিদ</div>
+        <div class="r-sub">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
+      </div>
+
+      <div class="r-meta">
+        <div><span class="ml">রসিদ নং</span><span class="mv mono">${esc(formatReceiptNo(r.id))}</span></div>
+        <div><span class="ml">তারিখ</span><span class="mv">${esc(new Date().toLocaleDateString("bn-BD"))}</span></div>
+        <div><span class="ml">অর্থবছর</span><span class="mv">${esc(annual.year)}</span></div>
       </div>
 
       <div class="who">
@@ -99,11 +100,6 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
           ${r.mobile ? `<div><span class="who-l">মোবাইল</span><span class="who-r">${esc(r.mobile)}</span></div>` : ""}
         </div>
         ${r.address ? `<div class="who-row"><span class="who-l">ঠিকানা</span><span class="who-r">${esc(r.address)}</span></div>` : ""}
-      </div>
-
-      <div class="annual">
-        <div class="annual-l">বার্ষিক কর — ${esc(annual.year)}</div>
-        <div class="annual-v">${bnTk(annual.amount)}</div>
       </div>
 
       <div class="calc">
