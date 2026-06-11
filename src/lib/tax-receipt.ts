@@ -79,14 +79,17 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
 
   return `
     <div class="receipt">
+      <div class="r-stripe"></div>
       ${renderOrgPrintHeader(orgStore.get())}
       <div class="r-head">
-        <div class="r-tag">কর রসিদ</div>
+        <div class="r-tag-wrap">
+          <span class="r-tag">কর রসিদ</span>
+          <span class="r-fy">অর্থবছর ${esc(annual.year)}</span>
+        </div>
         <div class="r-title">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
         <div class="r-meta">
-          <span><b>রসিদ নং:</b> <span class="mono">${esc(formatReceiptNo(r.id))}</span></span>
-          <span><b>তারিখ:</b> ${esc(new Date().toLocaleDateString("bn-BD"))}</span>
-          <span><b>অর্থবছর:</b> ${esc(annual.year)}</span>
+          <span><b>রসিদ নং</b> <span class="mono">${esc(formatReceiptNo(r.id))}</span></span>
+          <span><b>তারিখ</b> ${esc(new Date().toLocaleDateString("bn-BD"))}</span>
         </div>
       </div>
 
@@ -102,22 +105,29 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
       </div>
 
       <div class="annual">
-        <div class="annual-l">বার্ষিক কর — ${esc(annual.year)}</div>
+        <div class="annual-glow"></div>
+        <div class="annual-text">
+          <div class="annual-l">বার্ষিক কর — ${esc(annual.year)}</div>
+          <div class="annual-sub">এ বছরের ধার্য কর</div>
+        </div>
         <div class="annual-v">${bnTk(annual.amount)}</div>
       </div>
 
       <div class="calc">
         <div class="calc-row">
-          <span>বার্ষিক কর (${esc(annual.year)})</span>
-          <span class="mono">${bnTk(annual.amount)}</span>
+          <span class="calc-dot dot-blue"></span>
+          <span class="calc-lbl">বার্ষিক কর (${esc(annual.year)})</span>
+          <span class="calc-amt mono">${bnTk(annual.amount)}</span>
         </div>
         <div class="calc-row">
-          <span>আগের বকেয়া</span>
-          <span class="mono">${bnTk(arrears)}</span>
+          <span class="calc-dot dot-orange"></span>
+          <span class="calc-lbl">আগের বকেয়া</span>
+          <span class="calc-amt mono">${bnTk(arrears)}</span>
         </div>
         <div class="calc-row total">
-          <span>মোট প্রদেয় কর</span>
-          <span class="mono">${bnTk(totalDue)}</span>
+          <span class="calc-dot dot-white"></span>
+          <span class="calc-lbl">মোট প্রদেয় কর</span>
+          <span class="calc-amt mono">${bnTk(totalDue)}</span>
         </div>
       </div>
 
@@ -128,7 +138,7 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
 
       ${qrDataUrl ? `<div class="qr-row">
         <img src="${qrDataUrl}" alt="QR"/>
-        <div class="qr-note">যাচাই করুন<br/><span class="mono">${esc(verifyUrl)}</span></div>
+        <div class="qr-note"><b>অনলাইনে যাচাই করুন</b><br/><span class="mono">${esc(verifyUrl)}</span></div>
       </div>` : ""}
 
       <div class="foot">${esc(orgStore.get().name || "ইউনিয়ন পরিষদ")} • ${esc(new Date().toLocaleString("bn-BD"))}</div>
@@ -148,7 +158,7 @@ function buildStyles(paperWidth: PaperWidth): string {
     ${NIKOSH_FONT_CSS}
     @page { size: ${pageSize}; margin: ${pageMargin}; }
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{background:${isA5 ? "#fff" : "#f8fafc"}}
+    html,body{background:${isA5 ? "#fff" : "#f1f5f9"}}
     body{font-family:${PRINT_FONT_FAMILY};color:#0f172a;font-size:${baseFont};line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .receipt{
       width:${isA5 ? "210mm" : recW};
@@ -157,60 +167,74 @@ function buildStyles(paperWidth: PaperWidth): string {
       padding:${innerPad};
       background:#fff;
       ${isA5 ? "border-bottom:1.5px dashed #94a3b8;page-break-inside:avoid;overflow:hidden;" : "page-break-after:always;"}
-      ${is80 || isA5 ? "" : "border:1px solid #e2e8f0;border-radius:12px;"}
+      ${is80 || isA5 ? "" : "border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.06);"}
       position:relative;
     }
     ${isA5 ? ".receipt:nth-child(2n){border-bottom:none;page-break-after:always}" : ".receipt:last-child{page-break-after:auto}"}
 
-    .r-head{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:${isA5 ? "4px" : "8px"};margin-bottom:${isA5 ? "6px" : "10px"}}
-    .r-tag{display:inline-block;background:#0f172a;color:#fff;font-size:${isA5 ? "9px" : "10px"};font-weight:700;letter-spacing:1px;padding:2px 10px;border-radius:99px;text-transform:uppercase}
-    .r-title{font-size:${is80 ? "13px" : isA5 ? "14px" : "18px"};font-weight:800;margin-top:${isA5 ? "3px" : "5px"};letter-spacing:.3px}
-    .r-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:${is80 ? "6px" : "14px"};font-size:${is80 ? "10px" : isA5 ? "10px" : "11px"};color:#475569;margin-top:${isA5 ? "3px" : "5px"}}
-    .r-meta b{color:#0f172a;font-weight:600}
+    .r-stripe{position:absolute;top:0;left:0;right:0;height:${isA5 ? "5px" : "7px"};background:linear-gradient(90deg,#6366f1 0%,#8b5cf6 25%,#ec4899 55%,#f59e0b 80%,#10b981 100%);${is80 || isA5 ? "" : "border-radius:14px 14px 0 0;"}-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-    .who{border:1px solid #e2e8f0;border-radius:6px;padding:${isA5 ? "6px 8px" : "8px 10px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "11px" : isA5 ? "10.5px" : "12px"}}
-    .who-row{display:flex;gap:8px;padding:2px 0;border-bottom:1px dotted #e2e8f0}
+    .r-head{text-align:center;padding:${isA5 ? "6px 0 6px" : "10px 0 10px"};margin-bottom:${isA5 ? "6px" : "10px"};border-bottom:1.5px dashed #cbd5e1;position:relative}
+    .r-tag-wrap{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:${isA5 ? "3px" : "5px"}}
+    .r-tag{display:inline-block;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:${isA5 ? "9px" : "10px"};font-weight:700;letter-spacing:1px;padding:3px 12px;border-radius:99px;text-transform:uppercase;box-shadow:0 2px 6px rgba(99,102,241,.3);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .r-fy{display:inline-block;background:#fef3c7;color:#92400e;font-size:${isA5 ? "9px" : "10px"};font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid #fde68a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .r-title{font-size:${is80 ? "13px" : isA5 ? "14px" : "19px"};font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,#1e293b,#475569);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .r-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:${is80 ? "6px" : "16px"};font-size:${is80 ? "10px" : isA5 ? "10px" : "11px"};color:#64748b;margin-top:${isA5 ? "3px" : "5px"}}
+    .r-meta b{color:#475569;font-weight:600;margin-right:3px}
+
+    .who{background:linear-gradient(135deg,#f8fafc,#f1f5f9);border:1px solid #e2e8f0;border-left:3px solid #6366f1;border-radius:8px;padding:${isA5 ? "6px 10px" : "9px 12px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "11px" : isA5 ? "10.5px" : "12px"};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .who-row{display:flex;gap:8px;padding:2px 0;border-bottom:1px dotted #cbd5e1}
     .who-row:last-child{border-bottom:none}
-    .who-grid{display:grid;grid-template-columns:${is80 ? "1fr" : "repeat(3,1fr)"};gap:2px 12px;padding:3px 0;border-bottom:1px dotted #e2e8f0}
+    .who-grid{display:grid;grid-template-columns:${is80 ? "1fr" : "repeat(3,1fr)"};gap:2px 12px;padding:3px 0;border-bottom:1px dotted #cbd5e1}
     .who-grid > div{display:flex;gap:6px;padding:1px 0}
     .who-l{color:#64748b;min-width:${is80 ? "70px" : "62px"};font-weight:500}
     .who-r{font-weight:700;color:#0f172a;flex:1;word-break:break-word}
 
-    .annual{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:${isA5 ? "8px 12px" : "12px 16px"};background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:8px;margin-bottom:${isA5 ? "6px" : "10px"};-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .annual-l{font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};font-weight:600;opacity:.85;letter-spacing:.3px}
-    .annual-v{font-size:${is80 ? "16px" : isA5 ? "17px" : "22px"};font-weight:800;letter-spacing:.5px}
+    .annual{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:${isA5 ? "10px 14px" : "14px 18px"};background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#ec4899 100%);color:#fff;border-radius:10px;margin-bottom:${isA5 ? "6px" : "10px"};overflow:hidden;box-shadow:0 4px 12px rgba(99,102,241,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .annual-glow{position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,255,255,.25),transparent 70%);border-radius:50%}
+    .annual-text{position:relative;z-index:1}
+    .annual-l{font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};font-weight:700;letter-spacing:.3px}
+    .annual-sub{font-size:${is80 ? "9px" : isA5 ? "9px" : "10px"};opacity:.85;margin-top:1px;font-weight:500}
+    .annual-v{position:relative;z-index:1;font-size:${is80 ? "18px" : isA5 ? "19px" : "26px"};font-weight:800;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
 
-    .calc{border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;margin-bottom:${isA5 ? "6px" : "10px"}}
-    .calc-row{display:flex;justify-content:space-between;align-items:center;padding:${isA5 ? "5px 10px" : "7px 12px"};font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};border-bottom:1px solid #e2e8f0}
+    .calc{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:${isA5 ? "6px" : "10px"};background:#fff}
+    .calc-row{display:flex;align-items:center;gap:8px;padding:${isA5 ? "6px 12px" : "9px 14px"};font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};border-bottom:1px solid #f1f5f9}
     .calc-row:last-child{border-bottom:none}
-    .calc-row span:first-child{color:#475569;font-weight:500}
-    .calc-row span:last-child{font-weight:700;color:#0f172a}
-    .calc-row.total{background:#fef3c7;border-top:2px solid #f59e0b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .calc-row.total span{color:#78350f;font-size:${is80 ? "13px" : isA5 ? "13px" : "15px"};font-weight:800}
+    .calc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .dot-blue{background:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+    .dot-orange{background:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+    .dot-white{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+    .calc-lbl{flex:1;color:#475569;font-weight:600}
+    .calc-amt{font-weight:700;color:#0f172a;font-size:${is80 ? "12px" : isA5 ? "12px" : "14px"}}
+    .calc-row.total{background:linear-gradient(135deg,#10b981,#059669);border-top:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .calc-row.total .calc-lbl{color:#fff;font-weight:700;letter-spacing:.3px}
+    .calc-row.total .calc-amt{color:#fff;font-size:${is80 ? "14px" : isA5 ? "14px" : "17px"};font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.15)}
 
     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
-    .sign{display:${is80 ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:${isA5 ? "20px" : "40px"};margin:${isA5 ? "10px 0 6px" : "16px 0 10px"}}
+    .sign{display:${is80 ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:${isA5 ? "24px" : "48px"};margin:${isA5 ? "10px 0 6px" : "18px 0 10px"}}
     .sign-box{text-align:center}
-    .sign-line{border-top:1px dashed #94a3b8;margin-bottom:3px;height:${isA5 ? "18px" : "26px"}}
-    .sign-l{font-size:${isA5 ? "9px" : "10px"};color:#64748b}
+    .sign-line{border-top:1.5px dashed #94a3b8;margin-bottom:4px;height:${isA5 ? "18px" : "28px"}}
+    .sign-l{font-size:${isA5 ? "9px" : "10px"};color:#64748b;font-weight:600}
 
-    .qr-row{display:flex;align-items:center;gap:${isA5 ? "8px" : "12px"};padding:${isA5 ? "5px 8px" : "8px 10px"};background:#f8fafc;border:1px dashed #cbd5e1;border-radius:6px}
-    .qr-row img{width:${is80 ? "70px" : isA5 ? "56px" : "78px"};height:${is80 ? "70px" : isA5 ? "56px" : "78px"};image-rendering:pixelated}
-    .qr-note{font-size:${isA5 ? "9px" : "10px"};color:#475569;line-height:1.4;word-break:break-all;flex:1}
+    .qr-row{display:flex;align-items:center;gap:${isA5 ? "10px" : "14px"};padding:${isA5 ? "6px 10px" : "10px 12px"};background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border:1px dashed #86efac;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .qr-row img{width:${is80 ? "70px" : isA5 ? "56px" : "82px"};height:${is80 ? "70px" : isA5 ? "56px" : "82px"};image-rendering:pixelated;background:#fff;padding:3px;border-radius:6px;border:1px solid #d1fae5}
+    .qr-note{font-size:${isA5 ? "9px" : "10.5px"};color:#065f46;line-height:1.5;word-break:break-all;flex:1}
+    .qr-note b{color:#047857;font-weight:700}
 
-    .foot{margin-top:${isA5 ? "4px" : "8px"};text-align:center;font-size:${isA5 ? "8.5px" : "10px"};color:#64748b}
+    .foot{margin-top:${isA5 ? "5px" : "10px"};text-align:center;font-size:${isA5 ? "8.5px" : "10px"};color:#94a3b8;letter-spacing:.3px}
 
     ${ORG_PRINT_CSS}
     ${isA5 ? ".org-header{padding:4px 8px;margin-bottom:6px}.org-name{font-size:14px}.org-sub{font-size:9px}.org-logo{width:38px;height:38px}" : ""}
 
-    .toolbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:8px;display:flex;gap:8px;justify-content:center;z-index:10}
-    .toolbar button{padding:6px 14px;border:1px solid #0f172a;background:#fff;color:#0f172a;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
-    .toolbar button.primary{background:#0f172a;color:#fff}
+    .toolbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:10px;display:flex;gap:8px;justify-content:center;z-index:10;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+    .toolbar button{padding:7px 16px;border:1.5px solid #6366f1;background:#fff;color:#6366f1;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+    .toolbar button.primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 2px 6px rgba(99,102,241,.3)}
     .hint{text-align:center;font-size:11px;color:#64748b;padding:4px 8px 8px}
-    @media print{.toolbar,.hint{display:none}body{background:#fff}.receipt{border:none;border-radius:0}}
+    @media print{.toolbar,.hint{display:none}body{background:#fff}.receipt{border:none;border-radius:0;box-shadow:none}}
   `;
 }
+
 
 export async function printTaxReceipt(
   records: TaxRecord | TaxRecord[],
