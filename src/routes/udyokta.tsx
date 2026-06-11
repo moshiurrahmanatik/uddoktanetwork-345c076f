@@ -5,7 +5,7 @@ import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
-import { AnimatedRoleHero } from "@/components/AnimatedRoleHero";
+
 import { RequireAuth } from "@/components/RequireAuth";
 
 export const Route = createFileRoute("/udyokta")({
