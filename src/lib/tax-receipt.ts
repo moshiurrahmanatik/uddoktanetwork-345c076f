@@ -158,11 +158,14 @@ function buildStyles(paperWidth: PaperWidth): string {
     }
     ${isA5 ? ".receipt:nth-child(2n){border-bottom:none;page-break-after:always}" : ".receipt:last-child{page-break-after:auto}"}
 
-    .r-head{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:${isA5 ? "4px" : "8px"};margin-bottom:${isA5 ? "6px" : "10px"}}
-    .r-tag{display:inline-block;background:#0f172a;color:#fff;font-size:${isA5 ? "9px" : "10px"};font-weight:700;letter-spacing:1px;padding:2px 10px;border-radius:99px;text-transform:uppercase}
-    .r-title{font-size:${is80 ? "13px" : isA5 ? "14px" : "18px"};font-weight:800;margin-top:${isA5 ? "3px" : "5px"};letter-spacing:.3px}
-    .r-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:${is80 ? "6px" : "14px"};font-size:${is80 ? "10px" : isA5 ? "10px" : "11px"};color:#475569;margin-top:${isA5 ? "3px" : "5px"}}
-    .r-meta b{color:#0f172a;font-weight:600}
+    .r-head{text-align:center;padding-bottom:${isA5 ? "5px" : "8px"};margin-bottom:${isA5 ? "6px" : "10px"};border-bottom:1px solid #e2e8f0}
+    .r-title{font-size:${is80 ? "14px" : isA5 ? "15px" : "19px"};font-weight:700;color:#0f172a;letter-spacing:.3px}
+    .r-sub{font-size:${is80 ? "10px" : isA5 ? "10px" : "12px"};color:#64748b;margin-top:2px;font-weight:500}
+
+    .r-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:${isA5 ? "4px" : "6px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "10px" : isA5 ? "10px" : "11.5px"}}
+    .r-meta > div{display:flex;flex-direction:column;padding:${isA5 ? "4px 8px" : "6px 10px"};background:#f8fafc;border-radius:5px;border:1px solid #f1f5f9}
+    .r-meta .ml{font-size:${isA5 ? "8.5px" : "9.5px"};color:#94a3b8;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+    .r-meta .mv{font-weight:700;color:#0f172a;margin-top:1px}
 
     .who{border:1px solid #e2e8f0;border-radius:6px;padding:${isA5 ? "6px 8px" : "8px 10px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "11px" : isA5 ? "10.5px" : "12px"}}
     .who-row{display:flex;gap:8px;padding:2px 0;border-bottom:1px dotted #e2e8f0}
@@ -172,17 +175,13 @@ function buildStyles(paperWidth: PaperWidth): string {
     .who-l{color:#64748b;min-width:${is80 ? "70px" : "62px"};font-weight:500}
     .who-r{font-weight:700;color:#0f172a;flex:1;word-break:break-word}
 
-    .annual{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:${isA5 ? "8px 12px" : "12px 16px"};background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:8px;margin-bottom:${isA5 ? "6px" : "10px"};-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .annual-l{font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};font-weight:600;opacity:.85;letter-spacing:.3px}
-    .annual-v{font-size:${is80 ? "16px" : isA5 ? "17px" : "22px"};font-weight:800;letter-spacing:.5px}
-
-    .calc{border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;margin-bottom:${isA5 ? "6px" : "10px"}}
-    .calc-row{display:flex;justify-content:space-between;align-items:center;padding:${isA5 ? "5px 10px" : "7px 12px"};font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};border-bottom:1px solid #e2e8f0}
+    .calc{border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;margin-bottom:${isA5 ? "6px" : "10px"}}
+    .calc-row{display:flex;justify-content:space-between;align-items:center;padding:${isA5 ? "6px 12px" : "9px 14px"};font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};border-bottom:1px solid #f1f5f9}
     .calc-row:last-child{border-bottom:none}
     .calc-row span:first-child{color:#475569;font-weight:500}
     .calc-row span:last-child{font-weight:700;color:#0f172a}
-    .calc-row.total{background:#fef3c7;border-top:2px solid #f59e0b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .calc-row.total span{color:#78350f;font-size:${is80 ? "13px" : isA5 ? "13px" : "15px"};font-weight:800}
+    .calc-row.total{background:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .calc-row.total span{color:#fff;font-size:${is80 ? "13px" : isA5 ? "13px" : "15px"};font-weight:700;letter-spacing:.3px}
 
     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
