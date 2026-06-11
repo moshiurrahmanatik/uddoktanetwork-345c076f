@@ -10,7 +10,7 @@ export function BottomNav() {
   const isFreelancer = profile?.account_type === "freelancer";
 
   const udyoktaItems = [
-    { to: "/", label: "হোম", icon: Home, exact: true, color: "#2563eb" },
+    { to: "/udyokta", label: "ড্যাশবোর্ড", icon: Home, exact: true, color: "#2563eb" },
     { to: "/ledger", label: "হিসাব", icon: Wallet, color: "#16a34a" },
     { to: "/applications", label: "আবেদন", icon: ClipboardList, color: "#f59e0b" },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon, color: "#db2777" },

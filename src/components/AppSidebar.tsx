@@ -35,7 +35,7 @@ export function AppSidebar() {
   const isFreelancer = profile?.account_type === "freelancer";
 
   const udyoktaItems = [
-    { to: "/", label: "হোম", icon: Home, color: "#2563eb", exact: true },
+    { to: "/udyokta", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb", exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
     { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet, color: "#16a34a" },
