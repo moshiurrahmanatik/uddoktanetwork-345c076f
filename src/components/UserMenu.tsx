@@ -57,6 +57,11 @@ export function UserMenu() {
         </DropdownMenuItem>
         {!isAdmin && (
           <DropdownMenuItem asChild>
+            <Link to="/udyokta"><LayoutDashboard /> ড্যাশবোর্ড</Link>
+          </DropdownMenuItem>
+        )}
+        {!isAdmin && (
+          <DropdownMenuItem asChild>
             <Link to="/workspace"><LayoutDashboard /> আমার ওয়ার্কস্পেস</Link>
           </DropdownMenuItem>
         )}
