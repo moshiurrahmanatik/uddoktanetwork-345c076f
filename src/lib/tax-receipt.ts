@@ -79,10 +79,14 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
 
   return `
     <div class="receipt">
+      <div class="r-accent"></div>
       ${renderOrgPrintHeader(orgStore.get())}
       <div class="r-head">
-        <div class="r-title">কর রসিদ</div>
-        <div class="r-sub">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
+        <div class="r-head-left">
+          <div class="r-title">কর রসিদ</div>
+          <div class="r-sub">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
+        </div>
+        <div class="r-pill"><span class="r-dot"></span>ডিজিটাল রসিদ</div>
       </div>
 
       <div class="r-meta">
@@ -124,10 +128,18 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
 
       ${qrDataUrl ? `<div class="qr-row">
         <img src="${qrDataUrl}" alt="QR"/>
-        <div class="qr-note">যাচাই করুন<br/><span class="mono">${esc(verifyUrl)}</span></div>
+        <div class="qr-note">
+          <div class="qr-title">অনলাইনে যাচাই করুন</div>
+          <div class="qr-link mono">${esc(verifyUrl)}</div>
+        </div>
+        <div class="qr-badge">✓ যাচাইযোগ্য</div>
       </div>` : ""}
 
-      <div class="foot">${esc(orgStore.get().name || "ইউনিয়ন পরিষদ")} • ${esc(new Date().toLocaleString("bn-BD"))}</div>
+      <div class="foot">
+        <span>${esc(orgStore.get().name || "ইউনিয়ন পরিষদ")}</span>
+        <span class="foot-sep">•</span>
+        <span>${esc(new Date().toLocaleString("bn-BD"))}</span>
+      </div>
     </div>
   `;
 }
