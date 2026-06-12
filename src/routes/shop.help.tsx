@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ShoppingCart, Package, Boxes, Users, Wallet, BarChart3, Printer, ScanLine } from "lucide-react";
-import { AccountGate } from "@/components/AccountGate";
+import { RequireAuth } from "@/components/RequireAuth";
 import { FeedbackSection } from "@/components/FeedbackForm";
 
 export const Route = createFileRoute("/shop/help")({
   head: () => ({ meta: [{ title: "দোকান সহায়তা গাইড" }] }),
-  component: () => <AccountGate allow="shop"><ShopHelp /></AccountGate>,
+  component: () => <RequireAuth><ShopHelp /></RequireAuth>,
 });
 
 const sections = [

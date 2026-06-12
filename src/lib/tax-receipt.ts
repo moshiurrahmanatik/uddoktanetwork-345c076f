@@ -77,15 +77,12 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
       ${showOrgHeader ? renderOrgPrintHeader(org) : ""}
 
       ${opts.colorMode === "bw" ? `
-        <div class="bw-frame">
-          <div class="bw-head">
-            ${org.name ? `<div class="bw-org">${esc(org.name)}</div>` : ""}
-            ${[org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).length
-              ? `<div class="bw-sub">${esc([org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(" • "))}</div>` : ""}
-            <div class="bw-orn"><span class="bw-orn-l"></span><span class="bw-orn-d">❖</span><span class="bw-orn-l"></span></div>
-            <div class="bw-title">কর রসিদ</div>
-            <div class="bw-stitle">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
-          </div>
+        <div class="bw-head">
+          ${org.name ? `<div class="bw-org">${esc(org.name)}</div>` : ""}
+          ${[org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).length
+            ? `<div class="bw-sub">${esc([org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", "))}</div>` : ""}
+          <div class="bw-title">কর রসিদ</div>
+          <div class="bw-stitle">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
         </div>
       ` : `
         <div class="r-head">
@@ -181,27 +178,25 @@ function buildStyles(paperWidth: PaperWidth, colorMode: ColorMode): string {
       ${isA5
         ? `border-bottom:${isBW ? "1.5px dashed #000" : "1.5px dashed #94a3b8"};page-break-inside:avoid;overflow:hidden;`
         : "page-break-after:always;"}
-      ${is80 || isA5 ? "" : `border:${isBW ? "2px solid #000" : "1px solid #e2e8f0"};border-radius:${isBW ? "0" : "12px"};`}
-      ${isBW && !is80 ? "box-shadow:inset 0 0 0 1px #000, inset 0 0 0 4px #fff, inset 0 0 0 5px #000;" : ""}
+      ${is80 || isA5 ? "" : `border:${isBW ? "1.5px solid #000" : "1px solid #e2e8f0"};border-radius:${isBW ? "0" : "12px"};`}
       position:relative;
     }
     ${isA5 ? ".receipt:nth-child(2n){border-bottom:none;page-break-after:always}" : ".receipt:last-child{page-break-after:auto}"}
 
-    /* ===== Color-mode head ===== */
+    /* ===== Color-mode head (kept minimal — org-header above already shows the band) ===== */
     .r-head{text-align:center;padding-bottom:${isA5 ? "5px" : "8px"};margin-bottom:${isA5 ? "6px" : "10px"};border-bottom:${isBW ? "2px solid #000" : `1px solid ${ruleSoft}`}}
     .r-title{font-size:${is80 ? "14px" : isA5 ? "15px" : "19px"};font-weight:700;color:${ink};letter-spacing:.3px}
     .r-sub{font-size:${is80 ? "10px" : isA5 ? "10px" : "12px"};color:${mute};margin-top:2px;font-weight:500}
 
-    /* ===== B&W mode header — elegant double-rule frame with ornament ===== */
-    .bw-frame{margin-bottom:${isA5 ? "8px" : "12px"};padding:${isA5 ? "2px" : "3px"};border:1px solid #000;border-radius:0}
-    .bw-head{text-align:center;padding:${isA5 ? "8px 6px 10px" : "11px 8px 13px"};border:1.5px solid #000;position:relative}
-    .bw-org{font-size:${is80 ? "13px" : isA5 ? "15px" : "19px"};font-weight:800;letter-spacing:.6px;color:#000;text-transform:none;line-height:1.2}
-    .bw-sub{font-size:${is80 ? "9.5px" : isA5 ? "10px" : "11.5px"};color:#000;margin-top:3px;letter-spacing:.3px}
-    .bw-orn{display:flex;align-items:center;justify-content:center;gap:8px;margin:${isA5 ? "6px 0 5px" : "8px 0 6px"}}
-    .bw-orn-l{flex:0 1 ${isA5 ? "60px" : "90px"};height:0;border-top:1px solid #000}
-    .bw-orn-d{font-size:${isA5 ? "10px" : "12px"};color:#000;line-height:1}
-    .bw-title{font-size:${is80 ? "15px" : isA5 ? "17px" : "22px"};font-weight:800;letter-spacing:${isA5 ? "3px" : "5px"};display:inline-block;padding:${isA5 ? "2px 18px" : "3px 26px"};border-top:1.5px solid #000;border-bottom:1.5px solid #000;margin-top:1px}
-    .bw-stitle{font-size:${is80 ? "9.5px" : isA5 ? "10px" : "11.5px"};color:#000;margin-top:5px;font-style:italic;letter-spacing:.4px}
+    /* ===== B&W mode header ===== */
+    .bw-head{text-align:center;padding:${isA5 ? "6px 0 8px" : "8px 0 10px"};margin-bottom:${isA5 ? "8px" : "12px"};border-top:2.5px solid #000;border-bottom:2.5px solid #000;position:relative}
+    .bw-head::before,.bw-head::after{content:"";position:absolute;left:0;right:0;height:1px;background:#000}
+    .bw-head::before{top:3px}
+    .bw-head::after{bottom:3px}
+    .bw-org{font-size:${is80 ? "13px" : isA5 ? "14px" : "17px"};font-weight:800;letter-spacing:.3px;color:#000}
+    .bw-sub{font-size:${is80 ? "9.5px" : isA5 ? "10px" : "11px"};color:#000;margin-top:1px}
+    .bw-title{margin-top:${isA5 ? "4px" : "6px"};font-size:${is80 ? "14px" : isA5 ? "15px" : "18px"};font-weight:800;letter-spacing:2px;text-transform:none;display:inline-block;padding:${isA5 ? "1px 14px" : "2px 18px"};border:1.5px solid #000}
+    .bw-stitle{font-size:${is80 ? "9.5px" : isA5 ? "10px" : "11px"};color:#000;margin-top:3px;font-style:italic}
 
     /* ===== Meta row ===== */
     .r-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:${isA5 ? "4px" : "6px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "10px" : isA5 ? "10px" : "11.5px"}}

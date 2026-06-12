@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AccountGate } from "@/components/AccountGate";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,7 +14,7 @@ import { BarcodeScanner } from "@/components/BarcodeScanner";
 
 export const Route = createFileRoute("/shop/products")({
   head: () => ({ meta: [{ title: "পণ্য ও সেবা — দোকান" }] }),
-  component: () => (<AccountGate allow="shop"><ProductsPage /></AccountGate>),
+  component: ProductsPage,
 });
 
 type Kind = "product" | "service";

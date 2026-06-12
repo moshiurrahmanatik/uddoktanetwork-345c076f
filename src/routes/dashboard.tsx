@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Package, ShoppingCart, TrendingDown, Truck, BarChart3, AlertTriangle, DollarSign, Wallet, Users } from "lucide-react";
-import { AccountGate } from "@/components/AccountGate";
+import { RequireAuth } from "@/components/RequireAuth";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -18,9 +18,9 @@ export const Route = createFileRoute("/dashboard")({
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/dashboard" }],
   }),
   component: () => (
-    <AccountGate allow="shop">
+    <RequireAuth>
       <ShopDashboard />
-    </AccountGate>
+    </RequireAuth>
   ),
 });
 
