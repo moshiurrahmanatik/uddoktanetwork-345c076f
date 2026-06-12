@@ -1,13 +1,11 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, ShieldAlert } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { useAuth } from "@/hooks/use-auth";
-import { useProfile } from "@/hooks/use-profile";
-import { PageSpinner } from "@/components/RouteLoader";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 
 export const Route = createFileRoute("/udyokta")({
   head: () => ({
@@ -17,46 +15,11 @@ export const Route = createFileRoute("/udyokta")({
     ],
   }),
   component: () => (
-    <RequireAuth>
-      <UdyoktaGuard />
-    </RequireAuth>
+    <AccountGuard allow="udyokta">
+      <UdyoktaDashboard />
+    </AccountGuard>
   ),
 });
-
-function UdyoktaGuard() {
-  const { profile, isAdmin, loading } = useProfile();
-
-  if (loading) return <PageSpinner label="লোড হচ্ছে…" />;
-
-  // Admins can view any dashboard. Shop / freelancer accounts get redirected
-  // to their own dashboard so they don't land on the wrong workspace.
-  if (!isAdmin && profile?.account_type === "shop") {
-    return <Navigate to="/dashboard" replace />;
-  }
-  if (!isAdmin && profile?.account_type === "freelancer") {
-    return <Navigate to="/freelancer" replace />;
-  }
-
-  // Any other non-udyokta state (e.g. missing profile) → show a denial card.
-  if (!isAdmin && profile && profile.account_type !== "udyokta") {
-    return (
-      <div className="mx-auto max-w-md rounded-2xl border bg-card p-6 text-center shadow-sm">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-          <ShieldAlert className="h-6 w-6" />
-        </div>
-        <h1 className="text-lg font-bold">অনুমতি নেই</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          এই ড্যাশবোর্ডটি শুধু উদ্যোক্তা একাউন্টের জন্য।
-        </p>
-        <Link to="/" className="mt-4 inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
-          হোমে যান <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-    );
-  }
-
-  return <UdyoktaDashboard />;
-}
 
 
 function MiniStat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {

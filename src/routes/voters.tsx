@@ -34,7 +34,7 @@ import { previewVoterCertificate } from "@/lib/cert-presets";
 import { ingestExcel, ingestPdf, useVoterStore, voterStore, type Voter } from "@/lib/voter-store";
 import { settingsStore } from "@/lib/settings-store";
 import { UploadSections } from "@/components/UploadSections";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { z } from "zod";
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/voters")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/voters" }],
   }),
-  component: () => <RequireAuth><VotersPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><VotersPage /></AccountGuard>,
 });
 
 const PAGE_SIZE = 15;

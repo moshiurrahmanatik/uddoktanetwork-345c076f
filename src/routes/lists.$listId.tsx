@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
@@ -11,7 +11,7 @@ import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } fr
 
 export const Route = createFileRoute("/lists/$listId")({
   head: () => ({ meta: [{ title: "তালিকা সদস্য — উদ্যোক্তা নেটওয়ার্ক" }] }),
-  component: () => <RequireAuth><ListDetailPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><ListDetailPage /></AccountGuard>,
 });
 
 type ListInfo = {

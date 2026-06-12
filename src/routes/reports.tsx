@@ -10,7 +10,7 @@ import {
   PieChart, Pie, Cell, Legend, LineChart, Line,
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useAuth } from "@/hooks/use-auth";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/reports")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/reports" }],
   }),
-  component: () => <RequireAuth><ReportsPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><ReportsPage /></AccountGuard>,
 });
 
 type Range = "week" | "month" | "year";

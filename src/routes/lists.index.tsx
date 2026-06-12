@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Plus, ClipboardList, Pencil, Trash2, Users, Loader2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/lists/")({
       { name: "description", content: "অটোরিকশা চালক, খেলোয়াড় প্রভৃতি কাস্টম তালিকা তৈরি করুন NID/জন্ম নিবন্ধন স্ক্যান করে।" },
     ],
   }),
-  component: () => <RequireAuth><ListsPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><ListsPage /></AccountGuard>,
 });
 
 type CustomList = {

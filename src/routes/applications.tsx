@@ -5,7 +5,7 @@ import {
   Plus, FileSearch, Filter, Loader2, Check, Trash2, Phone, ChevronRight, Search, ClipboardList, AlertTriangle, Clock, CalendarClock, Sparkles, X as XIcon, SlidersHorizontal,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/applications")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/applications" }],
   }),
-  component: () => <RequireAuth><AppsPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><AppsPage /></AccountGuard>,
 });
 
 function AppsPage() {

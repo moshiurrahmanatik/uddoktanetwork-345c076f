@@ -81,11 +81,21 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  // The home page (/) ALWAYS shows the public guest landing — regardless of
-  // login state. Role-specific dashboards live on their own routes
-  // (/dashboard, /shop, /freelancer) and are reachable from the sidebar/nav
-  // after login. This prevents any flash of a role dashboard on "/".
-  return <GuestLanding />;
+  // After login "/" means the user's own dashboard. Guests still see the
+  // public landing page.
+  const { user, loading: authLoading } = useAuth();
+  const { profile, isAdmin, loading: profileLoading } = useProfile();
+
+  if (authLoading) return <PageSpinner label="লোড হচ্ছে…" />;
+  if (!user) return <GuestLanding />;
+
+  if (profileLoading) return <PageSpinner label="লোড হচ্ছে…" />;
+
+  if (isAdmin) return <Navigate to="/admin" replace />;
+  if (profile?.account_type === "shop") return <Navigate to="/dashboard" replace />;
+  if (profile?.account_type === "freelancer") return <Navigate to="/freelancer" replace />;
+  // udyokta (default) → udyokta dashboard
+  return <Navigate to="/udyokta" replace />;
 }
 
 // Kept for reference / not exported. The previous logged-in home view is now

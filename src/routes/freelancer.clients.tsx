@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Users, Plus, Trash2, Mail, Phone, Globe, Building2 } from "lucide-react";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { freelancerStore, useFreelancerData, type FClient } from "@/lib/freelancer-store";
 
 export const Route = createFileRoute("/freelancer/clients")({
   head: () => ({ meta: [{ title: "ক্লায়েন্ট — ফ্রিল্যান্সার" }] }),
   component: () => (
-    <RequireAuth>
+    <AccountGuard allow="freelancer">
       <ClientsPage />
-    </RequireAuth>
+    </AccountGuard>
   ),
 });
 
