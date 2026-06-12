@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer, Download, CheckSquare, Square, Loader2, FileDown } from "lucide-react";
-import { printTaxReceipt, type PaperWidth } from "@/lib/tax-receipt";
+import { printTaxReceipt, type PaperWidth, type ColorMode } from "@/lib/tax-receipt";
 import { exportTaxExcel, exportTaxPdf } from "@/lib/tax-export";
 import { TaxExportPreview } from "@/components/TaxExportPreview";
 import { TextImportDialog } from "@/components/TextImportDialog";
@@ -180,6 +180,11 @@ function TaxPage() {
     return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "a5";
   });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
+  const [colorMode, setColorMode] = useState<ColorMode>(() => {
+    if (typeof window === "undefined") return "color";
+    return (localStorage.getItem("tax.colorMode") as ColorMode) || "color";
+  });
+  useEffect(() => { try { localStorage.setItem("tax.colorMode", colorMode); } catch {} }, [colorMode]);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
@@ -188,11 +193,11 @@ function TaxPage() {
     return n;
   });
   const printOne = (r: TaxRecord, mode: "print" | "download") =>
-    printTaxReceipt(r, { paperWidth, mode });
+    printTaxReceipt(r, { paperWidth, mode, colorMode });
   const printSelected = (mode: "print" | "download") => {
     const list = records.filter((r) => selected.has(r.id));
     if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
-    printTaxReceipt(list, { paperWidth, mode });
+    printTaxReceipt(list, { paperWidth, mode, colorMode });
   };
 
   // Fast initial load: only ward summary + uploads list (no full record set).
@@ -1069,6 +1074,20 @@ function TaxPage() {
               onClick={() => setPaperWidth("a4")}
               className={`rounded px-2.5 py-1 text-xs font-medium ${paperWidth === "a4" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
             >A4</button>
+          </div>
+          <div className="inline-flex rounded-md border border-input p-0.5">
+            <button
+              type="button"
+              onClick={() => setColorMode("color")}
+              className={`rounded px-2.5 py-1 text-xs font-medium ${colorMode === "color" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+              title="রঙ্গিন প্রিন্টারের জন্য — আধুনিক রঙিন ডিজাইন"
+            >🎨 রঙ্গিন</button>
+            <button
+              type="button"
+              onClick={() => setColorMode("bw")}
+              className={`rounded px-2.5 py-1 text-xs font-medium ${colorMode === "bw" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+              title="সাদা-কালো প্রিন্টারের জন্য অপ্টিমাইজড — পরিষ্কার ছাপা"
+            >⬛ সাদা-কালো</button>
           </div>
           <span className="text-xs text-muted-foreground">বার্ষিক কর স্বয়ংক্রিয়ভাবে বর্তমান অর্থবছর থেকে নেওয়া হবে।</span>
         </div>
