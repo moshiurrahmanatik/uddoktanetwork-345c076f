@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AccountGate } from "@/components/AccountGate";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/shop/customers")({
       { name: "description", content: "দোকানের গ্রাহকদের তালিকা, NID স্ক্যান, প্রোফাইল ও বাকি।" },
     ],
   }),
-  component: CustomersPage,
+  component: () => (<AccountGate allow="shop"><CustomersPage /></AccountGate>),
 });
 
 type Sale = {
