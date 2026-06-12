@@ -73,16 +73,33 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
   const showOrgHeader = opts.colorMode === "color"; // color mode keeps gradient org-header; BW uses its own header
 
   return `
-    <div class="receipt">
+    <div class="receipt ${opts.colorMode === "bw" ? "is-bw" : "is-color"}">
+      ${opts.colorMode === "bw" ? `
+        <!-- Decorative corner ornaments (B&W only) -->
+        <span class="bw-corner tl"></span>
+        <span class="bw-corner tr"></span>
+        <span class="bw-corner bl"></span>
+        <span class="bw-corner br"></span>
+      ` : ""}
+
       ${showOrgHeader ? renderOrgPrintHeader(org) : ""}
 
       ${opts.colorMode === "bw" ? `
         <div class="bw-head">
+          <div class="bw-head-rule"></div>
+          <div class="bw-monogram" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="42" height="42">
+              <polygon points="24,3 44,14 44,34 24,45 4,34 4,14" fill="none" stroke="#000" stroke-width="2"/>
+              <polygon points="24,9 39,17 39,31 24,39 9,31 9,17" fill="none" stroke="#000" stroke-width="1"/>
+              <text x="24" y="30" text-anchor="middle" font-family="serif" font-size="16" font-weight="800" fill="#000">কর</text>
+            </svg>
+          </div>
           ${org.name ? `<div class="bw-org">${esc(org.name)}</div>` : ""}
           ${[org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).length
-            ? `<div class="bw-sub">${esc([org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(", "))}</div>` : ""}
-          <div class="bw-title">কর রসিদ</div>
-          <div class="bw-stitle">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
+            ? `<div class="bw-sub">${esc([org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(" • "))}</div>` : ""}
+          <div class="bw-ribbon"><span class="bw-ribbon-inner">কর রসিদ</span></div>
+          <div class="bw-stitle">ইউনিয়ন কর &nbsp;◆&nbsp; হোল্ডিং ট্যাক্স</div>
+          <div class="bw-head-rule"></div>
         </div>
       ` : `
         <div class="r-head">
@@ -90,6 +107,8 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
           <div class="r-sub">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
         </div>
       `}
+
+      ${opts.colorMode === "bw" ? `<div class="bw-divider"><span></span><span class="dot"></span><span></span></div>` : ""}
 
       <div class="r-meta">
         <div><span class="ml">রসিদ নং</span><span class="mv mono">${esc(formatReceiptNo(r.id))}</span></div>
@@ -118,6 +137,7 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
           <span class="mono">${bnTk(arrears)}</span>
         </div>
         <div class="calc-row total">
+          ${opts.colorMode === "bw" ? `<span class="bw-bracket lt"></span><span class="bw-bracket rt"></span><span class="bw-bracket lb"></span><span class="bw-bracket rb"></span>` : ""}
           <span>মোট প্রদেয় কর</span>
           <span class="mono">${bnTk(totalDue)}</span>
         </div>
@@ -132,6 +152,8 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         <img src="${qrDataUrl}" alt="QR"/>
         <div class="qr-note">যাচাই করুন<br/><span class="mono">${esc(verifyUrl)}</span></div>
       </div>` : ""}
+
+      ${opts.colorMode === "bw" ? `<div class="bw-divider"><span></span><span class="dot"></span><span></span></div>` : ""}
 
       <div class="foot">${esc(org.name || "ইউনিয়ন পরিষদ")} • ${esc(new Date().toLocaleString("bn-BD"))}</div>
     </div>
