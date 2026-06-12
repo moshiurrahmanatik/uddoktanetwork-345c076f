@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Briefcase, Users, FileText, Clock, DollarSign, TrendingUp, AlertCircle, Sparkles } from "lucide-react";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGate } from "@/components/AccountGate";
 import { useFreelancerData, invoiceTotal } from "@/lib/freelancer-store";
 
 export const Route = createFileRoute("/freelancer/")({
@@ -11,9 +11,9 @@ export const Route = createFileRoute("/freelancer/")({
     ],
   }),
   component: () => (
-    <RequireAuth>
+    <AccountGate allow="freelancer">
       <FreelancerDashboard />
-    </RequireAuth>
+    </AccountGate>
   ),
 });
 
