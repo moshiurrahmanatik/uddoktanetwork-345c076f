@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { Users, BabyIcon, Landmark, ClipboardList, ArrowLeft, Phone, MapPin, User, Search, IdCard, Printer, FileBadge2 } from "lucide-react";
 import { previewCitizenshipCertificate, previewBirthCertificate } from "@/lib/cert-presets";
 
@@ -14,9 +14,9 @@ export const Route = createFileRoute("/citizen/$nid")({
     ],
   }),
   component: () => (
-    <RequireAuth>
+    <AccountGuard allow="udyokta">
       <CitizenProfile />
-    </RequireAuth>
+    </AccountGuard>
   ),
 });
 

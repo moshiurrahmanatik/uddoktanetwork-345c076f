@@ -11,7 +11,7 @@ import { extractTextFromPdf } from "@/lib/voter-store";
 import { supabase } from "@/integrations/supabase/client";
 import { scoreName, scoreField, normalizeText, tokenize, editDistance, stripHonorifics } from "@/lib/fuzzy-match";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/tax")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/tax" }],
   }),
-  component: () => <RequireAuth><TaxPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><TaxPage /></AccountGuard>,
 });
 
 const empty = {

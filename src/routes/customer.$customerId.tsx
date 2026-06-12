@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Save, Trash2, Plus, Phone, ClipboardList, Loader2, Pencil, Hash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/customer/$customerId")({
   head: () => ({
     meta: [{ title: "গ্রাহক প্রোফাইল — উদ্যোক্তা নেটওয়ার্ক" }],
   }),
-  component: () => <RequireAuth><CustomerEditPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><CustomerEditPage /></AccountGuard>,
 });
 
 type Customer = {

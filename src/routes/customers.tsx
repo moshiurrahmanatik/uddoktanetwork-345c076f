@@ -4,7 +4,7 @@ import { usePersistentState } from "@/hooks/use-persistent-state";
 import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink, Save, X, RotateCcw } from "lucide-react";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/customers")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/customers" }],
   }),
-  component: () => <RequireAuth><CustomersPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><CustomersPage /></AccountGuard>,
 });
 
 type CustomerRow = {

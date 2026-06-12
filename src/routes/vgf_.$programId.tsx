@@ -5,7 +5,7 @@ import {
   Users, Trash2, Loader2, Check, FileSpreadsheet, FileDown, QrCode,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 import { WARDS, STATUS_LABELS, STATUS_TONE, toBn, type VgfProgram, type VgfBeneficiary, type ProgramStatus } from "@/lib/vgf";
@@ -16,7 +16,7 @@ import { exportToExcel, exportToPdf, exportMasterRoleExcel, exportMasterRolePdf,
 
 export const Route = createFileRoute("/vgf_/$programId")({
   head: () => ({ meta: [{ title: "কর্মসূচির বিস্তারিত — VGF" }] }),
-  component: () => <RequireAuth><Detail /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><Detail /></AccountGuard>,
 });
 
 function Detail() {

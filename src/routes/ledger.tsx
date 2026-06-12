@@ -4,7 +4,7 @@ import {
   Plus, Wallet, Receipt, TrendingUp, AlertCircle, Trash2, Check, Calendar, Loader2, ChevronLeft, ChevronRight, Printer, Pencil,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/ledger")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/ledger" }],
   }),
-  component: () => <RequireAuth><LedgerPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><LedgerPage /></AccountGuard>,
 });
 
 const QUICK_SERVICES = [

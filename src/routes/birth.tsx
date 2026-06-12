@@ -26,7 +26,7 @@ import { TextImportDialog } from "@/components/TextImportDialog";
 import { printBirthRecord } from "@/lib/print-record";
 import { ingestBirthExcel, useBirthStore, birthStore, type BirthRecord } from "@/lib/birth-store";
 import { UploadSections } from "@/components/UploadSections";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/birth")({
     ],
     links: [{ rel: "canonical", href: "https://uddoktanetwork.com/birth" }],
   }),
-  component: () => <RequireAuth><BirthPage /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><BirthPage /></AccountGuard>,
 });
 
 type Job = {

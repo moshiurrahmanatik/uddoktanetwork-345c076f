@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Store, User, Users, Receipt, Boxes, FileText, HelpCircle, RefreshCw } from "lucide-react";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { OrgInfoSection } from "@/components/settings/OrgInfoSection";
 import { StaffSection } from "@/components/settings/StaffSection";
 import { AuditLogSection } from "@/components/settings/AuditLogSection";
@@ -13,7 +13,7 @@ import { useState } from "react";
 
 export const Route = createFileRoute("/shop/settings")({
   head: () => ({ meta: [{ title: "দোকান সেটিংস" }] }),
-  component: () => <RequireAuth><ShopSettings /></RequireAuth>,
+  component: () => <AccountGuard allow="shop"><ShopSettings /></AccountGuard>,
 });
 
 const quickLinks = [

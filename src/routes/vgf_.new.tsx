@@ -2,14 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, FileText, Save, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/components/RequireAuth";
+import { AccountGuard } from "@/components/AccountGuard";
 import { useAuth } from "@/hooks/use-auth";
 import { STATUS_LABELS, type ProgramStatus } from "@/lib/vgf";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/vgf_/new")({
   head: () => ({ meta: [{ title: "নতুন ভি.জি.এফ কর্মসূচি তৈরি করুন" }] }),
-  component: () => <RequireAuth><NewVgf /></RequireAuth>,
+  component: () => <AccountGuard allow="udyokta"><NewVgf /></AccountGuard>,
 });
 
 function NewVgf() {
