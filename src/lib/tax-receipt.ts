@@ -263,11 +263,20 @@ function buildStyles(paperWidth: PaperWidth, colorMode: ColorMode): string {
     .calc-row span:first-child{color:${isBW ? "#000" : "#475569"};font-weight:${isBW ? "600" : "500"}}
     .calc-row span:last-child{font-weight:700;color:${ink}}
     .calc-row.total{
+      position:relative;
       background:${totalBg};
       border-top:${isBW ? "2.5px double #000" : `2px solid ${accent}`};
+      ${isBW ? `border-bottom:2.5px double #000;` : ""}
       -webkit-print-color-adjust:exact;print-color-adjust:exact;
     }
     .calc-row.total span{color:${totalInk};font-size:${is80 ? "13px" : isA5 ? "13px" : "15px"};font-weight:800;letter-spacing:.3px}
+    ${isBW ? `
+      .calc-row.total .bw-bracket{position:absolute;width:10px;height:10px}
+      .calc-row.total .bw-bracket.lt{top:2px;left:2px;border-top:2px solid #000;border-left:2px solid #000}
+      .calc-row.total .bw-bracket.rt{top:2px;right:2px;border-top:2px solid #000;border-right:2px solid #000}
+      .calc-row.total .bw-bracket.lb{bottom:2px;left:2px;border-bottom:2px solid #000;border-left:2px solid #000}
+      .calc-row.total .bw-bracket.rb{bottom:2px;right:2px;border-bottom:2px solid #000;border-right:2px solid #000}
+    ` : ""}
 
     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
