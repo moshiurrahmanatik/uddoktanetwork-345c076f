@@ -132,45 +132,11 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
 function buildStyles(paperWidth: PaperWidth, colorMode: ColorMode): string {
   const is80 = paperWidth === "80mm";
   const isA5 = paperWidth === "a5";
-  const pageSize = is80 ? "80mm auto" : isA5 ? "A5" : "A4";
-  const pageMargin = is80 ? "4mm" : isA5 ? "8mm" : "12mm";
+  // A5 mode: print on A4 portrait, two A5 receipts per page (stacked vertically).
+  const pageSize = is80 ? "80mm auto" : "A4";
+  const pageMargin = is80 ? "4mm" : isA5 ? "0" : "12mm";
   const baseFont = is80 ? "12px" : isA5 ? "12px" : "14px";
   const docPad = is80 ? "6px" : isA5 ? "0" : "8px";
-
-  // Mode tokens
-  const bw = colorMode === "bw";
-  // Colors mirror src/lib/print-record.ts so রঙিন প্রিন্ট hubehu birth style.
-  const grad      = bw ? "#ffffff" : "linear-gradient(135deg,#0e7c4a 0%,#16a34a 45%,#0ea5e9 100%)";
-  const headInk   = bw ? "#000000" : "#ffffff";
-  const headShdw  = bw ? "none"   : "0 10px 25px -10px rgba(14,124,74,.45)";
-  const badgeBg   = bw ? "#ffffff" : "rgba(255,255,255,.95)";
-  const badgeInk  = bw ? "#000000" : "#0e7c4a";
-  const badgeBd   = bw ? "2px solid #000" : "none";
-  const ribbonBg  = bw ? "#ffffff" : "rgba(255,255,255,.18)";
-  const ribbonBd  = bw ? "1.5px solid #000" : "1px solid rgba(255,255,255,.35)";
-  const panelBd   = bw ? "1.5px solid #000" : "1px solid #e2e8f0";
-  const panelShd  = bw ? "none" : "0 4px 14px -8px rgba(15,23,42,.12)";
-  const panelHdBg = bw ? "#ffffff" : "linear-gradient(90deg,#ecfdf5,#e0f2fe,#fef3c7)";
-  const panelHdInk= bw ? "#000000" : "#0e7c4a";
-  const panelHdBd = bw ? "2px solid #000" : "1px solid #e2e8f0";
-  const cellBd    = bw ? "1px solid #000" : "1px solid #f1f5f9";
-  const rowAlt    = bw ? "#ffffff" : "#f8fafc";
-  const labelBg   = bw ? "#ffffff" : "#f1f9f4";
-  const labelInk  = bw ? "#000000" : "#475569";
-  const labelLft  = bw ? "3px solid #000" : "3px solid #16a34a";
-  const monoInk   = bw ? "#000000" : "#0e7c4a";
-  const totalBg   = bw ? "#ffffff" : "#ecfdf5";
-  const totalInk  = bw ? "#000000" : "#064e3b";
-  const footBdr   = bw ? "2px solid #000" : "2px dashed #cbd5e1";
-
-  return `
-    ${NIKOSH_FONT_CSS}
-    @page { size: ${pageSize}; margin: ${pageMargin}; }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{background:#fff}
-    body{font-family:${PRINT_FONT_FAMILY};color:#0f172a;padding:${docPad};line-height:1.6;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:${baseFont}}
-    .doc{max-width:${is80 ? "100%" : "780px"};margin:0 auto;page-break-after:always}
-    .doc:last-child{page-break-after:auto}
 
     /* Header (matches print-record.ts head) */
     .head{position:relative;overflow:hidden;border-radius:${bw ? "0" : "18px"};padding:${is80 ? "12px 14px" : "20px 24px"};margin-bottom:${is80 ? "12px" : "18px"};color:${headInk};background:${grad};box-shadow:${headShdw};${bw ? "border:2.5px solid #000;" : ""}}
