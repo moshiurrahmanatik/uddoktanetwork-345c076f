@@ -1,11 +1,12 @@
-// Modern tax receipt — ইউনিয়ন কর / হোল্ডিং ট্যাক্স
-// Two print-optimized variants:
-//   • "bw"    — pure black-and-white, ink-light, prints crisply on any laser/inkjet
-//   • "color" — single-accent modern color design (emerald), tasteful color usage
+// Tax receipt — designed to match the birth-registration print style
+// (gradient badge header + bordered panel + label/value table rows).
+// Supports two print modes:
+//   • "color" — full gradient & accents (matches জন্ম নিবন্ধন print exactly)
+//   • "bw"    — pure black-and-white variant of the same layout
 import QRCode from "qrcode";
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
-  renderOrgPrintHeader, orgStore,
+  renderOrgPrintHeader, renderOrgPrintFooter, orgStore,
 } from "@/lib/org-store";
 import type { TaxRecord } from "@/lib/tax-store";
 import { formatReceiptNo } from "@/lib/utils";
@@ -20,12 +21,13 @@ export type TaxReceiptOptions = {
   colorMode?: ColorMode;
 };
 
-function esc(s: unknown) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+function san(value: unknown): string {
+  return String(value ?? "")
+    .replace(/[—–]/g, "-")
+    .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 const bn = (n: number | string) => Number(n || 0).toLocaleString("bn-BD");
 const bnTk = (n: number | string) => "৳ " + bn(n);
-
 const enToBn = (s: string) => s.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
 function currentFiscalYear(): string {
@@ -35,17 +37,15 @@ function currentFiscalYear(): string {
   const start = m >= 6 ? y : y - 1;
   return `${enToBn(String(start))}-${enToBn(String(start + 1))}`;
 }
-
 function normFY(s: string): string {
-  const bn = "০১২৩৪৫৬৭৮৯";
+  const bnDigits = "০১২৩৪৫৬৭৮৯";
   let en = "";
   for (const ch of s) {
-    const i = bn.indexOf(ch);
+    const i = bnDigits.indexOf(ch);
     en += i >= 0 ? "0123456789"[i] : ch;
   }
   return en.replace(/\s/g, "").replace(/[–—/]/g, "-");
 }
-
 function pickAnnualTax(r: TaxRecord): { amount: number; year: string } {
   const yearly = (r.yearly_dues ?? {}) as Record<string, number>;
   const cur = currentFiscalYear();
@@ -61,101 +61,70 @@ function pickAnnualTax(r: TaxRecord): { amount: number; year: string } {
   return { amount: Number(r.total_tax) || 0, year: r.year || cur };
 }
 
+function row(label: string, value: unknown, mono = false) {
+  const v = san(value);
+  return `<tr><td class="label">${san(label)}</td><td${mono ? ' class="mono"' : ""}>${v || "-"}</td></tr>`;
+}
+
 async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>): Promise<string> {
   const verifyUrl = `${window.location.origin}/verify/${r.id}`;
   let qrDataUrl = "";
-  try { qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 200, margin: 1 }); } catch {}
+  try { qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 200, margin: 1 }); } catch { /* noop */ }
 
   const annual = pickAnnualTax(r);
   const arrears = Math.max(0, Number(r.due_amount) || 0);
   const totalDue = annual.amount + arrears;
-  const org = orgStore.get();
-  const showOrgHeader = opts.colorMode === "color"; // color mode keeps gradient org-header; BW uses its own header
+  const paid = Math.max(0, Number(r.paid_amount) || 0);
 
   return `
-    <div class="receipt ${opts.colorMode === "bw" ? "is-bw" : "is-color"}">
-      ${opts.colorMode === "bw" ? `
-        <!-- Decorative corner ornaments (B&W only) -->
-        <span class="bw-corner tl"></span>
-        <span class="bw-corner tr"></span>
-        <span class="bw-corner bl"></span>
-        <span class="bw-corner br"></span>
-      ` : ""}
-
-      ${showOrgHeader ? renderOrgPrintHeader(org) : ""}
-
-      ${opts.colorMode === "bw" ? `
-        <div class="bw-head">
-          <div class="bw-head-rule"></div>
-          <div class="bw-monogram" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="42" height="42">
-              <polygon points="24,3 44,14 44,34 24,45 4,34 4,14" fill="none" stroke="#000" stroke-width="2"/>
-              <polygon points="24,9 39,17 39,31 24,39 9,31 9,17" fill="none" stroke="#000" stroke-width="1"/>
-              <text x="24" y="30" text-anchor="middle" font-family="serif" font-size="16" font-weight="800" fill="#000">কর</text>
-            </svg>
-          </div>
-          ${org.name ? `<div class="bw-org">${esc(org.name)}</div>` : ""}
-          ${[org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).length
-            ? `<div class="bw-sub">${esc([org.union && `${org.union} ইউনিয়ন`, org.upazila, org.district].filter(Boolean).join(" • "))}</div>` : ""}
-          <div class="bw-ribbon"><span class="bw-ribbon-inner">কর রসিদ</span></div>
-          <div class="bw-stitle">ইউনিয়ন কর &nbsp;◆&nbsp; হোল্ডিং ট্যাক্স</div>
-          <div class="bw-head-rule"></div>
-        </div>
-      ` : `
-        <div class="r-head">
-          <div class="r-title">কর রসিদ</div>
-          <div class="r-sub">ইউনিয়ন কর / হোল্ডিং ট্যাক্স</div>
-        </div>
-      `}
-
-      ${opts.colorMode === "bw" ? `<div class="bw-divider"><span></span><span class="dot"></span><span></span></div>` : ""}
-
-      <div class="r-meta">
-        <div><span class="ml">রসিদ নং</span><span class="mv mono">${esc(formatReceiptNo(r.id))}</span></div>
-        <div><span class="ml">তারিখ</span><span class="mv">${esc(new Date().toLocaleDateString("bn-BD"))}</span></div>
-        <div><span class="ml">অর্থবছর</span><span class="mv">${esc(annual.year)}</span></div>
-      </div>
-
-      <div class="who">
-        <div class="who-row"><span class="who-l">নাম</span><span class="who-r">${esc(r.taxpayer_name || "—")}</span></div>
-        ${r.father_name ? `<div class="who-row"><span class="who-l">পিতা/স্বামী</span><span class="who-r">${esc(r.father_name)}</span></div>` : ""}
-        <div class="who-grid">
-          ${r.holding_no ? `<div><span class="who-l">হোল্ডিং</span><span class="who-r">${esc(r.holding_no)}</span></div>` : ""}
-          ${r.ward ? `<div><span class="who-l">ওয়ার্ড</span><span class="who-r">${esc(r.ward)}</span></div>` : ""}
-          ${r.mobile ? `<div><span class="who-l">মোবাইল</span><span class="who-r">${esc(r.mobile)}</span></div>` : ""}
-        </div>
-        ${r.address ? `<div class="who-row"><span class="who-l">ঠিকানা</span><span class="who-r">${esc(r.address)}</span></div>` : ""}
-      </div>
-
-      <div class="calc">
-        <div class="calc-row">
-          <span>বার্ষিক কর (${esc(annual.year)})</span>
-          <span class="mono">${bnTk(annual.amount)}</span>
-        </div>
-        <div class="calc-row">
-          <span>আগের বকেয়া</span>
-          <span class="mono">${bnTk(arrears)}</span>
-        </div>
-        <div class="calc-row total">
-          ${opts.colorMode === "bw" ? `<span class="bw-bracket lt"></span><span class="bw-bracket rt"></span><span class="bw-bracket lb"></span><span class="bw-bracket rb"></span>` : ""}
-          <span>মোট প্রদেয় কর</span>
-          <span class="mono">${bnTk(totalDue)}</span>
+    <div class="head">
+      <div class="head-inner">
+        <div class="head-badge">কর</div>
+        <div>
+          <h1>কর রসিদ</h1>
+          <div class="subtitle">${san(r.taxpayer_name) || "-"}</div>
+          <span class="ribbon">রসিদ নং: ${san(formatReceiptNo(r.id))}</span>
         </div>
       </div>
+    </div>
 
-      <div class="sign">
-        <div class="sign-box"><div class="sign-line"></div><div class="sign-l">করদাতার স্বাক্ষর</div></div>
-        <div class="sign-box"><div class="sign-line"></div><div class="sign-l">কর আদায়কারী</div></div>
+    <div class="panel">
+      <div class="panel-title">করদাতার তথ্য</div>
+      <table>
+        ${row("নাম", r.taxpayer_name)}
+        ${r.father_name ? row("পিতা/স্বামী", r.father_name) : ""}
+        ${row("হোল্ডিং নম্বর", r.holding_no, true)}
+        ${row("ওয়ার্ড", r.ward)}
+        ${r.mobile ? row("মোবাইল", r.mobile, true) : ""}
+        ${row("ঠিকানা", r.address)}
+      </table>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-title">কর বিবরণী</div>
+      <table>
+        ${row("অর্থবছর", annual.year)}
+        <tr><td class="label">বার্ষিক কর</td><td class="mono num">${bnTk(annual.amount)}</td></tr>
+        <tr><td class="label">আগের বকেয়া</td><td class="mono num">${bnTk(arrears)}</td></tr>
+        ${paid > 0 ? `<tr><td class="label">পরিশোধিত</td><td class="mono num">${bnTk(paid)}</td></tr>` : ""}
+        <tr class="total"><td class="label">মোট প্রদেয় কর</td><td class="mono num">${bnTk(totalDue)}</td></tr>
+        ${row("ইস্যুর তারিখ", new Date().toLocaleDateString("bn-BD"))}
+      </table>
+    </div>
+
+    ${qrDataUrl ? `
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-title">যাচাই</div>
+        <div class="qr-row">
+          <img src="${qrDataUrl}" alt="QR"/>
+          <div class="qr-note">QR কোড স্ক্যান করে এই রসিদটি যাচাই করুন।<br/><span class="mono">${san(verifyUrl)}</span></div>
+        </div>
       </div>
+    ` : ""}
 
-      ${qrDataUrl ? `<div class="qr-row">
-        <img src="${qrDataUrl}" alt="QR"/>
-        <div class="qr-note">যাচাই করুন<br/><span class="mono">${esc(verifyUrl)}</span></div>
-      </div>` : ""}
-
-      ${opts.colorMode === "bw" ? `<div class="bw-divider"><span></span><span class="dot"></span><span></span></div>` : ""}
-
-      <div class="foot">${esc(org.name || "ইউনিয়ন পরিষদ")} • ${esc(new Date().toLocaleString("bn-BD"))}</div>
+    <div class="signs">
+      <div class="sign-box"><div class="sign-line"></div><div class="sign-l">করদাতার স্বাক্ষর</div></div>
+      <div class="sign-box"><div class="sign-line"></div><div class="sign-l">কর আদায়কারী</div></div>
     </div>
   `;
 }
@@ -163,150 +132,88 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
 function buildStyles(paperWidth: PaperWidth, colorMode: ColorMode): string {
   const is80 = paperWidth === "80mm";
   const isA5 = paperWidth === "a5";
-  const pageSize = is80 ? "80mm auto" : "A4";
-  const pageMargin = is80 ? "4mm" : isA5 ? "0" : "12mm";
-  const baseFont = is80 ? "12px" : isA5 ? "11px" : "13px";
-  const recW = is80 ? "calc(80mm - 8mm)" : isA5 ? "100%" : "190mm";
-  const innerPad = is80 ? "6px" : isA5 ? "7mm 9mm" : "10mm";
+  const pageSize = is80 ? "80mm auto" : isA5 ? "A5" : "A4";
+  const pageMargin = is80 ? "4mm" : isA5 ? "8mm" : "12mm";
+  const baseFont = is80 ? "12px" : isA5 ? "12px" : "14px";
+  const docPad = is80 ? "6px" : isA5 ? "0" : "8px";
 
-  // ---- Theme tokens (color vs black-and-white) ----
-  const isBW = colorMode === "bw";
-  const accent     = isBW ? "#000000" : "#0e7c4a"; // emerald
-  const accentSoft = isBW ? "#000000" : "#16a34a";
-  const ink        = isBW ? "#000000" : "#0f172a";
-  const mute       = isBW ? "#000000" : "#64748b";
-  const muteSoft   = isBW ? "#000000" : "#94a3b8";
-  const ruleStrong = isBW ? "#000000" : "#cbd5e1";
-  const ruleSoft   = isBW ? "#000000" : "#e2e8f0";
-  const ruleHair   = isBW ? "#666666" : "#f1f5f9";
-  const chipBg     = isBW ? "#ffffff" : "#f8fafc";
-  const totalBg    = isBW ? "#ffffff" : "#ecfdf5";
-  const totalInk   = isBW ? "#000000" : "#064e3b";
-  const headBand   = isBW ? "transparent" : "linear-gradient(90deg,#0e7c4a 0%,#16a34a 60%,#0ea5e9 100%)";
-  const headInk    = isBW ? "#000000" : "#ffffff";
+  // Mode tokens
+  const bw = colorMode === "bw";
+  // Colors mirror src/lib/print-record.ts so রঙিন প্রিন্ট hubehu birth style.
+  const grad      = bw ? "#ffffff" : "linear-gradient(135deg,#0e7c4a 0%,#16a34a 45%,#0ea5e9 100%)";
+  const headInk   = bw ? "#000000" : "#ffffff";
+  const headShdw  = bw ? "none"   : "0 10px 25px -10px rgba(14,124,74,.45)";
+  const badgeBg   = bw ? "#ffffff" : "rgba(255,255,255,.95)";
+  const badgeInk  = bw ? "#000000" : "#0e7c4a";
+  const badgeBd   = bw ? "2px solid #000" : "none";
+  const ribbonBg  = bw ? "#ffffff" : "rgba(255,255,255,.18)";
+  const ribbonBd  = bw ? "1.5px solid #000" : "1px solid rgba(255,255,255,.35)";
+  const panelBd   = bw ? "1.5px solid #000" : "1px solid #e2e8f0";
+  const panelShd  = bw ? "none" : "0 4px 14px -8px rgba(15,23,42,.12)";
+  const panelHdBg = bw ? "#ffffff" : "linear-gradient(90deg,#ecfdf5,#e0f2fe,#fef3c7)";
+  const panelHdInk= bw ? "#000000" : "#0e7c4a";
+  const panelHdBd = bw ? "2px solid #000" : "1px solid #e2e8f0";
+  const cellBd    = bw ? "1px solid #000" : "1px solid #f1f5f9";
+  const rowAlt    = bw ? "#ffffff" : "#f8fafc";
+  const labelBg   = bw ? "#ffffff" : "#f1f9f4";
+  const labelInk  = bw ? "#000000" : "#475569";
+  const labelLft  = bw ? "3px solid #000" : "3px solid #16a34a";
+  const monoInk   = bw ? "#000000" : "#0e7c4a";
+  const totalBg   = bw ? "#ffffff" : "#ecfdf5";
+  const totalInk  = bw ? "#000000" : "#064e3b";
+  const footBdr   = bw ? "2px solid #000" : "2px dashed #cbd5e1";
 
   return `
     ${NIKOSH_FONT_CSS}
     @page { size: ${pageSize}; margin: ${pageMargin}; }
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{background:${isA5 && !isBW ? "#fff" : "#fff"}}
-    body{font-family:${PRINT_FONT_FAMILY};color:${ink};font-size:${baseFont};line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .receipt{
-      width:${isA5 ? "210mm" : recW};
-      ${isA5 ? "height:148.5mm;" : ""}
-      margin:0 auto ${is80 ? "0" : isA5 ? "0" : "10mm"};
-      padding:${innerPad};
-      background:#fff;
-      ${isA5
-        ? `border-bottom:${isBW ? "1.5px dashed #000" : "1.5px dashed #94a3b8"};page-break-inside:avoid;overflow:hidden;`
-        : "page-break-after:always;"}
-      ${is80 || isA5 ? "" : `border:${isBW ? "1.5px solid #000" : "1px solid #e2e8f0"};border-radius:${isBW ? "0" : "12px"};`}
-      position:relative;
-    }
-    ${isA5 ? ".receipt:nth-child(2n){border-bottom:none;page-break-after:always}" : ".receipt:last-child{page-break-after:auto}"}
+    html,body{background:#fff}
+    body{font-family:${PRINT_FONT_FAMILY};color:#0f172a;padding:${docPad};line-height:1.6;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:${baseFont}}
+    .doc{max-width:${is80 ? "100%" : "780px"};margin:0 auto;page-break-after:always}
+    .doc:last-child{page-break-after:auto}
 
-    /* ===== Color-mode head (kept minimal — org-header above already shows the band) ===== */
-    .r-head{text-align:center;padding-bottom:${isA5 ? "5px" : "8px"};margin-bottom:${isA5 ? "6px" : "10px"};border-bottom:${isBW ? "2px solid #000" : `1px solid ${ruleSoft}`}}
-    .r-title{font-size:${is80 ? "14px" : isA5 ? "15px" : "19px"};font-weight:700;color:${ink};letter-spacing:.3px}
-    .r-sub{font-size:${is80 ? "10px" : isA5 ? "10px" : "12px"};color:${mute};margin-top:2px;font-weight:500}
+    /* Header (matches print-record.ts head) */
+    .head{position:relative;overflow:hidden;border-radius:${bw ? "0" : "18px"};padding:${is80 ? "12px 14px" : "20px 24px"};margin-bottom:${is80 ? "12px" : "18px"};color:${headInk};background:${grad};box-shadow:${headShdw};${bw ? "border:2.5px solid #000;" : ""}}
+    ${bw ? "" : ".head::after{content:\"\";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}"}
+    .head-inner{position:relative;display:flex;align-items:center;gap:${is80 ? "12px" : "18px"};z-index:1}
+    .head-badge{width:${is80 ? "48px" : "60px"};height:${is80 ? "48px" : "60px"};border-radius:${bw ? "0" : "16px"};background:${badgeBg};color:${badgeInk};display:flex;align-items:center;justify-content:center;font-size:${is80 ? "18px" : "22px"};font-weight:800;${bw ? `border:${badgeBd};` : "box-shadow:0 4px 12px rgba(0,0,0,.18);"}}
+    .head h1{font-size:${is80 ? "17px" : "22px"};font-weight:800;letter-spacing:.3px;margin-bottom:4px;color:${headInk}}
+    .subtitle{font-size:${is80 ? "12px" : "13px"};opacity:${bw ? "1" : ".95"};font-weight:500}
+    .ribbon{display:inline-block;margin-top:6px;background:${ribbonBg};padding:3px 12px;border-radius:${bw ? "0" : "999px"};font-size:11px;font-weight:600;letter-spacing:.4px;border:${ribbonBd};color:${headInk}}
 
-    /* ===== B&W mode header (modern, layered shapes) ===== */
-    .bw-head{text-align:center;padding:${isA5 ? "8px 6px 10px" : "12px 8px 14px"};margin-bottom:${isA5 ? "6px" : "10px"};position:relative}
-    .bw-head-rule{height:0;border-top:2px solid #000;position:relative;margin:2px 0}
-    .bw-head-rule:first-child::before,.bw-head-rule:last-child::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:#000;transform:translate(-50%,-50%) rotate(45deg)}
-    .bw-head-rule:first-child{margin-bottom:${isA5 ? "6px" : "8px"}}
-    .bw-head-rule:last-child{margin-top:${isA5 ? "6px" : "8px"}}
-    .bw-monogram{display:flex;justify-content:center;margin-bottom:${isA5 ? "3px" : "5px"}}
-    .bw-monogram svg{width:${isA5 ? "34px" : "44px"};height:${isA5 ? "34px" : "44px"}}
-    .bw-org{font-size:${is80 ? "13px" : isA5 ? "14px" : "17px"};font-weight:800;letter-spacing:.4px;color:#000}
-    .bw-sub{font-size:${is80 ? "9.5px" : isA5 ? "10px" : "11px"};color:#000;margin-top:2px;letter-spacing:.3px}
-    .bw-ribbon{display:flex;justify-content:center;margin-top:${isA5 ? "5px" : "8px"}}
-    .bw-ribbon-inner{position:relative;display:inline-block;padding:${isA5 ? "3px 22px" : "5px 28px"};font-size:${is80 ? "13px" : isA5 ? "14px" : "17px"};font-weight:800;letter-spacing:3px;color:#000;border:2px solid #000;background:#fff}
-    .bw-ribbon-inner::before,.bw-ribbon-inner::after{content:"";position:absolute;top:50%;width:0;height:0;border:${isA5 ? "8px" : "10px"} solid transparent}
-    .bw-ribbon-inner::before{left:-${isA5 ? "16px" : "20px"};border-right-color:#000;transform:translateY(-50%)}
-    .bw-ribbon-inner::after{right:-${isA5 ? "16px" : "20px"};border-left-color:#000;transform:translateY(-50%)}
-    .bw-stitle{font-size:${is80 ? "9.5px" : isA5 ? "10px" : "11px"};color:#000;margin-top:${isA5 ? "4px" : "6px"};font-style:italic;letter-spacing:.5px}
+    /* Panel (matches print-record.ts) */
+    .panel{border:${panelBd};border-radius:${bw ? "0" : "14px"};overflow:hidden;background:#fff;box-shadow:${panelShd}}
+    .panel-title{padding:${is80 ? "8px 12px" : "10px 16px"};font-size:${is80 ? "11px" : "12px"};font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:${panelHdInk};background:${panelHdBg};border-bottom:${panelHdBd}}
+    table{width:100%;border-collapse:collapse}
+    td{padding:${is80 ? "8px 12px" : "10px 16px"};border-bottom:${cellBd};font-size:${is80 ? "12px" : "13.5px"};vertical-align:top}
+    tr:last-child td{border-bottom:0}
+    tr:nth-child(even) td{background:${rowAlt}}
+    td.label{width:${is80 ? "42%" : "38%"};font-weight:600;color:${labelInk};background:${labelBg} !important;border-right:${labelLft}}
+    td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:${monoInk};font-weight:600}
+    td.mono.num{text-align:right}
+    tr.total td{background:${totalBg} !important;color:${totalInk};font-weight:800;font-size:${is80 ? "13px" : "15px"};border-top:${bw ? "2px solid #000" : "2px solid #16a34a"}}
+    tr.total td.label{background:${totalBg} !important;color:${totalInk}}
+    tr.total td.mono{color:${totalInk}}
 
-    /* Decorative corner ornaments */
-    .bw-corner{position:absolute;width:${isA5 ? "16px" : "22px"};height:${isA5 ? "16px" : "22px"};pointer-events:none}
-    .bw-corner.tl{top:6px;left:6px;border-top:2px solid #000;border-left:2px solid #000}
-    .bw-corner.tr{top:6px;right:6px;border-top:2px solid #000;border-right:2px solid #000}
-    .bw-corner.bl{bottom:6px;left:6px;border-bottom:2px solid #000;border-left:2px solid #000}
-    .bw-corner.br{bottom:6px;right:6px;border-bottom:2px solid #000;border-right:2px solid #000}
+    /* QR row inside panel */
+    .qr-row{display:flex;gap:${is80 ? "10px" : "14px"};align-items:center;padding:${is80 ? "10px 12px" : "12px 16px"}}
+    .qr-row img{width:${is80 ? "64px" : "80px"};height:${is80 ? "64px" : "80px"};image-rendering:pixelated;${bw ? "border:1px solid #000;" : ""}}
+    .qr-note{font-size:${is80 ? "10.5px" : "11.5px"};color:${bw ? "#000" : "#475569"};line-height:1.5;word-break:break-all}
 
-    /* Diamond-dot divider */
-    .bw-divider{display:flex;align-items:center;gap:6px;margin:${isA5 ? "4px 0" : "8px 0"}}
-    .bw-divider > span{flex:1;height:1px;background:#000}
-    .bw-divider .dot{flex:0 0 auto;width:7px;height:7px;background:#000;transform:rotate(45deg);border-radius:1px}
-
-    /* ===== Meta row ===== */
-    .r-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:${isA5 ? "4px" : "6px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "10px" : isA5 ? "10px" : "11.5px"}}
-    .r-meta > div{position:relative;display:flex;flex-direction:column;padding:${isA5 ? "4px 8px" : "6px 10px"};background:${chipBg};border-radius:${isBW ? "0" : "5px"};border:${isBW ? "1px solid #000" : `1px solid ${ruleHair}`}}
-    ${isBW ? `.r-meta > div::before{content:"";position:absolute;top:-1px;left:-1px;width:6px;height:6px;border-top:2px solid #000;border-left:2px solid #000}
-              .r-meta > div::after{content:"";position:absolute;bottom:-1px;right:-1px;width:6px;height:6px;border-bottom:2px solid #000;border-right:2px solid #000}` : ""}
-    .r-meta .ml{font-size:${isA5 ? "8.5px" : "9.5px"};color:${isBW ? "#000" : muteSoft};font-weight:${isBW ? "700" : "500"};text-transform:uppercase;letter-spacing:.4px}
-    .r-meta .mv{font-weight:700;color:${ink};margin-top:1px}
-
-    /* ===== Who block ===== */
-    .who{border:${isBW ? "1.5px solid #000" : `1px solid ${ruleSoft}`};border-radius:${isBW ? "0" : "6px"};padding:${isA5 ? "6px 8px" : "8px 10px"};margin-bottom:${isA5 ? "6px" : "10px"};font-size:${is80 ? "11px" : isA5 ? "10.5px" : "12px"}}
-    .who-row{display:flex;gap:8px;padding:2px 0;border-bottom:${isBW ? "1px dotted #000" : `1px dotted ${ruleSoft}`}}
-    .who-row:last-child{border-bottom:none}
-    .who-grid{display:grid;grid-template-columns:${is80 ? "1fr" : "repeat(3,1fr)"};gap:2px 12px;padding:3px 0;border-bottom:${isBW ? "1px dotted #000" : `1px dotted ${ruleSoft}`}}
-    .who-grid > div{display:flex;gap:6px;padding:1px 0}
-    .who-l{color:${isBW ? "#000" : mute};min-width:${is80 ? "70px" : "62px"};font-weight:${isBW ? "600" : "500"}}
-    .who-r{font-weight:700;color:${ink};flex:1;word-break:break-word}
-
-    /* ===== Calculation block ===== */
-    .calc{border:${isBW ? "1.5px solid #000" : `1px solid ${ruleSoft}`};border-radius:${isBW ? "0" : "6px"};overflow:hidden;margin-bottom:${isA5 ? "6px" : "10px"}}
-    .calc-row{display:flex;justify-content:space-between;align-items:center;padding:${isA5 ? "6px 12px" : "9px 14px"};font-size:${is80 ? "11px" : isA5 ? "11px" : "13px"};border-bottom:${isBW ? "1px solid #000" : `1px solid ${ruleHair}`}}
-    .calc-row:last-child{border-bottom:none}
-    .calc-row span:first-child{color:${isBW ? "#000" : "#475569"};font-weight:${isBW ? "600" : "500"}}
-    .calc-row span:last-child{font-weight:700;color:${ink}}
-    .calc-row.total{
-      position:relative;
-      background:${totalBg};
-      border-top:${isBW ? "2.5px double #000" : `2px solid ${accent}`};
-      ${isBW ? `border-bottom:2.5px double #000;` : ""}
-      -webkit-print-color-adjust:exact;print-color-adjust:exact;
-    }
-    .calc-row.total span{color:${totalInk};font-size:${is80 ? "13px" : isA5 ? "13px" : "15px"};font-weight:800;letter-spacing:.3px}
-    ${isBW ? `
-      .calc-row.total .bw-bracket{position:absolute;width:10px;height:10px}
-      .calc-row.total .bw-bracket.lt{top:2px;left:2px;border-top:2px solid #000;border-left:2px solid #000}
-      .calc-row.total .bw-bracket.rt{top:2px;right:2px;border-top:2px solid #000;border-right:2px solid #000}
-      .calc-row.total .bw-bracket.lb{bottom:2px;left:2px;border-bottom:2px solid #000;border-left:2px solid #000}
-      .calc-row.total .bw-bracket.rb{bottom:2px;right:2px;border-bottom:2px solid #000;border-right:2px solid #000}
-    ` : ""}
-
-    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-
-    /* ===== Signature ===== */
-    .sign{display:${is80 ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:${isA5 ? "20px" : "40px"};margin:${isA5 ? "10px 0 6px" : "16px 0 10px"}}
+    /* Signatures */
+    .signs{display:${is80 ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:${isA5 ? "26px" : "44px"};margin-top:${isA5 ? "18px" : "26px"}}
     .sign-box{text-align:center}
-    .sign-line{border-top:${isBW ? "1px solid #000" : `1px dashed ${muteSoft}`};margin-bottom:3px;height:${isA5 ? "18px" : "26px"}}
-    .sign-l{font-size:${isA5 ? "9px" : "10px"};color:${isBW ? "#000" : mute};font-weight:${isBW ? "600" : "400"}}
-
-    /* ===== QR ===== */
-    .qr-row{display:flex;align-items:center;gap:${isA5 ? "8px" : "12px"};padding:${isA5 ? "5px 8px" : "8px 10px"};background:${isBW ? "#fff" : chipBg};border:${isBW ? "1.5px solid #000" : `1px dashed ${ruleStrong}`};border-radius:${isBW ? "0" : "6px"}}
-    .qr-row img{width:${is80 ? "70px" : isA5 ? "56px" : "78px"};height:${is80 ? "70px" : isA5 ? "56px" : "78px"};image-rendering:pixelated}
-    .qr-note{font-size:${isA5 ? "9px" : "10px"};color:${isBW ? "#000" : "#475569"};line-height:1.4;word-break:break-all;flex:1}
-
-    .foot{margin-top:${isA5 ? "4px" : "8px"};text-align:center;font-size:${isA5 ? "8.5px" : "10px"};color:${isBW ? "#000" : mute};${isBW ? "border-top:1px solid #000;padding-top:4px;" : ""}}
+    .sign-line{border-top:${bw ? "1.2px solid #000" : "1.4px dashed #94a3b8"};margin-bottom:4px;height:${isA5 ? "22px" : "30px"}}
+    .sign-l{font-size:${isA5 ? "10.5px" : "11.5px"};color:${bw ? "#000" : "#475569"};font-weight:600}
 
     ${ORG_PRINT_CSS}
-    ${isA5 ? ".org-header{padding:4px 8px;margin-bottom:6px}.org-name{font-size:14px}.org-sub{font-size:9px}.org-logo{width:38px;height:38px}" : ""}
-    ${isBW ? `
-      /* Override the colorful org header gradient for B&W (not used, but defensive) */
-      .org-header{display:none}
-    ` : `
-      .org-header{background:${headBand};color:${headInk}}
-    `}
+    ${bw ? ".org-header{filter:grayscale(1) contrast(1.1)}" : ""}
 
     .toolbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:8px;display:flex;gap:8px;justify-content:center;z-index:10;flex-wrap:wrap}
     .toolbar button{padding:6px 14px;border:1px solid #0f172a;background:#fff;color:#0f172a;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
     .toolbar button.primary{background:#0f172a;color:#fff}
     .hint{text-align:center;font-size:11px;color:#64748b;padding:4px 8px 8px}
-    @media print{.toolbar,.hint{display:none}body{background:#fff}.receipt{${is80 || isA5 ? "" : "border:none;"}border-radius:0}}
+    @media print{.toolbar,.hint{display:none}body{padding:0}.head{box-shadow:none}}
   `;
 }
 
@@ -323,7 +230,7 @@ export async function printTaxReceipt(
   if (list.length === 0) return;
 
   const winWidth = opts.paperWidth === "80mm" ? 420 : 820;
-  const w = window.open("", "_blank", `width=${winWidth},height=820`);
+  const w = window.open("", "_blank", `width=${winWidth},height=1000`);
   if (!w) { alert("পপআপ অনুমতি দিন"); return; }
 
   const bodies = await Promise.all(list.map((r) => buildReceiptBody(r, opts)));
@@ -331,13 +238,18 @@ export async function printTaxReceipt(
     ? `কর রসিদ — ${list[0].taxpayer_name || list[0].holding_no || "Tax Receipt"}`
     : `কর রসিদ — ${list.length} টি`;
 
+  const orgHeader = renderOrgPrintHeader(orgStore.get());
+  const orgFooter = renderOrgPrintFooter(undefined, { signatureCount: 0 });
+
   const downloadHint = opts.mode === "download"
     ? `<div class="hint">PDF সেভ করতে: প্রিন্ট ডায়ালগে "Destination" থেকে <b>Save as PDF</b> বেছে নিন।</div>`
     : "";
 
+  const docs = bodies.map((b) => `<div class="doc">${orgHeader}${b}${orgFooter}</div>`).join("\n");
+
   w.document.write(`<!doctype html><html lang="bn"><head>
     <meta charset="utf-8"/>
-    <title>${esc(title)}</title>
+    <title>${san(title)}</title>
     <style>${buildStyles(opts.paperWidth, opts.colorMode)}</style>
   </head><body>
     <div class="toolbar">
@@ -346,7 +258,7 @@ export async function printTaxReceipt(
       <span style="font-size:12px;color:#64748b;align-self:center">${opts.colorMode === "bw" ? "সাদা-কালো প্রিন্ট মোড" : "রঙ্গিন প্রিন্ট মোড"}</span>
     </div>
     ${downloadHint}
-    ${bodies.join("\n")}
+    ${docs}
     <script>
       ${opts.mode === "print" ? "setTimeout(()=>window.print(),500);" : ""}
     </script>
