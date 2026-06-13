@@ -138,20 +138,59 @@ function buildStyles(paperWidth: PaperWidth, colorMode: ColorMode): string {
   const baseFont = is80 ? "12px" : isA5 ? "12px" : "14px";
   const docPad = is80 ? "6px" : isA5 ? "0" : "8px";
 
+  // Mode tokens
+  const bw = colorMode === "bw";
+  const grad      = bw ? "#ffffff" : "linear-gradient(135deg,#0e7c4a 0%,#16a34a 45%,#0ea5e9 100%)";
+  const headInk   = bw ? "#000000" : "#ffffff";
+  const headShdw  = bw ? "none"   : "0 10px 25px -10px rgba(14,124,74,.45)";
+  const badgeBg   = bw ? "#ffffff" : "rgba(255,255,255,.95)";
+  const badgeInk  = bw ? "#000000" : "#0e7c4a";
+  const badgeBd   = bw ? "2px solid #000" : "none";
+  const ribbonBg  = bw ? "#ffffff" : "rgba(255,255,255,.18)";
+  const ribbonBd  = bw ? "1.5px solid #000" : "1px solid rgba(255,255,255,.35)";
+  const panelBd   = bw ? "1.5px solid #000" : "1px solid #e2e8f0";
+  const panelShd  = bw ? "none" : "0 4px 14px -8px rgba(15,23,42,.12)";
+  const panelHdBg = bw ? "#ffffff" : "linear-gradient(90deg,#ecfdf5,#e0f2fe,#fef3c7)";
+  const panelHdInk= bw ? "#000000" : "#0e7c4a";
+  const panelHdBd = bw ? "2px solid #000" : "1px solid #e2e8f0";
+  const cellBd    = bw ? "1px solid #000" : "1px solid #f1f5f9";
+  const rowAlt    = bw ? "#ffffff" : "#f8fafc";
+  const labelBg   = bw ? "#ffffff" : "#f1f9f4";
+  const labelInk  = bw ? "#000000" : "#475569";
+  const labelLft  = bw ? "3px solid #000" : "3px solid #16a34a";
+  const monoInk   = bw ? "#000000" : "#0e7c4a";
+  const totalBg   = bw ? "#ffffff" : "#ecfdf5";
+  const totalInk  = bw ? "#000000" : "#064e3b";
+
+  // A5 doc fits exactly half of A4 portrait (A4 = 297mm tall, half ≈ 148.5mm).
+  // We force every .doc to that height so two receipts land on one A4 sheet,
+  // with a dashed cut line between them.
+  const a5DocHeight = "148.5mm";
+  const a5DocPad = "10mm 10mm 8mm";
+
+  return `
+    ${NIKOSH_FONT_CSS}
+    @page { size: ${pageSize}; margin: ${pageMargin}; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{background:#fff}
+    body{font-family:${PRINT_FONT_FAMILY};color:#0f172a;padding:${docPad};line-height:1.6;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:${baseFont}}
+    .doc{max-width:${is80 ? "100%" : isA5 ? "100%" : "780px"};margin:0 auto;${isA5 ? `height:${a5DocHeight};padding:${a5DocPad};border-bottom:1px dashed #94a3b8;overflow:hidden;` : "page-break-after:always;"}}
+    ${isA5 ? ".doc:nth-of-type(2n){border-bottom:0;page-break-after:always}.doc:last-of-type{border-bottom:0;page-break-after:auto}" : ".doc:last-child{page-break-after:auto}"}
+
     /* Header (matches print-record.ts head) */
-    .head{position:relative;overflow:hidden;border-radius:${bw ? "0" : "18px"};padding:${is80 ? "12px 14px" : "20px 24px"};margin-bottom:${is80 ? "12px" : "18px"};color:${headInk};background:${grad};box-shadow:${headShdw};${bw ? "border:2.5px solid #000;" : ""}}
+    .head{position:relative;overflow:hidden;border-radius:${bw ? "0" : "18px"};padding:${is80 ? "12px 14px" : isA5 ? "12px 16px" : "20px 24px"};margin-bottom:${is80 ? "12px" : isA5 ? "10px" : "18px"};color:${headInk};background:${grad};box-shadow:${headShdw};${bw ? "border:2.5px solid #000;" : ""}}
     ${bw ? "" : ".head::after{content:\"\";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}"}
     .head-inner{position:relative;display:flex;align-items:center;gap:${is80 ? "12px" : "18px"};z-index:1}
-    .head-badge{width:${is80 ? "48px" : "60px"};height:${is80 ? "48px" : "60px"};border-radius:${bw ? "0" : "16px"};background:${badgeBg};color:${badgeInk};display:flex;align-items:center;justify-content:center;font-size:${is80 ? "18px" : "22px"};font-weight:800;${bw ? `border:${badgeBd};` : "box-shadow:0 4px 12px rgba(0,0,0,.18);"}}
-    .head h1{font-size:${is80 ? "17px" : "22px"};font-weight:800;letter-spacing:.3px;margin-bottom:4px;color:${headInk}}
+    .head-badge{width:${is80 ? "48px" : isA5 ? "50px" : "60px"};height:${is80 ? "48px" : isA5 ? "50px" : "60px"};border-radius:${bw ? "0" : "16px"};background:${badgeBg};color:${badgeInk};display:flex;align-items:center;justify-content:center;font-size:${is80 ? "18px" : isA5 ? "18px" : "22px"};font-weight:800;${bw ? `border:${badgeBd};` : "box-shadow:0 4px 12px rgba(0,0,0,.18);"}}
+    .head h1{font-size:${is80 ? "17px" : isA5 ? "18px" : "22px"};font-weight:800;letter-spacing:.3px;margin-bottom:4px;color:${headInk}}
     .subtitle{font-size:${is80 ? "12px" : "13px"};opacity:${bw ? "1" : ".95"};font-weight:500}
     .ribbon{display:inline-block;margin-top:6px;background:${ribbonBg};padding:3px 12px;border-radius:${bw ? "0" : "999px"};font-size:11px;font-weight:600;letter-spacing:.4px;border:${ribbonBd};color:${headInk}}
 
-    /* Panel (matches print-record.ts) */
+    /* Panel */
     .panel{border:${panelBd};border-radius:${bw ? "0" : "14px"};overflow:hidden;background:#fff;box-shadow:${panelShd}}
-    .panel-title{padding:${is80 ? "8px 12px" : "10px 16px"};font-size:${is80 ? "11px" : "12px"};font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:${panelHdInk};background:${panelHdBg};border-bottom:${panelHdBd}}
+    .panel-title{padding:${is80 ? "8px 12px" : isA5 ? "6px 12px" : "10px 16px"};font-size:${is80 ? "11px" : "12px"};font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:${panelHdInk};background:${panelHdBg};border-bottom:${panelHdBd}}
     table{width:100%;border-collapse:collapse}
-    td{padding:${is80 ? "8px 12px" : "10px 16px"};border-bottom:${cellBd};font-size:${is80 ? "12px" : "13.5px"};vertical-align:top}
+    td{padding:${is80 ? "8px 12px" : isA5 ? "5px 12px" : "10px 16px"};border-bottom:${cellBd};font-size:${is80 ? "12px" : isA5 ? "12px" : "13.5px"};vertical-align:top}
     tr:last-child td{border-bottom:0}
     tr:nth-child(even) td{background:${rowAlt}}
     td.label{width:${is80 ? "42%" : "38%"};font-weight:600;color:${labelInk};background:${labelBg} !important;border-right:${labelLft}}
@@ -161,25 +200,26 @@ function buildStyles(paperWidth: PaperWidth, colorMode: ColorMode): string {
     tr.total td.label{background:${totalBg} !important;color:${totalInk}}
     tr.total td.mono{color:${totalInk}}
 
-    /* QR row inside panel */
-    .qr-row{display:flex;gap:${is80 ? "10px" : "14px"};align-items:center;padding:${is80 ? "10px 12px" : "12px 16px"}}
-    .qr-row img{width:${is80 ? "64px" : "80px"};height:${is80 ? "64px" : "80px"};image-rendering:pixelated;${bw ? "border:1px solid #000;" : ""}}
+    /* QR row */
+    .qr-row{display:flex;gap:${is80 ? "10px" : "14px"};align-items:center;padding:${is80 ? "10px 12px" : isA5 ? "8px 12px" : "12px 16px"}}
+    .qr-row img{width:${is80 ? "64px" : isA5 ? "60px" : "80px"};height:${is80 ? "64px" : isA5 ? "60px" : "80px"};image-rendering:pixelated;${bw ? "border:1px solid #000;" : ""}}
     .qr-note{font-size:${is80 ? "10.5px" : "11.5px"};color:${bw ? "#000" : "#475569"};line-height:1.5;word-break:break-all}
 
     /* Signatures */
-    .signs{display:${is80 ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:${isA5 ? "26px" : "44px"};margin-top:${isA5 ? "18px" : "26px"}}
+    .signs{display:${is80 ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:${isA5 ? "26px" : "44px"};margin-top:${isA5 ? "10px" : "26px"}}
     .sign-box{text-align:center}
-    .sign-line{border-top:${bw ? "1.2px solid #000" : "1.4px dashed #94a3b8"};margin-bottom:4px;height:${isA5 ? "22px" : "30px"}}
+    .sign-line{border-top:${bw ? "1.2px solid #000" : "1.4px dashed #94a3b8"};margin-bottom:4px;height:${isA5 ? "16px" : "30px"}}
     .sign-l{font-size:${isA5 ? "10.5px" : "11.5px"};color:${bw ? "#000" : "#475569"};font-weight:600}
 
     ${ORG_PRINT_CSS}
     ${bw ? ".org-header{filter:grayscale(1) contrast(1.1)}" : ""}
+    ${isA5 ? ".org-header{margin-bottom:6px;padding-bottom:6px}" : ""}
 
     .toolbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:8px;display:flex;gap:8px;justify-content:center;z-index:10;flex-wrap:wrap}
     .toolbar button{padding:6px 14px;border:1px solid #0f172a;background:#fff;color:#0f172a;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
     .toolbar button.primary{background:#0f172a;color:#fff}
     .hint{text-align:center;font-size:11px;color:#64748b;padding:4px 8px 8px}
-    @media print{.toolbar,.hint{display:none}body{padding:0}.head{box-shadow:none}}
+    @media print{.toolbar,.hint{display:none}body{padding:0}.head{box-shadow:none}${isA5 ? ".doc{border-bottom-style:dashed!important}" : ""}}
   `;
 }
 
