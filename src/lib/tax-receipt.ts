@@ -81,7 +81,7 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
       <div class="head-inner">
         <div class="head-badge">কর</div>
         <div>
-          <h1>কর রসিদ</h1>
+          <h1>কর রসিদ / ট্যাক্স রশিদ</h1>
           <div class="subtitle">${san(r.taxpayer_name) || "-"}</div>
           <span class="ribbon">রসিদ নং: ${san(formatReceiptNo(r.id))}</span>
         </div>
