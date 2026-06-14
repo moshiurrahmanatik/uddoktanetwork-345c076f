@@ -188,11 +188,11 @@ function TaxPage() {
     return n;
   });
   const printOne = (r: TaxRecord, mode: "print" | "download") =>
-    printTaxReceipt(r, { paperWidth, mode, colorMode });
+    printTaxReceipt(r, { paperWidth, mode });
   const printSelected = (mode: "print" | "download") => {
     const list = records.filter((r) => selected.has(r.id));
     if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
-    printTaxReceipt(list, { paperWidth, mode, colorMode });
+    printTaxReceipt(list, { paperWidth, mode });
   };
 
   // Fast initial load: only ward summary + uploads list (no full record set).
