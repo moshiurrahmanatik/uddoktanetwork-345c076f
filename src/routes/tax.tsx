@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import { Receipt, Upload, Plus, Search, Trash2, Pencil, X, Save, FileSpreadsheet, AlertCircle, SlidersHorizontal, Sparkles, CheckCircle2, FileText, Printer, Download, CheckSquare, Square, Loader2, FileDown } from "lucide-react";
-import { printTaxReceipt, type PaperWidth, type ColorMode } from "@/lib/tax-receipt";
+import { printTaxReceipt, type PaperWidth } from "@/lib/tax-receipt";
 import { exportTaxExcel, exportTaxPdf } from "@/lib/tax-export";
 import { TaxExportPreview } from "@/components/TaxExportPreview";
 import { TextImportDialog } from "@/components/TextImportDialog";
@@ -180,11 +180,6 @@ function TaxPage() {
     return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "a5";
   });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
-  const [colorMode, setColorMode] = useState<ColorMode>(() => {
-    if (typeof window === "undefined") return "color";
-    return (localStorage.getItem("tax.colorMode") as ColorMode) || "color";
-  });
-  useEffect(() => { try { localStorage.setItem("tax.colorMode", colorMode); } catch {} }, [colorMode]);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
@@ -193,11 +188,11 @@ function TaxPage() {
     return n;
   });
   const printOne = (r: TaxRecord, mode: "print" | "download") =>
-    printTaxReceipt(r, { paperWidth, mode, colorMode });
+    printTaxReceipt(r, { paperWidth, mode });
   const printSelected = (mode: "print" | "download") => {
     const list = records.filter((r) => selected.has(r.id));
     if (list.length === 0) return toast.error("কোনো রেকর্ড নির্বাচন করা হয়নি");
-    printTaxReceipt(list, { paperWidth, mode, colorMode });
+    printTaxReceipt(list, { paperWidth, mode });
   };
 
   // Fast initial load: only ward summary + uploads list (no full record set).
