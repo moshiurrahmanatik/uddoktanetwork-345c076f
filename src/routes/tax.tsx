@@ -180,11 +180,6 @@ function TaxPage() {
     return (localStorage.getItem("tax.paperWidth") as PaperWidth) || "a5";
   });
   useEffect(() => { try { localStorage.setItem("tax.paperWidth", paperWidth); } catch {} }, [paperWidth]);
-  const [colorMode, setColorMode] = useState<ColorMode>(() => {
-    if (typeof window === "undefined") return "color";
-    return (localStorage.getItem("tax.colorMode") as ColorMode) || "color";
-  });
-  useEffect(() => { try { localStorage.setItem("tax.colorMode", colorMode); } catch {} }, [colorMode]);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const toggleSelected = (id: string) => setSelected((s) => {
