@@ -1075,20 +1075,6 @@ function TaxPage() {
               className={`rounded px-2.5 py-1 text-xs font-medium ${paperWidth === "a4" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
             >A4</button>
           </div>
-          <div className="inline-flex rounded-md border border-input p-0.5">
-            <button
-              type="button"
-              onClick={() => setColorMode("color")}
-              className={`rounded px-2.5 py-1 text-xs font-medium ${colorMode === "color" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
-              title="রঙ্গিন প্রিন্টারের জন্য — আধুনিক রঙিন ডিজাইন"
-            >🎨 রঙ্গিন</button>
-            <button
-              type="button"
-              onClick={() => setColorMode("bw")}
-              className={`rounded px-2.5 py-1 text-xs font-medium ${colorMode === "bw" ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
-              title="সাদা-কালো প্রিন্টারের জন্য অপ্টিমাইজড — পরিষ্কার ছাপা"
-            >⬛ সাদা-কালো</button>
-          </div>
           <span className="text-xs text-muted-foreground">বার্ষিক কর স্বয়ংক্রিয়ভাবে বর্তমান অর্থবছর থেকে নেওয়া হবে।</span>
         </div>
         {selected.size > 0 && (
