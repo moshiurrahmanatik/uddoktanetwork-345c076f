@@ -261,7 +261,7 @@ export async function printTaxReceipt(
     <div class="toolbar">
       <button class="primary" onclick="window.print()">${opts.mode === "download" ? "PDF সেভ করুন" : "প্রিন্ট"}</button>
       <button onclick="window.close()">বন্ধ</button>
-      <span style="font-size:12px;color:#64748b;align-self:center">${opts.colorMode === "bw" ? "সাদা-কালো প্রিন্ট মোড" : "রঙ্গিন প্রিন্ট মোড"}</span>
+      <span style="font-size:12px;color:#64748b;align-self:center">রঙ্গিন প্রিন্ট মোড</span>
     </div>
     ${downloadHint}
     ${docs}
