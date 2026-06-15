@@ -361,3 +361,109 @@ export const adminWalletOverview = createServerFn({ method: "GET" })
     const userCount = (agg ?? []).length;
     return { top: top ?? [], total, negative, userCount };
   });
+
+// Tables whose rows are owned by user_id and are safely re-pointable to another user.
+const TRANSFER_TABLES = [
+  "applications",
+  "birth_records",
+  "voter_records",
+  "customers",
+  "ledger_entries",
+  "nid_scans",
+  "uploads",
+  "vgf_programs",
+  "vgf_beneficiaries",
+  "tax_records",
+  "custom_lists",
+  "custom_list_members",
+  "shop_products",
+  "shop_sales",
+  "shop_sale_items",
+  "shop_consumables",
+  "shop_consumable_txns",
+  "shop_product_consumables",
+  "shop_equipment",
+  "shop_expenses",
+  "shop_suppliers",
+  "feedback",
+] as const;
+
+// Resolve target user by email OR phone OR raw user_id
+async function resolveTargetUser(
+  admin: ReturnType<typeof getAdmin>,
+  query: string
+): Promise<{ user_id: string; email: string | null; phone: string | null; full_name: string | null }> {
+  const q = query.trim();
+  if (!q) throw new Response("query required", { status: 400 });
+  // UUID?
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q)) {
+    const { data } = await admin.from("profiles").select("user_id,email,phone,full_name").eq("user_id", q).maybeSingle();
+    if (data) return data as any;
+  }
+  const phone = q.replace(/\D/g, "");
+  const { data: rows, error } = await admin
+    .from("profiles")
+    .select("user_id,email,phone,full_name")
+    .or(`email.ilike.${q},phone.eq.${phone || q}`)
+    .limit(2);
+  if (error) throw new Response(error.message, { status: 500 });
+  if (!rows || rows.length === 0) throw new Response("টার্গেট ইউজার পাওয়া যায়নি", { status: 404 });
+  if (rows.length > 1) throw new Response("একাধিক ইউজার মিলছে — ইউনিক ইমেইল/ফোন দিন", { status: 400 });
+  return rows[0] as any;
+}
+
+// Dry-run: count rows that would be transferred
+export const adminPreviewTransfer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { fromUserId: string; toQuery: string }) => input)
+  .handler(async ({ context, data }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    const target = await resolveTargetUser(admin, data.toQuery);
+    if (target.user_id === data.fromUserId) {
+      throw new Response("সোর্স ও টার্গেট একই ইউজার", { status: 400 });
+    }
+    const counts: Record<string, number> = {};
+    for (const t of TRANSFER_TABLES) {
+      const { count } = await admin
+        .from(t as any)
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", data.fromUserId);
+      counts[t] = count ?? 0;
+    }
+    return { target, counts };
+  });
+
+// Execute the transfer (UPDATE user_id from source -> target)
+export const adminTransferUserData = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { fromUserId: string; toQuery: string; tables?: string[]; confirm: string }) => input
+  )
+  .handler(async ({ context, data }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    if (data.confirm !== "TRANSFER") {
+      throw new Response("নিশ্চিতকরণ মেলেনি (TRANSFER লিখুন)", { status: 400 });
+    }
+    const target = await resolveTargetUser(admin, data.toQuery);
+    if (target.user_id === data.fromUserId) {
+      throw new Response("সোর্স ও টার্গেট একই ইউজার", { status: 400 });
+    }
+    const allow = new Set<string>(TRANSFER_TABLES as unknown as string[]);
+    const chosen = (data.tables && data.tables.length > 0 ? data.tables : (TRANSFER_TABLES as unknown as string[]))
+      .filter((t) => allow.has(t));
+    const result: Record<string, number> = {};
+    for (const t of chosen) {
+      const { data: rows, error } = await (admin.from(t as any) as any)
+        .update({ user_id: target.user_id })
+        .eq("user_id", data.fromUserId)
+        .select("id");
+      if (error) throw new Response(`${t}: ${error.message}`, { status: 500 });
+      result[t] = (rows ?? []).length;
+    }
+    return { ok: true, target, transferred: result };
+  });
+
+export const TRANSFERABLE_TABLES = TRANSFER_TABLES;
+
