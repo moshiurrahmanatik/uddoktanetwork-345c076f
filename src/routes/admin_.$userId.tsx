@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin.functions";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { UserWorkspace } from "@/components/admin/UserWorkspace";
+import { TransferDataPanel } from "@/components/admin/TransferDataPanel";
 
 export const Route = createFileRoute("/admin_/$userId")({
   head: () => ({ meta: [{ title: "ইউজার ডিটেইল — সুপার এডমিন" }] }),
@@ -187,6 +188,9 @@ function Inner({ userId }: { userId: string }) {
             {saveM.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} সংরক্ষণ
           </button>
         </div>
+
+        {/* Transfer all data to another account */}
+        <TransferDataPanel fromUserId={userId} fromLabel={profile.full_name ?? profile.email ?? undefined} />
 
         {/* Full user workspace — same features as the user panel */}
         <UserWorkspace userId={userId} label={profile.full_name ?? profile.email ?? undefined} />
