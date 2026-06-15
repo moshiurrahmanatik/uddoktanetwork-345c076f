@@ -189,6 +189,9 @@ function Inner({ userId }: { userId: string }) {
           </button>
         </div>
 
+        {/* Transfer all data to another account */}
+        <TransferDataPanel fromUserId={userId} fromLabel={profile.full_name ?? profile.email ?? undefined} />
+
         {/* Full user workspace — same features as the user panel */}
         <UserWorkspace userId={userId} label={profile.full_name ?? profile.email ?? undefined} />
 
