@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin.functions";
 import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { UserWorkspace } from "@/components/admin/UserWorkspace";
+import { TransferDataPanel } from "@/components/admin/TransferDataPanel";
 
 export const Route = createFileRoute("/admin_/$userId")({
   head: () => ({ meta: [{ title: "ইউজার ডিটেইল — সুপার এডমিন" }] }),
