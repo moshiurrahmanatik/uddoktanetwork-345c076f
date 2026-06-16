@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, Database, HardDrive, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { AlertTriangle, Database, HardDrive, Loader2, RefreshCw, Trash2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { adminGetOverview } from "@/lib/admin.functions";
+import { adminGetOverview, adminProcessStorageCleanup, adminGetStorageCleanupStats } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 function fmtBytes(n: number) {
@@ -124,6 +124,7 @@ export function AdminOverview() {
         তৈরি: {new Date(data.generated_at).toLocaleString("bn-BD")}
       </p>
 
+      <StorageCleanupPanel />
       <CleanupPanel tables={data.tables.map((t) => t.table)} onDone={() => setRefreshKey((k) => k + 1)} />
     </div>
   );
@@ -298,6 +299,113 @@ function CleanupPanel({ tables, onDone }: { tables: string[]; onDone: () => void
           className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted"
         >
           রিসেট
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StorageCleanupPanel() {
+  const processFn = useServerFn(adminProcessStorageCleanup);
+  const statsFn = useServerFn(adminGetStorageCleanupStats);
+  const [stats, setStats] = useState<{ pending: number; failed: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const loadStats = async () => {
+    try {
+      const s = await statsFn();
+      setStats(s);
+    } catch (e: any) {
+      // swallow — admin will see error on process
+    }
+  };
+
+  useEffect(() => { loadStats(); }, []);
+
+  const runOnce = async () => {
+    setBusy(true);
+    try {
+      const r = await processFn();
+      toast.success(`${r.processed.toLocaleString("bn-BD")} টি ফাইল মুছে ফেলা হয়েছে। বাকি: ${r.remaining.toLocaleString("bn-BD")}${r.failed ? `, ব্যর্থ: ${r.failed}` : ""}`);
+      await loadStats();
+      return r;
+    } catch (e: any) {
+      const msg = e instanceof Response ? `${e.status}: ${e.statusText}` : (e?.message || "ব্যর্থ");
+      toast.error(msg);
+      throw e;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runAll = async () => {
+    setBusy(true);
+    let total = 0;
+    try {
+      // Loop until queue is drained (batches of 500)
+      for (let i = 0; i < 50; i++) {
+        const r = await processFn();
+        total += r.processed;
+        if (r.remaining === 0 || r.processed === 0) break;
+      }
+      toast.success(`সব মিলিয়ে ${total.toLocaleString("bn-BD")} টি ফাইল মুছে ফেলা হয়েছে।`);
+      await loadStats();
+    } catch (e: any) {
+      const msg = e instanceof Response ? `${e.status}: ${e.statusText}` : (e?.message || "ব্যর্থ");
+      toast.error(msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pending = stats?.pending ?? 0;
+  const failed = stats?.failed ?? 0;
+
+  return (
+    <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4">
+      <div className="mb-3 flex items-start gap-2">
+        <Sparkles className="mt-0.5 h-5 w-5 text-blue-500" />
+        <div className="flex-1">
+          <h3 className="text-sm font-bold text-foreground">স্টোরেজ অরফান ক্লিনআপ</h3>
+          <p className="text-xs text-muted-foreground">
+            ডিলিট হওয়া রেকর্ডের সাথে সংশ্লিষ্ট ফাইল স্বয়ংক্রিয়ভাবে কিউতে যায়। নিচের বাটনে চাপলে আসল ফাইল স্টোরেজ থেকে মুছে যাবে।
+          </p>
+        </div>
+        <button
+          onClick={loadStats}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs hover:bg-muted"
+        >
+          <RefreshCw className="h-3 w-3" />
+        </button>
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-2 text-xs">
+        <span className="rounded-md bg-blue-500/10 px-2 py-1 font-semibold text-blue-700 dark:text-blue-300">
+          অপেক্ষমাণ: {pending.toLocaleString("bn-BD")}
+        </span>
+        {failed > 0 && (
+          <span className="rounded-md bg-red-500/10 px-2 py-1 font-semibold text-red-700 dark:text-red-300">
+            ব্যর্থ: {failed.toLocaleString("bn-BD")}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={runOnce}
+          disabled={busy || pending === 0}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+          ব্যাচ প্রসেস (৫০০)
+        </button>
+        <button
+          onClick={runAll}
+          disabled={busy || pending === 0}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+          সব মুছে ফেলুন
         </button>
       </div>
     </div>

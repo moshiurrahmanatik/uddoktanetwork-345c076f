@@ -467,3 +467,87 @@ export const adminTransferUserData = createServerFn({ method: "POST" })
 
 export const TRANSFERABLE_TABLES = TRANSFER_TABLES;
 
+
+// Process the storage_cleanup_queue: actually delete files via Storage API
+export const adminProcessStorageCleanup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+
+    const { data: pending, error } = await admin
+      .from("storage_cleanup_queue")
+      .select("id, bucket, path")
+      .is("processed_at", null)
+      .limit(500);
+    if (error) throw new Error(error.message);
+    if (!pending || pending.length === 0) {
+      return { ok: true, processed: 0, failed: 0, remaining: 0 };
+    }
+
+    // Group by bucket for batch removal
+    const byBucket = new Map<string, { id: string; path: string }[]>();
+    for (const row of pending) {
+      const arr = byBucket.get(row.bucket) ?? [];
+      arr.push({ id: row.id, path: row.path });
+      byBucket.set(row.bucket, arr);
+    }
+
+    let processed = 0;
+    let failed = 0;
+    const failedIds: string[] = [];
+    const okIds: string[] = [];
+
+    for (const [bucket, items] of byBucket.entries()) {
+      // Storage API supports up to ~1000 paths per call; chunk to 100
+      const chunkSize = 100;
+      for (let i = 0; i < items.length; i += chunkSize) {
+        const chunk = items.slice(i, i + chunkSize);
+        const paths = chunk.map((c) => c.path);
+        const { error: rmErr } = await admin.storage.from(bucket).remove(paths);
+        if (rmErr) {
+          // Mark each as failed with the error message
+          for (const c of chunk) {
+            failedIds.push(c.id);
+          }
+          await admin
+            .from("storage_cleanup_queue")
+            .update({ error: rmErr.message })
+            .in("id", chunk.map((c) => c.id));
+          failed += chunk.length;
+        } else {
+          okIds.push(...chunk.map((c) => c.id));
+          processed += chunk.length;
+        }
+      }
+    }
+
+    if (okIds.length > 0) {
+      // Remove processed rows from the queue entirely
+      await admin.from("storage_cleanup_queue").delete().in("id", okIds);
+    }
+
+    const { count } = await admin
+      .from("storage_cleanup_queue")
+      .select("*", { count: "exact", head: true })
+      .is("processed_at", null);
+
+    return { ok: true, processed, failed, remaining: count ?? 0 };
+  });
+
+// Get queue stats
+export const adminGetStorageCleanupStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const admin = getAdmin();
+    await assertAdmin(admin, context.userId);
+    const { count: pending } = await admin
+      .from("storage_cleanup_queue")
+      .select("*", { count: "exact", head: true })
+      .is("processed_at", null);
+    const { count: failed } = await admin
+      .from("storage_cleanup_queue")
+      .select("*", { count: "exact", head: true })
+      .not("error", "is", null);
+    return { pending: pending ?? 0, failed: failed ?? 0 };
+  });
