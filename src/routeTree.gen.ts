@@ -73,6 +73,7 @@ import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
+import { Route as ApiPublicHooksStorageCleanupRouteImport } from './routes/api/public/hooks/storage-cleanup'
 
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
@@ -394,6 +395,12 @@ const MUploadTokenRoute = MUploadTokenRouteImport.update({
   path: '/m/upload/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksStorageCleanupRoute =
+  ApiPublicHooksStorageCleanupRouteImport.update({
+    id: '/api/public/hooks/storage-cleanup',
+    path: '/api/public/hooks/storage-cleanup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -460,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
+  '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -526,6 +534,7 @@ export interface FileRoutesByTo {
   '/freelancer': typeof FreelancerIndexRoute
   '/lists': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
+  '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -593,6 +602,7 @@ export interface FileRoutesById {
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
+  '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/freelancer/'
     | '/lists/'
     | '/m/upload/$token'
+    | '/api/public/hooks/storage-cleanup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -727,6 +738,7 @@ export interface FileRouteTypes {
     | '/freelancer'
     | '/lists'
     | '/m/upload/$token'
+    | '/api/public/hooks/storage-cleanup'
   id:
     | '__root__'
     | '/'
@@ -793,6 +805,7 @@ export interface FileRouteTypes {
     | '/freelancer/'
     | '/lists/'
     | '/m/upload/$token'
+    | '/api/public/hooks/storage-cleanup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -859,6 +872,7 @@ export interface RootRouteChildren {
   FreelancerIndexRoute: typeof FreelancerIndexRoute
   ListsIndexRoute: typeof ListsIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
+  ApiPublicHooksStorageCleanupRoute: typeof ApiPublicHooksStorageCleanupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1311,6 +1325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MUploadTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/storage-cleanup': {
+      id: '/api/public/hooks/storage-cleanup'
+      path: '/api/public/hooks/storage-cleanup'
+      fullPath: '/api/public/hooks/storage-cleanup'
+      preLoaderRoute: typeof ApiPublicHooksStorageCleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1388,16 +1409,8 @@ const rootRouteChildren: RootRouteChildren = {
   FreelancerIndexRoute: FreelancerIndexRoute,
   ListsIndexRoute: ListsIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,
+  ApiPublicHooksStorageCleanupRoute: ApiPublicHooksStorageCleanupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
