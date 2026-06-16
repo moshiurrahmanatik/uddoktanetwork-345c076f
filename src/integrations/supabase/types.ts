@@ -1189,6 +1189,36 @@ export type Database = {
         }
         Relationships: []
       }
+      storage_cleanup_queue: {
+        Row: {
+          bucket: string
+          created_at: string
+          error: string | null
+          id: string
+          path: string
+          processed_at: string | null
+          source_table: string | null
+        }
+        Insert: {
+          bucket: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          path: string
+          processed_at?: string | null
+          source_table?: string | null
+        }
+        Update: {
+          bucket?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          path?: string
+          processed_at?: string | null
+          source_table?: string | null
+        }
+        Relationships: []
+      }
       storage_upgrade_requests: {
         Row: {
           admin_notes: string | null
@@ -1730,6 +1760,10 @@ export type Database = {
       delete_year_data: {
         Args: { _tables?: string[]; _year: number }
         Returns: Json
+      }
+      enqueue_storage_cleanup: {
+        Args: { _bucket: string; _path: string; _source?: string }
+        Returns: undefined
       }
       find_user_for_staff: {
         Args: { p_query: string }
