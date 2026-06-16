@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, Database, HardDrive, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { AlertTriangle, Database, HardDrive, Loader2, RefreshCw, Trash2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { adminGetOverview } from "@/lib/admin.functions";
+import { adminGetOverview, adminProcessStorageCleanup, adminGetStorageCleanupStats } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 function fmtBytes(n: number) {
