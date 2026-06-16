@@ -124,6 +124,7 @@ export function AdminOverview() {
         তৈরি: {new Date(data.generated_at).toLocaleString("bn-BD")}
       </p>
 
+      <StorageCleanupPanel />
       <CleanupPanel tables={data.tables.map((t) => t.table)} onDone={() => setRefreshKey((k) => k + 1)} />
     </div>
   );
