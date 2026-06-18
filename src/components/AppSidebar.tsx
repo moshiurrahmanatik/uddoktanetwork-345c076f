@@ -18,10 +18,21 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
+// Read cached account type synchronously so the correct sidebar renders on first paint
+// instead of flashing the udyokta default while the profile is still loading.
+const readCachedAccountType = (): "udyokta" | "shop" | "freelancer" | null => {
+  try {
+    const v = typeof window !== "undefined" ? localStorage.getItem("cached_account_type") : null;
+    return v === "shop" || v === "freelancer" || v === "udyokta" ? v : null;
+  } catch {
+    return null;
+  }
+};
+
 export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { user } = useAuth();
-  const { isAdmin, profile } = useProfile();
+  const { isAdmin, profile, loading: profileLoading } = useProfile();
   const branding = useBranding();
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
@@ -31,8 +42,14 @@ export function AppSidebar() {
 
   const close = () => isMobile && setOpenMobile(false);
 
-  const isShop = profile?.account_type === "shop";
-  const isFreelancer = profile?.account_type === "freelancer";
+  // Prefer live profile; fall back to cached type during the initial load to avoid flicker.
+  const cachedType = readCachedAccountType();
+  const effectiveType = profile?.account_type ?? cachedType;
+  const isShop = effectiveType === "shop";
+  const isFreelancer = effectiveType === "freelancer";
+
+  // True only when we genuinely don't know which sidebar to render yet.
+  const sidebarUnknown = !!user && profileLoading && !cachedType && !profile;
 
   const udyoktaItems = [
     { to: "/udyokta", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb", exact: true },
@@ -129,21 +146,32 @@ export function AppSidebar() {
           <SidebarGroupLabel>মূল মেনু</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainItems.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild isActive={isActive(item.to, item.exact)} tooltip={item.label}>
-                    <Link to={item.to} onClick={close}>
-                      <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
-                        style={{ backgroundColor: `${item.color}22`, color: item.color }}
-                      >
-                        <item.icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {sidebarUnknown
+                ? Array.from({ length: 8 }).map((_, i) => (
+                    <SidebarMenuItem key={`sk-${i}`}>
+                      <div className="flex items-center gap-2 px-2 py-1.5">
+                        <span className="h-6 w-6 shrink-0 animate-pulse rounded-md bg-sidebar-accent/60" />
+                        {!collapsed && (
+                          <span className="h-3 flex-1 animate-pulse rounded bg-sidebar-accent/60" />
+                        )}
+                      </div>
+                    </SidebarMenuItem>
+                  ))
+                : mainItems.map((item) => (
+                    <SidebarMenuItem key={item.to}>
+                      <SidebarMenuButton asChild isActive={isActive(item.to, item.exact)} tooltip={item.label}>
+                        <Link to={item.to} onClick={close}>
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                            style={{ backgroundColor: `${item.color}22`, color: item.color }}
+                          >
+                            <item.icon className="h-3.5 w-3.5" />
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
