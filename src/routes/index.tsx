@@ -423,6 +423,8 @@ function GuestLanding() {
     { icon: ShieldCheck, title: "নিরাপদ ব্যাকআপ", desc: "ক্লাউড ব্যাকআপ ও Row-Level Security।", grad: "from-slate-600 to-gray-700" },
     { icon: Sparkles, title: "রেফারাল প্রোগ্রাম", desc: "বন্ধু আনলে দু'জনের জন্যই বোনাস।", grad: "from-purple-500 to-violet-600" },
     { icon: LifeBuoy, title: "ফিডব্যাক ও সাপোর্ট", desc: "সমস্যা রিপোর্ট ও সরাসরি সাহায্য।", grad: "from-sky-500 to-blue-600" },
+    { icon: MessageCircle, title: "AI চ্যাট সহায়ক", desc: "যেকোনো প্রশ্নে তাৎক্ষণিক উত্তর ও কাজের গাইড।", grad: "from-indigo-500 to-purple-600" },
+    { icon: Zap, title: "কুইক কমান্ড প্যালেট", desc: "Ctrl + K চেপে যেকোনো ফিচার/পেজে দ্রুত যান।", grad: "from-amber-500 to-yellow-600" },
   ];
 
   const steps: {
