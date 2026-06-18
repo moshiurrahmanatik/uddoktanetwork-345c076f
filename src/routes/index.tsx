@@ -1365,7 +1365,7 @@ function GuestVideoShowcase() {
 
         {/* Side benefits / playlist preview */}
         <div className="lg:col-span-2">
-          <div className="grid gap-3">
+          <div className="flex h-full flex-col gap-3">
             {[
               { title: "কেন এই প্ল্যাটফর্ম?", desc: "একটি অ্যাপে সব হিসাব, সার্চ, ও OCR — সময় বাঁচান।" },
               { title: "সহজ ব্যবহার", desc: "বাংলায় তৈরি, মোবাইল-ফ্রেন্ডলি, কোডিং ছাড়াই চলে।" },
@@ -1373,7 +1373,7 @@ function GuestVideoShowcase() {
               { title: "২৪/৭ সাপোর্ট", desc: "যেকোনো সমস্যায় দ্রুত সহায়তা — চ্যাট ও ফোনে।" },
               { title: "নিয়মিত আপডেট", desc: "নতুন ফিচার ও উন্নতি — কোনো বাড়তি খরচ ছাড়াই।" },
             ].map((b) => (
-              <div key={b.title} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+              <div key={b.title} className="flex-1 rounded-2xl border border-border bg-card p-4 shadow-card">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <PlayCircle className="h-5 w-5" />
