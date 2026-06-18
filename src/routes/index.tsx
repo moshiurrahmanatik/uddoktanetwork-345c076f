@@ -1370,6 +1370,8 @@ function GuestVideoShowcase() {
               { title: "কেন এই প্ল্যাটফর্ম?", desc: "একটি অ্যাপে সব হিসাব, সার্চ, ও OCR — সময় বাঁচান।" },
               { title: "সহজ ব্যবহার", desc: "বাংলায় তৈরি, মোবাইল-ফ্রেন্ডলি, কোডিং ছাড়াই চলে।" },
               { title: "নিরাপদ ও ব্যক্তিগত", desc: "আপনার ডেটা শুধু আপনার — RLS দিয়ে সুরক্ষিত।" },
+              { title: "২৪/৭ সাপোর্ট", desc: "যেকোনো সমস্যায় দ্রুত সহায়তা — চ্যাট ও ফোনে।" },
+              { title: "নিয়মিত আপডেট", desc: "নতুন ফিচার ও উন্নতি — কোনো বাড়তি খরচ ছাড়াই।" },
             ].map((b) => (
               <div key={b.title} className="rounded-2xl border border-border bg-card p-4 shadow-card">
                 <div className="flex items-start gap-3">
