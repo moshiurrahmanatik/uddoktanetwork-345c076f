@@ -18,10 +18,21 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
+// Read cached account type synchronously so the correct sidebar renders on first paint
+// instead of flashing the udyokta default while the profile is still loading.
+const readCachedAccountType = (): "udyokta" | "shop" | "freelancer" | null => {
+  try {
+    const v = typeof window !== "undefined" ? localStorage.getItem("cached_account_type") : null;
+    return v === "shop" || v === "freelancer" || v === "udyokta" ? v : null;
+  } catch {
+    return null;
+  }
+};
+
 export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { user } = useAuth();
-  const { isAdmin, profile } = useProfile();
+  const { isAdmin, profile, loading: profileLoading } = useProfile();
   const branding = useBranding();
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
@@ -31,8 +42,14 @@ export function AppSidebar() {
 
   const close = () => isMobile && setOpenMobile(false);
 
-  const isShop = profile?.account_type === "shop";
-  const isFreelancer = profile?.account_type === "freelancer";
+  // Prefer live profile; fall back to cached type during the initial load to avoid flicker.
+  const cachedType = readCachedAccountType();
+  const effectiveType = profile?.account_type ?? cachedType;
+  const isShop = effectiveType === "shop";
+  const isFreelancer = effectiveType === "freelancer";
+
+  // True only when we genuinely don't know which sidebar to render yet.
+  const sidebarUnknown = !!user && profileLoading && !cachedType && !profile;
 
   const udyoktaItems = [
     { to: "/udyokta", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb", exact: true },
