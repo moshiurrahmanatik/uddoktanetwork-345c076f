@@ -145,27 +145,12 @@ export function NotificationBell() {
   useEffect(() => {
     if (!user) { setItems([]); return; }
     load();
-    const ch = supabase
-      .channel(`notif-${user.id}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
-        (payload) => {
-          if (payload.eventType === "INSERT") {
-            const n = payload.new as Notification;
-            setItems((prev) => [n, ...prev].slice(0, 30));
-            toast(n.title, { description: n.body ?? undefined });
-          } else if (payload.eventType === "UPDATE") {
-            const n = payload.new as Notification;
-            setItems((prev) => prev.map((x) => (x.id === n.id ? n : x)));
-          } else if (payload.eventType === "DELETE") {
-            const id = (payload.old as any).id;
-            setItems((prev) => prev.filter((x) => x.id !== id));
-          }
-        },
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    // Poll instead of realtime — notifications is no longer in the realtime
+    // publication to avoid cross-user broadcast risk.
+    const iv = setInterval(load, 30_000);
+    const onVis = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", onVis); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
