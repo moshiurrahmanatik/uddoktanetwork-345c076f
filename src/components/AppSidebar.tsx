@@ -146,21 +146,32 @@ export function AppSidebar() {
           <SidebarGroupLabel>মূল মেনু</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainItems.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild isActive={isActive(item.to, item.exact)} tooltip={item.label}>
-                    <Link to={item.to} onClick={close}>
-                      <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
-                        style={{ backgroundColor: `${item.color}22`, color: item.color }}
-                      >
-                        <item.icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {sidebarUnknown
+                ? Array.from({ length: 8 }).map((_, i) => (
+                    <SidebarMenuItem key={`sk-${i}`}>
+                      <div className="flex items-center gap-2 px-2 py-1.5">
+                        <span className="h-6 w-6 shrink-0 animate-pulse rounded-md bg-sidebar-accent/60" />
+                        {!collapsed && (
+                          <span className="h-3 flex-1 animate-pulse rounded bg-sidebar-accent/60" />
+                        )}
+                      </div>
+                    </SidebarMenuItem>
+                  ))
+                : mainItems.map((item) => (
+                    <SidebarMenuItem key={item.to}>
+                      <SidebarMenuButton asChild isActive={isActive(item.to, item.exact)} tooltip={item.label}>
+                        <Link to={item.to} onClick={close}>
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                            style={{ backgroundColor: `${item.color}22`, color: item.color }}
+                          >
+                            <item.icon className="h-3.5 w-3.5" />
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
