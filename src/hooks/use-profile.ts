@@ -39,6 +39,7 @@ export function useProfile() {
       setProfile(null);
       setIsAdmin(false);
       setLoading(false);
+      try { localStorage.removeItem("cached_account_type"); } catch { /* ignore */ }
       return;
     }
     setLoading(true);
@@ -48,6 +49,11 @@ export function useProfile() {
     ]);
     setProfile((prof as Profile) ?? null);
     setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+    // Cache account_type so sidebar can render the correct variant instantly on next load.
+    try {
+      const at = (prof as Profile | null)?.account_type;
+      if (at) localStorage.setItem("cached_account_type", at);
+    } catch { /* ignore */ }
     // Auto-sync profile's org name to orgStore so prints/receipts have a default shop name.
     try {
       const orgName = (prof as Profile | null)?.org_name?.trim();
