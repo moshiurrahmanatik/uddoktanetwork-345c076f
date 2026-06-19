@@ -26,6 +26,16 @@ export type Profile = {
   org_district: string | null;
   org_upazila: string | null;
   org_union: string | null;
+  division: string | null;
+  district: string | null;
+  upazila: string | null;
+  union_name: string | null;
+  village: string | null;
+  office_type: string | null;
+  org_division: string | null;
+  org_address: string | null;
+  profile_completed_at: string | null;
+
 };
 
 export function useProfile() {
