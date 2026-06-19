@@ -171,7 +171,30 @@ function Inner({ userId }: { userId: string }) {
             <Field label="পূর্ণ নাম"><input value={form.full_name ?? ""} onChange={setF("full_name")} className={inp} /></Field>
             <Field label="ইমেইল"><input value={form.email ?? ""} onChange={setF("email")} className={inp} /></Field>
             <Field label="ফোন"><input value={form.phone ?? ""} onChange={setF("phone")} className={inp} /></Field>
-            <Field label="ঠিকানা"><input value={form.address ?? ""} onChange={setF("address")} className={inp} /></Field>
+            <Field label="ঠিকানা (পুরো)"><input value={form.address ?? ""} onChange={setF("address")} className={inp} /></Field>
+
+            <Field label="বিভাগ"><input value={form.division ?? ""} onChange={setF("division")} className={inp} /></Field>
+            <Field label="জেলা"><input value={form.district ?? ""} onChange={setF("district")} className={inp} /></Field>
+            <Field label="উপজেলা"><input value={form.upazila ?? ""} onChange={setF("upazila")} className={inp} /></Field>
+            <Field label="ইউনিয়ন/পৌরসভা"><input value={form.union_name ?? ""} onChange={setF("union_name")} className={inp} /></Field>
+            <Field label="গ্রাম/মহল্লা"><input value={form.village ?? ""} onChange={setF("village")} className={inp} /></Field>
+
+            <Field label="অফিস/প্রতিষ্ঠানের নাম"><input value={form.org_name ?? ""} onChange={setF("org_name")} className={inp} /></Field>
+            <Field label="অফিসের টাইপ">
+              <select value={form.office_type ?? ""} onChange={setF("office_type")} className={inp}>
+                <option value="">— নির্বাচন —</option>
+                <option value="UDC">ইউনিয়ন ডিজিটাল সেন্টার (UDC)</option>
+                <option value="PDC">পৌর ডিজিটাল সেন্টার (PDC)</option>
+                <option value="CityCorp">সিটি কর্পোরেশন ডিজিটাল সেন্টার</option>
+                <option value="Other">অন্যান্য</option>
+              </select>
+            </Field>
+            <Field label="অফিস বিভাগ"><input value={form.org_division ?? ""} onChange={setF("org_division")} className={inp} /></Field>
+            <Field label="অফিস জেলা"><input value={form.org_district ?? ""} onChange={setF("org_district")} className={inp} /></Field>
+            <Field label="অফিস উপজেলা"><input value={form.org_upazila ?? ""} onChange={setF("org_upazila")} className={inp} /></Field>
+            <Field label="অফিস ইউনিয়ন/পৌরসভা"><input value={form.org_union ?? ""} onChange={setF("org_union")} className={inp} /></Field>
+            <Field label="অফিস ঠিকানা (বিস্তারিত)"><input value={form.org_address ?? ""} onChange={setF("org_address")} className={inp} /></Field>
+
             <Field label="পেমেন্ট মাধ্যম"><input value={form.payment_method ?? ""} onChange={setF("payment_method")} className={inp} /></Field>
             <Field label="পেমেন্ট রেফারেন্স"><input value={form.payment_reference ?? ""} onChange={setF("payment_reference")} className={inp} /></Field>
             <Field label="স্ট্যাটাস">
@@ -184,6 +207,7 @@ function Inner({ userId }: { userId: string }) {
             </Field>
             <Field label="নোট"><input value={form.notes ?? ""} onChange={setF("notes")} className={inp} /></Field>
           </div>
+
           <button onClick={() => saveM.mutate()} disabled={saveM.isPending} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-50">
             {saveM.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} সংরক্ষণ
           </button>
