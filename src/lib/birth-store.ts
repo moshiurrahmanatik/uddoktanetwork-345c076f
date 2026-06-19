@@ -61,23 +61,37 @@ async function loadFromCloud(force = false): Promise<void> {
   state = { ...state, loading: true };
   emit();
 
-  // Fetch ALL birth_records via pagination (Supabase caps each request at 1000).
+  // Fetch ALL birth_records via parallel pagination (Supabase caps each request at 1000).
   async function fetchAllBirthRecords() {
     const PAGE = 1000;
-    let from = 0;
-    const all: any[] = [];
-    while (true) {
-      const { data, error } = await supabase
-        .from("birth_records")
-        .select("*")
-        .order("serial", { ascending: true })
-        .range(from, from + PAGE - 1);
-      if (error) throw new Error(error.message);
-      const batch = data ?? [];
-      all.push(...batch);
-      if (batch.length < PAGE) break;
-      from += PAGE;
+    // First page + exact count in one round-trip.
+    const first = await supabase
+      .from("birth_records")
+      .select("*", { count: "exact" })
+      .order("serial", { ascending: true })
+      .range(0, PAGE - 1);
+    if (first.error) throw new Error(first.error.message);
+    const all: any[] = [...(first.data ?? [])];
+    const total = first.count ?? all.length;
+    if (total <= PAGE) return all;
+
+    // Fire remaining pages in parallel.
+    const tasks: Promise<any[]>[] = [];
+    for (let from = PAGE; from < total; from += PAGE) {
+      tasks.push(
+        supabase
+          .from("birth_records")
+          .select("*")
+          .order("serial", { ascending: true })
+          .range(from, from + PAGE - 1)
+          .then((r) => {
+            if (r.error) throw new Error(r.error.message);
+            return r.data ?? [];
+          }),
+      );
     }
+    const chunks = await Promise.all(tasks);
+    for (const c of chunks) all.push(...c);
     return all;
   }
   const [{ data: ups }, recs] = await Promise.all([
