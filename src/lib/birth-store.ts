@@ -79,15 +79,15 @@ async function loadFromCloud(force = false): Promise<void> {
     const tasks: Promise<any[]>[] = [];
     for (let from = PAGE; from < total; from += PAGE) {
       tasks.push(
-        supabase
-          .from("birth_records")
-          .select("*")
-          .order("serial", { ascending: true })
-          .range(from, from + PAGE - 1)
-          .then((r) => {
-            if (r.error) throw new Error(r.error.message);
-            return r.data ?? [];
-          }),
+        (async () => {
+          const r = await supabase
+            .from("birth_records")
+            .select("*")
+            .order("serial", { ascending: true })
+            .range(from, from + PAGE - 1);
+          if (r.error) throw new Error(r.error.message);
+          return r.data ?? [];
+        })(),
       );
     }
     const chunks = await Promise.all(tasks);
