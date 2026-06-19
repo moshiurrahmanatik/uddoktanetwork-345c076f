@@ -110,7 +110,7 @@ export function ProfileCompletionGate() {
         patch.org_union = office.union || null;
         patch.org_address = orgAddress.trim() || null;
       }
-      const { error } = await supabase.from("profiles").update(patch).eq("user_id", user.id);
+      const { error } = await supabase.from("profiles").update(patch as never).eq("user_id", user.id);
       if (error) throw error;
       toast.success("প্রোফাইল সম্পন্ন হয়েছে — ধন্যবাদ!");
       await refresh();
