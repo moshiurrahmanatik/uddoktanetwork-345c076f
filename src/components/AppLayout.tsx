@@ -163,6 +163,7 @@ export function AppLayout() {
         <OnboardingTour />
         <AnimationDebugBadge />
         <InstallAppPopup />
+        <ProfileCompletionGate />
       </div>
     </SidebarProvider>
     </ConfirmDialogProvider>
