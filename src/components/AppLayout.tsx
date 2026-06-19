@@ -26,6 +26,7 @@ import { InstallAppPopup } from "@/components/InstallAppPopup";
 import { BackupReminderGate } from "@/components/BackupReminderGate";
 import { AiChatbot } from "@/components/AiChatbot";
 import { OnboardingTour } from "@/components/OnboardingTour";
+import { ProfileCompletionGate } from "@/components/ProfileCompletionGate";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -162,6 +163,7 @@ export function AppLayout() {
         <OnboardingTour />
         <AnimationDebugBadge />
         <InstallAppPopup />
+        <ProfileCompletionGate />
       </div>
     </SidebarProvider>
     </ConfirmDialogProvider>

@@ -572,11 +572,16 @@ export type Database = {
           account_type: string
           address: string | null
           created_at: string
+          district: string | null
+          division: string | null
           email: string | null
           full_name: string | null
           id: string
           notes: string | null
+          office_type: string | null
+          org_address: string | null
           org_district: string | null
+          org_division: string | null
           org_name: string | null
           org_union: string | null
           org_upazila: string | null
@@ -584,6 +589,7 @@ export type Database = {
           payment_reference: string | null
           payment_screenshot_url: string | null
           phone: string | null
+          profile_completed_at: string | null
           referral_code: string | null
           referred_by: string | null
           reviewed_at: string | null
@@ -591,18 +597,26 @@ export type Database = {
           status: Database["public"]["Enums"]["account_status"]
           storage_limit_mb: number | null
           submitted_at: string | null
+          union_name: string | null
+          upazila: string | null
           updated_at: string
           user_id: string
+          village: string | null
         }
         Insert: {
           account_type?: string
           address?: string | null
           created_at?: string
+          district?: string | null
+          division?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
           notes?: string | null
+          office_type?: string | null
+          org_address?: string | null
           org_district?: string | null
+          org_division?: string | null
           org_name?: string | null
           org_union?: string | null
           org_upazila?: string | null
@@ -610,6 +624,7 @@ export type Database = {
           payment_reference?: string | null
           payment_screenshot_url?: string | null
           phone?: string | null
+          profile_completed_at?: string | null
           referral_code?: string | null
           referred_by?: string | null
           reviewed_at?: string | null
@@ -617,18 +632,26 @@ export type Database = {
           status?: Database["public"]["Enums"]["account_status"]
           storage_limit_mb?: number | null
           submitted_at?: string | null
+          union_name?: string | null
+          upazila?: string | null
           updated_at?: string
           user_id: string
+          village?: string | null
         }
         Update: {
           account_type?: string
           address?: string | null
           created_at?: string
+          district?: string | null
+          division?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
           notes?: string | null
+          office_type?: string | null
+          org_address?: string | null
           org_district?: string | null
+          org_division?: string | null
           org_name?: string | null
           org_union?: string | null
           org_upazila?: string | null
@@ -636,6 +659,7 @@ export type Database = {
           payment_reference?: string | null
           payment_screenshot_url?: string | null
           phone?: string | null
+          profile_completed_at?: string | null
           referral_code?: string | null
           referred_by?: string | null
           reviewed_at?: string | null
@@ -643,8 +667,11 @@ export type Database = {
           status?: Database["public"]["Enums"]["account_status"]
           storage_limit_mb?: number | null
           submitted_at?: string | null
+          union_name?: string | null
+          upazila?: string | null
           updated_at?: string
           user_id?: string
+          village?: string | null
         }
         Relationships: []
       }
@@ -1799,6 +1826,7 @@ export type Database = {
         Returns: boolean
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
+      is_profile_complete: { Args: { _user_id: string }; Returns: boolean }
       is_staff_of: {
         Args: { _owner_id: string; _user_id: string }
         Returns: boolean

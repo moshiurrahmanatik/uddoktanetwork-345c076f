@@ -329,7 +329,7 @@ function AuthPage() {
 
               {mode === "signup" && (
                 <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                  <span className="font-semibold text-foreground">নোট:</span> দৈনিক <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ প্রযোজ্য।
+                  <span className="font-semibold text-foreground">নোট:</span> দৈনিক <span className="font-semibold text-primary">৳২</span> সার্ভিস চার্জ প্রযোজ্য। সাইন-আপের পর <span className="font-semibold text-foreground">ঠিকানা{accountType === "udyokta" ? " ও অফিসের" : ""} তথ্য</span> পূরণ করতে হবে।
                 </div>
               )}
 
