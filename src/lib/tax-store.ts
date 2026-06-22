@@ -217,7 +217,7 @@ export async function ingestTaxExcel(
 ): Promise<{ count: number; uploadId: string }> {
   onProgress?.({ stage: "parse", processed: 0, total: 0 });
   const buf = await file.arrayBuffer();
-  const parsed = parseTaxExcel(buf);
+  const parsed = await parseTaxExcel(buf);
   if (parsed.length === 0) throw new Error("কোনো বৈধ সারি পাওয়া যায়নি");
 
   const { data: { user } } = await supabase.auth.getUser();
