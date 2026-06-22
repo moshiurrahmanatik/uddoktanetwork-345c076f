@@ -1,5 +1,5 @@
 // xlsx is loaded dynamically inside Excel exporters below.
-import QRCode from "qrcode";
+// qrcode is loaded dynamically inside the exporters to keep it out of the main bundle.
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 import {
