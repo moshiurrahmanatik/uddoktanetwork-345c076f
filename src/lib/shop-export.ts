@@ -1,5 +1,6 @@
 // Excel + PDF export helpers for the shop module (sales, expenses, P&L).
-import * as XLSX from "xlsx";
+import type * as XLSXType from "xlsx";
+// xlsx loaded dynamically inside exportShopReport.
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 import { supabase } from "@/integrations/supabase/client";
 
