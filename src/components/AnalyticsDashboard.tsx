@@ -652,3 +652,5 @@ function Kpi({
     </Tag>
   );
 }
+
+export default AnalyticsDashboard;
