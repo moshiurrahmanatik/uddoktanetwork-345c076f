@@ -128,7 +128,8 @@ function findHeaderRow(rows: unknown[][]): number {
   return 0;
 }
 
-export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
+export async function parseTaxExcel(file: ArrayBuffer): Promise<Array<Partial<TaxRecord>>> {
+  const XLSX = await import("xlsx");
   const wb = XLSX.read(file, { type: "array" });
   const out: Array<Partial<TaxRecord>> = [];
   for (const sheetName of wb.SheetNames) {
