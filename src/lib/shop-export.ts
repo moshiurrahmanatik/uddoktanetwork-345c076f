@@ -10,11 +10,12 @@ export type ExportRange = { from: string; to: string };
 
 const bn = (n: number) => Number(n || 0);
 
-function downloadWorkbook(wb: XLSX.WorkBook, filename: string) {
+function downloadWorkbook(XLSX: typeof XLSXType, wb: XLSXType.WorkBook, filename: string) {
   XLSX.writeFile(wb, filename);
 }
 
 export async function exportShopReport(range: ExportRange, scope: "sales" | "expenses" | "all" = "all") {
+  const XLSX = await loadXLSX();
   const { from, to } = range;
   const wb = XLSX.utils.book_new();
 
