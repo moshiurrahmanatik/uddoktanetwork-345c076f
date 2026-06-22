@@ -7,7 +7,7 @@ import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
-import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
+const AnalyticsDashboard = lazy(() => import("@/components/AnalyticsDashboard"));
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
