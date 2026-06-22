@@ -320,12 +320,15 @@ export async function ingestBirthExcel(
     sheet_name: p.sheetName,
   }));
   const CHUNK = 500;
+  onProgress?.({ stage: "insert", processed: 0, total: rowsToInsert.length });
   for (let i = 0; i < rowsToInsert.length; i += CHUNK) {
     const slice = rowsToInsert.slice(i, i + CHUNK);
     const { error } = await supabase.from("birth_records").insert(slice);
     if (error) throw new Error(error.message);
+    onProgress?.({ stage: "insert", processed: Math.min(i + CHUNK, rowsToInsert.length), total: rowsToInsert.length });
   }
 
+  onProgress?.({ stage: "done", processed: rowsToInsert.length, total: rowsToInsert.length });
   await loadFromCloud(true);
   return { added: parsed.length, uploadId: up.id };
 }
