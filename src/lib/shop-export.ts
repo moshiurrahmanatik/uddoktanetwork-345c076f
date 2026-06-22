@@ -1,5 +1,8 @@
 // Excel + PDF export helpers for the shop module (sales, expenses, P&L).
-import * as XLSX from "xlsx";
+import type * as XLSXType from "xlsx";
+// xlsx loaded dynamically inside exportShopReport (kept out of main bundle).
+let _XLSX: typeof XLSXType | null = null;
+const loadXLSX = async () => (_XLSX ??= await import("xlsx"));
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -7,11 +10,12 @@ export type ExportRange = { from: string; to: string };
 
 const bn = (n: number) => Number(n || 0);
 
-function downloadWorkbook(wb: XLSX.WorkBook, filename: string) {
+function downloadWorkbook(XLSX: typeof XLSXType, wb: XLSXType.WorkBook, filename: string) {
   XLSX.writeFile(wb, filename);
 }
 
 export async function exportShopReport(range: ExportRange, scope: "sales" | "expenses" | "all" = "all") {
+  const XLSX = await loadXLSX();
   const { from, to } = range;
   const wb = XLSX.utils.book_new();
 
@@ -92,10 +96,10 @@ export async function exportShopReport(range: ExportRange, scope: "sales" | "exp
     // P&L summary sheet
     const salesSheet = wb.Sheets["বিক্রয়"];
     const expSheet = wb.Sheets["খরচ"];
-    const totalSales = salesSheet ? sumColumn(salesSheet, "মোট") : 0;
-    const totalDue = salesSheet ? sumColumn(salesSheet, "বাকি") : 0;
-    const totalPaid = salesSheet ? sumColumn(salesSheet, "পরিশোধিত") : 0;
-    const totalExp = expSheet ? sumColumn(expSheet, "পরিমাণ") : 0;
+    const totalSales = salesSheet ? sumColumn(XLSX, salesSheet, "মোট") : 0;
+    const totalDue = salesSheet ? sumColumn(XLSX, salesSheet, "বাকি") : 0;
+    const totalPaid = salesSheet ? sumColumn(XLSX, salesSheet, "পরিশোধিত") : 0;
+    const totalExp = expSheet ? sumColumn(XLSX, expSheet, "পরিমাণ") : 0;
     const summary = [
       { "বিষয়": "তারিখ পরিসর", "মান": `${from} → ${to}` },
       { "বিষয়": "মোট বিক্রয়", "মান": totalSales },
@@ -107,18 +111,18 @@ export async function exportShopReport(range: ExportRange, scope: "sales" | "exp
     const ws = XLSX.utils.json_to_sheet(summary);
     XLSX.utils.book_append_sheet(wb, ws, "সারাংশ");
     // move summary to first
-    wb.SheetNames = ["সারাংশ", ...wb.SheetNames.filter((n) => n !== "সারাংশ")];
+    wb.SheetNames = ["সারাংশ", ...wb.SheetNames.filter((n: string) => n !== "সারাংশ")];
   }
 
-  downloadWorkbook(wb, `shop-report-${from}_to_${to}.xlsx`);
+  downloadWorkbook(XLSX, wb, `shop-report-${from}_to_${to}.xlsx`);
 }
 
-function sumColumn(sheet: XLSX.WorkSheet, header: string): number {
+function sumColumn(XLSX: typeof XLSXType, sheet: XLSXType.WorkSheet, header: string): number {
   // Exclude the "মোট" row we appended (its first/label cell isn't a number)
   const json = XLSX.utils.sheet_to_json<Record<string, any>>(sheet);
   return json
-    .filter((r) => r["ক্রমিক"] !== "" && r["ক্রমিক"] != null)
-    .reduce((a, r) => a + Number(r[header] || 0), 0);
+    .filter((r: Record<string, any>) => r["ক্রমিক"] !== "" && r["ক্রমিক"] != null)
+    .reduce((a: number, r: Record<string, any>) => a + Number(r[header] || 0), 0);
 }
 
 const bnFmt = (n: number) => Number(n || 0).toLocaleString("bn-BD");

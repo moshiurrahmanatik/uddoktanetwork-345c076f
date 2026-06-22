@@ -30,7 +30,7 @@ import { AccountGuard } from "@/components/AccountGuard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { scoreName, scoreField, scoreDob, normalizeText } from "@/lib/fuzzy-match";
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside doExport when format === "excel".
 import { buildOrgExcelHeaderRows, datedFileName } from "@/lib/org-store";
 import { exportListPdf } from "@/lib/list-pdf";
 import { ColumnPickerModal, type PickerColumn } from "@/components/ColumnPickerModal";
@@ -190,28 +190,26 @@ function BirthPage() {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setJobs((prev) => [{ id, name: file.name, progress: 5, stage: "uploading" }, ...prev]);
 
-    let p = 5;
-    const interval = setInterval(() => {
-      p = Math.min(90, p + 4 + Math.random() * 6);
-      setJobs((prev) =>
-        prev.map((j) =>
-          j.id === id && j.stage !== "done" && j.stage !== "error"
-            ? { ...j, progress: p, stage: p > 25 ? "extracting" : "uploading" }
-            : j,
-        ),
-      );
-    }, 180);
-
     try {
-      const res = await ingestBirthExcel(file);
-      clearInterval(interval);
+      const res = await ingestBirthExcel(file, ({ stage, processed, total }) => {
+        setJobs((prev) =>
+          prev.map((j) => {
+            if (j.id !== id) return j;
+            if (stage === "parse") return { ...j, progress: 15, stage: "extracting" };
+            if (stage === "insert") {
+              const pct = total > 0 ? 20 + Math.round((processed / total) * 75) : 25;
+              return { ...j, progress: pct, stage: "extracting" };
+            }
+            return j;
+          }),
+        );
+      });
       setJobs((prev) =>
         prev.map((j) =>
           j.id === id ? { ...j, progress: 100, stage: "done", recordCount: res.added } : j,
         ),
       );
     } catch (err: unknown) {
-      clearInterval(interval);
       const msg = err instanceof Error ? err.message : "Excel পার্স করা যায়নি";
       setJobs((prev) =>
         prev.map((j) => (j.id === id ? { ...j, progress: 100, stage: "error", error: msg } : j)),
@@ -242,9 +240,10 @@ function BirthPage() {
     { key: "sourceFile", label: "সোর্স ফাইল", width: "12%" },
   ];
 
-  const doExport = (keys: string[], format: "pdf" | "excel") => {
+  const doExport = async (keys: string[], format: "pdf" | "excel") => {
     const cols = exportColumns.filter((c) => keys.includes(c.key));
     if (format === "excel") {
+      const XLSX = await import("xlsx");
       const rows = filtered.map((r) => {
         const row: Record<string, unknown> = {};
         cols.forEach((c) => { row[c.label] = (r as unknown as Record<string, unknown>)[c.key] ?? ""; });

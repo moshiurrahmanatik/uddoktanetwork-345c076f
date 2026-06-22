@@ -374,12 +374,16 @@ function deriveAreaFromAddress(address: string): string {
   return parts[0] || "";
 }
 
+export type VoterIngestProgress = { stage: "parse" | "insert" | "done"; processed: number; total: number };
+
 export async function ingestExcel(
   file: File,
+  onProgress?: (p: VoterIngestProgress) => void,
 ): Promise<{ added: number; uploadId: string; area: string }> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("লগইন প্রয়োজন। দয়া করে আগে লগইন করুন।");
 
+  onProgress?.({ stage: "parse", processed: 0, total: 0 });
   const XLSX = await import("xlsx");
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: "array" });
@@ -444,12 +448,15 @@ export async function ingestExcel(
     source_file: file.name,
   }));
   const CHUNK = 500;
+  onProgress?.({ stage: "insert", processed: 0, total: rows.length });
   for (let i = 0; i < rows.length; i += CHUNK) {
     const slice = rows.slice(i, i + CHUNK);
     const { error } = await supabase.from("voter_records").insert(slice);
     if (error) throw new Error(error.message);
+    onProgress?.({ stage: "insert", processed: Math.min(i + CHUNK, rows.length), total: rows.length });
   }
 
+  onProgress?.({ stage: "done", processed: rows.length, total: rows.length });
   await loadFromCloud(true);
   return { added: parsed.length, uploadId: up.id, area: areaName };
 }

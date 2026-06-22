@@ -1,6 +1,6 @@
 // Tax records store — flexible Excel ingestion with fuzzy column mapping.
 // Persists to public.tax_records via Supabase.
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside parseTaxExcel to keep it out of the main bundle.
 import { supabase } from "@/integrations/supabase/client";
 
 export type TaxRecord = {
@@ -128,7 +128,8 @@ function findHeaderRow(rows: unknown[][]): number {
   return 0;
 }
 
-export function parseTaxExcel(file: ArrayBuffer): Array<Partial<TaxRecord>> {
+export async function parseTaxExcel(file: ArrayBuffer): Promise<Array<Partial<TaxRecord>>> {
+  const XLSX = await import("xlsx");
   const wb = XLSX.read(file, { type: "array" });
   const out: Array<Partial<TaxRecord>> = [];
   for (const sheetName of wb.SheetNames) {
@@ -216,7 +217,7 @@ export async function ingestTaxExcel(
 ): Promise<{ count: number; uploadId: string }> {
   onProgress?.({ stage: "parse", processed: 0, total: 0 });
   const buf = await file.arrayBuffer();
-  const parsed = parseTaxExcel(buf);
+  const parsed = await parseTaxExcel(buf);
   if (parsed.length === 0) throw new Error("কোনো বৈধ সারি পাওয়া যায়নি");
 
   const { data: { user } } = await supabase.auth.getUser();

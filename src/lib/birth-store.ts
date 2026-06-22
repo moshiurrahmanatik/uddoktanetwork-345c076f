@@ -3,7 +3,7 @@
 // Public API (`useBirthStore`, `birthStore`, `ingestBirthExcel`) is preserved.
 
 import { useSyncExternalStore } from "react";
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside ingestBirthExcel to keep it out of the main bundle.
 import { supabase } from "@/integrations/supabase/client";
 
 export type BirthRecord = {
@@ -224,12 +224,17 @@ function detectHeaderRow(rows: unknown[][]): { headerIdx: number; map: Record<nu
   return null;
 }
 
+export type IngestProgress = { stage: "parse" | "insert" | "done"; processed: number; total: number };
+
 export async function ingestBirthExcel(
   file: File,
+  onProgress?: (p: IngestProgress) => void,
 ): Promise<{ added: number; uploadId: string }> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("লগইন প্রয়োজন। দয়া করে আগে লগইন করুন।");
 
+  onProgress?.({ stage: "parse", processed: 0, total: 0 });
+  const XLSX = await import("xlsx");
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: "array", cellDates: false });
   const parsed: Omit<BirthRecord, "id">[] = [];
@@ -315,12 +320,15 @@ export async function ingestBirthExcel(
     sheet_name: p.sheetName,
   }));
   const CHUNK = 500;
+  onProgress?.({ stage: "insert", processed: 0, total: rowsToInsert.length });
   for (let i = 0; i < rowsToInsert.length; i += CHUNK) {
     const slice = rowsToInsert.slice(i, i + CHUNK);
     const { error } = await supabase.from("birth_records").insert(slice);
     if (error) throw new Error(error.message);
+    onProgress?.({ stage: "insert", processed: Math.min(i + CHUNK, rowsToInsert.length), total: rowsToInsert.length });
   }
 
+  onProgress?.({ stage: "done", processed: rowsToInsert.length, total: rowsToInsert.length });
   await loadFromCloud(true);
   return { added: parsed.length, uploadId: up.id };
 }

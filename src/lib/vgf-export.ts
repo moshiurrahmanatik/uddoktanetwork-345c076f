@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside Excel exporters below.
 import QRCode from "qrcode";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
@@ -17,7 +17,8 @@ function exportFileName(program: VgfProgram, suffix: string, ext: "xlsx" | "pdf"
 }
 
 // ============== তালিকা (List) ==============
-export function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+export async function exportToExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+  const XLSX = await import("xlsx");
   const rows = items.map((b, i) => ({
     "ক্রমিক": toBn(i + 1),
     "টোকেন নং": toBn(b.token_no),
@@ -66,7 +67,8 @@ export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
 }
 
 // ============== মাস্টার রোল (Master Role) ==============
-export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+export async function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+  const XLSX = await import("xlsx");
   const rows = items.map((b, i) => ({
     "ক্রমিক": toBn(i + 1),
     "টোকেন নং": toBn(b.token_no),

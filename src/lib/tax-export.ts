@@ -4,7 +4,7 @@
 //   1) Register mode (default): fixed columns + N fiscal years (3/5/7…)
 //   2) Template mode: mirror the column order/headers of the uploaded Excel
 //      by reading each record.raw keys.
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside exportTaxExcel to keep it out of the main bundle.
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
   renderOrgPrintFooter, datedFileName, orgStore,
@@ -118,7 +118,8 @@ function templateCell(r: TaxRecord, col: string): string {
 }
 
 // ============== Excel ==============
-export function exportTaxExcel(records: TaxRecord[], opts: TaxExportOptions = {}) {
+export async function exportTaxExcel(records: TaxRecord[], opts: TaxExportOptions = {}) {
+  const XLSX = await import("xlsx");
   const list = opts.onlyPaid ? records.filter((r) => (Number(r.paid_amount) || 0) > 0) : records;
   const groups = groupByWard(list);
   const years = yearLabels(opts.yearCount ?? 5, opts.yearStart);
