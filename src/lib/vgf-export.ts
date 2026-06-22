@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside Excel exporters below.
 import QRCode from "qrcode";
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
