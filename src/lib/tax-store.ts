@@ -1,6 +1,6 @@
 // Tax records store — flexible Excel ingestion with fuzzy column mapping.
 // Persists to public.tax_records via Supabase.
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside parseTaxExcel to keep it out of the main bundle.
 import { supabase } from "@/integrations/supabase/client";
 
 export type TaxRecord = {
