@@ -55,6 +55,7 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
     setSessionId(id);
     const url = `${window.location.origin}/m/upload/${id}`;
     setMobileUrl(url);
+    const QRCode = (await import("qrcode")).default;
     const dataUrl = await QRCode.toDataURL(url, { margin: 1, width: 240 });
     setQrDataUrl(dataUrl);
     setStatus("waiting");
