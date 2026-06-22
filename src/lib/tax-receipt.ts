@@ -3,7 +3,7 @@
 // Supports two print modes:
 //   • "color" — full gradient & accents (matches জন্ম নিবন্ধন print exactly)
 //   • "bw"    — pure black-and-white variant of the same layout
-import QRCode from "qrcode";
+// qrcode is loaded dynamically inside the receipt builder to keep it out of the main bundle.
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
   renderOrgPrintHeader, renderOrgPrintFooter, orgStore,
