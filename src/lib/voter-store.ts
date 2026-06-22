@@ -374,12 +374,16 @@ function deriveAreaFromAddress(address: string): string {
   return parts[0] || "";
 }
 
+export type VoterIngestProgress = { stage: "parse" | "insert" | "done"; processed: number; total: number };
+
 export async function ingestExcel(
   file: File,
+  onProgress?: (p: VoterIngestProgress) => void,
 ): Promise<{ added: number; uploadId: string; area: string }> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("লগইন প্রয়োজন। দয়া করে আগে লগইন করুন।");
 
+  onProgress?.({ stage: "parse", processed: 0, total: 0 });
   const XLSX = await import("xlsx");
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: "array" });
