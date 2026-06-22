@@ -3,7 +3,7 @@
 // Public API (`useBirthStore`, `birthStore`, `ingestBirthExcel`) is preserved.
 
 import { useSyncExternalStore } from "react";
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside ingestBirthExcel to keep it out of the main bundle.
 import { supabase } from "@/integrations/supabase/client";
 
 export type BirthRecord = {
