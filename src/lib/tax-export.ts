@@ -118,7 +118,8 @@ function templateCell(r: TaxRecord, col: string): string {
 }
 
 // ============== Excel ==============
-export function exportTaxExcel(records: TaxRecord[], opts: TaxExportOptions = {}) {
+export async function exportTaxExcel(records: TaxRecord[], opts: TaxExportOptions = {}) {
+  const XLSX = await import("xlsx");
   const list = opts.onlyPaid ? records.filter((r) => (Number(r.paid_amount) || 0) > 0) : records;
   const groups = groupByWard(list);
   const years = yearLabels(opts.yearCount ?? 5, opts.yearStart);
