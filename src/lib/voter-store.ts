@@ -64,22 +64,38 @@ async function loadFromCloud(force = false): Promise<void> {
   state = { ...state, loading: true };
   emit();
 
+  // Only the columns we actually map below — smaller payload than select("*").
+  const VOTER_COLS = "id,serial,name,nid,father_name,mother_name,date_of_birth,occupation,address,area,source_file";
   async function fetchAllVoters() {
     const PAGE = 1000;
-    let from = 0;
-    const all: any[] = [];
-    while (true) {
-      const { data, error } = await supabase
-        .from("voter_records")
-        .select("*")
-        .order("created_at", { ascending: true })
-        .range(from, from + PAGE - 1);
-      if (error) throw new Error(error.message);
-      const batch = data ?? [];
-      all.push(...batch);
-      if (batch.length < PAGE) break;
-      from += PAGE;
+    // First page + exact count in one round-trip.
+    const first = await supabase
+      .from("voter_records")
+      .select(VOTER_COLS, { count: "exact" })
+      .order("created_at", { ascending: true })
+      .range(0, PAGE - 1);
+    if (first.error) throw new Error(first.error.message);
+    const all: any[] = [...(first.data ?? [])];
+    const total = first.count ?? all.length;
+    if (total <= PAGE) return all;
+
+    // Fire remaining pages in parallel.
+    const tasks: Promise<any[]>[] = [];
+    for (let from = PAGE; from < total; from += PAGE) {
+      tasks.push(
+        (async () => {
+          const r = await supabase
+            .from("voter_records")
+            .select(VOTER_COLS)
+            .order("created_at", { ascending: true })
+            .range(from, from + PAGE - 1);
+          if (r.error) throw new Error(r.error.message);
+          return r.data ?? [];
+        })(),
+      );
     }
+    const chunks = await Promise.all(tasks);
+    for (const c of chunks) all.push(...c);
     return all;
   }
   const [{ data: ups }, recs] = await Promise.all([
