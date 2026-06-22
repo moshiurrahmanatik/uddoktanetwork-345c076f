@@ -231,7 +231,7 @@ function UdyoktaDashboard() {
       {user && (
         <div>
           <h2 className="mb-3 text-base font-bold sm:text-lg">পরিসংখ্যান ও বিশ্লেষণ</h2>
-          <AnalyticsDashboard />
+          <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-muted/40" />}><AnalyticsDashboard /></Suspense>
         </div>
       )}
     </div>
