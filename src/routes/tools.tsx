@@ -7,7 +7,7 @@ import {
   Globe, ExternalLink, Building2, GraduationCap, Plane, ShoppingBag,
   Newspaper, Banknote, Briefcase, Stethoscope,
 } from "lucide-react";
-import QRCode from "qrcode";
+// qrcode is loaded dynamically inside QrTool below.
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
