@@ -67,7 +67,8 @@ export function exportToPdf(program: VgfProgram, items: VgfBeneficiary[]) {
 }
 
 // ============== মাস্টার রোল (Master Role) ==============
-export function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+export async function exportMasterRoleExcel(program: VgfProgram, items: VgfBeneficiary[]) {
+  const XLSX = await import("xlsx");
   const rows = items.map((b, i) => ({
     "ক্রমিক": toBn(i + 1),
     "টোকেন নং": toBn(b.token_no),
