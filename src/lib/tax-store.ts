@@ -313,31 +313,48 @@ function wardKey(s: string | null | undefined): string {
 }
 
 export async function listTaxRecords(opts?: { ward?: string | null }): Promise<TaxRecord[]> {
-  const all: TaxRecord[] = [];
   const PAGE = 1000;
-  let from = 0;
   const targetWard = opts?.ward ? wardKey(opts.ward) : null;
-  while (true) {
+
+  const buildQuery = (from: number, withCount = false) => {
     let q = supabase
       .from("tax_records")
-      .select("*")
+      .select("*", withCount ? { count: "exact" } : undefined)
       .order("created_at", { ascending: false })
       .range(from, from + PAGE - 1);
-    // Server-side narrow if a ward digit is provided
     if (targetWard && /^\d+$/.test(targetWard)) {
       const bnDigit = targetWard.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
       q = q.or(`ward.eq.${targetWard},ward.ilike.%${targetWard}%,ward.ilike.%${bnDigit}%`);
     }
-    const { data, error } = await q;
-    if (error) throw error;
-    let batch = (data ?? []) as TaxRecord[];
-    if (targetWard) batch = batch.filter((r) => wardKey(r.ward) === targetWard);
-    all.push(...batch);
-    if (((data ?? []).length) < PAGE) break;
-    from += PAGE;
+    return q;
+  };
+
+  // First page with exact count → fire remaining pages in parallel.
+  const first = await buildQuery(0, true);
+  if (first.error) throw first.error;
+  const total = first.count ?? (first.data?.length ?? 0);
+  const firstBatch = (first.data ?? []) as TaxRecord[];
+
+  const rest: TaxRecord[][] = [];
+  if (total > PAGE) {
+    const tasks: Promise<TaxRecord[]>[] = [];
+    for (let from = PAGE; from < total; from += PAGE) {
+      tasks.push(
+        (async () => {
+          const { data, error } = await buildQuery(from);
+          if (error) throw error;
+          return (data ?? []) as TaxRecord[];
+        })(),
+      );
+    }
+    rest.push(...(await Promise.all(tasks)));
   }
+
+  let all = [firstBatch, ...rest].flat();
+  if (targetWard) all = all.filter((r) => wardKey(r.ward) === targetWard);
   return all;
 }
+
 
 export type TaxWardSummary = {
   key: string;       // normalized digit, e.g. "1"
@@ -351,30 +368,49 @@ export type TaxWardSummary = {
 // Lightweight ward summary — pulls only ward+amount columns and aggregates client-side.
 export async function listTaxWardSummary(): Promise<TaxWardSummary[]> {
   const PAGE = 1000;
-  let from = 0;
   const map = new Map<string, TaxWardSummary>();
-  while (true) {
-    const { data, error } = await supabase
+
+  const fetchPage = (from: number, withCount = false) =>
+    supabase
       .from("tax_records")
-      .select("ward,total_tax,paid_amount,due_amount")
+      .select("ward,total_tax,paid_amount,due_amount", withCount ? { count: "exact" } : undefined)
       .range(from, from + PAGE - 1);
-    if (error) throw error;
-    const batch = data ?? [];
+
+  const first = await fetchPage(0, true);
+  if (first.error) throw first.error;
+  const total = first.count ?? (first.data?.length ?? 0);
+
+  const batches: Array<{ ward: string | null; total_tax: number; paid_amount: number; due_amount: number }[]> = [
+    (first.data ?? []) as never,
+  ];
+  if (total > PAGE) {
+    const tasks: Promise<typeof batches[number]>[] = [];
+    for (let from = PAGE; from < total; from += PAGE) {
+      tasks.push(
+        (async () => {
+          const { data, error } = await fetchPage(from);
+          if (error) throw error;
+          return (data ?? []) as never;
+        })(),
+      );
+    }
+    batches.push(...(await Promise.all(tasks)));
+  }
+
+  for (const batch of batches) {
     for (const r of batch) {
-      const key = wardKey((r as { ward: string | null }).ward) || "-";
+      const key = wardKey(r.ward) || "-";
       const cur = map.get(key) ?? {
         key,
         label: /^\d+$/.test(key) ? `ওয়ার্ড ${key.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)])}` : key,
         count: 0, totalTax: 0, paid: 0, due: 0,
       };
       cur.count += 1;
-      cur.totalTax += Number((r as { total_tax: number }).total_tax) || 0;
-      cur.paid += Number((r as { paid_amount: number }).paid_amount) || 0;
-      cur.due += Number((r as { due_amount: number }).due_amount) || 0;
+      cur.totalTax += Number(r.total_tax) || 0;
+      cur.paid += Number(r.paid_amount) || 0;
+      cur.due += Number(r.due_amount) || 0;
       map.set(key, cur);
     }
-    if (batch.length < PAGE) break;
-    from += PAGE;
   }
   return Array.from(map.values()).sort((a, b) => {
     const an = /^\d+$/.test(a.key) ? Number(a.key) : Infinity;
@@ -382,6 +418,7 @@ export async function listTaxWardSummary(): Promise<TaxWardSummary[]> {
     return an - bn;
   });
 }
+
 
 export type TaxUploadRecord = {
   id: string;
