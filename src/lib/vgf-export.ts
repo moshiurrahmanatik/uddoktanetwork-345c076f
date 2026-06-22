@@ -1,5 +1,5 @@
 // xlsx is loaded dynamically inside Excel exporters below.
-import QRCode from "qrcode";
+// qrcode is loaded dynamically inside the exporters to keep it out of the main bundle.
 import type { VgfProgram, VgfBeneficiary } from "@/lib/vgf";
 import { toBn } from "@/lib/vgf";
 import {
@@ -132,6 +132,7 @@ export function exportMasterRolePdf(program: VgfProgram, items: VgfBeneficiary[]
 
 // ============== টোকেন (Token) ==============
 export async function exportTokensPdf(program: VgfProgram, items: VgfBeneficiary[]) {
+  const QRCode = (await import("qrcode")).default;
   const qrDataUrls = await Promise.all(
     items.map((b) => QRCode.toDataURL(buildQrPayload(program, b), { margin: 0, width: 140 }))
   );

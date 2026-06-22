@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video, BarChart3 } from "lucide-react";
 import { TutorialVideos, useTutorials } from "@/components/TutorialVideos";
@@ -7,7 +7,7 @@ import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
-import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
+const AnalyticsDashboard = lazy(() => import("@/components/AnalyticsDashboard"));
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
 import { PageSpinner } from "@/components/RouteLoader";
@@ -319,7 +319,7 @@ function _UnusedLoggedInHome() {
       {user && (
         <div>
           <h2 className="mb-3 text-base font-bold sm:text-lg">পরিসংখ্যান ও বিশ্লেষণ</h2>
-          <AnalyticsDashboard />
+          <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-muted/40" />}><AnalyticsDashboard /></Suspense>
         </div>
       )}
     </div>

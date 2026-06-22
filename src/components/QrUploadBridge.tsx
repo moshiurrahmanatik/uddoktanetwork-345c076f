@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import QRCode from "qrcode";
+
 import { Smartphone, RefreshCw, CheckCircle2, Loader2, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -55,6 +55,7 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
     setSessionId(id);
     const url = `${window.location.origin}/m/upload/${id}`;
     setMobileUrl(url);
+    const QRCode = (await import("qrcode")).default;
     const dataUrl = await QRCode.toDataURL(url, { margin: 1, width: 240 });
     setQrDataUrl(dataUrl);
     setStatus("waiting");

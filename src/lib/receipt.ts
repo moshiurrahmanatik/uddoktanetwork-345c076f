@@ -1,5 +1,5 @@
 // Printable receipt with QR code that links to the public /verify/:id page.
-import QRCode from "qrcode";
+// qrcode is loaded dynamically inside the receipt builder to keep it out of the main bundle.
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
   renderOrgPrintHeader, orgStore,
@@ -15,6 +15,7 @@ export async function printReceipt(e: LedgerEntry) {
   const verifyUrl = `${window.location.origin}/verify/${e.id}`;
   let qrDataUrl = "";
   try {
+    const QRCode = (await import("qrcode")).default;
     qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 160, margin: 1 });
   } catch { /* ignore */ }
 

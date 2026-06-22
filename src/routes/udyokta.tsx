@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt } from "lucide-react";
 import { useBirthStore } from "@/lib/birth-store";
 import { useVoterStore } from "@/lib/voter-store";
 import { HomeDeliveryAlerts } from "@/components/HomeDeliveryAlerts";
-import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
+const AnalyticsDashboard = lazy(() => import("@/components/AnalyticsDashboard"));
 import { useAuth } from "@/hooks/use-auth";
 import { AccountGuard } from "@/components/AccountGuard";
 
@@ -230,7 +231,7 @@ function UdyoktaDashboard() {
       {user && (
         <div>
           <h2 className="mb-3 text-base font-bold sm:text-lg">পরিসংখ্যান ও বিশ্লেষণ</h2>
-          <AnalyticsDashboard />
+          <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-muted/40" />}><AnalyticsDashboard /></Suspense>
         </div>
       )}
     </div>

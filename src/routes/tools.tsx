@@ -7,7 +7,7 @@ import {
   Globe, ExternalLink, Building2, GraduationCap, Plane, ShoppingBag,
   Newspaper, Banknote, Briefcase, Stethoscope,
 } from "lucide-react";
-import QRCode from "qrcode";
+// qrcode is loaded dynamically inside QrTool below.
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -537,7 +537,17 @@ function QrTool() {
   const [src, setSrc] = useState("");
   useEffect(() => {
     if (!text) { setSrc(""); return; }
-    QRCode.toDataURL(text, { width: 320, margin: 1 }).then(setSrc).catch(() => setSrc(""));
+    let cancelled = false;
+    (async () => {
+      try {
+        const QRCode = (await import("qrcode")).default;
+        const url = await QRCode.toDataURL(text, { width: 320, margin: 1 });
+        if (!cancelled) setSrc(url);
+      } catch {
+        if (!cancelled) setSrc("");
+      }
+    })();
+    return () => { cancelled = true; };
   }, [text]);
   return (
     <div className="space-y-3 max-w-md">
