@@ -38,7 +38,7 @@ import { AccountGuard } from "@/components/AccountGuard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { SearchSkeletonRows, SearchSkeletonCards } from "@/components/SearchSkeleton";
 import { z } from "zod";
-import * as XLSX from "xlsx";
+// xlsx is loaded dynamically inside doExport when format === "excel".
 import { buildOrgExcelHeaderRows, datedFileName } from "@/lib/org-store";
 import { exportListPdf } from "@/lib/list-pdf";
 import { ColumnPickerModal, type PickerColumn } from "@/components/ColumnPickerModal";
