@@ -313,31 +313,48 @@ function wardKey(s: string | null | undefined): string {
 }
 
 export async function listTaxRecords(opts?: { ward?: string | null }): Promise<TaxRecord[]> {
-  const all: TaxRecord[] = [];
   const PAGE = 1000;
-  let from = 0;
   const targetWard = opts?.ward ? wardKey(opts.ward) : null;
-  while (true) {
+
+  const buildQuery = (from: number, withCount = false) => {
     let q = supabase
       .from("tax_records")
-      .select("*")
+      .select("*", withCount ? { count: "exact" } : undefined)
       .order("created_at", { ascending: false })
       .range(from, from + PAGE - 1);
-    // Server-side narrow if a ward digit is provided
     if (targetWard && /^\d+$/.test(targetWard)) {
       const bnDigit = targetWard.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
       q = q.or(`ward.eq.${targetWard},ward.ilike.%${targetWard}%,ward.ilike.%${bnDigit}%`);
     }
-    const { data, error } = await q;
-    if (error) throw error;
-    let batch = (data ?? []) as TaxRecord[];
-    if (targetWard) batch = batch.filter((r) => wardKey(r.ward) === targetWard);
-    all.push(...batch);
-    if (((data ?? []).length) < PAGE) break;
-    from += PAGE;
+    return q;
+  };
+
+  // First page with exact count → fire remaining pages in parallel.
+  const first = await buildQuery(0, true);
+  if (first.error) throw first.error;
+  const total = first.count ?? (first.data?.length ?? 0);
+  const firstBatch = (first.data ?? []) as TaxRecord[];
+
+  const rest: TaxRecord[][] = [];
+  if (total > PAGE) {
+    const tasks: Promise<TaxRecord[]>[] = [];
+    for (let from = PAGE; from < total; from += PAGE) {
+      tasks.push(
+        (async () => {
+          const { data, error } = await buildQuery(from);
+          if (error) throw error;
+          return (data ?? []) as TaxRecord[];
+        })(),
+      );
+    }
+    rest.push(...(await Promise.all(tasks)));
   }
+
+  let all = [firstBatch, ...rest].flat();
+  if (targetWard) all = all.filter((r) => wardKey(r.ward) === targetWard);
   return all;
 }
+
 
 export type TaxWardSummary = {
   key: string;       // normalized digit, e.g. "1"
