@@ -299,9 +299,10 @@ function VotersPage() {
     { key: "sourceFile", label: "সোর্স ফাইল", width: "12%" },
   ];
 
-  const doExport = (keys: string[], format: "pdf" | "excel") => {
+  const doExport = async (keys: string[], format: "pdf" | "excel") => {
     const cols = exportColumns.filter((c) => keys.includes(c.key));
     if (format === "excel") {
+      const XLSX = await import("xlsx");
       const rows = filtered.map((v) => {
         const row: Record<string, unknown> = {};
         cols.forEach((c) => { row[c.label] = (v as unknown as Record<string, unknown>)[c.key] ?? ""; });
