@@ -15,6 +15,7 @@ export async function printReceipt(e: LedgerEntry) {
   const verifyUrl = `${window.location.origin}/verify/${e.id}`;
   let qrDataUrl = "";
   try {
+    const QRCode = (await import("qrcode")).default;
     qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 160, margin: 1 });
   } catch { /* ignore */ }
 
