@@ -1,6 +1,8 @@
 // Excel + PDF export helpers for the shop module (sales, expenses, P&L).
 import type * as XLSXType from "xlsx";
-// xlsx loaded dynamically inside exportShopReport.
+// xlsx loaded dynamically inside exportShopReport (kept out of main bundle).
+let _XLSX: typeof XLSXType | null = null;
+const loadXLSX = async () => (_XLSX ??= await import("xlsx"));
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 import { supabase } from "@/integrations/supabase/client";
 
