@@ -119,7 +119,20 @@ function VotersPage() {
     try {
       let res: { added: number; usedOcr?: boolean };
       if (isExcel) {
-        res = await ingestExcel(file);
+        res = await ingestExcel(file, ({ stage, processed, total }) => {
+          clearInterval(interval);
+          setJobs((prev) =>
+            prev.map((j) => {
+              if (j.id !== id) return j;
+              if (stage === "parse") return { ...j, progress: 15, stage: "extracting" };
+              if (stage === "insert") {
+                const pct = total > 0 ? 20 + Math.round((processed / total) * 75) : 25;
+                return { ...j, progress: pct, stage: "extracting" };
+              }
+              return j;
+            }),
+          );
+        });
       } else {
         const settings = settingsStore.get();
         res = await ingestPdf(file, {
