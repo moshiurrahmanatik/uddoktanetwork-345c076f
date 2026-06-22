@@ -69,7 +69,10 @@ function row(label: string, value: unknown, mono = false) {
 async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>): Promise<string> {
   const verifyUrl = `${window.location.origin}/verify/${r.id}`;
   let qrDataUrl = "";
-  try { qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 200, margin: 1 }); } catch { /* noop */ }
+  try {
+    const QRCode = (await import("qrcode")).default;
+    qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 200, margin: 1 });
+  } catch { /* noop */ }
 
   const annual = pickAnnualTax(r);
   const arrears = Math.max(0, Number(r.due_amount) || 0);
