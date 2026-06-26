@@ -272,3 +272,44 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
     </div>
   );
 }
+
+function SaleCard({ data }: { data: SaleReceipt }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Receipt className="h-3.5 w-3.5" /> বিক্রয় রসিদ
+      </div>
+      <div className="mt-2 space-y-2 text-sm">
+        <Row label="রসিদ নং" value={<span className="font-mono">{formatReceiptNo(data.id)}</span>} />
+        <Row label="তারিখ" value={
+          <span className="inline-flex items-center gap-1">
+            <Calendar className="h-3.5 w-3.5" />
+            {new Date(data.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}
+          </span>
+        } />
+        {data.customer_name && <Row label="গ্রাহক" value={data.customer_name} />}
+        {data.customer_phone && <Row label="ফোন" value={data.customer_phone} />}
+        <div className="my-2 border-t border-dashed border-border" />
+        {data.items?.length > 0 && (
+          <div className="space-y-1">
+            {data.items.map((it, i) => (
+              <div key={i} className="flex justify-between text-xs">
+                <span>{it.product_name} × {bn(it.quantity)}</span>
+                <span className="font-mono">{bnTk(it.unit_price * it.quantity)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="my-2 border-t border-dashed border-border" />
+        <Row label="সাবটোটাল" value={<span className="font-mono">{bnTk(Number(data.subtotal))}</span>} />
+        {Number(data.discount) > 0 && <Row label="ছাড়" value={<span className="font-mono">-{bnTk(Number(data.discount))}</span>} />}
+        <div className="flex items-center justify-between">
+          <span className="text-base font-bold">মোট</span>
+          <span className="font-mono text-lg font-bold">{bnTk(Number(data.total))}</span>
+        </div>
+        <Row label={`পরিশোধিত (${data.payment_method ?? "cash"})`} value={<span className="font-mono text-emerald-700 dark:text-emerald-400">{bnTk(Number(data.paid))}</span>} />
+        {Number(data.due) > 0 && <Row label="বাকি" value={<span className="font-mono text-rose-700 dark:text-rose-400">{bnTk(Number(data.due))}</span>} />}
+      </div>
+    </div>
+  );
+}
