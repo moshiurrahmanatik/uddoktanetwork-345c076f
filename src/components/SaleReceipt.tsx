@@ -98,7 +98,10 @@ export function SaleReceiptDialog({
     if (data.saleId) {
       try {
         const QRCode = (await import("qrcode")).default;
-        qrDataUrl = await QRCode.toDataURL(`${window.location.origin}/verify/${data.saleId}`, { width: 120, margin: 1 });
+        qrDataUrl = await QRCode.toDataURL(`${window.location.origin}/verify/${data.saleId}`, {
+          width: 256, margin: 2, errorCorrectionLevel: "M",
+          color: { dark: "#000000", light: "#FFFFFF" },
+        });
       } catch { /* ignore */ }
     }
     const w = window.open("", "_blank", "width=820,height=1100");
