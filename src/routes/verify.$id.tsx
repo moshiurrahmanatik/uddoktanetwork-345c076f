@@ -137,7 +137,27 @@ function VerifyPage() {
             </div>
           )}
 
-          {data.kind === "service" ? <ServiceCard data={data} /> : <TaxCard data={data} />}
+          {data.kind === "service" ? <ServiceCard data={data} /> : data.kind === "tax" ? <TaxCard data={data} /> : <SaleCard data={data} />}
+
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs text-muted-foreground">ভেরিফিকেশন স্ট্যাটাস</div>
+                <div className="mt-1 text-base font-bold capitalize">{data.verification_status ?? "verified"}</div>
+              </div>
+              <ShieldCheck className="h-6 w-6 text-primary" />
+            </div>
+            {canManage && (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(["verified","pending","revoked","disputed"] as const).map(s => (
+                  <button key={s} disabled={updating} onClick={() => updateStatus(s)}
+                    className={`rounded-md border px-2 py-1 text-xs font-semibold transition ${data.verification_status === s ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="rounded-xl bg-muted/50 p-3 text-center text-[11px] text-muted-foreground">
             <ShieldCheck className="mx-auto mb-1 h-4 w-4 text-primary" />
