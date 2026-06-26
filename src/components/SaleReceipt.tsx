@@ -33,7 +33,7 @@ function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
-function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, shopPhone: string) {
+function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, shopPhone: string, qrDataUrl: string) {
   const itemsHtml = data.items.map((it) => `
     <tr>
       <td>${esc(it.product_name)}</td>
