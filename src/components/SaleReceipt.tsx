@@ -157,6 +157,7 @@ export function SaleReceiptDialog({
           )}
           <hr className="my-2 border-dashed" />
           <div className="flex justify-between"><span>তারিখ:</span><span>{data.date}</span></div>
+          {data.saleId && <div className="flex justify-between"><span>রসিদ #</span><span>{formatReceiptNo(data.saleId)}</span></div>}
           {data.customerName && <div className="flex justify-between"><span>গ্রাহক:</span><span>{data.customerName}</span></div>}
           {data.customerPhone && <div className="flex justify-between"><span>ফোন:</span><span>{data.customerPhone}</span></div>}
           <hr className="my-2 border-dashed" />
