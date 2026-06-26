@@ -92,7 +92,14 @@ export function SaleReceiptDialog({
   const shopPhone = data.shopPhone || org.phone || "";
 
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    let qrDataUrl = "";
+    if (data.saleId) {
+      try {
+        const QRCode = (await import("qrcode")).default;
+        qrDataUrl = await QRCode.toDataURL(`${window.location.origin}/verify/${data.saleId}`, { width: 120, margin: 1 });
+      } catch { /* ignore */ }
+    }
     const w = window.open("", "_blank", "width=820,height=1100");
     if (!w) return;
     w.document.write(`<!doctype html><html><head><title>রসিদ — ${esc(shopName)}</title>
@@ -123,7 +130,7 @@ export function SaleReceiptDialog({
         @media print { .noprint { display: none; } }
       </style></head><body>
       <div class="sheet">
-        ${renderCopy(data, shopName, shopAddress, shopPhone)}
+        ${renderCopy(data, shopName, shopAddress, shopPhone, qrDataUrl)}
         <div class="copy" style="border-bottom:none;"></div>
       </div>
       <div class="noprint">
