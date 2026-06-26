@@ -67,6 +67,10 @@ function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, sh
       <div class="row"><span>পরিশোধিত (${esc(data.paymentMethod || "cash")})</span><span>৳${bn(data.paid)}</span></div>
       ${data.due > 0 ? `<div class="row due"><span>বাকি</span><span>৳${bn(data.due)}</span></div>` : ""}
     </div>
+    ${qrDataUrl ? `<div style="margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:center;border-top:1px dotted #999;padding-top:4px">
+      <img src="${qrDataUrl}" alt="QR" style="width:60px;height:60px"/>
+      <div style="font-size:9px;color:#555">যাচাই করতে স্ক্যান করুন</div>
+    </div>` : ""}
     <div class="foot">ধন্যবাদ! আবার আসবেন।</div>
   </div>`;
 }
