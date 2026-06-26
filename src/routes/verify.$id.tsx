@@ -20,6 +20,7 @@ type ServiceReceipt = {
   id: string; date: string; service: string; quantity: number;
   customer_fee: number; govt_fee: number; total: number;
   paid: boolean; due_amount: number; customer_name: string | null; created_at: string;
+  verification_status?: string | null;
   org_name: string | null; org_phone: string | null; org_address: string | null;
 };
 
@@ -39,39 +40,70 @@ type TaxReceipt = {
   yearly_dues: Record<string, number> | null;
   year: string | null;
   created_at: string;
+  verification_status?: string | null;
   org_name: string | null;
   org_phone: string | null;
   org_address: string | null;
 };
 
-type ReceiptData = ServiceReceipt | TaxReceipt;
+type SaleReceipt = {
+  kind: "sale";
+  id: string; date: string; customer_name: string | null; customer_phone: string | null;
+  subtotal: number; discount: number; total: number; paid: number; due: number;
+  payment_method: string | null; created_at: string;
+  verification_status?: string | null;
+  org_name: string | null; org_phone: string | null; org_address: string | null;
+  items: Array<{ product_name: string; quantity: number; unit_price: number }>;
+};
+
+type ReceiptData = ServiceReceipt | TaxReceipt | SaleReceipt;
 
 function VerifyPage() {
   const { id } = Route.useParams();
   const [data, setData] = useState<ReceiptData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const [canManage, setCanManage] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      // Try service receipt first
-      const svc = await supabase.rpc("get_receipt", { p_id: id });
-      if (!svc.error && svc.data) {
-        setData({ ...(svc.data as object), kind: "service" } as ServiceReceipt);
-        setLoading(false);
-        return;
-      }
-      // Fallback: tax receipt
-      const tax = await supabase.rpc("get_tax_receipt", { p_id: id });
-      if (!tax.error && tax.data) {
-        setData({ ...(tax.data as object), kind: "tax" } as TaxReceipt);
-      } else {
-        setError(tax.error?.message ?? svc.error?.message ?? "রসিদ খুঁজে পাওয়া যায়নি");
-      }
-      setLoading(false);
-    })();
-  }, [id]);
+    supabase.auth.getUser().then(({ data: u }) => setCanManage(!!u.user));
+  }, []);
+
+  const load = async () => {
+    setLoading(true); setError(null);
+    // Try in order: sale → service → tax
+    const sale = await supabase.rpc("get_sale_receipt" as never, { p_id: id } as never);
+    if (!sale.error && sale.data) {
+      setData({ ...(sale.data as object), kind: "sale" } as SaleReceipt);
+      setLoading(false); return;
+    }
+    const svc = await supabase.rpc("get_receipt", { p_id: id });
+    if (!svc.error && svc.data) {
+      setData({ ...(svc.data as object), kind: "service" } as ServiceReceipt);
+      setLoading(false); return;
+    }
+    const tax = await supabase.rpc("get_tax_receipt", { p_id: id });
+    if (!tax.error && tax.data) {
+      setData({ ...(tax.data as object), kind: "tax" } as TaxReceipt);
+    } else {
+      setError(tax.error?.message ?? svc.error?.message ?? sale.error?.message ?? "রসিদ খুঁজে পাওয়া যায়নি");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [id]);
+
+  const updateStatus = async (status: "verified" | "pending" | "revoked" | "disputed") => {
+    if (!data) return;
+    setUpdating(true);
+    const { error: err } = await supabase.rpc("set_verification_status" as never, {
+      p_kind: data.kind, p_id: data.id, p_status: status,
+    } as never);
+    setUpdating(false);
+    if (err) { setError(err.message); return; }
+    await load();
+  };
 
   return (
     <div className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center p-4">
