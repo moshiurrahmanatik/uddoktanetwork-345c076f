@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
+import { formatReceiptNo } from "@/lib/utils";
 
 export type ReceiptItem = {
   product_name: string;
@@ -32,7 +33,7 @@ function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
 
-function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, shopPhone: string) {
+function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, shopPhone: string, qrDataUrl: string) {
   const itemsHtml = data.items.map((it) => `
     <tr>
       <td>${esc(it.product_name)}</td>
@@ -49,7 +50,7 @@ function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, sh
     </div>
     <div class="meta">
       <div><b>তারিখ:</b> ${esc(data.date ?? "")}</div>
-      ${data.saleId ? `<div><b>রসিদ #</b> ${esc(data.saleId.slice(0, 8))}</div>` : ""}
+      ${data.saleId ? `<div><b>রসিদ #</b> <span style="font-family:monospace">${esc(formatReceiptNo(data.saleId))}</span></div>` : ""}
       ${data.customerName ? `<div><b>গ্রাহক:</b> ${esc(data.customerName)}</div>` : ""}
       ${data.customerPhone ? `<div><b>ফোন:</b> ${esc(data.customerPhone)}</div>` : ""}
     </div>
@@ -66,6 +67,10 @@ function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, sh
       <div class="row"><span>পরিশোধিত (${esc(data.paymentMethod || "cash")})</span><span>৳${bn(data.paid)}</span></div>
       ${data.due > 0 ? `<div class="row due"><span>বাকি</span><span>৳${bn(data.due)}</span></div>` : ""}
     </div>
+    ${qrDataUrl ? `<div style="margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:center;border-top:1px dotted #999;padding-top:4px">
+      <img src="${qrDataUrl}" alt="QR" style="width:60px;height:60px"/>
+      <div style="font-size:9px;color:#555">যাচাই করতে স্ক্যান করুন</div>
+    </div>` : ""}
     <div class="foot">ধন্যবাদ! আবার আসবেন।</div>
   </div>`;
 }
@@ -87,7 +92,14 @@ export function SaleReceiptDialog({
   const shopPhone = data.shopPhone || org.phone || "";
 
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    let qrDataUrl = "";
+    if (data.saleId) {
+      try {
+        const QRCode = (await import("qrcode")).default;
+        qrDataUrl = await QRCode.toDataURL(`${window.location.origin}/verify/${data.saleId}`, { width: 120, margin: 1 });
+      } catch { /* ignore */ }
+    }
     const w = window.open("", "_blank", "width=820,height=1100");
     if (!w) return;
     w.document.write(`<!doctype html><html><head><title>রসিদ — ${esc(shopName)}</title>
@@ -118,7 +130,7 @@ export function SaleReceiptDialog({
         @media print { .noprint { display: none; } }
       </style></head><body>
       <div class="sheet">
-        ${renderCopy(data, shopName, shopAddress, shopPhone)}
+        ${renderCopy(data, shopName, shopAddress, shopPhone, qrDataUrl)}
         <div class="copy" style="border-bottom:none;"></div>
       </div>
       <div class="noprint">
@@ -145,6 +157,7 @@ export function SaleReceiptDialog({
           )}
           <hr className="my-2 border-dashed" />
           <div className="flex justify-between"><span>তারিখ:</span><span>{data.date}</span></div>
+          {data.saleId && <div className="flex justify-between"><span>রসিদ #</span><span>{formatReceiptNo(data.saleId)}</span></div>}
           {data.customerName && <div className="flex justify-between"><span>গ্রাহক:</span><span>{data.customerName}</span></div>}
           {data.customerPhone && <div className="flex justify-between"><span>ফোন:</span><span>{data.customerPhone}</span></div>}
           <hr className="my-2 border-dashed" />
