@@ -454,6 +454,7 @@ export type Database = {
           quantity: number
           updated_at: string
           user_id: string
+          verification_status: string
         }
         Insert: {
           application_id?: string | null
@@ -473,6 +474,7 @@ export type Database = {
           quantity?: number
           updated_at?: string
           user_id: string
+          verification_status?: string
         }
         Update: {
           application_id?: string | null
@@ -492,6 +494,7 @@ export type Database = {
           quantity?: number
           updated_at?: string
           user_id?: string
+          verification_status?: string
         }
         Relationships: []
       }
@@ -1145,6 +1148,7 @@ export type Database = {
           total: number
           updated_at: string
           user_id: string
+          verification_status: string
         }
         Insert: {
           created_at?: string
@@ -1161,6 +1165,7 @@ export type Database = {
           total?: number
           updated_at?: string
           user_id: string
+          verification_status?: string
         }
         Update: {
           created_at?: string
@@ -1177,6 +1182,7 @@ export type Database = {
           total?: number
           updated_at?: string
           user_id?: string
+          verification_status?: string
         }
         Relationships: []
       }
@@ -1314,6 +1320,7 @@ export type Database = {
           updated_at: string
           upload_id: string | null
           user_id: string
+          verification_status: string
           ward: string | null
           year: string | null
           yearly_dues: Json
@@ -1338,6 +1345,7 @@ export type Database = {
           updated_at?: string
           upload_id?: string | null
           user_id: string
+          verification_status?: string
           ward?: string | null
           year?: string | null
           yearly_dues?: Json
@@ -1362,6 +1370,7 @@ export type Database = {
           updated_at?: string
           upload_id?: string | null
           user_id?: string
+          verification_status?: string
           ward?: string | null
           year?: string | null
           yearly_dues?: Json
@@ -1807,6 +1816,7 @@ export type Database = {
       get_feedback_status: { Args: { p_id: string }; Returns: Json }
       get_my_role: { Args: never; Returns: string }
       get_receipt: { Args: { p_id: string }; Returns: Json }
+      get_sale_receipt: { Args: { p_id: string }; Returns: Json }
       get_storage_status: { Args: never; Returns: Json }
       get_tax_receipt: { Args: { p_id: string }; Returns: Json }
       get_upload_session: {
@@ -1850,6 +1860,10 @@ export type Database = {
       reject_storage_upgrade: {
         Args: { _notes?: string; _request_id: string }
         Returns: Json
+      }
+      set_verification_status: {
+        Args: { p_id: string; p_kind: string; p_status: string }
+        Returns: boolean
       }
       staff_can_delete: { Args: { _user_id: string }; Returns: boolean }
       submit_upload_session: {

@@ -20,6 +20,7 @@ type ServiceReceipt = {
   id: string; date: string; service: string; quantity: number;
   customer_fee: number; govt_fee: number; total: number;
   paid: boolean; due_amount: number; customer_name: string | null; created_at: string;
+  verification_status?: string | null;
   org_name: string | null; org_phone: string | null; org_address: string | null;
 };
 
@@ -39,39 +40,70 @@ type TaxReceipt = {
   yearly_dues: Record<string, number> | null;
   year: string | null;
   created_at: string;
+  verification_status?: string | null;
   org_name: string | null;
   org_phone: string | null;
   org_address: string | null;
 };
 
-type ReceiptData = ServiceReceipt | TaxReceipt;
+type SaleReceipt = {
+  kind: "sale";
+  id: string; date: string; customer_name: string | null; customer_phone: string | null;
+  subtotal: number; discount: number; total: number; paid: number; due: number;
+  payment_method: string | null; created_at: string;
+  verification_status?: string | null;
+  org_name: string | null; org_phone: string | null; org_address: string | null;
+  items: Array<{ product_name: string; quantity: number; unit_price: number }>;
+};
+
+type ReceiptData = ServiceReceipt | TaxReceipt | SaleReceipt;
 
 function VerifyPage() {
   const { id } = Route.useParams();
   const [data, setData] = useState<ReceiptData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const [canManage, setCanManage] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      // Try service receipt first
-      const svc = await supabase.rpc("get_receipt", { p_id: id });
-      if (!svc.error && svc.data) {
-        setData({ ...(svc.data as object), kind: "service" } as ServiceReceipt);
-        setLoading(false);
-        return;
-      }
-      // Fallback: tax receipt
-      const tax = await supabase.rpc("get_tax_receipt", { p_id: id });
-      if (!tax.error && tax.data) {
-        setData({ ...(tax.data as object), kind: "tax" } as TaxReceipt);
-      } else {
-        setError(tax.error?.message ?? svc.error?.message ?? "রসিদ খুঁজে পাওয়া যায়নি");
-      }
-      setLoading(false);
-    })();
-  }, [id]);
+    supabase.auth.getUser().then(({ data: u }) => setCanManage(!!u.user));
+  }, []);
+
+  const load = async () => {
+    setLoading(true); setError(null);
+    // Try in order: sale → service → tax
+    const sale = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)("get_sale_receipt", { p_id: id });
+    if (!sale.error && sale.data) {
+      setData({ ...(sale.data as object), kind: "sale" } as SaleReceipt);
+      setLoading(false); return;
+    }
+    const svc = await supabase.rpc("get_receipt", { p_id: id });
+    if (!svc.error && svc.data) {
+      setData({ ...(svc.data as object), kind: "service" } as ServiceReceipt);
+      setLoading(false); return;
+    }
+    const tax = await supabase.rpc("get_tax_receipt", { p_id: id });
+    if (!tax.error && tax.data) {
+      setData({ ...(tax.data as object), kind: "tax" } as TaxReceipt);
+    } else {
+      setError(tax.error?.message ?? svc.error?.message ?? sale.error?.message ?? "রসিদ খুঁজে পাওয়া যায়নি");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [id]);
+
+  const updateStatus = async (status: "verified" | "pending" | "revoked" | "disputed") => {
+    if (!data) return;
+    setUpdating(true);
+    const { error: err } = await supabase.rpc("set_verification_status" as never, {
+      p_kind: data.kind, p_id: data.id, p_status: status,
+    } as never);
+    setUpdating(false);
+    if (err) { setError(err.message); return; }
+    await load();
+  };
 
   return (
     <div className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center p-4">
@@ -105,7 +137,27 @@ function VerifyPage() {
             </div>
           )}
 
-          {data.kind === "service" ? <ServiceCard data={data} /> : <TaxCard data={data} />}
+          {data.kind === "service" ? <ServiceCard data={data} /> : data.kind === "tax" ? <TaxCard data={data} /> : <SaleCard data={data} />}
+
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs text-muted-foreground">ভেরিফিকেশন স্ট্যাটাস</div>
+                <div className="mt-1 text-base font-bold capitalize">{data.verification_status ?? "verified"}</div>
+              </div>
+              <ShieldCheck className="h-6 w-6 text-primary" />
+            </div>
+            {canManage && (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(["verified","pending","revoked","disputed"] as const).map(s => (
+                  <button key={s} disabled={updating} onClick={() => updateStatus(s)}
+                    className={`rounded-md border px-2 py-1 text-xs font-semibold transition ${data.verification_status === s ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="rounded-xl bg-muted/50 p-3 text-center text-[11px] text-muted-foreground">
             <ShieldCheck className="mx-auto mb-1 h-4 w-4 text-primary" />
@@ -217,6 +269,47 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
     <div className="flex items-center justify-between gap-3">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-right">{value}</span>
+    </div>
+  );
+}
+
+function SaleCard({ data }: { data: SaleReceipt }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Receipt className="h-3.5 w-3.5" /> বিক্রয় রসিদ
+      </div>
+      <div className="mt-2 space-y-2 text-sm">
+        <Row label="রসিদ নং" value={<span className="font-mono">{formatReceiptNo(data.id)}</span>} />
+        <Row label="তারিখ" value={
+          <span className="inline-flex items-center gap-1">
+            <Calendar className="h-3.5 w-3.5" />
+            {new Date(data.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}
+          </span>
+        } />
+        {data.customer_name && <Row label="গ্রাহক" value={data.customer_name} />}
+        {data.customer_phone && <Row label="ফোন" value={data.customer_phone} />}
+        <div className="my-2 border-t border-dashed border-border" />
+        {data.items?.length > 0 && (
+          <div className="space-y-1">
+            {data.items.map((it, i) => (
+              <div key={i} className="flex justify-between text-xs">
+                <span>{it.product_name} × {bn(it.quantity)}</span>
+                <span className="font-mono">{bnTk(it.unit_price * it.quantity)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="my-2 border-t border-dashed border-border" />
+        <Row label="সাবটোটাল" value={<span className="font-mono">{bnTk(Number(data.subtotal))}</span>} />
+        {Number(data.discount) > 0 && <Row label="ছাড়" value={<span className="font-mono">-{bnTk(Number(data.discount))}</span>} />}
+        <div className="flex items-center justify-between">
+          <span className="text-base font-bold">মোট</span>
+          <span className="font-mono text-lg font-bold">{bnTk(Number(data.total))}</span>
+        </div>
+        <Row label={`পরিশোধিত (${data.payment_method ?? "cash"})`} value={<span className="font-mono text-emerald-700 dark:text-emerald-400">{bnTk(Number(data.paid))}</span>} />
+        {Number(data.due) > 0 && <Row label="বাকি" value={<span className="font-mono text-rose-700 dark:text-rose-400">{bnTk(Number(data.due))}</span>} />}
+      </div>
     </div>
   );
 }

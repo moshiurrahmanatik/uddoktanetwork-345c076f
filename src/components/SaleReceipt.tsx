@@ -67,10 +67,11 @@ function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, sh
       <div class="row"><span>পরিশোধিত (${esc(data.paymentMethod || "cash")})</span><span>৳${bn(data.paid)}</span></div>
       ${data.due > 0 ? `<div class="row due"><span>বাকি</span><span>৳${bn(data.due)}</span></div>` : ""}
     </div>
-    ${qrDataUrl ? `<div style="margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:center;border-top:1px dotted #999;padding-top:4px">
-      <img src="${qrDataUrl}" alt="QR" style="width:60px;height:60px"/>
-      <div style="font-size:9px;color:#555">যাচাই করতে স্ক্যান করুন</div>
+    ${qrDataUrl ? `<div class="qr-block">
+      <img src="${qrDataUrl}" alt="যাচাই QR" class="qr-img"/>
+      <div class="qr-cap">স্ক্যান করে রসিদ যাচাই করুন</div>
     </div>` : ""}
+    <div class="sig"><div class="sig-line"></div><div class="sig-cap">গ্রাহকের স্বাক্ষর</div></div>
     <div class="foot">ধন্যবাদ! আবার আসবেন।</div>
   </div>`;
 }
@@ -97,7 +98,10 @@ export function SaleReceiptDialog({
     if (data.saleId) {
       try {
         const QRCode = (await import("qrcode")).default;
-        qrDataUrl = await QRCode.toDataURL(`${window.location.origin}/verify/${data.saleId}`, { width: 120, margin: 1 });
+        qrDataUrl = await QRCode.toDataURL(`${window.location.origin}/verify/${data.saleId}`, {
+          width: 256, margin: 2, errorCorrectionLevel: "M",
+          color: { dark: "#000000", light: "#FFFFFF" },
+        });
       } catch { /* ignore */ }
     }
     const w = window.open("", "_blank", "width=820,height=1100");
@@ -125,7 +129,13 @@ export function SaleReceiptDialog({
         .totals .row { display: flex; justify-content: space-between; padding: 2px 4px; }
         .totals .total { font-weight: 800; font-size: 14px; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; margin: 3px 0; }
         .totals .due { color: #b91c1c; font-weight: 700; }
-        .foot { margin-top: 6px; text-align: center; font-size: 10px; color: #555; border-top: 1px dotted #999; padding-top: 4px; }
+        .qr-block { margin-top: 6px; display: flex; align-items: center; gap: 10px; justify-content: center; border-top: 1px dashed #999; padding-top: 6px; }
+        .qr-img { width: 22mm; height: 22mm; padding: 1.2mm; background: #fff; border: 1px solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; image-rendering: pixelated; display: block; }
+        .qr-cap { font-size: 9px; color: #333; max-width: 40mm; line-height: 1.3; }
+        .sig { margin-top: 8px; width: 45mm; margin-left: auto; text-align: center; }
+        .sig-line { border-top: 1px solid #000; height: 0; margin-bottom: 2px; }
+        .sig-cap { font-size: 10px; color: #333; }
+        .foot { margin-top: 4px; text-align: center; font-size: 10px; color: #555; border-top: 1px dotted #999; padding-top: 4px; }
         .noprint { text-align:center; margin-top: 8px; }
         @media print { .noprint { display: none; } }
       </style></head><body>
