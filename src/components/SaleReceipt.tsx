@@ -50,7 +50,7 @@ function renderCopy(data: ReceiptData, shopName: string, shopAddress: string, sh
     </div>
     <div class="meta">
       <div><b>তারিখ:</b> ${esc(data.date ?? "")}</div>
-      ${data.saleId ? `<div><b>রসিদ #</b> ${esc(data.saleId.slice(0, 8))}</div>` : ""}
+      ${data.saleId ? `<div><b>রসিদ #</b> <span style="font-family:monospace">${esc(formatReceiptNo(data.saleId))}</span></div>` : ""}
       ${data.customerName ? `<div><b>গ্রাহক:</b> ${esc(data.customerName)}</div>` : ""}
       ${data.customerPhone ? `<div><b>ফোন:</b> ${esc(data.customerPhone)}</div>` : ""}
     </div>
