@@ -73,7 +73,7 @@ function VerifyPage() {
   const load = async () => {
     setLoading(true); setError(null);
     // Try in order: sale → service → tax
-    const sale = await supabase.rpc("get_sale_receipt" as never, { p_id: id } as never);
+    const sale = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)("get_sale_receipt", { p_id: id });
     if (!sale.error && sale.data) {
       setData({ ...(sale.data as object), kind: "sale" } as SaleReceipt);
       setLoading(false); return;
