@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Code2, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Sparkles, Quote, Calendar, Award } from "lucide-react";
+import { ArrowLeft, Code2, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Sparkles, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useProfile } from "@/hooks/use-profile";
 import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const DEV_URL = "https://uddoktanetwork.com/about-developer";
 const DEV_TITLE = "ডেভেলপার পরিচিতি — মোঃ মোশিউর রহমান আতিক";
@@ -71,7 +72,9 @@ function AboutDeveloper() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-4xl space-y-8 px-2 py-6 sm:px-4 sm:py-10">
+
+
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
@@ -195,7 +198,11 @@ function AboutDeveloper() {
         </aside>
       </section>
 
+      {/* Team */}
+      <TeamSection />
+
       {/* Footer CTA */}
+
       <section className="rounded-3xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -233,3 +240,156 @@ function ContactRow({ icon, label, value, href, external }: {
   if (!href) return inner;
   return <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{inner}</a>;
 }
+
+type TeamMember = {
+  name: string;
+  role: string;
+  initials: string;
+  tagline: string;
+  bio: string;
+  skills: string[];
+  email?: string;
+  facebook?: string;
+  github?: string;
+  linkedin?: string;
+  website?: string;
+  accent: string;
+};
+
+const TEAM: TeamMember[] = [
+  {
+    name: "মোঃ মোশিউর রহমান আতিক",
+    role: "Founder · Lead Developer",
+    initials: "MA",
+    tagline: "Full-stack ইঞ্জিনিয়ার ও প্ল্যাটফর্মের স্রষ্টা",
+    bio: "৫+ বছর ফুল-স্ট্যাক ডেভেলপমেন্ট অভিজ্ঞতা। React, TypeScript, Supabase ও Edge Computing-এ বিশেষজ্ঞ। ‘উদ্যোক্তা নেটওয়ার্ক’-এর প্রতিটি ফিচার ডিজাইন, কোডিং ও মেইনটেইন করেন।",
+    skills: ["React", "TypeScript", "Supabase", "TanStack", "UI/UX"],
+    email: "moshiuratik@gmail.com",
+    facebook: "https://www.facebook.com/moshiuratik",
+    website: "https://moshiur.lovable.app/",
+    accent: "from-primary/30 to-primary/5",
+  },
+  {
+    name: "প্রোডাক্ট অ্যাডভাইজরি বোর্ড",
+    role: "Field Experts · UDC Operators",
+    initials: "PA",
+    tagline: "মাঠপর্যায়ের উদ্যোক্তাদের পরামর্শদাতা প্যানেল",
+    bio: "দেশের বিভিন্ন ইউনিয়ন ডিজিটাল সেন্টারের অভিজ্ঞ উদ্যোক্তাদের একটি স্বেচ্ছাসেবী প্যানেল, যারা প্রতিটি ফিচার বাস্তব ব্যবহারের অভিজ্ঞতা থেকে যাচাই করেন।",
+    skills: ["Field Testing", "Workflow", "Feedback"],
+    accent: "from-amber-500/25 to-amber-500/5",
+  },
+  {
+    name: "সাপোর্ট ও কমিউনিটি",
+    role: "Customer Success",
+    initials: "SC",
+    tagline: "২৪/৭ সহায়তা ও কমিউনিটি বিল্ডিং",
+    bio: "ব্যবহারকারীদের প্রশ্ন, বাগ রিপোর্ট ও ফিচার অনুরোধ গ্রহণ করে দ্রুততম সময়ে সমাধান নিশ্চিত করে।",
+    skills: ["Support", "Docs", "Community"],
+    email: "moshiuratik@gmail.com",
+    accent: "from-emerald-500/25 to-emerald-500/5",
+  },
+];
+
+function TeamSection() {
+  const [open, setOpen] = useState<TeamMember | null>(null);
+  return (
+    <section>
+      <div className="mb-5 flex items-end justify-between">
+        <div>
+          <div className="mb-1 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+            <Users className="h-3.5 w-3.5" /> The Team
+          </div>
+          <h2 className="text-2xl font-bold leading-snug">যাদের হাত ধরে এই প্ল্যাটফর্ম</h2>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {TEAM.map((m) => (
+          <button
+            key={m.name}
+            type="button"
+            onClick={() => setOpen(m)}
+            className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 text-left shadow-card transition-all hover:-translate-y-1 hover:border-primary hover:shadow-glow"
+          >
+            <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${m.accent} blur-2xl transition-opacity group-hover:opacity-100`} />
+            <div className="relative">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/60 text-lg font-bold text-primary-foreground shadow-card">
+                {m.initials}
+              </div>
+              <div className="mt-4 text-base font-bold leading-tight">{m.name}</div>
+              <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-widest text-primary">{m.role}</div>
+              <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{m.tagline}</p>
+              <div className="mt-3 flex flex-wrap gap-1">
+                {m.skills.slice(0, 3).map((s) => (
+                  <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{s}</span>
+                ))}
+              </div>
+              <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                বায়ো দেখুন <ExternalLink className="h-3 w-3" />
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <Dialog open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
+        <DialogContent className="max-w-lg">
+          {open && (
+            <>
+              <DialogHeader>
+                <div className="mb-3 flex items-center gap-3">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/60 text-lg font-bold text-primary-foreground">
+                    {open.initials}
+                  </div>
+                  <div className="min-w-0">
+                    <DialogTitle className="truncate text-lg">{open.name}</DialogTitle>
+                    <div className="text-[11px] font-semibold uppercase tracking-widest text-primary">{open.role}</div>
+                  </div>
+                </div>
+                <DialogDescription className="text-sm leading-relaxed">{open.bio}</DialogDescription>
+              </DialogHeader>
+
+              <div className="mt-2">
+                <div className="mb-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">দক্ষতা</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {open.skills.map((s) => (
+                    <span key={s} className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium">{s}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {open.email && (
+                  <a href={`mailto:${open.email}`} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
+                    <Mail className="h-3.5 w-3.5" /> ইমেইল
+                  </a>
+                )}
+                {open.website && (
+                  <a href={open.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold hover:bg-muted">
+                    <Globe className="h-3.5 w-3.5" /> ওয়েবসাইট
+                  </a>
+                )}
+                {open.facebook && (
+                  <a href={open.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold hover:bg-muted">
+                    <Facebook className="h-3.5 w-3.5" /> Facebook
+                  </a>
+                )}
+                {open.github && (
+                  <a href={open.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold hover:bg-muted">
+                    <Github className="h-3.5 w-3.5" /> GitHub
+                  </a>
+                )}
+                {open.linkedin && (
+                  <a href={open.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold hover:bg-muted">
+                    <Linkedin className="h-3.5 w-3.5" /> LinkedIn
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
