@@ -28,10 +28,13 @@ type Sale = {
 type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null; kind: "product" | "service"; category: string | null };
 type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number; extra_consumables?: { consumable_id: string; quantity: number }[] };
 
+type CustomerInfo = { area: string | null; nid: string | null; name: string | null };
+
 function SalesPage() {
   const { user } = useAuth();
   const [sales, setSales] = useState<Sale[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [custByPhone, setCustByPhone] = useState<Record<string, CustomerInfo>>({});
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -40,12 +43,18 @@ function SalesPage() {
 
   const load = async () => {
     setLoading(true);
-    const [s, p] = await Promise.all([
+    const [s, p, c] = await Promise.all([
       supabase.from("shop_sales").select("id,sale_date,customer_name,customer_phone,subtotal,discount,total,paid,due,payment_method,notes").order("created_at", { ascending: false }).limit(100),
       supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode,kind,category").eq("active", true).order("name"),
+      supabase.from("customers").select("name,phone,area,nid").eq("active", true).limit(2000),
     ]);
     setSales((s.data as Sale[]) ?? []);
     setProducts((p.data as Product[]) ?? []);
+    const map: Record<string, CustomerInfo> = {};
+    ((c.data as { name: string; phone: string | null; area: string | null; nid: string | null }[]) ?? []).forEach((x) => {
+      if (x.phone) map[x.phone.trim()] = { area: x.area, nid: x.nid, name: x.name };
+    });
+    setCustByPhone(map);
     setLoading(false);
   };
   useEffect(() => { if (user) load(); }, [user]);
