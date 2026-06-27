@@ -130,7 +130,7 @@ function AboutDeveloper() {
           <div className="mb-3 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
             <span className="h-px w-8 bg-primary" /> Featured Builder
           </div>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
             মোঃ মোশিউর <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">রহমান আতিক</span>
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:font-bold first-letter:text-primary">
