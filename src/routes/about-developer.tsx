@@ -163,6 +163,9 @@ function AboutDeveloper() {
         </aside>
       </section>
 
+      {/* Experience timeline */}
+      <ExperienceSection />
+
       {/* Team */}
       <TeamSection />
 
