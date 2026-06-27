@@ -80,16 +80,30 @@ function SalesPage() {
     setReceiptOpen(true);
   };
 
+  const [query, setQuery] = useState("");
+  const filtered = sales.filter((s) => {
+    if (!query.trim()) return true;
+    const q = query.toLowerCase();
+    return (s.customer_name ?? "").toLowerCase().includes(q)
+      || (s.customer_phone ?? "").toLowerCase().includes(q)
+      || s.sale_date.includes(q);
+  });
+  const totals = filtered.reduce(
+    (a, s) => ({ total: a.total + Number(s.total), paid: a.paid + Number(s.paid), due: a.due + Number(s.due) }),
+    { total: 0, paid: 0, due: 0 },
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">বেচাকেনা</h1>
-          <p className="text-sm text-muted-foreground">{sales.length} টি বিক্রয়</p>
+    <div className="space-y-3">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold leading-tight sm:text-xl">বেচাকেনা</h1>
+          <p className="text-[11px] text-muted-foreground">{filtered.length}টি বিক্রয়</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-1" /> নতুন বিক্রি</Button>
+            <Button size="sm" className="h-8 rounded-full px-3 text-xs"><Plus className="h-3.5 w-3.5 mr-1" /> নতুন</Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
@@ -106,39 +120,78 @@ function SalesPage() {
         </Dialog>
       </div>
 
-      {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (
-        <div className="space-y-2">
-          {sales.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">কোনো বিক্রয় নেই।</p>}
-          {sales.map((s) => (
-            <Card key={s.id} className="p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4 text-emerald-600" />
-                    <p className="font-semibold truncate">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
-                  </div>
-                  {s.customer_phone && <p className="text-xs text-muted-foreground">{s.customer_phone}</p>}
-                  <p className="text-xs text-muted-foreground">{s.sale_date} • {s.payment_method}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
-                    <span>মোট: <b>৳{Number(s.total).toLocaleString("bn-BD")}</b></span>
-                    <span className="text-emerald-600">পরিশোধিত: ৳{Number(s.paid).toLocaleString("bn-BD")}</span>
-                    {Number(s.due) > 0 && <span className="text-rose-600">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
-                  </div>
+      {/* Stats strip */}
+      <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/60 bg-card/40 p-2 text-center">
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">মোট</div>
+          <div className="text-sm font-bold">৳{totals.total.toLocaleString("bn-BD")}</div>
+        </div>
+        <div className="border-x border-border/60">
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">পরিশোধিত</div>
+          <div className="text-sm font-bold text-emerald-600">৳{totals.paid.toLocaleString("bn-BD")}</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">বাকি</div>
+          <div className={`text-sm font-bold ${totals.due > 0 ? "text-rose-600" : "text-muted-foreground"}`}>৳{totals.due.toLocaleString("bn-BD")}</div>
+        </div>
+      </div>
+
+      {/* Search */}
+      <Input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="গ্রাহক / ফোন / তারিখ খুঁজুন"
+        className="h-9 rounded-full bg-card/40 text-sm"
+      />
+
+      {loading ? (
+        <div className="space-y-1.5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-12 animate-pulse rounded-lg bg-muted/40" />
+          ))}
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-border/60 bg-card/30 divide-y divide-border/50">
+          {filtered.length === 0 && (
+            <div className="flex flex-col items-center gap-1 py-10 text-xs text-muted-foreground">
+              <ShoppingCart className="h-5 w-5 opacity-60" />
+              <span>কোনো বিক্রয় নেই</span>
+            </div>
+          )}
+          {filtered.map((s) => {
+            const due = Number(s.due);
+            return (
+              <div key={s.id} className="group flex items-center gap-2 px-2.5 py-2 transition-colors hover:bg-muted/40">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                  <ShoppingCart className="h-3.5 w-3.5" />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Button size="icon" variant="ghost" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
-                    <Printer className="h-4 w-4" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-medium leading-tight">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+                    {due > 0 && <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-600">বাকি ৳{due.toLocaleString("bn-BD")}</span>}
+                  </div>
+                  <p className="truncate text-[10px] text-muted-foreground">
+                    {s.sale_date}{s.payment_method ? ` • ${s.payment_method}` : ""}{s.customer_phone ? ` • ${s.customer_phone}` : ""}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-bold leading-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
+                  <div className="text-[10px] text-emerald-600">৳{Number(s.paid).toLocaleString("bn-BD")}</div>
+                </div>
+                <div className="flex items-center opacity-70 transition-opacity group-hover:opacity-100">
+                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
+                    <Printer className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="icon" variant="ghost" onClick={() => setEditing(s)} title="এডিট">
-                    <Pencil className="h-4 w-4" />
+                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditing(s)} title="এডিট">
+                    <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
-                    <Trash2 className="h-4 w-4 text-rose-500" />
+                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => remove(s.id)} title="মুছুন">
+                    <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                   </Button>
                 </div>
               </div>
-            </Card>
-          ))}
+            );
+          })}
         </div>
       )}
       <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
