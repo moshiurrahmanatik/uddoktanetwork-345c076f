@@ -167,7 +167,7 @@ function AboutDeveloper() {
           “প্রযুক্তি তখনই সফল, যখন একজন গ্রামীণ উদ্যোক্তা সেটা ব্যবহার করে তাঁর সেবাকে আরও দ্রুত ও নির্ভুলভাবে মানুষের কাছে পৌঁছে দিতে পারেন।”
         </blockquote>
         <div className="relative mt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          — মোশিউর আতিক
+          — মোঃ মোশিউর রহমান আতিক
         </div>
       </section>
 
