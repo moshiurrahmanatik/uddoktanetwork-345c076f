@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
+import { useEffect, useState } from "react";
 import devPhoto from "@/assets/moshiur-green-theme.jpg";
-import { useProfile } from "@/hooks/use-profile";
-import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
-import { toast } from "sonner";
+import { getSetting } from "@/lib/app-settings";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const DEV_URL = "https://uddoktanetwork.com/about-developer";
