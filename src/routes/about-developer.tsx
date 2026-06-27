@@ -198,7 +198,11 @@ function AboutDeveloper() {
         </aside>
       </section>
 
+      {/* Team */}
+      <TeamSection />
+
       {/* Footer CTA */}
+
       <section className="rounded-3xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
