@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Code2, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Sparkles, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
+import { ArrowLeft, Code2, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useProfile } from "@/hooks/use-profile";
 import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
@@ -80,9 +80,6 @@ function AboutDeveloper() {
         <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
           <ArrowLeft className="h-3.5 w-3.5" /> হোম
         </Link>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] uppercase tracking-widest text-muted-foreground">
-          <Sparkles className="h-3 w-3" /> Issue No. 01 · Developer Profile
-        </span>
       </div>
 
       {/* Magazine hero — featured story */}
