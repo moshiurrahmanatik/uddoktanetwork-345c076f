@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
+import { useEffect, useState } from "react";
 import devPhoto from "@/assets/moshiur-green-theme.jpg";
-import { useProfile } from "@/hooks/use-profile";
-import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
-import { toast } from "sonner";
+import { getSetting } from "@/lib/app-settings";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const DEV_URL = "https://uddoktanetwork.com/about-developer";
@@ -41,10 +39,7 @@ export const Route = createFileRoute("/about-developer")({
 });
 
 function AboutDeveloper() {
-  const { isAdmin } = useProfile();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getSetting<{ url: string }>("developer_photo_url").then((v) => {
@@ -52,25 +47,6 @@ function AboutDeveloper() {
     });
   }, []);
 
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("শুধু ছবি আপলোড করুন");
-      return;
-    }
-    setUploading(true);
-    try {
-      const url = await uploadDeveloperPhoto(file);
-      setPhotoUrl(`${url}?t=${Date.now()}`);
-      toast.success("ছবি আপডেট হয়েছে");
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "আপলোড ব্যর্থ");
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  }
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 px-2 py-6 sm:px-4 sm:py-10">
@@ -109,20 +85,8 @@ function AboutDeveloper() {
             <div className="absolute left-4 top-4 rounded-full bg-background/85 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-foreground backdrop-blur">
               The Maker
             </div>
-            {isAdmin && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={uploading}
-                  className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground shadow-card hover:bg-muted disabled:opacity-60"
-                  aria-label="ছবি আপলোড"
-                >
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                </button>
-                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
-              </>
-            )}
+
+
           </div>
         </div>
 
