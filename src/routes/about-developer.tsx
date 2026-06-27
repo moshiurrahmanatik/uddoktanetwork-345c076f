@@ -72,7 +72,9 @@ function AboutDeveloper() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-4xl space-y-8 px-2 py-6 sm:px-4 sm:py-10">
+      <TeamModalMount />
+
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary">
