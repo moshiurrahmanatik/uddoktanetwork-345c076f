@@ -543,19 +543,34 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
     onSaved();
   };
 
+  const incQty = (i: number) => setItems((c) => c.map((it, idx) => idx === i ? { ...it, quantity: it.quantity + 1 } : it));
+  const decQty = (i: number) => setItems((c) => c.map((it, idx) => idx === i ? { ...it, quantity: Math.max(1, it.quantity - 1) } : it));
+  const change = (Number(paid) || 0) > total ? (Number(paid) || 0) - total : 0;
+  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("bn-BD")}`;
+
   return (
     <Dialog open={!!sale} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>বিক্রয় এডিট</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Pencil className="h-4 w-4 text-primary" /> বিক্রয় এডিট
+            <span className="ml-auto text-[10px] font-mono text-muted-foreground">#{formatReceiptNo(sale.id)}</span>
+          </DialogTitle>
+        </DialogHeader>
         <div className="space-y-3">
-          <CustomerPicker userId={(sale as any).user_id ?? ""} value={customer} onChange={setCustomer} />
-          <div>
-            <label className="text-xs font-medium">তারিখ</label>
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
+          <Card className="p-3 space-y-2 border-border/60 bg-card/40">
+            <CustomerPicker userId={(sale as any).user_id ?? ""} value={customer} onChange={setCustomer} />
+            <div className="flex items-center gap-2">
+              <label className="text-[11px] text-muted-foreground">তারিখ</label>
+              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-8 flex-1 text-xs" />
+            </div>
+          </Card>
 
-          <Card className="p-2 space-y-1">
-            <p className="text-xs font-semibold mb-1">আইটেম</p>
+          <Card className="p-3 space-y-2 border-border/60 bg-card/40">
+            <p className="text-xs font-semibold flex items-center gap-1.5">
+              <ShoppingCart className="h-3.5 w-3.5 text-primary" /> আইটেম
+              {items.length > 0 && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">{items.length}টি</span>}
+            </p>
             <SearchableItemPicker products={products} onAdd={(it) => setItems((c) => {
               if (it.product_id) {
                 const idx = c.findIndex((x) => x.product_id === it.product_id);
@@ -564,38 +579,70 @@ function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | nul
               return [...c, it];
             })} />
             {loadingItems ? (
-              <p className="text-xs text-muted-foreground">লোড হচ্ছে…</p>
+              <p className="text-xs text-muted-foreground text-center py-2">লোড হচ্ছে…</p>
             ) : items.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-2">কোনো আইটেম নেই</p>
             ) : items.map((it, i) => (
-              <div key={i} className="flex items-center gap-1 text-sm">
-                <Input value={it.product_name} onChange={(e) => updateItem(i, { product_name: e.target.value })} placeholder="পণ্য/সেবা" className="flex-1 h-8" />
-                <Input type="number" value={it.quantity} onChange={(e) => updateItem(i, { quantity: Number(e.target.value) || 0 })} className="w-14 h-8" />
-                <span>×</span>
-                <Input type="number" value={it.unit_price} onChange={(e) => updateItem(i, { unit_price: Number(e.target.value) || 0 })} className="w-20 h-8" />
-                <Button size="icon" variant="ghost" onClick={() => removeItem(i)}><X className="h-3 w-3" /></Button>
+              <div key={i} className="rounded-lg border border-border/40 bg-background/40 p-2 space-y-1.5">
+                <div className="flex items-start gap-1.5">
+                  <Input value={it.product_name} onChange={(e) => updateItem(i, { product_name: e.target.value })}
+                    placeholder="পণ্য/সেবা" className="h-8 flex-1 text-sm font-medium" />
+                  <Button size="icon" variant="ghost" onClick={() => removeItem(i)} className="h-7 w-7 shrink-0">
+                    <X className="h-3.5 w-3.5 text-rose-500" />
+                  </Button>
+                </div>
+                <div className="flex items-center gap-1.5 text-sm">
+                  <div className="flex items-center rounded-md border border-border/60 bg-background">
+                    <button type="button" onClick={() => decQty(i)} className="grid h-7 w-7 place-items-center text-muted-foreground hover:bg-muted">−</button>
+                    <Input type="number" value={it.quantity} onChange={(e) => updateItem(i, { quantity: Number(e.target.value) || 0 })}
+                      className="h-7 w-12 border-0 bg-transparent p-0 text-center text-xs shadow-none focus-visible:ring-0" />
+                    <button type="button" onClick={() => incQty(i)} className="grid h-7 w-7 place-items-center text-muted-foreground hover:bg-muted">+</button>
+                  </div>
+                  <span className="text-xs text-muted-foreground">×</span>
+                  <Input type="number" value={it.unit_price} onChange={(e) => updateItem(i, { unit_price: Number(e.target.value) || 0 })} className="h-7 w-20 text-xs" />
+                  <div className="ml-auto text-sm font-bold text-primary">{fmt(it.quantity * it.unit_price)}</div>
+                </div>
               </div>
             ))}
           </Card>
 
-          <div className="space-y-1 text-sm">
-            <div className="flex justify-between"><span>সাবটোটাল</span><b>৳{subtotal.toLocaleString("bn-BD")}</b></div>
-            <div className="flex justify-between items-center gap-2"><span>ছাড়</span><Input type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} className="w-24 h-8 text-right" /></div>
-            <div className="flex justify-between text-base"><span>মোট</span><b>৳{total.toLocaleString("bn-BD")}</b></div>
-            <div className="flex justify-between items-center gap-2"><span>পরিশোধিত</span><Input type="number" value={paid} onChange={(e) => setPaid(e.target.value)} className="w-24 h-8 text-right" /></div>
-            <div className="flex justify-between"><span>বাকি</span><b className={due > 0 ? "text-rose-600" : "text-emerald-600"}>৳{due.toLocaleString("bn-BD")}</b></div>
-            <div className="flex gap-2 pt-1">
-              {["cash", "bkash", "nagad", "card"].map((m) => (
-                <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`px-3 py-1 rounded-md text-xs ${method === m ? "bg-primary text-primary-foreground" : "border"}`}>{m}</button>
-              ))}
+          <Card className="p-3 space-y-2 border-border/60 bg-gradient-to-br from-primary/5 to-card/40">
+            <div className="flex justify-between text-sm"><span className="text-muted-foreground">সাবটোটাল</span><b>{fmt(subtotal)}</b></div>
+            <div className="flex items-center gap-2"><span className="text-sm text-muted-foreground flex-1">ছাড়</span>
+              <Input type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} className="h-8 w-24 text-right text-sm" />
             </div>
-          </div>
-          <div>
-            <label className="text-xs font-medium">নোট</label>
-            <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
-          <Button onClick={save} disabled={busy} className="w-full">{busy ? "সংরক্ষণ…" : "সংরক্ষণ"}</Button>
+            <div className="flex justify-between rounded-lg bg-primary/10 px-3 py-2 text-base"><span className="font-semibold">মোট</span><b className="text-primary">{fmt(total)}</b></div>
+            <div className="flex items-center gap-2"><span className="text-sm text-muted-foreground flex-1">পরিশোধিত</span>
+              <Input type="number" value={paid} onChange={(e) => setPaid(e.target.value)} className="h-8 w-24 text-right text-sm" />
+            </div>
+            <div className="flex gap-1">
+              <button type="button" onClick={() => setPaid(String(total))} className="flex-1 rounded-md border border-border/60 px-2 py-1 text-[10px] hover:bg-primary hover:text-primary-foreground transition">পুরো</button>
+              <button type="button" onClick={() => setPaid(String(Math.round(total / 2)))} className="flex-1 rounded-md border border-border/60 px-2 py-1 text-[10px] hover:bg-primary hover:text-primary-foreground transition">অর্ধেক</button>
+              <button type="button" onClick={() => setPaid("0")} className="flex-1 rounded-md border border-border/60 px-2 py-1 text-[10px] hover:bg-rose-500 hover:text-white transition">বাকি</button>
+            </div>
+            {change > 0 ? (
+              <div className="flex justify-between rounded-md bg-emerald-500/10 px-3 py-1.5 text-sm"><span className="font-medium text-emerald-700">ফেরত</span><b className="text-emerald-700">{fmt(change)}</b></div>
+            ) : (
+              <div className={`flex justify-between rounded-md px-3 py-1.5 text-sm ${due > 0 ? "bg-rose-500/10" : "bg-muted/40"}`}>
+                <span className="font-medium">বাকি</span><b className={due > 0 ? "text-rose-600" : "text-emerald-600"}>{fmt(Math.max(0, due))}</b>
+              </div>
+            )}
+            <div>
+              <div className="text-[10px] text-muted-foreground mb-1">পেমেন্ট মাধ্যম</div>
+              <div className="grid grid-cols-4 gap-1">
+                {[{k:"cash",l:"ক্যাশ"},{k:"bkash",l:"বিকাশ"},{k:"nagad",l:"নগদ"},{k:"card",l:"কার্ড"}].map((m) => (
+                  <button key={m.k} type="button" onClick={() => setMethod(m.k)}
+                    className={`rounded-md border px-2 py-1.5 text-[11px] transition ${method === m.k ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>{m.l}</button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] text-muted-foreground">নোট</label>
+              <Input value={notes} onChange={(e) => setNotes(e.target.value)} className="h-8 text-xs" />
+            </div>
+          </Card>
+
+          <Button onClick={save} disabled={busy} className="w-full h-10">{busy ? "সংরক্ষণ…" : "সংরক্ষণ"}</Button>
         </div>
       </DialogContent>
     </Dialog>
