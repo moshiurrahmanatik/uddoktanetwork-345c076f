@@ -36,6 +36,8 @@ function SalesPage() {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [editing, setEditing] = useState<Sale | null>(null);
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<"all" | "due" | "paid">("all");
 
   const load = async () => {
     setLoading(true);
