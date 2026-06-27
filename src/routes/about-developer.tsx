@@ -41,10 +41,7 @@ export const Route = createFileRoute("/about-developer")({
 });
 
 function AboutDeveloper() {
-  const { isAdmin } = useProfile();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getSetting<{ url: string }>("developer_photo_url").then((v) => {
@@ -52,25 +49,6 @@ function AboutDeveloper() {
     });
   }, []);
 
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("শুধু ছবি আপলোড করুন");
-      return;
-    }
-    setUploading(true);
-    try {
-      const url = await uploadDeveloperPhoto(file);
-      setPhotoUrl(`${url}?t=${Date.now()}`);
-      toast.success("ছবি আপডেট হয়েছে");
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "আপলোড ব্যর্থ");
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  }
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 px-2 py-6 sm:px-4 sm:py-10">
