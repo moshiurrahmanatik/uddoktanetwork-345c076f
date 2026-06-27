@@ -80,65 +80,137 @@ function SalesPage() {
     setReceiptOpen(true);
   };
 
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "due" | "paid">("all");
+
+  const filtered = sales.filter((s) => {
+    if (filter === "due" && Number(s.due) <= 0) return false;
+    if (filter === "paid" && Number(s.due) > 0) return false;
+    if (!query.trim()) return true;
+    const q = query.toLowerCase();
+    return (s.customer_name ?? "").toLowerCase().includes(q)
+      || (s.customer_phone ?? "").toLowerCase().includes(q);
+  });
+
+  const stats = sales.reduce(
+    (a, s) => ({
+      total: a.total + Number(s.total),
+      paid: a.paid + Number(s.paid),
+      due: a.due + Number(s.due),
+    }),
+    { total: 0, paid: 0, due: 0 },
+  );
+
+  const fmt = (n: number) => `৳${n.toLocaleString("bn-BD")}`;
+  const methodEmoji: Record<string, string> = { cash: "💵", bkash: "📱", nagad: "📲", card: "💳" };
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">বেচাকেনা</h1>
-          <p className="text-sm text-muted-foreground">{sales.length} টি বিক্রয়</p>
+    <div className="space-y-5">
+      {/* Hero header with gradient */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent p-5 sm:p-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-teal-400/20 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30">
+              <ShoppingCart className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">বেচাকেনা</h1>
+              <p className="text-xs text-muted-foreground sm:text-sm">মোট {sales.length.toLocaleString("bn-BD")} টি বিক্রয় রেকর্ড</p>
+            </div>
+          </div>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/30 hover:opacity-90">
+                <Plus className="h-4 w-4 mr-1" /> নতুন বিক্রি
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
+              <NewSaleForm
+                userId={user?.id ?? ""}
+                products={products}
+                onSaved={(receipt) => {
+                  setOpen(false);
+                  load();
+                  if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+                }}
+              />
+            </DialogContent>
+          </Dialog>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-1" /> নতুন বিক্রি</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
-            <NewSaleForm
-              userId={user?.id ?? ""}
-              products={products}
-              onSaved={(receipt) => {
-                setOpen(false);
-                load();
-                if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+
+        {/* Stats */}
+        <div className="relative mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <StatChip icon={<TrendingUp className="h-4 w-4" />} label="মোট বিক্রি" value={fmt(stats.total)} tone="emerald" />
+          <StatChip icon={<Wallet className="h-4 w-4" />} label="পরিশোধিত" value={fmt(stats.paid)} tone="sky" />
+          <StatChip icon={<AlertCircle className="h-4 w-4" />} label="বকেয়া" value={fmt(stats.due)} tone="rose" />
+        </div>
       </div>
 
-      {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (
-        <div className="space-y-2">
-          {sales.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">কোনো বিক্রয় নেই।</p>}
-          {sales.map((s) => (
-            <Card key={s.id} className="p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4 text-emerald-600" />
-                    <p className="font-semibold truncate">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
-                  </div>
-                  {s.customer_phone && <p className="text-xs text-muted-foreground">{s.customer_phone}</p>}
-                  <p className="text-xs text-muted-foreground">{s.sale_date} • {s.payment_method}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
-                    <span>মোট: <b>৳{Number(s.total).toLocaleString("bn-BD")}</b></span>
-                    <span className="text-emerald-600">পরিশোধিত: ৳{Number(s.paid).toLocaleString("bn-BD")}</span>
-                    {Number(s.due) > 0 && <span className="text-rose-600">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Button size="icon" variant="ghost" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
-                    <Printer className="h-4 w-4" />
-                  </Button>
-                  <Button size="icon" variant="ghost" onClick={() => setEditing(s)} title="এডিট">
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
-                    <Trash2 className="h-4 w-4 text-rose-500" />
-                  </Button>
-                </div>
-              </div>
-            </Card>
+      {/* Search + filters */}
+      <div className="flex flex-wrap gap-2">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="গ্রাহক/ফোন দিয়ে খুঁজুন" className="pl-9 h-10 rounded-xl" />
+        </div>
+        <div className="inline-flex rounded-xl border border-border bg-muted/30 p-1">
+          {([["all", "সব"], ["due", "বাকি"], ["paid", "পরিশোধিত"]] as const).map(([k, lbl]) => (
+            <button key={k} onClick={() => setFilter(k)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${filter === k ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              {lbl}
+            </button>
           ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="grid gap-2">
+          {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted/40 animate-pulse" />)}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border p-10 text-center">
+          <Receipt className="mx-auto h-10 w-10 text-muted-foreground/50" />
+          <p className="mt-3 text-sm text-muted-foreground">কোনো বিক্রয় পাওয়া যায়নি।</p>
+        </div>
+      ) : (
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {filtered.map((s) => {
+            const hasDue = Number(s.due) > 0;
+            return (
+              <Card key={s.id} className="group relative overflow-hidden rounded-2xl border-border/60 p-0 transition-all hover:shadow-lg hover:-translate-y-0.5">
+                <div className={`absolute left-0 top-0 h-full w-1 ${hasDue ? "bg-rose-500" : "bg-emerald-500"}`} />
+                <div className="flex items-start gap-3 p-4 pl-5">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700 dark:from-emerald-900/40 dark:to-teal-900/40 dark:text-emerald-300 font-bold">
+                    {(s.customer_name || "ক")[0].toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-semibold truncate">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+                      <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">{fmt(Number(s.total))}</span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
+                      {s.customer_phone && <span className="inline-flex items-center gap-0.5"><Phone className="h-3 w-3" />{s.customer_phone}</span>}
+                      <span className="inline-flex items-center gap-0.5"><Calendar className="h-3 w-3" />{s.sale_date}</span>
+                      {s.payment_method && <span>{methodEmoji[s.payment_method] ?? "•"} {s.payment_method}</span>}
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1.5 text-[11px]">
+                        <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">পরিশোধিত {fmt(Number(s.paid))}</span>
+                        {hasDue && <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-300">বাকি {fmt(Number(s.due))}</span>}
+                      </div>
+                      <div className="flex items-center gap-0.5 opacity-70 transition group-hover:opacity-100">
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => printExisting(s)} title="প্রিন্ট"><Printer className="h-3.5 w-3.5" /></Button>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditing(s)} title="এডিট"><Pencil className="h-3.5 w-3.5" /></Button>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => remove(s.id)} title="মুছুন"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
       <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
@@ -148,6 +220,20 @@ function SalesPage() {
         onClose={() => setEditing(null)}
         onSaved={() => { setEditing(null); load(); }}
       />
+    </div>
+  );
+}
+
+function StatChip({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: "emerald" | "sky" | "rose" }) {
+  const tones = {
+    emerald: "from-emerald-500/15 to-emerald-500/5 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+    sky: "from-sky-500/15 to-sky-500/5 text-sky-700 dark:text-sky-300 border-sky-500/20",
+    rose: "from-rose-500/15 to-rose-500/5 text-rose-700 dark:text-rose-300 border-rose-500/20",
+  } as const;
+  return (
+    <div className={`rounded-xl border bg-gradient-to-br ${tones[tone]} p-2.5 sm:p-3`}>
+      <div className="flex items-center gap-1.5 text-[11px] font-medium opacity-80">{icon}<span className="truncate">{label}</span></div>
+      <div className="mt-0.5 text-sm font-extrabold sm:text-base">{value}</div>
     </div>
   );
 }
