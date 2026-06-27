@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Code2, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
+import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Upload, Loader2, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import devPhoto from "@/assets/moshiur-green-theme.jpg";
 import { useProfile } from "@/hooks/use-profile";
 import { getSetting, uploadDeveloperPhoto } from "@/lib/app-settings";
 import { toast } from "sonner";
@@ -96,9 +97,12 @@ function AboutDeveloper() {
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <Code2 className="h-24 w-24 text-primary/40" />
-                </div>
+                <img
+                  src={devPhoto}
+                  alt="মোঃ মোশিউর রহমান আতিক"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
               )}
             </div>
             {/* corner stamp */}
