@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, Printer, Pencil } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, Search, TrendingUp, Wallet, AlertCircle, Receipt, User, Phone, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
@@ -36,6 +36,8 @@ function SalesPage() {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [editing, setEditing] = useState<Sale | null>(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "today" | "due">("all");
 
   const load = async () => {
     setLoading(true);
@@ -80,60 +82,152 @@ function SalesPage() {
     setReceiptOpen(true);
   };
 
+  const today = new Date().toISOString().slice(0, 10);
+  const stats = {
+    count: sales.length,
+    total: sales.reduce((a, b) => a + Number(b.total), 0),
+    paid: sales.reduce((a, b) => a + Number(b.paid), 0),
+    due: sales.reduce((a, b) => a + Number(b.due), 0),
+    todayTotal: sales.filter((s) => s.sale_date === today).reduce((a, b) => a + Number(b.total), 0),
+    todayCount: sales.filter((s) => s.sale_date === today).length,
+  };
+
+  const filtered = sales.filter((s) => {
+    if (filter === "today" && s.sale_date !== today) return false;
+    if (filter === "due" && Number(s.due) <= 0) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (s.customer_name ?? "").toLowerCase().includes(q)
+      || (s.customer_phone ?? "").toLowerCase().includes(q);
+  });
+
+  const methodBadge = (m: string | null) => {
+    const map: Record<string, string> = {
+      cash: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+      bkash: "bg-pink-500/10 text-pink-600 border-pink-500/20",
+      nagad: "bg-orange-500/10 text-orange-600 border-orange-500/20",
+      card: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+    };
+    return map[m ?? "cash"] ?? "bg-muted text-foreground border-border";
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">বেচাকেনা</h1>
-          <p className="text-sm text-muted-foreground">{sales.length} টি বিক্রয়</p>
+    <div className="space-y-5">
+      {/* Hero header */}
+      <Card className="relative overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5">
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-elegant">
+              <Receipt className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">দোকান</p>
+              <h1 className="text-2xl font-bold leading-tight">বেচাকেনা</h1>
+              <p className="text-xs text-muted-foreground">{sales.length.toLocaleString("bn-BD")} টি রসিদ · আজ {stats.todayCount.toLocaleString("bn-BD")} টি</p>
+            </div>
+          </div>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="lg" className="shadow-elegant"><Plus className="h-4 w-4 mr-1" /> নতুন বিক্রি</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
+              <NewSaleForm
+                userId={user?.id ?? ""}
+                products={products}
+                onSaved={(receipt) => {
+                  setOpen(false);
+                  load();
+                  if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+                }}
+              />
+            </DialogContent>
+          </Dialog>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-1" /> নতুন বিক্রি</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
-            <NewSaleForm
-              userId={user?.id ?? ""}
-              products={products}
-              onSaved={(receipt) => {
-                setOpen(false);
-                load();
-                if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+      </Card>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <StatCard icon={TrendingUp} label="আজকের বিক্রয়" value={`৳${stats.todayTotal.toLocaleString("bn-BD")}`} tone="primary" />
+        <StatCard icon={Receipt} label="মোট বিক্রয়" value={`৳${stats.total.toLocaleString("bn-BD")}`} tone="indigo" />
+        <StatCard icon={Wallet} label="পরিশোধিত" value={`৳${stats.paid.toLocaleString("bn-BD")}`} tone="emerald" />
+        <StatCard icon={AlertCircle} label="মোট বাকি" value={`৳${stats.due.toLocaleString("bn-BD")}`} tone="rose" />
       </div>
 
-      {loading ? <p className="text-sm text-muted-foreground">লোড হচ্ছে…</p> : (
+      {/* Search + filter */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[180px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="নাম বা ফোন দিয়ে খুঁজুন…" className="pl-9 h-10" />
+        </div>
+        <div className="flex rounded-lg border bg-card p-1">
+          {([
+            { k: "all", l: "সব" },
+            { k: "today", l: "আজ" },
+            { k: "due", l: "বাকি" },
+          ] as const).map((t) => (
+            <button key={t.k} onClick={() => setFilter(t.k)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${filter === t.k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+              {t.l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* List */}
+      {loading ? (
         <div className="space-y-2">
-          {sales.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">কোনো বিক্রয় নেই।</p>}
-          {sales.map((s) => (
-            <Card key={s.id} className="p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4 text-emerald-600" />
-                    <p className="font-semibold truncate">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+          {[...Array(4)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-muted/40 animate-pulse" />)}
+        </div>
+      ) : filtered.length === 0 ? (
+        <Card className="p-10 text-center">
+          <ShoppingCart className="h-10 w-10 mx-auto text-muted-foreground/40 mb-2" />
+          <p className="text-sm text-muted-foreground">{query || filter !== "all" ? "কোনো মিল পাওয়া যায়নি" : "এখনো কোনো বিক্রয় নেই — নতুন বিক্রি দিয়ে শুরু করুন"}</p>
+        </Card>
+      ) : (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {filtered.map((s) => (
+            <Card key={s.id} className="group relative overflow-hidden p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elegant">
+              <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-primary to-primary/30" />
+              <div className="flex items-start justify-between gap-2 pl-2">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate text-sm">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+                      {s.customer_phone && (
+                        <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                          <Phone className="h-3 w-3" /> {s.customer_phone}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  {s.customer_phone && <p className="text-xs text-muted-foreground">{s.customer_phone}</p>}
-                  <p className="text-xs text-muted-foreground">{s.sale_date} • {s.payment_method}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
-                    <span>মোট: <b>৳{Number(s.total).toLocaleString("bn-BD")}</b></span>
-                    <span className="text-emerald-600">পরিশোধিত: ৳{Number(s.paid).toLocaleString("bn-BD")}</span>
-                    {Number(s.due) > 0 && <span className="text-rose-600">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span className="inline-flex items-center gap-1 rounded-full border bg-muted/40 px-2 py-0.5">
+                      <Calendar className="h-3 w-3" /> {s.sale_date}
+                    </span>
+                    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-semibold uppercase ${methodBadge(s.payment_method)}`}>
+                      {s.payment_method ?? "cash"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs pt-0.5">
+                    <span>মোট: <b className="text-foreground">৳{Number(s.total).toLocaleString("bn-BD")}</b></span>
+                    <span className="text-emerald-600">দেয়া: ৳{Number(s.paid).toLocaleString("bn-BD")}</span>
+                    {Number(s.due) > 0 && <span className="text-rose-600 font-semibold">বাকি: ৳{Number(s.due).toLocaleString("bn-BD")}</span>}
                   </div>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Button size="icon" variant="ghost" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
-                    <Printer className="h-4 w-4" />
+                <div className="flex flex-col gap-0.5 opacity-70 group-hover:opacity-100 transition">
+                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
+                    <Printer className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="icon" variant="ghost" onClick={() => setEditing(s)} title="এডিট">
-                    <Pencil className="h-4 w-4" />
+                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditing(s)} title="এডিট">
+                    <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="icon" variant="ghost" onClick={() => remove(s.id)}>
-                    <Trash2 className="h-4 w-4 text-rose-500" />
+                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove(s.id)}>
+                    <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                   </Button>
                 </div>
               </div>
@@ -149,6 +243,24 @@ function SalesPage() {
         onSaved={() => { setEditing(null); load(); }}
       />
     </div>
+  );
+}
+
+function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string; value: string; tone: "primary" | "emerald" | "rose" | "indigo" }) {
+  const tones: Record<string, string> = {
+    primary: "from-primary/15 to-primary/5 text-primary",
+    emerald: "from-emerald-500/15 to-emerald-500/5 text-emerald-600",
+    rose: "from-rose-500/15 to-rose-500/5 text-rose-600",
+    indigo: "from-indigo-500/15 to-indigo-500/5 text-indigo-600",
+  };
+  return (
+    <Card className={`relative overflow-hidden border-0 bg-gradient-to-br ${tones[tone]} p-3`}>
+      <div className="flex items-center justify-between">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+        <Icon className="h-4 w-4 opacity-70" />
+      </div>
+      <p className="mt-1.5 text-lg font-bold tabular-nums text-foreground">{value}</p>
+    </Card>
   );
 }
 
