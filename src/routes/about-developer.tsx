@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Quote, Calendar, Award, Users, Github, Linkedin } from "lucide-react";
+import { ArrowLeft, Mail, Globe, MapPin, Facebook, ExternalLink, Heart, Quote, Calendar, Award, Users, Github, Linkedin, Briefcase } from "lucide-react";
 import { useEffect, useState } from "react";
 import devPhoto from "@/assets/moshiur-green-theme.jpg";
 import { getSetting } from "@/lib/app-settings";
