@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, Printer, Pencil } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen } from "lucide-react";
 import { toast } from "sonner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
@@ -81,17 +81,58 @@ function SalesPage() {
   };
 
   const [query, setQuery] = useState("");
-  const filtered = sales.filter((s) => {
-    if (!query.trim()) return true;
-    const q = query.toLowerCase();
-    return (s.customer_name ?? "").toLowerCase().includes(q)
-      || (s.customer_phone ?? "").toLowerCase().includes(q)
-      || s.sale_date.includes(q);
-  });
-  const totals = filtered.reduce(
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [method, setMethod] = useState<"all" | "cash" | "bkash" | "nagad" | "card">("all");
+  const [sortBy, setSortBy] = useState<"new" | "old" | "high" | "low">("new");
+  const [showFilters, setShowFilters] = useState(false);
+  const [pageSize, setPageSize] = useState(20);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = sales.filter((s) => {
+      if (q) {
+        const hit = (s.customer_name ?? "").toLowerCase().includes(q)
+          || (s.customer_phone ?? "").toLowerCase().includes(q)
+          || s.sale_date.includes(q);
+        if (!hit) return false;
+      }
+      if (fromDate && s.sale_date < fromDate) return false;
+      if (toDate && s.sale_date > toDate) return false;
+      if (method !== "all" && (s.payment_method ?? "") !== method) return false;
+      return true;
+    });
+    list.sort((a, b) => {
+      if (sortBy === "new") return b.sale_date.localeCompare(a.sale_date);
+      if (sortBy === "old") return a.sale_date.localeCompare(b.sale_date);
+      if (sortBy === "high") return Number(b.total) - Number(a.total);
+      return Number(a.total) - Number(b.total);
+    });
+    return list;
+  }, [sales, query, fromDate, toDate, method, sortBy]);
+
+  const totals = useMemo(() => filtered.reduce(
     (a, s) => ({ total: a.total + Number(s.total), paid: a.paid + Number(s.paid), due: a.due + Number(s.due) }),
     { total: 0, paid: 0, due: 0 },
-  );
+  ), [filtered]);
+
+  const visible = filtered.slice(0, pageSize);
+  useEffect(() => { setPageSize(20); }, [query, fromDate, toDate, method, sortBy]);
+
+  // Infinite scroll sentinel
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) setPageSize((n) => Math.min(n + 20, filtered.length));
+    }, { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [filtered.length, visible.length]);
+
+  const activeFilterCount = (fromDate ? 1 : 0) + (toDate ? 1 : 0) + (method !== "all" ? 1 : 0) + (sortBy !== "new" ? 1 : 0);
+  const clearFilters = () => { setFromDate(""); setToDate(""); setMethod("all"); setSortBy("new"); };
 
   return (
     <div className="space-y-3">
@@ -124,75 +165,163 @@ function SalesPage() {
       <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/60 bg-card/40 p-2 text-center">
         <div>
           <div className="text-[10px] uppercase tracking-wide text-muted-foreground">মোট</div>
-          <div className="text-sm font-bold">৳{totals.total.toLocaleString("bn-BD")}</div>
+          <div className="text-xs font-bold sm:text-sm">৳{totals.total.toLocaleString("bn-BD")}</div>
         </div>
         <div className="border-x border-border/60">
           <div className="text-[10px] uppercase tracking-wide text-muted-foreground">পরিশোধিত</div>
-          <div className="text-sm font-bold text-emerald-600">৳{totals.paid.toLocaleString("bn-BD")}</div>
+          <div className="text-xs font-bold text-emerald-600 sm:text-sm">৳{totals.paid.toLocaleString("bn-BD")}</div>
         </div>
         <div>
           <div className="text-[10px] uppercase tracking-wide text-muted-foreground">বাকি</div>
-          <div className={`text-sm font-bold ${totals.due > 0 ? "text-rose-600" : "text-muted-foreground"}`}>৳{totals.due.toLocaleString("bn-BD")}</div>
+          <div className={`text-xs font-bold sm:text-sm ${totals.due > 0 ? "text-rose-600" : "text-muted-foreground"}`}>৳{totals.due.toLocaleString("bn-BD")}</div>
         </div>
       </div>
 
-      {/* Search */}
-      <Input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="গ্রাহক / ফোন / তারিখ খুঁজুন"
-        className="h-9 rounded-full bg-card/40 text-sm"
-      />
+      {/* Search + filter toggle */}
+      <div className="flex gap-2">
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="গ্রাহক / ফোন / তারিখ"
+          className="h-9 flex-1 rounded-full bg-card/40 text-sm"
+        />
+        <Button type="button" size="sm" variant="outline"
+          onClick={() => setShowFilters((v) => !v)}
+          className="h-9 shrink-0 rounded-full px-3 text-xs">
+          <SlidersHorizontal className="h-3.5 w-3.5 sm:mr-1" />
+          <span className="hidden sm:inline">ফিল্টার</span>
+          {activeFilterCount > 0 && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{activeFilterCount}</span>}
+        </Button>
+      </div>
+
+      {showFilters && (
+        <div className="space-y-2 rounded-xl border border-border/60 bg-card/40 p-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[10px] text-muted-foreground">থেকে</label>
+              <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="h-8 text-xs" />
+            </div>
+            <div>
+              <label className="text-[10px] text-muted-foreground">পর্যন্ত</label>
+              <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="h-8 text-xs" />
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] text-muted-foreground mb-1">পেমেন্ট</div>
+            <div className="flex flex-wrap gap-1">
+              {(["all", "cash", "bkash", "nagad", "card"] as const).map((m) => (
+                <button key={m} type="button" onClick={() => setMethod(m)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] capitalize transition ${method === m ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                  {m === "all" ? "সব" : m}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] text-muted-foreground mb-1">সাজান</div>
+            <div className="flex flex-wrap gap-1">
+              {([
+                { k: "new", l: "সর্বশেষ" }, { k: "old", l: "পুরনো" },
+                { k: "high", l: "দাম ↑" }, { k: "low", l: "দাম ↓" },
+              ] as const).map(({ k, l }) => (
+                <button key={k} type="button" onClick={() => setSortBy(k)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] transition ${sortBy === k ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+          {activeFilterCount > 0 && (
+            <button onClick={clearFilters} className="text-[11px] text-primary underline-offset-2 hover:underline">ফিল্টার রিসেট</button>
+          )}
+        </div>
+      )}
 
       {loading ? (
         <div className="space-y-1.5">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-12 animate-pulse rounded-lg bg-muted/40" />
+            <div key={i} className="flex items-center gap-2 rounded-lg border border-border/40 bg-card/30 p-2">
+              <div className="h-8 w-8 shrink-0 animate-pulse rounded-lg bg-muted/60" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-1/2 animate-pulse rounded bg-muted/60" />
+                <div className="h-2.5 w-1/3 animate-pulse rounded bg-muted/40" />
+              </div>
+              <div className="h-4 w-16 animate-pulse rounded bg-muted/60" />
+            </div>
           ))}
         </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/30 px-4 py-12 text-center">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+            <PackageOpen className="h-7 w-7" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold">{sales.length === 0 ? "এখনো কোনো বিক্রয় নেই" : "ফিল্টারে কিছু মেলেনি"}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {sales.length === 0 ? "নতুন বিক্রয় যোগ করে শুরু করুন।" : "অন্য তারিখ/পেমেন্ট দিয়ে আবার চেষ্টা করুন।"}
+            </p>
+          </div>
+          {sales.length === 0 ? (
+            <Button size="sm" onClick={() => setOpen(true)} className="h-8 rounded-full px-4 text-xs">
+              <Plus className="h-3.5 w-3.5 mr-1" /> নতুন বিক্রি
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" onClick={clearFilters} className="h-8 rounded-full px-4 text-xs">ফিল্টার রিসেট</Button>
+          )}
+        </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border/60 bg-card/30 divide-y divide-border/50">
-          {filtered.length === 0 && (
-            <div className="flex flex-col items-center gap-1 py-10 text-xs text-muted-foreground">
-              <ShoppingCart className="h-5 w-5 opacity-60" />
-              <span>কোনো বিক্রয় নেই</span>
+        <>
+          <div className="overflow-hidden rounded-xl border border-border/60 bg-card/30 divide-y divide-border/50">
+            {visible.map((s) => {
+              const due = Number(s.due);
+              return (
+                <div key={s.id} className="group flex items-center gap-2 px-2 py-2 transition-colors hover:bg-muted/40 sm:px-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1 gap-y-0.5">
+                      <p className="truncate text-sm font-medium leading-tight">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+                      {due > 0 && <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-600">বাকি ৳{due.toLocaleString("bn-BD")}</span>}
+                    </div>
+                    <p className="truncate text-[10px] text-muted-foreground">
+                      {s.sale_date}{s.payment_method ? ` • ${s.payment_method}` : ""}{s.customer_phone ? ` • ${s.customer_phone}` : ""}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="text-sm font-bold leading-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
+                    <div className="text-[10px] text-emerald-600">৳{Number(s.paid).toLocaleString("bn-BD")}</div>
+                  </div>
+                  <div className="flex shrink-0 items-center sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100">
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
+                      <Printer className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="hidden h-7 w-7 sm:inline-flex" onClick={() => setEditing(s)} title="এডিট">
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="hidden h-7 w-7 sm:inline-flex" onClick={() => remove(s.id)} title="মুছুন">
+                      <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                    </Button>
+                    <details className="relative sm:hidden">
+                      <summary className="grid h-7 w-7 cursor-pointer list-none place-items-center rounded-md hover:bg-muted/60">
+                        <span className="text-base leading-none">⋯</span>
+                      </summary>
+                      <div className="absolute right-0 z-10 mt-1 flex flex-col rounded-md border border-border bg-popover p-1 shadow-md">
+                        <button onClick={() => setEditing(s)} className="flex items-center gap-2 rounded px-2 py-1 text-xs hover:bg-muted"><Pencil className="h-3.5 w-3.5" /> এডিট</button>
+                        <button onClick={() => remove(s.id)} className="flex items-center gap-2 rounded px-2 py-1 text-xs text-rose-600 hover:bg-muted"><Trash2 className="h-3.5 w-3.5" /> মুছুন</button>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {visible.length < filtered.length && (
+            <div ref={sentinelRef} className="py-3 text-center text-[11px] text-muted-foreground">
+              আরও লোড হচ্ছে… ({visible.length}/{filtered.length})
             </div>
           )}
-          {filtered.map((s) => {
-            const due = Number(s.due);
-            return (
-              <div key={s.id} className="group flex items-center gap-2 px-2.5 py-2 transition-colors hover:bg-muted/40">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
-                  <ShoppingCart className="h-3.5 w-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-medium leading-tight">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
-                    {due > 0 && <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-600">বাকি ৳{due.toLocaleString("bn-BD")}</span>}
-                  </div>
-                  <p className="truncate text-[10px] text-muted-foreground">
-                    {s.sale_date}{s.payment_method ? ` • ${s.payment_method}` : ""}{s.customer_phone ? ` • ${s.customer_phone}` : ""}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <div className="text-sm font-bold leading-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
-                  <div className="text-[10px] text-emerald-600">৳{Number(s.paid).toLocaleString("bn-BD")}</div>
-                </div>
-                <div className="flex items-center opacity-70 transition-opacity group-hover:opacity-100">
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
-                    <Printer className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditing(s)} title="এডিট">
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => remove(s.id)} title="মুছুন">
-                    <Trash2 className="h-3.5 w-3.5 text-rose-500" />
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        </>
       )}
       <SaleReceiptDialog open={receiptOpen} onOpenChange={setReceiptOpen} data={receiptData} />
       <EditSaleDialog
