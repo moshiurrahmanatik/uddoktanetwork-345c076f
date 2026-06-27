@@ -97,9 +97,12 @@ function AboutDeveloper() {
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <Code2 className="h-24 w-24 text-primary/40" />
-                </div>
+                <img
+                  src={devPhoto}
+                  alt="মোঃ মোশিউর রহমান আতিক"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
               )}
             </div>
             {/* corner stamp */}
