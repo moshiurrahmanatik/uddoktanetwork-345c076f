@@ -90,7 +90,7 @@ function AboutDeveloper() {
         {/* Cover image */}
         <div className="md:col-span-5">
           <div className="group relative overflow-hidden rounded-3xl border border-border bg-card shadow-card">
-            <div className="aspect-[3/4] w-full bg-gradient-to-br from-primary/15 via-primary/5 to-background">
+            <div className="aspect-[1/1] w-full bg-gradient-to-br from-primary/15 via-primary/5 to-background">
               {photoUrl ? (
                 <img
                   src={photoUrl}
