@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen, Download, Search } from "lucide-react";
+import { formatReceiptNo } from "@/lib/utils";
 import { toast } from "sonner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 import { applyConsumableUsageForSale } from "@/lib/shop-consumables";
@@ -27,10 +28,13 @@ type Sale = {
 type Product = { id: string; name: string; sell_price: number; stock: number; unit: string | null; barcode: string | null; kind: "product" | "service"; category: string | null };
 type CartItem = { product_id: string | null; product_name: string; quantity: number; unit_price: number; extra_consumables?: { consumable_id: string; quantity: number }[] };
 
+type CustomerInfo = { area: string | null; nid: string | null; name: string | null };
+
 function SalesPage() {
   const { user } = useAuth();
   const [sales, setSales] = useState<Sale[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [custByPhone, setCustByPhone] = useState<Record<string, CustomerInfo>>({});
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -39,12 +43,18 @@ function SalesPage() {
 
   const load = async () => {
     setLoading(true);
-    const [s, p] = await Promise.all([
+    const [s, p, c] = await Promise.all([
       supabase.from("shop_sales").select("id,sale_date,customer_name,customer_phone,subtotal,discount,total,paid,due,payment_method,notes").order("created_at", { ascending: false }).limit(100),
       supabase.from("shop_products").select("id,name,sell_price,stock,unit,barcode,kind,category").eq("active", true).order("name"),
+      supabase.from("customers").select("name,phone,area,nid").eq("active", true).limit(2000),
     ]);
     setSales((s.data as Sale[]) ?? []);
     setProducts((p.data as Product[]) ?? []);
+    const map: Record<string, CustomerInfo> = {};
+    ((c.data as { name: string; phone: string | null; area: string | null; nid: string | null }[]) ?? []).forEach((x) => {
+      if (x.phone) map[x.phone.trim()] = { area: x.area, nid: x.nid, name: x.name };
+    });
+    setCustByPhone(map);
     setLoading(false);
   };
   useEffect(() => { if (user) load(); }, [user]);
@@ -84,22 +94,40 @@ function SalesPage() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [method, setMethod] = useState<"all" | "cash" | "bkash" | "nagad" | "card">("all");
+  const [area, setArea] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"new" | "old" | "high" | "low">("new");
   const [showFilters, setShowFilters] = useState(false);
   const [pageSize, setPageSize] = useState(20);
 
-  const filtered = useMemo(() => {
+  // Enrich sales with customer area/NID by phone
+  const enriched = useMemo(() => sales.map((s) => {
+    const info = s.customer_phone ? custByPhone[s.customer_phone.trim()] : undefined;
+    return { ...s, _area: info?.area ?? null, _nid: info?.nid ?? null };
+  }), [sales, custByPhone]);
+
+  // Base list: search + date filter (used for chip counts so chips reflect current search)
+  const baseList = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = sales.filter((s) => {
+    return enriched.filter((s) => {
       if (q) {
+        const receiptNo = formatReceiptNo(s.id);
         const hit = (s.customer_name ?? "").toLowerCase().includes(q)
           || (s.customer_phone ?? "").toLowerCase().includes(q)
+          || (s._nid ?? "").toLowerCase().includes(q)
+          || receiptNo.includes(q)
           || s.sale_date.includes(q);
         if (!hit) return false;
       }
       if (fromDate && s.sale_date < fromDate) return false;
       if (toDate && s.sale_date > toDate) return false;
+      return true;
+    });
+  }, [enriched, query, fromDate, toDate]);
+
+  const filtered = useMemo(() => {
+    const list = baseList.filter((s) => {
       if (method !== "all" && (s.payment_method ?? "") !== method) return false;
+      if (area !== "all" && (s._area ?? "—") !== area) return false;
       return true;
     });
     list.sort((a, b) => {
@@ -109,7 +137,29 @@ function SalesPage() {
       return Number(a.total) - Number(b.total);
     });
     return list;
-  }, [sales, query, fromDate, toDate, method, sortBy]);
+  }, [baseList, method, area, sortBy]);
+
+  // Live chip counts (computed against baseList so each chip shows what selecting it would yield)
+  const methodCounts = useMemo(() => {
+    const c: Record<string, number> = { all: baseList.length, cash: 0, bkash: 0, nagad: 0, card: 0 };
+    baseList.forEach((s) => {
+      const m = s.payment_method ?? "";
+      if (m in c) c[m]++;
+    });
+    return c;
+  }, [baseList]);
+
+  const areaCounts = useMemo(() => {
+    const c: Record<string, number> = { all: baseList.length };
+    baseList.forEach((s) => {
+      const a = s._area || "—";
+      c[a] = (c[a] ?? 0) + 1;
+    });
+    return c;
+  }, [baseList]);
+  const areaChips = useMemo(() =>
+    Object.entries(areaCounts).filter(([k]) => k !== "all").sort((a, b) => b[1] - a[1]).slice(0, 12),
+    [areaCounts]);
 
   const totals = useMemo(() => filtered.reduce(
     (a, s) => ({ total: a.total + Number(s.total), paid: a.paid + Number(s.paid), due: a.due + Number(s.due) }),
@@ -117,7 +167,7 @@ function SalesPage() {
   ), [filtered]);
 
   const visible = filtered.slice(0, pageSize);
-  useEffect(() => { setPageSize(20); }, [query, fromDate, toDate, method, sortBy]);
+  useEffect(() => { setPageSize(20); }, [query, fromDate, toDate, method, area, sortBy]);
 
   // Infinite scroll sentinel
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -131,8 +181,28 @@ function SalesPage() {
     return () => io.disconnect();
   }, [filtered.length, visible.length]);
 
-  const activeFilterCount = (fromDate ? 1 : 0) + (toDate ? 1 : 0) + (method !== "all" ? 1 : 0) + (sortBy !== "new" ? 1 : 0);
-  const clearFilters = () => { setFromDate(""); setToDate(""); setMethod("all"); setSortBy("new"); };
+  const activeFilterCount = (fromDate ? 1 : 0) + (toDate ? 1 : 0) + (method !== "all" ? 1 : 0) + (area !== "all" ? 1 : 0) + (sortBy !== "new" ? 1 : 0);
+  const clearFilters = () => { setFromDate(""); setToDate(""); setMethod("all"); setArea("all"); setSortBy("new"); };
+
+  const exportCsv = () => {
+    if (filtered.length === 0) return toast.error("এক্সপোর্ট করার মতো ডেটা নেই");
+    const headers = ["রসিদ নং", "তারিখ", "গ্রাহক", "ফোন", "এন আই ডি", "এলাকা", "সাবটোটাল", "ছাড়", "মোট", "পরিশোধিত", "বাকি", "পেমেন্ট"];
+    const esc = (v: unknown) => {
+      const s = v == null ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = filtered.map((s) => [
+      formatReceiptNo(s.id), s.sale_date, s.customer_name ?? "", s.customer_phone ?? "",
+      s._nid ?? "", s._area ?? "", s.subtotal, s.discount, s.total, s.paid, s.due, s.payment_method ?? "",
+    ].map(esc).join(","));
+    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `sales-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+    toast.success(`${filtered.length}টি রেকর্ড এক্সপোর্ট হয়েছে`);
+  };
 
   return (
     <div className="space-y-3">
@@ -142,23 +212,30 @@ function SalesPage() {
           <h1 className="text-lg font-bold leading-tight sm:text-xl">বেচাকেনা</h1>
           <p className="text-[11px] text-muted-foreground">{filtered.length}টি বিক্রয়</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="h-8 rounded-full px-3 text-xs"><Plus className="h-3.5 w-3.5 mr-1" /> নতুন</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
-            <NewSaleForm
-              userId={user?.id ?? ""}
-              products={products}
-              onSaved={(receipt) => {
-                setOpen(false);
-                load();
-                if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-1.5">
+          <Button type="button" size="sm" variant="outline" onClick={exportCsv}
+            className="h-8 rounded-full px-3 text-xs" title="CSV এক্সপোর্ট">
+            <Download className="h-3.5 w-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">CSV</span>
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="h-8 rounded-full px-3 text-xs"><Plus className="h-3.5 w-3.5 mr-1" /> নতুন</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
+              <NewSaleForm
+                userId={user?.id ?? ""}
+                products={products}
+                onSaved={(receipt) => {
+                  setOpen(false);
+                  load();
+                  if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Stats strip */}
@@ -179,12 +256,20 @@ function SalesPage() {
 
       {/* Search + filter toggle */}
       <div className="flex gap-2">
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="গ্রাহক / ফোন / তারিখ"
-          className="h-9 flex-1 rounded-full bg-card/40 text-sm"
-        />
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="রসিদ নং / নাম / এন আই ডি / ফোন"
+            className="h-9 rounded-full bg-card/40 pl-9 text-sm"
+          />
+          {query && (
+            <button onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
         <Button type="button" size="sm" variant="outline"
           onClick={() => setShowFilters((v) => !v)}
           className="h-9 shrink-0 rounded-full px-3 text-xs">
@@ -195,7 +280,7 @@ function SalesPage() {
       </div>
 
       {showFilters && (
-        <div className="space-y-2 rounded-xl border border-border/60 bg-card/40 p-2.5">
+        <div className="space-y-2.5 rounded-xl border border-border/60 bg-card/40 p-2.5">
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="text-[10px] text-muted-foreground">থেকে</label>
@@ -209,14 +294,39 @@ function SalesPage() {
           <div>
             <div className="text-[10px] text-muted-foreground mb-1">পেমেন্ট</div>
             <div className="flex flex-wrap gap-1">
-              {(["all", "cash", "bkash", "nagad", "card"] as const).map((m) => (
-                <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] capitalize transition ${method === m ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
-                  {m === "all" ? "সব" : m}
-                </button>
-              ))}
+              {(["all", "cash", "bkash", "nagad", "card"] as const).map((m) => {
+                const n = methodCounts[m] ?? 0;
+                const active = method === m;
+                return (
+                  <button key={m} type="button" onClick={() => setMethod(m)} disabled={!active && n === 0}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] capitalize transition disabled:opacity-40 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                    {m === "all" ? "সব" : m}
+                    <span className={`ml-1 rounded-full px-1.5 py-0 text-[9px] ${active ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{n}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
+          {areaChips.length > 0 && (
+            <div>
+              <div className="text-[10px] text-muted-foreground mb-1">এলাকা</div>
+              <div className="flex flex-wrap gap-1">
+                <button type="button" onClick={() => setArea("all")}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] transition ${area === "all" ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                  সব <span className={`ml-1 rounded-full px-1.5 text-[9px] ${area === "all" ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{areaCounts.all}</span>
+                </button>
+                {areaChips.map(([a, n]) => {
+                  const active = area === a;
+                  return (
+                    <button key={a} type="button" onClick={() => setArea(a)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                      {a} <span className={`ml-1 rounded-full px-1.5 text-[9px] ${active ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div>
             <div className="text-[10px] text-muted-foreground mb-1">সাজান</div>
             <div className="flex flex-wrap gap-1">
