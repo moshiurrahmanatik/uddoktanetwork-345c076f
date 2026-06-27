@@ -130,7 +130,7 @@ function AboutDeveloper() {
           <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
             মোঃ মোশিউর <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">রহমান আতিক</span>
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:font-bold first-letter:text-primary">
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             ফুল-স্ট্যাক ইঞ্জিনিয়ার ও “উদ্যোক্তা নেটওয়ার্ক”-এর স্রষ্টা। ইউনিয়ন পরিষদ ও স্থানীয় সরকারের ডিজিটাল সেবাকে আরও সহজ, দ্রুত ও আধুনিক করতে কাজ করছেন।
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
