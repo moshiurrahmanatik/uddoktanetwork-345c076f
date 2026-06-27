@@ -73,7 +73,7 @@ function AboutDeveloper() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 px-2 py-6 sm:px-4 sm:py-10">
-      <TeamModalMount />
+
 
       {/* Top bar */}
       <div className="flex items-center justify-between">
