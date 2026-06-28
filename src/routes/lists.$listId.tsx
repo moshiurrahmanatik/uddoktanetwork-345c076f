@@ -421,7 +421,7 @@ function ListDetailPage() {
         >
           <div
             className="flex w-full max-w-2xl flex-col overflow-hidden rounded-[1.6rem] bg-card shadow-2xl ring-1 ring-black/5 animate-scale-in"
-            style={{ maxHeight: "calc(var(--visual-viewport-height) - max(2.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 2.5rem))" }}
+            style={{ maxHeight: "calc(var(--visual-viewport-height) - 2.5rem)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
