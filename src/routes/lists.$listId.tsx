@@ -254,60 +254,102 @@ function ListDetailPage() {
           <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। স্ক্যান করে বা ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs">
-              <tr>
-                <th className="px-3 py-2 text-left">ক্রম</th>
-                <th className="px-3 py-2 text-left">নাম</th>
-                <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
-                <th className="px-3 py-2 text-left">NID</th>
-                <th className="px-3 py-2 text-left">মোবাইল</th>
-                <th className="px-3 py-2 text-left">ঠিকানা</th>
-                {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
-                <th className="px-3 py-2 text-right">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((m, i) => (
-                <tr key={m.id} className="border-t border-border hover:bg-muted/30">
-                  <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
-                  <td className="px-3 py-2 font-medium">{m.name}</td>
-                  <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
-                  <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
-                  <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
-                  <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
-                  {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
-                  <td className="px-3 py-2 text-right">
+        <>
+          {/* Mobile: card list */}
+          <div className="space-y-2 sm:hidden">
+            {filtered.map((m, i) => (
+              <div key={m.id} className="rounded-xl border border-border bg-card p-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    {(i + 1).toLocaleString("bn-BD")}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-semibold">{m.name}</div>
+                    {m.parent_name && <div className="truncate text-xs text-muted-foreground">পিতা/স্বামী: {m.parent_name}</div>}
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                      {m.nid && <span className="font-mono">NID: {m.nid}</span>}
+                      {m.mobile && <span className="font-mono">📱 {m.mobile}</span>}
+                    </div>
+                    {m.address && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{m.address}</div>}
+                    {list.extra_fields.some((f) => m.extra?.[f.key]) && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {list.extra_fields.filter((f) => m.extra?.[f.key]).map((f) => (
+                          <span key={f.key} className="rounded bg-muted px-1.5 py-0.5 text-[10px]">{f.label}: {m.extra[f.key]}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-1">
                     <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
-                  </td>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop/tablet: table */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card sm:block">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-xs">
+                <tr>
+                  <th className="px-3 py-2 text-left">ক্রম</th>
+                  <th className="px-3 py-2 text-left">নাম</th>
+                  <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
+                  <th className="px-3 py-2 text-left">NID</th>
+                  <th className="px-3 py-2 text-left">মোবাইল</th>
+                  <th className="px-3 py-2 text-left">ঠিকানা</th>
+                  {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
+                  <th className="px-3 py-2 text-right">অ্যাকশন</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filtered.map((m, i) => (
+                  <tr key={m.id} className="border-t border-border hover:bg-muted/30">
+                    <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
+                    <td className="px-3 py-2 font-medium">{m.name}</td>
+                    <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
+                    <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
+                    {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
+                    <td className="px-3 py-2 text-right">
+                      <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {showScan && (
         <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={() => setShowScan(false)}>
-          <div className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
+          <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+              <h2 className="text-base font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
               <button onClick={() => setShowScan(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
-            <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
-            <NidScanner
-              source={`list:${list.id}`}
-              saveToDb={false}
-              requireReview
-              singleSide={false}
-              onResult={handleScan}
-            />
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
+              <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
+              <NidScanner
+                source={`list:${list.id}`}
+                saveToDb={false}
+                requireReview
+                singleSide={false}
+                onResult={handleScan}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -395,80 +437,82 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
 
   return (
     <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={onClose}>
-      <div className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}{prefill && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">স্ক্যান থেকে</span>}</h2>
+      <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+          <h2 className="text-base font-bold sm:text-lg">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}{prefill && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">স্ক্যান থেকে</span>}</h2>
           <button onClick={onClose} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="নাম *" value={name} onChange={setName} />
-          <Field label="পিতা/স্বামী" value={parentName} onChange={setParentName} />
-          <Field label="জন্ম তারিখ" value={dob} onChange={setDob} />
-          <Field label="NID / জন্ম নিবন্ধন" value={nid} onChange={setNid} />
-          <Field label="মোবাইল" value={mobile} onChange={setMobile} />
-          <Field label="ওয়ার্ড" value={ward} onChange={setWard} />
-          <Field label="ঠিকানা" value={address} onChange={setAddress} full />
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="নাম *" value={name} onChange={setName} />
+            <Field label="পিতা/স্বামী" value={parentName} onChange={setParentName} />
+            <Field label="জন্ম তারিখ" value={dob} onChange={setDob} />
+            <Field label="NID / জন্ম নিবন্ধন" value={nid} onChange={setNid} />
+            <Field label="মোবাইল" value={mobile} onChange={setMobile} />
+            <Field label="ওয়ার্ড" value={ward} onChange={setWard} />
+            <Field label="ঠিকানা" value={address} onChange={setAddress} full />
 
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">ছবি (ঐচ্ছিক)</label>
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-3">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
-                {photoUrl ? (
-                  <img src={photoUrl} alt="member" className="h-full w-full object-cover" />
-                ) : (
-                  <ImageIcon className="h-6 w-6 text-muted-foreground" />
-                )}
-              </div>
-              <div className="flex flex-1 flex-wrap items-center gap-2">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPhotoFile(f); e.currentTarget.value = ""; }}
-                />
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={uploadingPhoto}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50"
-                >
-                  {uploadingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                  কম্পিউটার থেকে
-                </button>
-                <QrUploadBridge
-                  purpose={`list-member:${list.id}`}
-                  label="ফোন থেকে আপলোড"
-                  onUploaded={(url) => setPhotoUrl(url)}
-                  onCleared={() => setPhotoUrl("")}
-                />
-                {photoUrl && (
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">ছবি (ঐচ্ছিক)</label>
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-3">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
+                  {photoUrl ? (
+                    <img src={photoUrl} alt="member" className="h-full w-full object-cover" />
+                  ) : (
+                    <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                  )}
+                </div>
+                <div className="flex flex-1 flex-wrap items-center gap-2">
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPhotoFile(f); e.currentTarget.value = ""; }}
+                  />
                   <button
                     type="button"
-                    onClick={() => setPhotoUrl("")}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={uploadingPhoto}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50"
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> মুছুন
+                    {uploadingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    কম্পিউটার থেকে
                   </button>
-                )}
+                  <QrUploadBridge
+                    purpose={`list-member:${list.id}`}
+                    label="ফোন থেকে আপলোড"
+                    onUploaded={(url) => setPhotoUrl(url)}
+                    onCleared={() => setPhotoUrl("")}
+                  />
+                  {photoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPhotoUrl("")}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> মুছুন
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
+
+            {list.extra_fields.map((f) => (
+              <Field
+                key={f.key}
+                label={f.label}
+                value={extra[f.key] || ""}
+                onChange={(v) => setExtra((p) => ({ ...p, [f.key]: v }))}
+              />
+            ))}
+
+            <Field label="মন্তব্য" value={notes} onChange={setNotes} full />
           </div>
-
-          {list.extra_fields.map((f) => (
-            <Field
-              key={f.key}
-              label={f.label}
-              value={extra[f.key] || ""}
-              onChange={(v) => setExtra((p) => ({ ...p, [f.key]: v }))}
-            />
-          ))}
-
-          <Field label="মন্তব্য" value={notes} onChange={setNotes} full />
         </div>
 
-        <div className="mt-4 flex justify-end gap-2 border-t border-border pt-3">
+        <div className="flex justify-end gap-2 border-t border-border px-4 py-3 sm:px-5">
           <button onClick={onClose} type="button" className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted/50">বাতিল</button>
           <button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
