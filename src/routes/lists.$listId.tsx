@@ -341,9 +341,30 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
   const [mobile, setMobile] = useState(editing?.mobile ?? "");
   const [address, setAddress] = useState(editing?.address ?? prefill?.address ?? "");
   const [ward, setWard] = useState(editing?.ward ?? "");
+  const [photoUrl, setPhotoUrl] = useState<string>(editing?.photo_url ?? "");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const [extra, setExtra] = useState<Record<string, string>>(editing?.extra ?? {});
   const [notes, setNotes] = useState(editing?.notes ?? "");
   const [saving, setSaving] = useState(false);
+
+  const uploadPhotoFile = async (file: File) => {
+    setUploadingPhoto(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${userId}/list-members/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("mobile-uploads").upload(path, file, { upsert: false, contentType: file.type });
+      if (upErr) throw upErr;
+      const { data: signed } = await supabase.storage.from("mobile-uploads").createSignedUrl(path, 60 * 60 * 24 * 365);
+      if (!signed?.signedUrl) throw new Error("URL তৈরি ব্যর্থ");
+      setPhotoUrl(signed.signedUrl);
+      toast.success("ছবি আপলোড হয়েছে");
+    } catch (e: any) {
+      toast.error(e?.message ?? "আপলোড ব্যর্থ");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const save = async () => {
     if (!name.trim()) return toast.error("নাম দিন");
