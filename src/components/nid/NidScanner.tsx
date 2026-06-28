@@ -226,7 +226,10 @@ export function NidScanner({
         dragOver === side ? "border-primary bg-primary/10" : "border-border bg-muted/20"
       }`}
     >
-      <div className="mb-2 text-xs font-semibold text-muted-foreground">{label}</div>
+      <div className="mb-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <span>{label}</span>
+        {enhancing && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+      </div>
       {data ? (
         <div className="relative">
           <img src={data.url} alt={label} className="mx-auto max-h-40 rounded-lg object-contain" />
