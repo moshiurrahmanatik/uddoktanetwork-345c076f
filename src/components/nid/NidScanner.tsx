@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
-import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft, Sparkles, AlertCircle } from "lucide-react";
+import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft, Sparkles, AlertCircle, Crop } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
-import { autoScanFile } from "@/lib/doc-scan";
+import { autoScanFile, STAGE_LABEL, type ScanStage } from "@/lib/doc-scan";
+import { ImageEditor } from "@/components/nid/ImageEditor";
+
 
 
 export type NidScanResult = {
