@@ -295,19 +295,21 @@ function ListDetailPage() {
 
       {showScan && (
         <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={() => setShowScan(false)}>
-          <div className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
+          <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+              <h2 className="text-base font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
               <button onClick={() => setShowScan(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
-            <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
-            <NidScanner
-              source={`list:${list.id}`}
-              saveToDb={false}
-              requireReview
-              singleSide={false}
-              onResult={handleScan}
-            />
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
+              <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
+              <NidScanner
+                source={`list:${list.id}`}
+                saveToDb={false}
+                requireReview
+                singleSide={false}
+                onResult={handleScan}
+              />
+            </div>
           </div>
         </div>
       )}
