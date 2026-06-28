@@ -107,7 +107,7 @@ function ListDetailPage() {
       // 80mm thermal: stacked card list (no wide tables)
       body = filtered.map((m, i) => `
         <div class="t-card">
-          <div class="t-row"><b>${(i + 1).toLocaleString("bn-BD")}.</b> <span class="t-name">${esc(m.name)}</span></div>
+          <div class="t-row"><b>${esc(toBn(i + 1))}.</b> <span class="t-name">${esc(m.name)}</span></div>
           ${m.parent_name ? `<div class="t-row">পিতা/স্বামী: ${esc(m.parent_name)}</div>` : ""}
           ${m.date_of_birth ? `<div class="t-row">জন্ম: ${esc(toBn(m.date_of_birth))}</div>` : ""}
           ${m.nid ? `<div class="t-row">NID: ${esc(toBn(m.nid))}</div>` : ""}
