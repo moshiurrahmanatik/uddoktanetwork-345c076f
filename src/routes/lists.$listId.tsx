@@ -119,11 +119,11 @@ function ListDetailPage() {
     } else {
       const rows = filtered.map((m, i) => `
         <tr>
-          <td>${i + 1}</td>
+          <td>${esc(toBn(i + 1))}</td>
           <td>${esc(m.name)}</td>
           <td>${esc(m.parent_name || "")}</td>
-          <td>${esc(m.date_of_birth || "")}</td>
-          <td>${esc(m.nid || "")}</td>
+          <td>${esc(toBn(m.date_of_birth || ""))}</td>
+          <td>${esc(toBn(m.nid || ""))}</td>
           <td>${esc(m.mobile || "")}</td>
           <td>${esc(m.address || "")}</td>
           ${extras.map((f) => `<td>${esc(m.extra?.[f.key] || "")}</td>`).join("")}
