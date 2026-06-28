@@ -131,7 +131,7 @@ export function MobileQrScannerFab() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="QR কোড স্ক্যান করুন"
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow ring-4 ring-primary/20 active:scale-95 md:hidden"
+        className="fixed bottom-44 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-emerald-500 text-primary-foreground shadow-elegant ring-4 ring-primary/20 transition-transform hover:scale-105 active:scale-95 md:bottom-28 md:right-6"
       >
         <QrCode className="h-6 w-6" />
       </button>
