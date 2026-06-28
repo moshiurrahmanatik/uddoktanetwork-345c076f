@@ -125,7 +125,8 @@ function MobileUpload() {
     <div
       className="vv-scroll-y bg-gradient-to-b from-primary/5 to-background"
       style={{
-        minHeight: "100dvh",
+        minHeight: "var(--visual-viewport-height, 100dvh)",
+        height: "auto",
         paddingTop: "max(0.75rem, env(safe-area-inset-top))",
         paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
         paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
