@@ -295,10 +295,39 @@ export function NidScanner({
         onChange={(e) => onPick(e.target.files)}
       />
 
+      {enhancing && stage && (
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-primary">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>{STAGE_LABEL[stage]}</span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
+            <div
+              className="h-full bg-primary transition-all duration-300"
+              style={{ width: `${({ loading: 15, reading: 35, detecting: 55, cropping: 75, enhancing: 92, done: 100 } as const)[stage]}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center gap-1.5 rounded-lg bg-primary/5 px-3 py-1.5 text-[11px] text-primary">
         <Sparkles className="h-3.5 w-3.5" />
-        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে।
+        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে। প্রিভিউতে <b>ক্রপ আইকনে</b> ক্লিক করে ম্যানুয়ালি এডিট করতে পারবেন।
       </div>
+
+      {editing2 && (
+        <ImageEditor
+          file={editing2.file}
+          onCancel={() => setEditing2(null)}
+          onSave={async (f) => {
+            const url = await fileToDataUrl(f);
+            if (editing2.side === "front") setFront({ file: f, url });
+            else setBack({ file: f, url });
+            setEditing2(null);
+          }}
+        />
+      )}
+
 
       <div className="flex flex-wrap gap-2">
         <button
