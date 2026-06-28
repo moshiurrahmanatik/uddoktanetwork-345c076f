@@ -73,7 +73,10 @@ export function ImageEditor({
 
   useEffect(() => {
     setMounted(true);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
+      document.body.style.overflow = previousOverflow;
       URL.revokeObjectURL(src);
     };
   }, [src]);
@@ -96,7 +99,7 @@ export function ImageEditor({
 
   const editor = (
     <div
-      className="fixed flex flex-col overflow-hidden bg-black touch-pan-y"
+      className="fixed flex flex-col overflow-hidden bg-black overscroll-none touch-pan-y"
       style={{
         top: "var(--visual-viewport-top, 0px)",
         left: "var(--visual-viewport-left, 0px)",
@@ -125,32 +128,31 @@ export function ImageEditor({
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {/* Cropper canvas */}
-        <div className="relative min-h-[180px] flex-1 touch-none">
-          <Cropper
-            image={src}
-            crop={crop}
-            zoom={zoom}
-            minZoom={1}
-            maxZoom={5}
-            rotation={rotation}
-            aspect={aspect}
-            objectFit="contain"
-            showGrid
-            onCropChange={setCrop}
-            onZoomChange={setZoom}
-            onRotationChange={setRotation}
-            onCropComplete={onComplete}
-            restrictPosition={false}
-          />
-        </div>
+      {/* Cropper canvas */}
+      <div className="relative min-h-[180px] flex-1 touch-none">
+        <Cropper
+          image={src}
+          crop={crop}
+          zoom={zoom}
+          minZoom={1}
+          maxZoom={5}
+          rotation={rotation}
+          aspect={aspect}
+          objectFit="contain"
+          showGrid
+          onCropChange={setCrop}
+          onZoomChange={setZoom}
+          onRotationChange={setRotation}
+          onCropComplete={onComplete}
+          restrictPosition={false}
+        />
+      </div>
 
-        {/* Bottom controls */}
-        <div
-          className="vv-scroll-y max-h-[48%] shrink-0 border-t border-white/10 bg-black/90 text-white backdrop-blur"
-          style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
-        >
+      {/* Bottom controls */}
+      <div
+        className="vv-scroll-y max-h-[48%] shrink-0 border-t border-white/10 bg-black/90 text-white backdrop-blur"
+        style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+      >
         {/* Tab content */}
         <div className="min-h-[58px] px-2 pb-2 pt-2 sm:min-h-[68px] sm:px-4 sm:pt-3">
           {tab === "crop" && (
@@ -215,7 +217,6 @@ export function ImageEditor({
           <TabBtn active={tab === "crop"} onClick={() => setTab("crop")} icon={<Maximize2 className="h-5 w-5" />} label="ক্রপ" />
           <TabBtn active={tab === "zoom"} onClick={() => setTab("zoom")} icon={<ZoomIn className="h-5 w-5" />} label="জুম" />
           <TabBtn active={tab === "rotate"} onClick={() => setTab("rotate")} icon={<RotateCw className="h-5 w-5" />} label="রোটেট" />
-        </div>
         </div>
       </div>
     </div>
