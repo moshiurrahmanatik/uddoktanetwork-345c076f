@@ -142,12 +142,18 @@ function MobileUpload() {
     <div
       className="fixed inset-0 vv-scroll-y bg-gradient-to-b from-primary/5 to-background"
       style={{
-        height: "var(--visual-viewport-height, 100dvh)",
-        paddingTop: "max(0.75rem, env(safe-area-inset-top))",
-        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
-        paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
-        paddingRight: "max(0.75rem, env(safe-area-inset-right))",
+        // Progressive fallbacks: dvh → svh → visual viewport → innerHeight
+        height: "100dvh",
+        // @ts-expect-error - CSS custom prop overrides via inline style
+        ["--_h" as any]: "var(--visual-viewport-height, 100svh)",
+        minHeight: "var(--visual-viewport-height, 100svh)",
+        maxHeight: "var(--visual-viewport-height, 100dvh)",
+        paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
+        paddingBottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+        paddingLeft: "max(0.75rem, env(safe-area-inset-left, 0px))",
+        paddingRight: "max(0.75rem, env(safe-area-inset-right, 0px))",
         overscrollBehavior: "contain",
+        WebkitOverflowScrolling: "touch",
       }}
     >
       <div className="mx-auto w-full max-w-md">
