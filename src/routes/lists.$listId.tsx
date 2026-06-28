@@ -10,6 +10,9 @@ import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
+const toBn = (s: string | number | null | undefined) =>
+  s == null ? "" : String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+
 export const Route = createFileRoute("/lists/$listId")({
   head: () => ({ meta: [{ title: "তালিকা সদস্য — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: () => <AccountGuard allow="udyokta"><ListDetailPage /></AccountGuard>,
@@ -104,10 +107,10 @@ function ListDetailPage() {
       // 80mm thermal: stacked card list (no wide tables)
       body = filtered.map((m, i) => `
         <div class="t-card">
-          <div class="t-row"><b>${(i + 1).toLocaleString("bn-BD")}.</b> <span class="t-name">${esc(m.name)}</span></div>
+          <div class="t-row"><b>${esc(toBn(i + 1))}.</b> <span class="t-name">${esc(m.name)}</span></div>
           ${m.parent_name ? `<div class="t-row">পিতা/স্বামী: ${esc(m.parent_name)}</div>` : ""}
-          ${m.date_of_birth ? `<div class="t-row">জন্ম: ${esc(m.date_of_birth)}</div>` : ""}
-          ${m.nid ? `<div class="t-row">NID: ${esc(m.nid)}</div>` : ""}
+          ${m.date_of_birth ? `<div class="t-row">জন্ম: ${esc(toBn(m.date_of_birth))}</div>` : ""}
+          ${m.nid ? `<div class="t-row">NID: ${esc(toBn(m.nid))}</div>` : ""}
           ${m.mobile ? `<div class="t-row">মোবাইল: ${esc(m.mobile)}</div>` : ""}
           ${m.address ? `<div class="t-row">ঠিকানা: ${esc(m.address)}</div>` : ""}
           ${extras.map((f) => m.extra?.[f.key] ? `<div class="t-row">${esc(f.label)}: ${esc(m.extra[f.key])}</div>` : "").join("")}
@@ -116,11 +119,11 @@ function ListDetailPage() {
     } else {
       const rows = filtered.map((m, i) => `
         <tr>
-          <td>${i + 1}</td>
+          <td>${esc(toBn(i + 1))}</td>
           <td>${esc(m.name)}</td>
           <td>${esc(m.parent_name || "")}</td>
-          <td>${esc(m.date_of_birth || "")}</td>
-          <td>${esc(m.nid || "")}</td>
+          <td>${esc(toBn(m.date_of_birth || ""))}</td>
+          <td>${esc(toBn(m.nid || ""))}</td>
           <td>${esc(m.mobile || "")}</td>
           <td>${esc(m.address || "")}</td>
           ${extras.map((f) => `<td>${esc(m.extra?.[f.key] || "")}</td>`).join("")}
@@ -267,7 +270,8 @@ function ListDetailPage() {
                     <div className="truncate text-sm font-semibold">{m.name}</div>
                     {m.parent_name && <div className="truncate text-xs text-muted-foreground">পিতা/স্বামী: {m.parent_name}</div>}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-                      {m.nid && <span className="font-mono">NID: {m.nid}</span>}
+                      {m.date_of_birth && <span className="font-mono">জন্ম: {toBn(m.date_of_birth)}</span>}
+                      {m.nid && <span className="font-mono">NID: {toBn(m.nid)}</span>}
                       {m.mobile && <span className="font-mono">📱 {m.mobile}</span>}
                     </div>
                     {m.address && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{m.address}</div>}
@@ -300,7 +304,8 @@ function ListDetailPage() {
                   <th className="px-3 py-2 text-left">ক্রম</th>
                   <th className="px-3 py-2 text-left">নাম</th>
                   <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
-                  <th className="px-3 py-2 text-left">NID</th>
+                  <th className="px-3 py-2 text-left">জন্ম তারিখ</th>
+                  <th className="px-3 py-2 text-left">NID/জন্ম নিবন্ধন</th>
                   <th className="px-3 py-2 text-left">মোবাইল</th>
                   <th className="px-3 py-2 text-left">ঠিকানা</th>
                   {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
@@ -310,10 +315,11 @@ function ListDetailPage() {
               <tbody>
                 {filtered.map((m, i) => (
                   <tr key={m.id} className="border-t border-border hover:bg-muted/30">
-                    <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
+                    <td className="px-3 py-2 text-xs text-muted-foreground">{toBn(i + 1)}</td>
                     <td className="px-3 py-2 font-medium">{m.name}</td>
                     <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
-                    <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.date_of_birth ? toBn(m.date_of_birth) : "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.nid ? toBn(m.nid) : "—"}</td>
                     <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
                     <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
                     {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
