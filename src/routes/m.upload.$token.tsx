@@ -35,6 +35,23 @@ function MobileUpload() {
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
+  // Defensive fullscreen fallback: even if AppLayout's fullscreen bypass
+  // misses on some browser, mark <body> so any leaked header/footer/sidebar
+  // chrome is hidden (or auto-minimized) and content never gets clipped.
+  useEffect(() => {
+    const body = document.body;
+    const html = document.documentElement;
+    body.classList.add("fullscreen-upload");
+    const prevOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => {
+      body.classList.remove("fullscreen-upload");
+      body.style.overflow = prevOverflow;
+      html.style.overflow = "";
+    };
+  }, []);
+
   useEffect(() => {
     (async () => {
       const { data, error } = await supabase.rpc("get_upload_session", { p_id: token });
@@ -125,12 +142,16 @@ function MobileUpload() {
     <div
       className="fixed inset-0 vv-scroll-y bg-gradient-to-b from-primary/5 to-background"
       style={{
-        height: "var(--visual-viewport-height, 100dvh)",
-        paddingTop: "max(0.75rem, env(safe-area-inset-top))",
-        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
-        paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
-        paddingRight: "max(0.75rem, env(safe-area-inset-right))",
+        // Progressive fallbacks: dvh → svh → visual viewport
+        height: "100dvh",
+        minHeight: "100svh",
+        maxHeight: "var(--visual-viewport-height, 100dvh)",
+        paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))",
+        paddingBottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+        paddingLeft: "max(0.75rem, env(safe-area-inset-left, 0px))",
+        paddingRight: "max(0.75rem, env(safe-area-inset-right, 0px))",
         overscrollBehavior: "contain",
+        WebkitOverflowScrolling: "touch",
       }}
     >
       <div className="mx-auto w-full max-w-md">

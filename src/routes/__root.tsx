@@ -61,7 +61,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "উদ্যোক্তা নেটওয়ার্ক — Uddokta Network" },
       { name: "description", content: "উদ্যোক্তা নেটওয়ার্ক — ইউনিয়ন পরিষদ ডিজিটাল সেন্টার (UDC), পৌরসভা/উপজেলা/সিটি কর্পোরেশনের নাগরিক সেবা কেন্দ্র, কম্পিউটার দোকান ও ফ্রিল্যান্সারদের হিসাব, জন্ম নিবন্ধন, ভোটার তালিকা ও ভিজিএফ কর্মসূচি ইত্যাদি ব্যবস্থাপনার প্ল্যাটফর্ম।" },
       { name: "keywords", content: "উদ্যোক্তা, UDC, ইউনিয়ন ডিজিটাল সেন্টার, পৌরসভা, উপজেলা, সিটি কর্পোরেশন, নাগরিক সেবা, জন্ম নিবন্ধন, ভোটার তালিকা, NID OCR, ভি.জি.এফ, কম্পিউটার দোকান, POS, বাংলা" },
