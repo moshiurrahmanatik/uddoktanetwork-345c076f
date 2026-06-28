@@ -122,12 +122,21 @@ function MobileUpload() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background p-4">
-      <div className="mx-auto max-w-md">
-        <div className="mb-4 text-center">
-          <div className="mx-auto mb-2 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><Upload className="h-6 w-6" /></div>
-          <h1 className="text-lg font-bold">ফোন থেকে আপলোড</h1>
-          <div className="text-xs text-muted-foreground">{purposeLabel[purpose] ?? purpose ?? "—"}</div>
+    <div
+      className="bg-gradient-to-b from-primary/5 to-background"
+      style={{
+        minHeight: "100dvh",
+        paddingTop: "max(0.75rem, env(safe-area-inset-top))",
+        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+        paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
+        paddingRight: "max(0.75rem, env(safe-area-inset-right))",
+      }}
+    >
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-3 text-center sm:mb-4">
+          <div className="mx-auto mb-2 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground sm:h-12 sm:w-12"><Upload className="h-5 w-5 sm:h-6 sm:w-6" /></div>
+          <h1 className="text-base font-bold sm:text-lg">ফোন থেকে আপলোড</h1>
+          <div className="text-[11px] text-muted-foreground sm:text-xs">{purposeLabel[purpose] ?? purpose ?? "—"}</div>
         </div>
 
         {state === "loading" && (
@@ -156,7 +165,7 @@ function MobileUpload() {
             <CheckCircle2 className="mx-auto h-10 w-10 text-success" />
             <div className="mt-2 text-base font-bold text-success">আপলোড সম্পন্ন!</div>
             <div className="mt-1 text-xs text-muted-foreground">কম্পিউটারে চলে গেছে।</div>
-            {previewUrl && <img src={previewUrl} alt="" className="mt-3 mx-auto max-h-60 rounded-lg border border-border" />}
+            {previewUrl && <img src={previewUrl} alt="" className="mt-3 mx-auto max-h-60 w-full rounded-lg border border-border object-contain" />}
             <button
               onClick={() => { setPreviewUrl(""); setUpProgress(0); setErrorMsg(""); setState("ready"); }}
               className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
@@ -236,20 +245,20 @@ function MobileUpload() {
 
             {/* Pending preview with edit/confirm */}
             {pending && pendingUrl && !scanStage && !uploading && (
-              <div className="rounded-2xl border border-border bg-card p-3">
-                <img src={pendingUrl} alt="preview" className="mx-auto max-h-72 rounded-lg border border-border" />
-                <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="rounded-2xl border border-border bg-card p-2 sm:p-3">
+                <img src={pendingUrl} alt="preview" className="mx-auto max-h-[55vh] w-full rounded-lg border border-border object-contain" />
+                <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
                   <button onClick={() => setEditing(true)}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-semibold hover:bg-muted">
-                    <Crop className="h-3.5 w-3.5" /> এডিট
+                    className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-border bg-background px-1 py-2.5 text-xs font-semibold hover:bg-muted">
+                    <Crop className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">এডিট</span>
                   </button>
                   <button onClick={() => { setPending(null); URL.revokeObjectURL(pendingUrl); setPendingUrl(""); }}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-semibold hover:bg-muted">
-                    <X className="h-3.5 w-3.5" /> বাতিল
+                    className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-border bg-background px-1 py-2.5 text-xs font-semibold hover:bg-muted">
+                    <X className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">বাতিল</span>
                   </button>
                   <button onClick={() => upload(pending)}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-2 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
-                    <Check className="h-3.5 w-3.5" /> আপলোড
+                    className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg bg-primary px-1 py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+                    <Check className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">আপলোড</span>
                   </button>
                 </div>
               </div>
