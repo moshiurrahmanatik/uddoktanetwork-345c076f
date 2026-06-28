@@ -1,7 +1,12 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Image as ImageIcon, Loader2, CheckCircle2, AlertTriangle, Upload } from "lucide-react";
+import {
+  Camera, Image as ImageIcon, Loader2, CheckCircle2, AlertTriangle,
+  Upload, Crop, RefreshCw, Check, X, ShieldAlert,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { autoScanFile, STAGE_LABEL, type ScanStage } from "@/lib/doc-scan";
+import { ImageEditor } from "@/components/nid/ImageEditor";
 
 export const Route = createFileRoute("/m/upload/$token")({
   head: () => ({ meta: [{ title: "ফোন থেকে আপলোড" }] }),
@@ -13,16 +18,26 @@ function MobileUpload() {
   const [state, setState] = useState<"loading" | "ready" | "expired" | "done" | "error">("loading");
   const [purpose, setPurpose] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [permMsg, setPermMsg] = useState<string>("");
   const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [upProgress, setUpProgress] = useState(0);
   const [previewUrl, setPreviewUrl] = useState<string>("");
+
+  // Auto-scan progress
+  const [scanStage, setScanStage] = useState<ScanStage | null>(null);
+  const [scanPct, setScanPct] = useState(0);
+
+  // Pending file after scan, awaiting confirm / edit
+  const [pending, setPending] = useState<File | null>(null);
+  const [pendingUrl, setPendingUrl] = useState<string>("");
+  const [editing, setEditing] = useState(false);
+
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase
-        .rpc("get_upload_session", { p_id: token });
+      const { data, error } = await supabase.rpc("get_upload_session", { p_id: token });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) { setState("error"); setErrorMsg("সেশন খুঁজে পাওয়া যায়নি বা মেয়াদ শেষ"); return; }
       if (new Date(row.expires_at).getTime() < Date.now()) { setState("expired"); return; }
@@ -31,30 +46,72 @@ function MobileUpload() {
     })();
   }, [token]);
 
-  const handleFile = async (file: File) => {
+  useEffect(() => {
+    return () => {
+      if (pendingUrl) URL.revokeObjectURL(pendingUrl);
+    };
+  }, [pendingUrl]);
+
+  const setPendingFile = (f: File) => {
+    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
+    setPending(f);
+    setPendingUrl(URL.createObjectURL(f));
+  };
+
+  const runScan = async (file: File) => {
     if (!file.type.startsWith("image/")) { setErrorMsg("শুধু ছবি আপলোড করা যাবে"); return; }
     if (file.size > 10 * 1024 * 1024) { setErrorMsg("ছবি ১০MB এর কম হতে হবে"); return; }
     setErrorMsg("");
-    setUploading(true);
-    setProgress(20);
+    setScanStage("loading");
+    setScanPct(0);
+    try {
+      const out = await autoScanFile(file, (stage, pct) => {
+        setScanStage(stage);
+        if (typeof pct === "number") setScanPct(pct);
+      });
+      setPendingFile(out);
+    } catch {
+      // Fallback: use original if scan fails
+      setPendingFile(file);
+    } finally {
+      setScanStage(null);
+      setScanPct(0);
+    }
+  };
 
+  const upload = async (file: File) => {
+    setUploading(true);
+    setUpProgress(20);
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
     const path = `${token}/${Date.now()}.${ext}`;
-
     const { error: upErr } = await supabase.storage
       .from("mobile-uploads")
       .upload(path, file, { contentType: file.type, upsert: true });
     if (upErr) { setUploading(false); setErrorMsg(upErr.message); return; }
-    setProgress(70);
-
+    setUpProgress(70);
     const { data: ok, error: updErr } = await supabase
       .rpc("submit_upload_session", { p_id: token, p_file_path: path });
     if (updErr || !ok) { setUploading(false); setErrorMsg(updErr?.message ?? "আপডেট ব্যর্থ"); return; }
-
-    setProgress(100);
-    setPreviewUrl(URL.createObjectURL(file));
+    setUpProgress(100);
+    setPreviewUrl(pendingUrl);
+    setPending(null);
+    setPendingUrl("");
     setUploading(false);
     setState("done");
+  };
+
+  const requestCamera = async () => {
+    setPermMsg("");
+    // Permission preflight where supported
+    try {
+      // @ts-ignore - 'camera' may not be in PermissionName union
+      const status = await navigator.permissions?.query?.({ name: "camera" as PermissionName });
+      if (status?.state === "denied") {
+        setPermMsg("ক্যামেরা ব্লক করা আছে। ব্রাউজার Settings → Site settings → Camera থেকে অনুমতি দিন।");
+        return;
+      }
+    } catch { /* not supported — fall through */ }
+    cameraRef.current?.click();
   };
 
   const purposeLabel: Record<string, string> = {
@@ -101,7 +158,7 @@ function MobileUpload() {
             <div className="mt-1 text-xs text-muted-foreground">কম্পিউটারে চলে গেছে।</div>
             {previewUrl && <img src={previewUrl} alt="" className="mt-3 mx-auto max-h-60 rounded-lg border border-border" />}
             <button
-              onClick={() => { setPreviewUrl(""); setProgress(0); setErrorMsg(""); setState("ready"); }}
+              onClick={() => { setPreviewUrl(""); setUpProgress(0); setErrorMsg(""); setState("ready"); }}
               className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
             >
               <Camera className="h-4 w-4" /> অন্য ছবি আপলোড করুন
@@ -112,24 +169,97 @@ function MobileUpload() {
         {state === "ready" && (
           <div className="space-y-3">
             <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden"
-              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
+              onChange={(e) => e.target.files?.[0] && runScan(e.target.files[0])} />
             <input ref={galleryRef} type="file" accept="image/*" className="hidden"
-              onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
+              onChange={(e) => e.target.files?.[0] && runScan(e.target.files[0])} />
 
-            <button disabled={uploading} onClick={() => cameraRef.current?.click()}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-base font-semibold text-primary-foreground disabled:opacity-50">
-              <Camera className="h-5 w-5" /> ক্যামেরায় ছবি তুলুন
-            </button>
-            <button disabled={uploading} onClick={() => galleryRef.current?.click()}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-card px-4 py-4 text-base font-semibold text-foreground disabled:opacity-50">
-              <ImageIcon className="h-5 w-5" /> গ্যালারি থেকে নির্বাচন
-            </button>
+            {/* Action buttons */}
+            {!pending && !scanStage && (
+              <>
+                <button disabled={uploading} onClick={requestCamera}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 text-base font-semibold text-primary-foreground disabled:opacity-50">
+                  <Camera className="h-5 w-5" /> ক্যামেরায় ছবি তুলুন
+                </button>
+                <button disabled={uploading} onClick={() => galleryRef.current?.click()}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-card px-4 py-4 text-base font-semibold text-foreground disabled:opacity-50">
+                  <ImageIcon className="h-5 w-5" /> গ্যালারি থেকে নির্বাচন
+                </button>
+              </>
+            )}
+
+            {/* Permission help */}
+            {permMsg && (
+              <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs">
+                <div className="flex items-start gap-2">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="flex-1">
+                    <div className="font-semibold text-amber-700">ক্যামেরা অনুমতি প্রয়োজন</div>
+                    <div className="mt-0.5 leading-relaxed text-muted-foreground">{permMsg}</div>
+                    <button
+                      onClick={requestCamera}
+                      className="mt-2 inline-flex items-center gap-1 rounded-md border border-amber-500/50 px-2 py-1 text-[11px] font-semibold text-amber-700"
+                    >
+                      <RefreshCw className="h-3 w-3" /> আবার চেষ্টা করুন
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Step-by-step scan progress */}
+            {scanStage && (
+              <div className="rounded-2xl border border-border bg-card p-4">
+                <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  {STAGE_LABEL[scanStage]}
+                </div>
+                <div className="h-1.5 overflow-hidden rounded bg-muted">
+                  <div className="h-full bg-primary transition-all" style={{ width: `${scanPct}%` }} />
+                </div>
+                <ol className="mt-3 space-y-1 text-[11px]">
+                  {(["loading", "reading", "detecting", "cropping", "enhancing"] as ScanStage[]).map((s) => {
+                    const order = ["loading", "reading", "detecting", "cropping", "enhancing"];
+                    const cur = order.indexOf(scanStage);
+                    const idx = order.indexOf(s);
+                    const done = idx < cur;
+                    const active = idx === cur;
+                    return (
+                      <li key={s} className={`flex items-center gap-2 ${done ? "text-success" : active ? "text-foreground font-semibold" : "text-muted-foreground"}`}>
+                        {done ? <CheckCircle2 className="h-3 w-3" /> : active ? <Loader2 className="h-3 w-3 animate-spin" /> : <span className="h-3 w-3 rounded-full border border-muted-foreground/40" />}
+                        {STAGE_LABEL[s]}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+
+            {/* Pending preview with edit/confirm */}
+            {pending && pendingUrl && !scanStage && !uploading && (
+              <div className="rounded-2xl border border-border bg-card p-3">
+                <img src={pendingUrl} alt="preview" className="mx-auto max-h-72 rounded-lg border border-border" />
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <button onClick={() => setEditing(true)}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-semibold hover:bg-muted">
+                    <Crop className="h-3.5 w-3.5" /> এডিট
+                  </button>
+                  <button onClick={() => { setPending(null); URL.revokeObjectURL(pendingUrl); setPendingUrl(""); }}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-semibold hover:bg-muted">
+                    <X className="h-3.5 w-3.5" /> বাতিল
+                  </button>
+                  <button onClick={() => upload(pending)}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-2 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+                    <Check className="h-3.5 w-3.5" /> আপলোড
+                  </button>
+                </div>
+              </div>
+            )}
 
             {uploading && (
               <div className="rounded-xl border border-border bg-card p-3">
                 <div className="mb-1 flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin text-primary" /> আপলোড হচ্ছে...</div>
                 <div className="h-1.5 overflow-hidden rounded bg-muted">
-                  <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+                  <div className="h-full bg-primary transition-all" style={{ width: `${upProgress}%` }} />
                 </div>
               </div>
             )}
@@ -142,6 +272,14 @@ function MobileUpload() {
 
         <div className="mt-6 text-center text-[11px] text-muted-foreground">নিরাপদ • ২০ মিনিট মেয়াদ • সর্বোচ্চ ১০MB</div>
       </div>
+
+      {editing && pending && (
+        <ImageEditor
+          file={pending}
+          onCancel={() => setEditing(false)}
+          onSave={(f) => { setPendingFile(f); setEditing(false); }}
+        />
+      )}
     </div>
   );
 }
