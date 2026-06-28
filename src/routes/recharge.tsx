@@ -52,6 +52,7 @@ function RechargePage() {
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<RechargeRequest[]>([]);
   const [txs, setTxs] = useState<WalletTx[]>([]);
+  const [screenshot, setScreenshot] = useState<{ url: string; path: string } | null>(null);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
   const payNumber = payment?.payment_number || "01336633277";
