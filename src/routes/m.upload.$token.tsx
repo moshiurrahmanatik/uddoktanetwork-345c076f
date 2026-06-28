@@ -245,20 +245,20 @@ function MobileUpload() {
 
             {/* Pending preview with edit/confirm */}
             {pending && pendingUrl && !scanStage && !uploading && (
-              <div className="rounded-2xl border border-border bg-card p-3">
-                <img src={pendingUrl} alt="preview" className="mx-auto max-h-72 rounded-lg border border-border" />
-                <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="rounded-2xl border border-border bg-card p-2 sm:p-3">
+                <img src={pendingUrl} alt="preview" className="mx-auto max-h-[55vh] w-full rounded-lg border border-border object-contain" />
+                <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
                   <button onClick={() => setEditing(true)}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-semibold hover:bg-muted">
-                    <Crop className="h-3.5 w-3.5" /> এডিট
+                    className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-border bg-background px-1 py-2.5 text-xs font-semibold hover:bg-muted">
+                    <Crop className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">এডিট</span>
                   </button>
                   <button onClick={() => { setPending(null); URL.revokeObjectURL(pendingUrl); setPendingUrl(""); }}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-semibold hover:bg-muted">
-                    <X className="h-3.5 w-3.5" /> বাতিল
+                    className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-border bg-background px-1 py-2.5 text-xs font-semibold hover:bg-muted">
+                    <X className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">বাতিল</span>
                   </button>
                   <button onClick={() => upload(pending)}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-2 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
-                    <Check className="h-3.5 w-3.5" /> আপলোড
+                    className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg bg-primary px-1 py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90">
+                    <Check className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">আপলোড</span>
                   </button>
                 </div>
               </div>
