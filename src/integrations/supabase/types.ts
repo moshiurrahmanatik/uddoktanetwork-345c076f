@@ -1835,6 +1835,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_active_upload_session: { Args: { p_id: string }; Returns: boolean }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
       is_profile_complete: { Args: { _user_id: string }; Returns: boolean }
       is_staff_of: {
