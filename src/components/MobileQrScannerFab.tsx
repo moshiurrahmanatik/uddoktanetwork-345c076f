@@ -24,10 +24,10 @@ export function MobileQrScannerFab() {
 
   // Hide on auth / mobile-upload itself
   const hidden =
-    !isMobile ||
     path.startsWith("/auth") ||
     path.startsWith("/reset-password") ||
     path.startsWith("/m/upload");
+
 
   const stop = async () => {
     try {
