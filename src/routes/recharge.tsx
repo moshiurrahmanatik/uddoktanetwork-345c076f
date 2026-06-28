@@ -108,10 +108,11 @@ function RechargePage() {
         amount: amt,
         method,
         reference: parsed.data,
-        screenshot_url: null,
+        screenshot_url: screenshot?.path ?? null,
       });
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
       setReference("");
+      setScreenshot(null);
       const updated = await listMyRecharges(user.id);
       setHistory(updated as any);
     } catch (err: any) {
