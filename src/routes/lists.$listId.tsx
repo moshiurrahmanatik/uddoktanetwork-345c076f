@@ -409,17 +409,17 @@ function ListDetailPage() {
       )}
 
       {showScan && (
-        <div className="vv-fixed z-[100] flex items-stretch justify-center overflow-hidden bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setShowScan(false)}>
-          <div className="flex h-[var(--visual-viewport-height)] max-h-[var(--visual-viewport-height)] w-full max-w-2xl flex-col overflow-hidden rounded-none bg-card shadow-xl sm:h-auto sm:max-h-[calc(var(--visual-viewport-height)-2rem)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="vv-fixed vv-scroll-y z-[100] bg-black/50 p-0 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowScan(false)}>
+          <div className="mx-auto flex min-h-[var(--visual-viewport-height)] w-full max-w-2xl flex-col rounded-none bg-card shadow-xl sm:min-h-0 sm:max-h-[calc(var(--visual-viewport-height)-2rem)] sm:overflow-hidden sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div
-              className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-2.5 sm:px-5 sm:py-3"
+              className="sticky top-0 z-10 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-2.5 sm:px-5 sm:py-3"
               style={{ paddingTop: "max(0.625rem, env(safe-area-inset-top))" }}
             >
               <h2 className="min-w-0 truncate text-sm font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
               <button onClick={() => setShowScan(false)} className="shrink-0 rounded-lg p-2 hover:bg-muted" aria-label="বন্ধ করুন"><X className="h-5 w-5" /></button>
             </div>
             <div
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-5"
+              className="vv-scroll-y min-h-0 flex-1 px-3 py-3 sm:px-5"
               style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
             >
               <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
