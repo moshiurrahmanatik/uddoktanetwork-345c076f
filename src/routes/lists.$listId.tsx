@@ -180,6 +180,66 @@ function ListDetailPage() {
     w.document.open(); w.document.write(html); w.document.close();
   };
 
+  const buildRows = () => {
+    if (!list) return { headers: [] as string[], rows: [] as string[][] };
+    const extras = list.extra_fields;
+    const headers = ["ক্রম", "নাম", "পিতা/স্বামী", "জন্ম তারিখ", "NID/জন্ম নিবন্ধন", "মোবাইল", "ঠিকানা", ...extras.map((f) => f.label)];
+    const rows = filtered.map((m, i) => [
+      toBn(i + 1),
+      m.name || "",
+      m.parent_name || "",
+      toBn(m.date_of_birth || ""),
+      toBn(m.nid || ""),
+      m.mobile || "",
+      m.address || "",
+      ...extras.map((f) => m.extra?.[f.key] || ""),
+    ]);
+    return { headers, rows };
+  };
+
+  const exportExcel = async () => {
+    if (!list) return;
+    setPrintMenu(false);
+    const { headers, rows } = buildRows();
+    const XLSX = await import("xlsx");
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    ws["!cols"] = headers.map((h) => ({ wch: Math.min(40, Math.max(10, h.length + 4)) }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "তালিকা");
+    XLSX.writeFile(wb, `${list.name}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
+  const exportWord = () => {
+    if (!list) return;
+    setPrintMenu(false);
+    const { headers, rows } = buildRows();
+    const head = `<tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>`;
+    const body = rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    const html = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"/>
+      <title>${esc(list.name)}</title>
+      <xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml>
+      <style>
+        @page WordSection1 { size: A4 landscape; margin: 1cm; }
+        body { font-family: "Nikosh", "SolaimanLipi", "Noto Sans Bengali", sans-serif; }
+        table { border-collapse: collapse; width: 100%; font-size: 11px; }
+        th, td { border: 1px solid #444; padding: 4px 6px; text-align: left; }
+        th { background: #f1f5f9; }
+        h2 { text-align: center; margin: 6px 0; }
+        .meta { text-align: center; font-size: 11px; color: #444; margin-bottom: 8px; }
+      </style></head><body>
+      <h2>${esc(list.name)}</h2>
+      <div class="meta">${list.category ? `${esc(list.category)} • ` : ""}মোট: ${rows.length} জন • ${new Date().toLocaleDateString("bn-BD")}</div>
+      <table><thead>${head}</thead><tbody>${body}</tbody></table>
+    </body></html>`;
+    const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `${list.name}-${new Date().toISOString().slice(0, 10)}.doc`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+
   if (loading || !list) {
     return <div className="flex h-64 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
