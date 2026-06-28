@@ -99,8 +99,14 @@ export function ImageEditor({
 
   const editor = (
     <div
-      className="fixed inset-0 flex flex-col overflow-hidden bg-black overscroll-none"
-      style={{ height: "100dvh", zIndex: 2147483647 }}
+      className="fixed flex flex-col overflow-hidden bg-black overscroll-none"
+      style={{
+        top: "var(--visual-viewport-top, 0px)",
+        left: "var(--visual-viewport-left, 0px)",
+        width: "var(--visual-viewport-width, 100vw)",
+        height: "var(--visual-viewport-height, 100dvh)",
+        zIndex: 2147483647,
+      }}
       role="dialog"
       aria-modal="true"
     >
@@ -144,7 +150,7 @@ export function ImageEditor({
 
       {/* Bottom controls */}
       <div
-        className="shrink-0 border-t border-white/10 bg-black/90 text-white backdrop-blur"
+        className="max-h-[45%] shrink-0 overflow-y-auto overscroll-contain border-t border-white/10 bg-black/90 text-white backdrop-blur"
         style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
       >
         {/* Tab content */}
