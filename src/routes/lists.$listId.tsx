@@ -409,20 +409,32 @@ function ListDetailPage() {
       )}
 
       {showScan && (
-        <div className="vv-fixed vv-scroll-y z-[100] bg-black/50 p-0 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowScan(false)}>
-          <div className="mx-auto flex min-h-[var(--visual-viewport-height)] w-full max-w-2xl flex-col rounded-none bg-card shadow-xl sm:min-h-0 sm:max-h-[calc(var(--visual-viewport-height)-2rem)] sm:overflow-hidden sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="vv-fixed z-[100] flex items-center justify-center overflow-hidden bg-black/55 px-4 py-5 backdrop-blur-[1px] sm:px-6 sm:py-8"
+          style={{
+            paddingTop: "max(1.25rem, env(safe-area-inset-top))",
+            paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+            paddingLeft: "max(1rem, env(safe-area-inset-left))",
+            paddingRight: "max(1rem, env(safe-area-inset-right))",
+          }}
+          onClick={() => setShowScan(false)}
+        >
+          <div
+            className="flex w-full max-w-2xl flex-col overflow-hidden rounded-[1.6rem] bg-card shadow-2xl ring-1 ring-black/5 animate-scale-in"
+            style={{ maxHeight: "calc(var(--visual-viewport-height) - max(2.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 2.5rem))" }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
-              className="sticky top-0 z-10 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-2.5 sm:px-5 sm:py-3"
-              style={{ paddingTop: "max(0.625rem, env(safe-area-inset-top))" }}
+              className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-4 py-3 sm:px-6 sm:py-4"
             >
-              <h2 className="min-w-0 truncate text-sm font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
-              <button onClick={() => setShowScan(false)} className="shrink-0 rounded-lg p-2 hover:bg-muted" aria-label="বন্ধ করুন"><X className="h-5 w-5" /></button>
+              <h2 className="min-w-0 truncate text-base font-bold sm:text-xl">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
+              <button onClick={() => setShowScan(false)} className="shrink-0 rounded-full p-2 hover:bg-muted" aria-label="বন্ধ করুন"><X className="h-5 w-5" /></button>
             </div>
             <div
-              className="vv-scroll-y min-h-0 flex-1 px-3 py-3 sm:px-5"
+              className="vv-scroll-y min-h-0 flex-1 px-4 py-4 sm:px-6 sm:py-5"
               style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
             >
-              <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
+              <p className="mb-4 text-sm leading-relaxed text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
               <NidScanner
                 source={`list:${list.id}`}
                 saveToDb={false}
