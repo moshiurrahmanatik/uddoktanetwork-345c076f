@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Cropper, { type Area } from "react-easy-crop";
 import { RotateCw, RotateCcw, Check, X, Loader2, Maximize2, ZoomIn, RefreshCw } from "lucide-react";
 
@@ -64,10 +65,21 @@ export function ImageEditor({
   const [area, setArea] = useState<Area | null>(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"crop" | "zoom" | "rotate">("crop");
+  const [mounted, setMounted] = useState(false);
 
   const aspect = ASPECTS.find((a) => a.key === aspectKey)?.value;
 
   const onComplete = useCallback((_: Area, px: Area) => setArea(px), []);
+
+  useEffect(() => {
+    setMounted(true);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      URL.revokeObjectURL(src);
+    };
+  }, [src]);
 
   const close = () => { URL.revokeObjectURL(src); onCancel(); };
 
@@ -85,31 +97,33 @@ export function ImageEditor({
 
   const reset = () => { setRotation(0); setZoom(1); setCrop({ x: 0, y: 0 }); setAspectKey("free"); };
 
-  return (
+  const editor = (
     <div
-      className="fixed inset-0 z-[100] flex flex-col bg-black overscroll-contain"
-      style={{ height: "100dvh" }}
+      className="fixed inset-0 flex flex-col overflow-hidden bg-black overscroll-none"
+      style={{ height: "100dvh", zIndex: 2147483647 }}
+      role="dialog"
+      aria-modal="true"
     >
       {/* Top bar */}
       <div
-        className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-white"
+        className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/10 px-2 py-1.5 text-white sm:px-3 sm:py-2"
         style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}
       >
-        <button onClick={close} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium hover:bg-white/10">
+        <button onClick={close} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-2 text-sm font-medium hover:bg-white/10 sm:px-3">
           <X className="h-5 w-5" /> বাতিল
         </button>
-        <div className="text-xs font-semibold opacity-80">ছবি এডিট</div>
+        <div className="min-w-0 truncate text-center text-xs font-semibold opacity-80">ছবি এডিট</div>
         <button
           onClick={save}
           disabled={saving || !area}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-success px-4 py-2 text-sm font-bold text-white shadow-lg disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-success px-2.5 py-2 text-sm font-bold text-white shadow-lg disabled:opacity-50 sm:gap-1.5 sm:px-4"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} সংরক্ষণ
         </button>
       </div>
 
       {/* Cropper canvas */}
-      <div className="relative flex-1 touch-none">
+      <div className="relative min-h-0 flex-1 touch-none">
         <Cropper
           image={src}
           crop={crop}
@@ -130,18 +144,18 @@ export function ImageEditor({
 
       {/* Bottom controls */}
       <div
-        className="border-t border-white/10 bg-black/80 text-white"
+        className="shrink-0 border-t border-white/10 bg-black/90 text-white backdrop-blur"
         style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
       >
         {/* Tab content */}
-        <div className="px-4 pt-3 pb-2 min-h-[68px]">
+        <div className="min-h-[58px] px-2 pb-2 pt-2 sm:min-h-[68px] sm:px-4 sm:pt-3">
           {tab === "crop" && (
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="flex snap-x items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {ASPECTS.map((a) => (
                 <button
                   key={a.key}
                   onClick={() => setAspectKey(a.key)}
-                  className={`rounded-full px-3 py-2 text-xs font-semibold transition ${
+                  className={`shrink-0 snap-start rounded-full px-3 py-2 text-xs font-semibold transition ${
                     aspectKey === a.key ? "bg-primary text-primary-foreground" : "bg-white/10 text-white hover:bg-white/20"
                   }`}
                 >
@@ -150,7 +164,7 @@ export function ImageEditor({
               ))}
               <button
                 onClick={reset}
-                className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> রিসেট
               </button>
@@ -158,7 +172,7 @@ export function ImageEditor({
           )}
 
           {tab === "zoom" && (
-            <div className="flex items-center gap-3 px-1">
+            <div className="flex items-center gap-2 px-1 sm:gap-3">
               <button onClick={() => setZoom((z) => Math.max(1, +(z - 0.1).toFixed(2)))} className="rounded-lg bg-white/10 px-3 py-2 text-base font-bold hover:bg-white/20">−</button>
               <input
                 type="range" min={1} max={5} step={0.05}
@@ -173,8 +187,8 @@ export function ImageEditor({
 
           {tab === "rotate" && (
             <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <button onClick={() => setRotation((r) => r - 90)} className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold hover:bg-white/20">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+                <button onClick={() => setRotation((r) => r - 90)} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-2 text-sm font-semibold hover:bg-white/20 sm:px-3">
                   <RotateCcw className="h-4 w-4" /> -90°
                 </button>
                 <input
@@ -183,7 +197,7 @@ export function ImageEditor({
                   onChange={(e) => setRotation(+e.target.value)}
                   className="flex-1 h-2 accent-primary"
                 />
-                <button onClick={() => setRotation((r) => r + 90)} className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold hover:bg-white/20">
+                <button onClick={() => setRotation((r) => r + 90)} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-2 text-sm font-semibold hover:bg-white/20 sm:px-3">
                   <RotateCw className="h-4 w-4" /> +90°
                 </button>
               </div>
@@ -201,6 +215,9 @@ export function ImageEditor({
       </div>
     </div>
   );
+
+  if (!mounted) return null;
+  return createPortal(editor, document.body);
 }
 
 function TabBtn({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
