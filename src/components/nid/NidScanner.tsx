@@ -3,6 +3,7 @@ import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon,
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
+import { autoScanFile } from "@/lib/doc-scan";
 
 
 export type NidScanResult = {
