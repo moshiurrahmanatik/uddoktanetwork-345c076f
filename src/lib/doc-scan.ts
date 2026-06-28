@@ -13,31 +13,33 @@ declare global {
 const OPENCV_URL = "https://docs.opencv.org/4.10.0/opencv.js";
 const JSCANIFY_URL = "https://cdn.jsdelivr.net/npm/jscanify@1.3.0/src/jscanify.min.js";
 
+export type ScanStage = "loading" | "reading" | "detecting" | "cropping" | "enhancing" | "done";
+export type StageCb = (stage: ScanStage, pct?: number) => void;
+
 let loader: Promise<any> | null = null;
 
 function loadScript(src: string) {
   return new Promise<void>((res, rej) => {
     if (document.querySelector(`script[src="${src}"]`)) return res();
     const s = document.createElement("script");
-    s.src = src;
-    s.async = true;
+    s.src = src; s.async = true;
     s.onload = () => res();
     s.onerror = () => rej(new Error("load failed: " + src));
     document.head.appendChild(s);
   });
 }
 
-async function ensureReady(): Promise<any> {
+async function ensureReady(onStage?: StageCb): Promise<any> {
   if (window.jscanify && window.cv && window.cv.Mat) return new window.jscanify();
+  onStage?.("loading");
   if (!loader) {
     loader = (async () => {
       await loadScript(OPENCV_URL);
-      // Wait for cv to be ready
       await new Promise<void>((res) => {
         const start = Date.now();
         const tick = () => {
           if (window.cv && window.cv.Mat) return res();
-          if (Date.now() - start > 20000) return res(); // give up silently
+          if (Date.now() - start > 20000) return res();
           setTimeout(tick, 100);
         };
         tick();
@@ -69,7 +71,6 @@ function canvasToFile(canvas: HTMLCanvasElement, name: string): Promise<File> {
   });
 }
 
-// Boost contrast + slight sharpen on the cropped canvas
 function enhance(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -85,21 +86,32 @@ function enhance(canvas: HTMLCanvasElement) {
   ctx.putImageData(img, 0, 0);
 }
 
-/**
- * Auto-scan a captured/selected image: detect paper edges, crop, deskew, enhance.
- * Falls back to the original file if detection fails.
- */
-export async function autoScanFile(file: File): Promise<File> {
+export async function autoScanFile(file: File, onStage?: StageCb): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   try {
-    const scanner = await ensureReady();
+    const scanner = await ensureReady(onStage);
+    onStage?.("reading");
     const img = await fileToImage(file);
-    // jscanify returns a canvas with the cropped/deskewed document
+    onStage?.("detecting");
+    await new Promise((r) => setTimeout(r, 30));
+    onStage?.("cropping");
     const out: HTMLCanvasElement = scanner.extractPaper(img, Math.min(img.width, 1600), Math.min(img.height, 2000));
-    if (!out || !out.width) return file;
+    if (!out || !out.width) { onStage?.("done"); return file; }
+    onStage?.("enhancing");
     enhance(out);
+    onStage?.("done");
     return await canvasToFile(out, file.name.replace(/\.[^.]+$/, "") + "-scanned.jpg");
   } catch {
+    onStage?.("done");
     return file;
   }
 }
+
+export const STAGE_LABEL: Record<ScanStage, string> = {
+  loading: "স্ক্যানার লোড হচ্ছে…",
+  reading: "ছবি পড়া হচ্ছে…",
+  detecting: "কার্ডের প্রান্ত খোঁজা হচ্ছে…",
+  cropping: "ক্রপ ও সোজা করা হচ্ছে…",
+  enhancing: "ছবি উন্নত করা হচ্ছে…",
+  done: "সম্পন্ন",
+};
