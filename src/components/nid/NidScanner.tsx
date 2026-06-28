@@ -47,6 +47,8 @@ export function NidScanner({
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
   const [scanning, setScanning] = useState(false);
   const [enhancing, setEnhancing] = useState(false);
+  const [stage, setStage] = useState<ScanStage | null>(null);
+  const [editing2, setEditing2] = useState<{ file: File; side: Side } | null>(null);
   const [dragOver, setDragOver] = useState<Side | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -57,15 +59,18 @@ export function NidScanner({
 
   const accept = async (file: File, side: Side) => {
     setEnhancing(true);
+    setStage("loading");
     let processed = file;
     try {
-      processed = await autoScanFile(file);
+      processed = await autoScanFile(file, (s) => setStage(s));
     } catch { /* keep original */ }
     setEnhancing(false);
+    setStage(null);
     const url = await fileToDataUrl(processed);
     if (side === "front") setFront({ file: processed, url });
     else setBack({ file: processed, url });
   };
+
 
   const onPick = async (files: FileList | null) => {
     if (!files?.length) return;
