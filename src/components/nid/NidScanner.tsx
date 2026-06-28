@@ -277,12 +277,18 @@ export function NidScanner({
         onChange={(e) => onPick(e.target.files)}
       />
 
+      <div className="flex items-center gap-1.5 rounded-lg bg-primary/5 px-3 py-1.5 text-[11px] text-primary">
+        <Sparkles className="h-3.5 w-3.5" />
+        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে।
+      </div>
+
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); cameraRef.current?.click(); }}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50"
+          disabled={enhancing}
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50"
         >
-          <Camera className="h-4 w-4" /> ক্যামেরা
+          {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} ক্যামেরা
         </button>
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); galleryRef.current?.click(); }}
