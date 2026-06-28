@@ -10,6 +10,9 @@ import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
+const toBn = (s: string | number | null | undefined) =>
+  s == null ? "" : String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+
 export const Route = createFileRoute("/lists/$listId")({
   head: () => ({ meta: [{ title: "তালিকা সদস্য — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: () => <AccountGuard allow="udyokta"><ListDetailPage /></AccountGuard>,
