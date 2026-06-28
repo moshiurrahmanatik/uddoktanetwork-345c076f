@@ -327,23 +327,25 @@ export function NidScanner({
           }}
         />
       )}
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); cameraRef.current?.click(); }}
           disabled={enhancing}
-          className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium hover:bg-muted/50 disabled:opacity-50 sm:px-4 sm:py-2"
+          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2 py-2.5 text-xs font-medium hover:bg-muted/50 disabled:opacity-50 sm:text-sm"
         >
-          {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} ক্যামেরা
+          {enhancing ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Camera className="h-4 w-4 shrink-0" />}
+          <span className="truncate">ক্যামেরা</span>
         </button>
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); galleryRef.current?.click(); }}
-          className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium hover:bg-muted/50 sm:px-4 sm:py-2"
+          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2 py-2.5 text-xs font-medium hover:bg-muted/50 sm:text-sm"
         >
-          <UploadIcon className="h-4 w-4" /> গ্যালারি
+          <UploadIcon className="h-4 w-4 shrink-0" />
+          <span className="truncate">গ্যালারি</span>
         </button>
         <QrUploadBridge
           purpose={`${qrPurpose}-front`}
-          label={singleSide ? "ফোন → QR" : "ফোন → সামনের পাশ"}
+          label={singleSide ? "ফোন → QR" : "ফোন → সামনে"}
           onUploaded={async (url) => {
             try {
               const r = await fetch(url);
@@ -360,7 +362,7 @@ export function NidScanner({
         {!singleSide && (
           <QrUploadBridge
             purpose={`${qrPurpose}-back`}
-            label="ফোন → পেছনের পাশ"
+            label="ফোন → পেছনে"
             onUploaded={async (url) => {
               try {
                 const r = await fetch(url);
@@ -375,19 +377,21 @@ export function NidScanner({
             onCleared={() => setBack(null)}
           />
         )}
+      </div>
 
-        {(front || back) && (
-          <button onClick={reset} className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5 text-sm hover:bg-muted/50 sm:py-2">
-            <X className="h-4 w-4" /> রিসেট
+      <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+        {(front || back) ? (
+          <button onClick={reset} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2.5 text-sm hover:bg-muted/50">
+            <X className="h-4 w-4 shrink-0" /> <span className="truncate">রিসেট</span>
           </button>
-        )}
+        ) : <div className="hidden sm:block" />}
         <button
           onClick={scan}
           disabled={scanning || (!front && !back)}
-          className="col-span-2 inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-success px-5 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-90 disabled:opacity-50 sm:col-span-1 sm:ml-auto sm:py-2"
+          className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-success px-5 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-90 disabled:opacity-50"
         >
-          {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
-          {scanning ? "পড়া হচ্ছে..." : "স্ক্যান করুন"}
+          {scanning ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <ScanLine className="h-4 w-4 shrink-0" />}
+          <span className="truncate">{scanning ? "পড়া হচ্ছে..." : "স্ক্যান করুন"}</span>
         </button>
       </div>
     </div>
