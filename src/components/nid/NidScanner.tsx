@@ -166,18 +166,18 @@ export function NidScanner({
     const extractedCount = fields.filter((f) => (original?.[f.key] as string)?.trim()).length;
     const missingCount = fields.length - extractedCount;
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Pencil className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold">তথ্য রিভিউ ও সম্পাদনা</h3>
+      <div className="space-y-3 sm:space-y-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Pencil className="h-4 w-4 shrink-0 text-primary" />
+            <h3 className="min-w-0 truncate font-semibold">তথ্য রিভিউ ও সম্পাদনা</h3>
           </div>
-          <button onClick={() => { setReview(null); setOriginal(null); }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> পুনরায় স্ক্যান
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 rounded-xl border border-success/30 bg-success/5 p-3 text-xs">
+        <div className="flex flex-wrap gap-2 rounded-xl border border-success/30 bg-success/5 p-2.5 text-[11px] sm:p-3 sm:text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 font-medium text-success">
             <Sparkles className="h-3.5 w-3.5" /> {extractedCount} টি ফিল্ড পাওয়া গেছে
           </span>
@@ -186,10 +186,10 @@ export function NidScanner({
               <AlertCircle className="h-3.5 w-3.5" /> {missingCount} টি ফিল্ড পাওয়া যায়নি
             </span>
           )}
-          <span className="ml-auto text-muted-foreground">প্রতিটি ফিল্ড যাচাই করে সংরক্ষণ করুন</span>
+          <span className="w-full text-muted-foreground sm:ml-auto sm:w-auto">প্রতিটি ফিল্ড যাচাই করে সংরক্ষণ করুন</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
           {fields.map((f) => {
             const orig = (original?.[f.key] as string) || "";
             const cur = (review[f.key] as string) || "";
@@ -209,12 +209,12 @@ export function NidScanner({
           })}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-border pt-3">
-          <button onClick={() => { setReview(null); setOriginal(null); }} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted/50">বাতিল</button>
+        <div className="sticky bottom-0 -mx-3 grid grid-cols-2 gap-2 border-t border-border bg-card px-3 pb-1 pt-3 sm:static sm:mx-0 sm:flex sm:justify-end sm:bg-transparent sm:px-0 sm:pb-0">
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="rounded-lg border border-border px-4 py-2.5 text-sm hover:bg-muted/50 sm:py-2">বাতিল</button>
           <button
             onClick={confirmReview}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-success px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 sm:py-2"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             {saving ? "সংরক্ষণ..." : "নিশ্চিত করুন"}
@@ -272,8 +272,8 @@ export function NidScanner({
   );
 
   return (
-    <div className="space-y-4">
-      <div className={`grid grid-cols-1 gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
+      <div className="space-y-3 sm:space-y-4">
+      <div className={`grid grid-cols-1 gap-2.5 sm:gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
         <Slot side="front" label={singleSide ? "জন্ম নিবন্ধন সনদের ছবি" : "সামনের পাশ"} data={front} />
         {!singleSide && <Slot side="back" label="পেছনের পাশ (ঐচ্ছিক)" data={back} />}
       </div>
@@ -310,9 +310,9 @@ export function NidScanner({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 rounded-lg bg-primary/5 px-3 py-1.5 text-[11px] text-primary">
-        <Sparkles className="h-3.5 w-3.5" />
-        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে। প্রিভিউতে <b>ক্রপ আইকনে</b> ক্লিক করে ম্যানুয়ালি এডিট করতে পারবেন।
+      <div className="flex items-start gap-1.5 rounded-lg bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-primary">
+        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <span>ছবি যোগ করলে অটো ক্রপ/enhance হবে। প্রিভিউর <b>ক্রপ আইকনে</b> চাপলে ম্যানুয়ালি এডিট করা যাবে।</span>
       </div>
 
       {editing2 && (
@@ -327,22 +327,21 @@ export function NidScanner({
           }}
         />
       )}
-
-
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); cameraRef.current?.click(); }}
           disabled={enhancing}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50"
+          className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium hover:bg-muted/50 disabled:opacity-50 sm:px-4 sm:py-2"
         >
           {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} ক্যামেরা
         </button>
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); galleryRef.current?.click(); }}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50"
+          className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium hover:bg-muted/50 sm:px-4 sm:py-2"
         >
           <UploadIcon className="h-4 w-4" /> গ্যালারি
         </button>
+        <div className="min-w-0 sm:contents">
         <QrUploadBridge
           purpose={`${qrPurpose}-front`}
           label={singleSide ? "ফোন → QR" : "ফোন → সামনের পাশ"}
@@ -359,7 +358,9 @@ export function NidScanner({
           }}
           onCleared={() => setFront(null)}
         />
+        </div>
         {!singleSide && (
+          <div className="min-w-0 sm:contents">
           <QrUploadBridge
             purpose={`${qrPurpose}-back`}
             label="ফোন → পেছনের পাশ"
@@ -376,17 +377,18 @@ export function NidScanner({
             }}
             onCleared={() => setBack(null)}
           />
+          </div>
         )}
 
         {(front || back) && (
-          <button onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-muted/50">
+          <button onClick={reset} className="inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5 text-sm hover:bg-muted/50 sm:py-2">
             <X className="h-4 w-4" /> রিসেট
           </button>
         )}
         <button
           onClick={scan}
           disabled={scanning || (!front && !back)}
-          className="ml-auto inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white shadow-card hover:opacity-90 disabled:opacity-50"
+          className="col-span-2 inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-success px-5 py-2.5 text-sm font-semibold text-white shadow-card hover:opacity-90 disabled:opacity-50 sm:col-span-1 sm:ml-auto sm:py-2"
         >
           {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
           {scanning ? "পড়া হচ্ছে..." : "স্ক্যান করুন"}
