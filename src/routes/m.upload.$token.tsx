@@ -122,12 +122,21 @@ function MobileUpload() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background p-4">
-      <div className="mx-auto max-w-md">
-        <div className="mb-4 text-center">
-          <div className="mx-auto mb-2 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><Upload className="h-6 w-6" /></div>
-          <h1 className="text-lg font-bold">ফোন থেকে আপলোড</h1>
-          <div className="text-xs text-muted-foreground">{purposeLabel[purpose] ?? purpose ?? "—"}</div>
+    <div
+      className="bg-gradient-to-b from-primary/5 to-background"
+      style={{
+        minHeight: "100dvh",
+        paddingTop: "max(0.75rem, env(safe-area-inset-top))",
+        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+        paddingLeft: "max(0.75rem, env(safe-area-inset-left))",
+        paddingRight: "max(0.75rem, env(safe-area-inset-right))",
+      }}
+    >
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-3 text-center sm:mb-4">
+          <div className="mx-auto mb-2 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground sm:h-12 sm:w-12"><Upload className="h-5 w-5 sm:h-6 sm:w-6" /></div>
+          <h1 className="text-base font-bold sm:text-lg">ফোন থেকে আপলোড</h1>
+          <div className="text-[11px] text-muted-foreground sm:text-xs">{purposeLabel[purpose] ?? purpose ?? "—"}</div>
         </div>
 
         {state === "loading" && (
