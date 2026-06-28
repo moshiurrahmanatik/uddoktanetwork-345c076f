@@ -204,6 +204,22 @@
     padding-left: calc(env(safe-area-inset-left, 0px) + 1rem);
   }
 
+  /* Fullscreen upload fallback — hide any leaked app chrome and prevent
+     content clipping on browsers where layout-bypass fails. */
+  body.fullscreen-upload header[class*="sticky"],
+  body.fullscreen-upload footer,
+  body.fullscreen-upload aside[data-sidebar],
+  body.fullscreen-upload [data-app-chrome],
+  body.fullscreen-upload [data-bottom-nav] {
+    display: none !important;
+  }
+  body.fullscreen-upload {
+    /* On browsers without viewport-fit=cover, ensure content area still uses
+       the full visible viewport and respects safe areas. */
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
   .font-mono,
   code,
   kbd,
