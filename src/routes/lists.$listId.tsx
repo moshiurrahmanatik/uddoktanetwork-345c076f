@@ -409,8 +409,8 @@ function ListDetailPage() {
       )}
 
       {showScan && (
-        <div className="vv-fixed vv-scroll-y z-[100] bg-black/50 p-0 sm:flex sm:items-center sm:justify-center sm:p-4" onClick={() => setShowScan(false)}>
-          <div className="mx-auto flex min-h-[var(--visual-viewport-height)] w-full max-w-2xl flex-col rounded-none bg-card shadow-xl sm:min-h-0 sm:max-h-[calc(var(--visual-viewport-height)-2rem)] sm:overflow-hidden sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="vv-fixed z-[100] flex items-stretch justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setShowScan(false)}>
+          <div className="mx-auto flex h-[var(--visual-viewport-height)] max-h-[var(--visual-viewport-height)] w-full max-w-2xl flex-col overflow-hidden rounded-none bg-card shadow-xl sm:h-auto sm:max-h-[calc(var(--visual-viewport-height)-2rem)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div
               className="sticky top-0 z-10 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-3 py-2.5 sm:px-5 sm:py-3"
               style={{ paddingTop: "max(0.625rem, env(safe-area-inset-top))" }}
