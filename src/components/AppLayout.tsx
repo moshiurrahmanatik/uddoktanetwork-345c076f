@@ -40,6 +40,10 @@ export function AppLayout() {
   const isAuthRoute = path.startsWith("/auth") || path.startsWith("/reset-password");
   if (isAuthRoute) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
 
+  // Fullscreen routes — no header/footer/sidebar (e.g. mobile QR upload bridge)
+  const isFullscreen = path.startsWith("/m/upload") || path.startsWith("/verify/");
+  if (isFullscreen) return (<><RouteLoader /><Outlet /><AnimationDebugBadge /></>);
+
   // Public landing layout for the home page and basic info pages (no sidebar).
   const isGuestLanding = path === "/" || path === "/support" || path === "/contact" || path === "/about-developer";
   if (isGuestLanding) {
