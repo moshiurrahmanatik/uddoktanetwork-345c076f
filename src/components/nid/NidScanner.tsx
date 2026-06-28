@@ -229,17 +229,17 @@ export function NidScanner({
       onDragOver={(e) => { e.preventDefault(); setDragOver(side); }}
       onDragLeave={() => setDragOver(null)}
       onDrop={(e) => onDrop(e, side)}
-      className={`relative rounded-2xl border-2 border-dashed p-3 text-center transition ${
-        dragOver === side ? "border-primary bg-primary/10" : "border-border bg-muted/20"
+      className={`relative overflow-hidden rounded-[1.35rem] border-2 border-dashed p-3 text-center transition sm:p-4 ${
+        dragOver === side ? "border-primary bg-primary/10" : "border-border bg-muted/10"
       }`}
     >
-      <div className="mb-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
+      <div className="mb-2 flex min-w-0 items-center justify-center gap-1.5 text-sm font-bold text-muted-foreground">
         <span>{label}</span>
         {enhancing && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
       </div>
       {data ? (
         <div className="relative">
-          <img src={data.url} alt={label} className="mx-auto max-h-40 rounded-lg object-contain" />
+          <img src={data.url} alt={label} className="mx-auto max-h-48 w-full rounded-xl object-contain sm:max-h-56" />
           <div className="absolute right-1 top-1 flex gap-1">
             <button
               onClick={() => setEditing2({ file: (side === "front" ? front! : back!).file, side })}
@@ -261,9 +261,9 @@ export function NidScanner({
       ) : (
         <button
           onClick={() => { setTarget(side); galleryRef.current?.click(); }}
-          className="flex h-32 w-full flex-col items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+          className="flex h-44 w-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground sm:h-52"
         >
-          <ImageIcon className="h-7 w-7" />
+          <ImageIcon className="h-10 w-10" />
           <span>ছবি যোগ করুন বা ড্র্যাগ করুন</span>
         </button>
       )}
@@ -272,7 +272,7 @@ export function NidScanner({
   );
 
   return (
-      <div className="space-y-3 sm:space-y-4">
+      <div className="space-y-4 sm:space-y-5">
       <div className={`grid grid-cols-1 gap-2.5 sm:gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
         <Slot side="front" label={singleSide ? "জন্ম নিবন্ধন সনদের ছবি" : "সামনের পাশ"} data={front} />
         {!singleSide && <Slot side="back" label="পেছনের পাশ (ঐচ্ছিক)" data={back} />}
@@ -310,9 +310,15 @@ export function NidScanner({
         </div>
       )}
 
-      <div className="flex items-start gap-1.5 rounded-lg bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-primary">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 rounded-2xl bg-primary/5 px-3 py-3 text-[11px] leading-relaxed text-primary sm:text-xs">
+        <div className="flex min-w-0 items-start gap-1.5">
         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <span>ছবি যোগ করলে অটো ক্রপ/enhance হবে। প্রিভিউর <b>ক্রপ আইকনে</b> চাপলে ম্যানুয়ালি এডিট করা যাবে।</span>
+          <span>অটো-স্ক্যান: ছবি যোগ করলে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে।</span>
+        </div>
+        <div className="flex min-w-0 items-start gap-1.5">
+          <Crop className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>প্রিভিউর ক্রপ আইকনে ক্লিক করে ম্যানুয়ালি এডিট করা যাবে।</span>
+        </div>
       </div>
 
       {editing2 && (
@@ -327,18 +333,18 @@ export function NidScanner({
           }}
         />
       )}
-      <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="sticky bottom-0 z-10 -mx-4 grid w-auto grid-cols-2 gap-2 border-t border-border bg-card/95 px-4 pb-1 pt-3 backdrop-blur sm:static sm:mx-0 sm:grid-cols-4 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0">
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); cameraRef.current?.click(); }}
           disabled={enhancing}
-          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2 py-2.5 text-xs font-medium hover:bg-muted/50 disabled:opacity-50 sm:text-sm"
+          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-2 py-3 text-xs font-medium hover:bg-muted/50 disabled:opacity-50 sm:py-2.5 sm:text-sm"
         >
           {enhancing ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Camera className="h-4 w-4 shrink-0" />}
           <span className="truncate">ক্যামেরা</span>
         </button>
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); galleryRef.current?.click(); }}
-          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2 py-2.5 text-xs font-medium hover:bg-muted/50 sm:text-sm"
+          className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-2 py-3 text-xs font-medium hover:bg-muted/50 sm:py-2.5 sm:text-sm"
         >
           <UploadIcon className="h-4 w-4 shrink-0" />
           <span className="truncate">গ্যালারি</span>
