@@ -1,6 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import appCss from "../styles.css?url";
 import { AppLayout } from "@/components/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
@@ -40,23 +40,6 @@ if (typeof window !== "undefined") {
       return originalFetch(input, init);
     };
   })();
-}
-
-if (typeof window !== "undefined") {
-  const root = document.documentElement;
-  const setViewportVars = () => {
-    const viewport = window.visualViewport;
-    root.style.setProperty("--visual-viewport-top", `${viewport?.offsetTop ?? 0}px`);
-    root.style.setProperty("--visual-viewport-left", `${viewport?.offsetLeft ?? 0}px`);
-    root.style.setProperty("--visual-viewport-width", `${viewport?.width ?? window.innerWidth}px`);
-    root.style.setProperty("--visual-viewport-height", `${viewport?.height ?? window.innerHeight}px`);
-  };
-
-  setViewportVars();
-  window.addEventListener("resize", setViewportVars, { passive: true });
-  window.addEventListener("scroll", setViewportVars, { passive: true });
-  window.visualViewport?.addEventListener("resize", setViewportVars, { passive: true });
-  window.visualViewport?.addEventListener("scroll", setViewportVars, { passive: true });
 }
 
 function NotFoundComponent() {
@@ -109,6 +92,31 @@ function RootComponent() {
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
   }));
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const setViewportVars = () => {
+      const viewport = window.visualViewport;
+      root.style.setProperty("--visual-viewport-top", `${viewport?.offsetTop ?? 0}px`);
+      root.style.setProperty("--visual-viewport-left", `${viewport?.offsetLeft ?? 0}px`);
+      root.style.setProperty("--visual-viewport-width", `${viewport?.width ?? window.innerWidth}px`);
+      root.style.setProperty("--visual-viewport-height", `${viewport?.height ?? window.innerHeight}px`);
+    };
+
+    setViewportVars();
+    window.addEventListener("resize", setViewportVars, { passive: true });
+    window.addEventListener("scroll", setViewportVars, { passive: true });
+    window.visualViewport?.addEventListener("resize", setViewportVars, { passive: true });
+    window.visualViewport?.addEventListener("scroll", setViewportVars, { passive: true });
+
+    return () => {
+      window.removeEventListener("resize", setViewportVars);
+      window.removeEventListener("scroll", setViewportVars);
+      window.visualViewport?.removeEventListener("resize", setViewportVars);
+      window.visualViewport?.removeEventListener("scroll", setViewportVars);
+    };
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>

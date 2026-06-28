@@ -409,13 +409,19 @@ function ListDetailPage() {
       )}
 
       {showScan && (
-        <div className="vv-fixed vv-modal-pad z-[100] flex items-stretch justify-center bg-black/50 sm:items-center" onClick={() => setShowScan(false)}>
-          <div className="flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
-              <h2 className="text-base font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
-              <button onClick={() => setShowScan(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+        <div className="vv-fixed z-[100] flex items-stretch justify-center overflow-hidden bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setShowScan(false)}>
+          <div className="flex h-[var(--visual-viewport-height)] max-h-[var(--visual-viewport-height)] w-full max-w-2xl flex-col overflow-hidden rounded-none bg-card shadow-xl sm:h-auto sm:max-h-[calc(var(--visual-viewport-height)-2rem)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-2.5 sm:px-5 sm:py-3"
+              style={{ paddingTop: "max(0.625rem, env(safe-area-inset-top))" }}
+            >
+              <h2 className="min-w-0 truncate text-sm font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
+              <button onClick={() => setShowScan(false)} className="shrink-0 rounded-lg p-2 hover:bg-muted" aria-label="বন্ধ করুন"><X className="h-5 w-5" /></button>
             </div>
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
+            <div
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-5"
+              style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+            >
               <p className="mb-3 text-xs text-muted-foreground">স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।</p>
               <NidScanner
                 source={`list:${list.id}`}
