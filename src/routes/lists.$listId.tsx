@@ -409,8 +409,8 @@ function ListDetailPage() {
       )}
 
       {showScan && (
-        <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={() => setShowScan(false)}>
-          <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="vv-fixed vv-modal-pad z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/50 sm:items-center" onClick={() => setShowScan(false)}>
+          <div className="my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
               <h2 className="text-base font-bold sm:text-lg">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
               <button onClick={() => setShowScan(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
