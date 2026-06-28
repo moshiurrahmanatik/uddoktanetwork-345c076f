@@ -123,7 +123,7 @@ function MobileUpload() {
 
   return (
     <div
-      className="bg-gradient-to-b from-primary/5 to-background"
+      className="vv-scroll-y bg-gradient-to-b from-primary/5 to-background"
       style={{
         minHeight: "100dvh",
         paddingTop: "max(0.75rem, env(safe-area-inset-top))",
@@ -246,7 +246,7 @@ function MobileUpload() {
             {/* Pending preview with edit/confirm */}
             {pending && pendingUrl && !scanStage && !uploading && (
               <div className="rounded-2xl border border-border bg-card p-2 sm:p-3">
-                <img src={pendingUrl} alt="preview" className="mx-auto max-h-[55vh] w-full rounded-lg border border-border object-contain" />
+                <img src={pendingUrl} alt="preview" className="mx-auto max-h-[45svh] w-full rounded-lg border border-border object-contain sm:max-h-[55vh]" />
                 <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
                   <button onClick={() => setEditing(true)}
                     className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-border bg-background px-1 py-2.5 text-xs font-semibold hover:bg-muted">

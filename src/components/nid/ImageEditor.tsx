@@ -99,7 +99,7 @@ export function ImageEditor({
 
   const editor = (
     <div
-      className="fixed flex flex-col overflow-hidden bg-black overscroll-none"
+      className="fixed flex flex-col overflow-hidden bg-black overscroll-none touch-pan-y"
       style={{
         top: "var(--visual-viewport-top, 0px)",
         left: "var(--visual-viewport-left, 0px)",
@@ -129,7 +129,7 @@ export function ImageEditor({
       </div>
 
       {/* Cropper canvas */}
-      <div className="relative min-h-0 flex-1 touch-none">
+      <div className="relative min-h-[180px] flex-1 touch-none">
         <Cropper
           image={src}
           crop={crop}
@@ -150,7 +150,7 @@ export function ImageEditor({
 
       {/* Bottom controls */}
       <div
-        className="max-h-[45%] shrink-0 overflow-y-auto overscroll-contain border-t border-white/10 bg-black/90 text-white backdrop-blur"
+        className="vv-scroll-y max-h-[48%] shrink-0 border-t border-white/10 bg-black/90 text-white backdrop-blur"
         style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
       >
         {/* Tab content */}
