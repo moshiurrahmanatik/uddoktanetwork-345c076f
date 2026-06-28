@@ -3,6 +3,7 @@ import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon,
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
+import { autoScanFile } from "@/lib/doc-scan";
 
 
 export type NidScanResult = {
@@ -43,6 +44,7 @@ export function NidScanner({
   const [front, setFront] = useState<{ file: File; url: string } | null>(null);
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [enhancing, setEnhancing] = useState(false);
   const [dragOver, setDragOver] = useState<Side | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -52,9 +54,15 @@ export function NidScanner({
   const [saving, setSaving] = useState(false);
 
   const accept = async (file: File, side: Side) => {
-    const url = await fileToDataUrl(file);
-    if (side === "front") setFront({ file, url });
-    else setBack({ file, url });
+    setEnhancing(true);
+    let processed = file;
+    try {
+      processed = await autoScanFile(file);
+    } catch { /* keep original */ }
+    setEnhancing(false);
+    const url = await fileToDataUrl(processed);
+    if (side === "front") setFront({ file: processed, url });
+    else setBack({ file: processed, url });
   };
 
   const onPick = async (files: FileList | null) => {
@@ -218,7 +226,10 @@ export function NidScanner({
         dragOver === side ? "border-primary bg-primary/10" : "border-border bg-muted/20"
       }`}
     >
-      <div className="mb-2 text-xs font-semibold text-muted-foreground">{label}</div>
+      <div className="mb-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <span>{label}</span>
+        {enhancing && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+      </div>
       {data ? (
         <div className="relative">
           <img src={data.url} alt={label} className="mx-auto max-h-40 rounded-lg object-contain" />
@@ -266,12 +277,18 @@ export function NidScanner({
         onChange={(e) => onPick(e.target.files)}
       />
 
+      <div className="flex items-center gap-1.5 rounded-lg bg-primary/5 px-3 py-1.5 text-[11px] text-primary">
+        <Sparkles className="h-3.5 w-3.5" />
+        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে।
+      </div>
+
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); cameraRef.current?.click(); }}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50"
+          disabled={enhancing}
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50"
         >
-          <Camera className="h-4 w-4" /> ক্যামেরা
+          {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />} ক্যামেরা
         </button>
         <button
           onClick={() => { setTarget(singleSide ? "front" : (front ? "back" : "front")); galleryRef.current?.click(); }}
