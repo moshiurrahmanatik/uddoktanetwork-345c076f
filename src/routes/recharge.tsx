@@ -14,6 +14,8 @@ import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
+import { QrUploadBridge } from "@/components/QrUploadBridge";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/recharge")({
   head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
