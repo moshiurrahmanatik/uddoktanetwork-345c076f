@@ -410,19 +410,22 @@ function ListDetailPage() {
 
       {showScan && (
         <div
-          className="vv-fixed inset-0 z-[100] flex items-stretch justify-center overflow-hidden bg-black/55 backdrop-blur-[1px] sm:items-center sm:px-6 sm:py-8"
+          className="vv-fixed z-[100] flex items-center justify-center overflow-hidden bg-black/55 px-4 py-5 backdrop-blur-[1px] sm:px-6 sm:py-8"
+          style={{
+            paddingTop: "max(1.25rem, env(safe-area-inset-top))",
+            paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+            paddingLeft: "max(1rem, env(safe-area-inset-left))",
+            paddingRight: "max(1rem, env(safe-area-inset-right))",
+          }}
           onClick={() => setShowScan(false)}
         >
           <div
-            className="flex w-full max-w-2xl flex-col overflow-hidden bg-card shadow-2xl ring-1 ring-black/5 animate-scale-in sm:rounded-[1.6rem]"
-            style={{
-              maxHeight: "calc(var(--visual-viewport-height) - 0px)",
-            }}
+            className="flex w-full max-w-2xl flex-col overflow-hidden rounded-[1.6rem] bg-card shadow-2xl ring-1 ring-black/5 animate-scale-in"
+            style={{ maxHeight: "calc(var(--visual-viewport-height) - 2.5rem)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-4 py-3 sm:px-6 sm:py-4"
-              style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
             >
               <h2 className="min-w-0 truncate text-base font-bold sm:text-xl">NID / জন্ম নিবন্ধন স্ক্যান করুন</h2>
               <button onClick={() => setShowScan(false)} className="shrink-0 rounded-full p-2 hover:bg-muted" aria-label="বন্ধ করুন"><X className="h-5 w-5" /></button>
