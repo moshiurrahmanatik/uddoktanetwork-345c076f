@@ -304,7 +304,8 @@ function ListDetailPage() {
                   <th className="px-3 py-2 text-left">ক্রম</th>
                   <th className="px-3 py-2 text-left">নাম</th>
                   <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
-                  <th className="px-3 py-2 text-left">NID</th>
+                  <th className="px-3 py-2 text-left">জন্ম তারিখ</th>
+                  <th className="px-3 py-2 text-left">NID/জন্ম নিবন্ধন</th>
                   <th className="px-3 py-2 text-left">মোবাইল</th>
                   <th className="px-3 py-2 text-left">ঠিকানা</th>
                   {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
@@ -314,10 +315,11 @@ function ListDetailPage() {
               <tbody>
                 {filtered.map((m, i) => (
                   <tr key={m.id} className="border-t border-border hover:bg-muted/30">
-                    <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
+                    <td className="px-3 py-2 text-xs text-muted-foreground">{toBn(i + 1)}</td>
                     <td className="px-3 py-2 font-medium">{m.name}</td>
                     <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
-                    <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.date_of_birth ? toBn(m.date_of_birth) : "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.nid ? toBn(m.nid) : "—"}</td>
                     <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
                     <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
                     {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
