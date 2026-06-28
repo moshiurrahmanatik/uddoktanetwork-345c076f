@@ -294,6 +294,15 @@ function ListDetailPage() {
                     <button onClick={() => printList("thermal", "download")} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
                       <FileDown className="h-4 w-4" /> ৮০মিমি PDF সেভ
                     </button>
+                    <div className="my-1 border-t border-border" />
+                    <div className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">অন্যান্য ফরম্যাট</div>
+                    <button onClick={exportExcel} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Excel (.xlsx) ডাউনলোড
+                    </button>
+                    <button onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted">
+                      <FileText className="h-4 w-4 text-blue-600" /> Word (.doc) ডাউনলোড
+                    </button>
+
                   </div>
                 </>
               )}
