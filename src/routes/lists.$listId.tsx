@@ -109,8 +109,8 @@ function ListDetailPage() {
         <div class="t-card">
           <div class="t-row"><b>${(i + 1).toLocaleString("bn-BD")}.</b> <span class="t-name">${esc(m.name)}</span></div>
           ${m.parent_name ? `<div class="t-row">পিতা/স্বামী: ${esc(m.parent_name)}</div>` : ""}
-          ${m.date_of_birth ? `<div class="t-row">জন্ম: ${esc(m.date_of_birth)}</div>` : ""}
-          ${m.nid ? `<div class="t-row">NID: ${esc(m.nid)}</div>` : ""}
+          ${m.date_of_birth ? `<div class="t-row">জন্ম: ${esc(toBn(m.date_of_birth))}</div>` : ""}
+          ${m.nid ? `<div class="t-row">NID: ${esc(toBn(m.nid))}</div>` : ""}
           ${m.mobile ? `<div class="t-row">মোবাইল: ${esc(m.mobile)}</div>` : ""}
           ${m.address ? `<div class="t-row">ঠিকানা: ${esc(m.address)}</div>` : ""}
           ${extras.map((f) => m.extra?.[f.key] ? `<div class="t-row">${esc(f.label)}: ${esc(m.extra[f.key])}</div>` : "").join("")}
