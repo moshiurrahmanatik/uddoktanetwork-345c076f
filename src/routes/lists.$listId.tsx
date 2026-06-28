@@ -270,7 +270,8 @@ function ListDetailPage() {
                     <div className="truncate text-sm font-semibold">{m.name}</div>
                     {m.parent_name && <div className="truncate text-xs text-muted-foreground">পিতা/স্বামী: {m.parent_name}</div>}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-                      {m.nid && <span className="font-mono">NID: {m.nid}</span>}
+                      {m.date_of_birth && <span className="font-mono">জন্ম: {toBn(m.date_of_birth)}</span>}
+                      {m.nid && <span className="font-mono">NID: {toBn(m.nid)}</span>}
                       {m.mobile && <span className="font-mono">📱 {m.mobile}</span>}
                     </div>
                     {m.address && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{m.address}</div>}
