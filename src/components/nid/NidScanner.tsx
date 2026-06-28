@@ -240,13 +240,23 @@ export function NidScanner({
       {data ? (
         <div className="relative">
           <img src={data.url} alt={label} className="mx-auto max-h-40 rounded-lg object-contain" />
-          <button
-            onClick={() => (side === "front" ? setFront(null) : setBack(null))}
-            className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
-            aria-label="remove"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <div className="absolute right-1 top-1 flex gap-1">
+            <button
+              onClick={() => setEditing2({ file: (side === "front" ? front! : back!).file, side })}
+              className="rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              aria-label="edit"
+              title="ক্রপ / রোটেট"
+            >
+              <Crop className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={() => (side === "front" ? setFront(null) : setBack(null))}
+              className="rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              aria-label="remove"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       ) : (
         <button
@@ -257,6 +267,7 @@ export function NidScanner({
           <span>ছবি যোগ করুন বা ড্র্যাগ করুন</span>
         </button>
       )}
+
     </div>
   );
 
