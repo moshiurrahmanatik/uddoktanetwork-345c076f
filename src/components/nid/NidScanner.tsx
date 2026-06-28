@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
-import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft, Sparkles, AlertCircle } from "lucide-react";
+import { Camera, Upload as UploadIcon, Loader2, X, ScanLine, Image as ImageIcon, Check, Pencil, ArrowLeft, Sparkles, AlertCircle, Crop } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
-import { autoScanFile } from "@/lib/doc-scan";
+import { autoScanFile, STAGE_LABEL, type ScanStage } from "@/lib/doc-scan";
+import { ImageEditor } from "@/components/nid/ImageEditor";
+
 
 
 export type NidScanResult = {
@@ -45,6 +47,8 @@ export function NidScanner({
   const [back, setBack] = useState<{ file: File; url: string } | null>(null);
   const [scanning, setScanning] = useState(false);
   const [enhancing, setEnhancing] = useState(false);
+  const [stage, setStage] = useState<ScanStage | null>(null);
+  const [editing2, setEditing2] = useState<{ file: File; side: Side } | null>(null);
   const [dragOver, setDragOver] = useState<Side | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -55,15 +59,18 @@ export function NidScanner({
 
   const accept = async (file: File, side: Side) => {
     setEnhancing(true);
+    setStage("loading");
     let processed = file;
     try {
-      processed = await autoScanFile(file);
+      processed = await autoScanFile(file, (s) => setStage(s));
     } catch { /* keep original */ }
     setEnhancing(false);
+    setStage(null);
     const url = await fileToDataUrl(processed);
     if (side === "front") setFront({ file: processed, url });
     else setBack({ file: processed, url });
   };
+
 
   const onPick = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -233,13 +240,23 @@ export function NidScanner({
       {data ? (
         <div className="relative">
           <img src={data.url} alt={label} className="mx-auto max-h-40 rounded-lg object-contain" />
-          <button
-            onClick={() => (side === "front" ? setFront(null) : setBack(null))}
-            className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
-            aria-label="remove"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <div className="absolute right-1 top-1 flex gap-1">
+            <button
+              onClick={() => setEditing2({ file: (side === "front" ? front! : back!).file, side })}
+              className="rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              aria-label="edit"
+              title="ক্রপ / রোটেট"
+            >
+              <Crop className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={() => (side === "front" ? setFront(null) : setBack(null))}
+              className="rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+              aria-label="remove"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       ) : (
         <button
@@ -250,6 +267,7 @@ export function NidScanner({
           <span>ছবি যোগ করুন বা ড্র্যাগ করুন</span>
         </button>
       )}
+
     </div>
   );
 
@@ -277,10 +295,39 @@ export function NidScanner({
         onChange={(e) => onPick(e.target.files)}
       />
 
+      {enhancing && stage && (
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-primary">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>{STAGE_LABEL[stage]}</span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
+            <div
+              className="h-full bg-primary transition-all duration-300"
+              style={{ width: `${({ loading: 15, reading: 35, detecting: 55, cropping: 75, enhancing: 92, done: 100 } as const)[stage]}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center gap-1.5 rounded-lg bg-primary/5 px-3 py-1.5 text-[11px] text-primary">
         <Sparkles className="h-3.5 w-3.5" />
-        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে।
+        অটো-স্ক্যান: ছবি যোগ করলে স্বয়ংক্রিয়ভাবে কার্ডের প্রান্ত খুঁজে ক্রপ ও enhance হবে। প্রিভিউতে <b>ক্রপ আইকনে</b> ক্লিক করে ম্যানুয়ালি এডিট করতে পারবেন।
       </div>
+
+      {editing2 && (
+        <ImageEditor
+          file={editing2.file}
+          onCancel={() => setEditing2(null)}
+          onSave={async (f) => {
+            const url = await fileToDataUrl(f);
+            if (editing2.side === "front") setFront({ file: f, url });
+            else setBack({ file: f, url });
+            setEditing2(null);
+          }}
+        />
+      )}
+
 
       <div className="flex flex-wrap gap-2">
         <button
