@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown, Upload, ImageIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { AccountGuard } from "@/components/AccountGuard";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
+import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
@@ -33,6 +34,7 @@ type Member = {
   mobile: string | null;
   address: string | null;
   ward: string | null;
+  photo_url: string | null;
   extra: Record<string, string>;
   notes: string | null;
   created_at: string;
@@ -339,9 +341,30 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
   const [mobile, setMobile] = useState(editing?.mobile ?? "");
   const [address, setAddress] = useState(editing?.address ?? prefill?.address ?? "");
   const [ward, setWard] = useState(editing?.ward ?? "");
+  const [photoUrl, setPhotoUrl] = useState<string>(editing?.photo_url ?? "");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const [extra, setExtra] = useState<Record<string, string>>(editing?.extra ?? {});
   const [notes, setNotes] = useState(editing?.notes ?? "");
   const [saving, setSaving] = useState(false);
+
+  const uploadPhotoFile = async (file: File) => {
+    setUploadingPhoto(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${userId}/list-members/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("mobile-uploads").upload(path, file, { upsert: false, contentType: file.type });
+      if (upErr) throw upErr;
+      const { data: signed } = await supabase.storage.from("mobile-uploads").createSignedUrl(path, 60 * 60 * 24 * 365);
+      if (!signed?.signedUrl) throw new Error("URL তৈরি ব্যর্থ");
+      setPhotoUrl(signed.signedUrl);
+      toast.success("ছবি আপলোড হয়েছে");
+    } catch (e: any) {
+      toast.error(e?.message ?? "আপলোড ব্যর্থ");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const save = async () => {
     if (!name.trim()) return toast.error("নাম দিন");
@@ -356,6 +379,7 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
       mobile: mobile.trim() || null,
       address: address.trim() || null,
       ward: ward.trim() || null,
+      photo_url: photoUrl || null,
       extra,
       notes: notes.trim() || null,
       source: prefill ? "nid_scan" : (editing ? "manual_edit" : "manual"),
@@ -385,6 +409,52 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
           <Field label="মোবাইল" value={mobile} onChange={setMobile} />
           <Field label="ওয়ার্ড" value={ward} onChange={setWard} />
           <Field label="ঠিকানা" value={address} onChange={setAddress} full />
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">ছবি (ঐচ্ছিক)</label>
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-3">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
+                {photoUrl ? (
+                  <img src={photoUrl} alt="member" className="h-full w-full object-cover" />
+                ) : (
+                  <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                )}
+              </div>
+              <div className="flex flex-1 flex-wrap items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPhotoFile(f); e.currentTarget.value = ""; }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50"
+                >
+                  {uploadingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  কম্পিউটার থেকে
+                </button>
+                <QrUploadBridge
+                  purpose={`list-member:${list.id}`}
+                  label="ফোন থেকে আপলোড"
+                  onUploaded={(url) => setPhotoUrl(url)}
+                  onCleared={() => setPhotoUrl("")}
+                />
+                {photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoUrl("")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> মুছুন
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           {list.extra_fields.map((f) => (
             <Field
