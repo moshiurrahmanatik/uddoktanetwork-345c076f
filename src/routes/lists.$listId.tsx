@@ -34,6 +34,7 @@ type Member = {
   mobile: string | null;
   address: string | null;
   ward: string | null;
+  photo_url: string | null;
   extra: Record<string, string>;
   notes: string | null;
   created_at: string;
