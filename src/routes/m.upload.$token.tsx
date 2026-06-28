@@ -35,6 +35,23 @@ function MobileUpload() {
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
+  // Defensive fullscreen fallback: even if AppLayout's fullscreen bypass
+  // misses on some browser, mark <body> so any leaked header/footer/sidebar
+  // chrome is hidden (or auto-minimized) and content never gets clipped.
+  useEffect(() => {
+    const body = document.body;
+    const html = document.documentElement;
+    body.classList.add("fullscreen-upload");
+    const prevOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => {
+      body.classList.remove("fullscreen-upload");
+      body.style.overflow = prevOverflow;
+      html.style.overflow = "";
+    };
+  }, []);
+
   useEffect(() => {
     (async () => {
       const { data, error } = await supabase.rpc("get_upload_session", { p_id: token });
