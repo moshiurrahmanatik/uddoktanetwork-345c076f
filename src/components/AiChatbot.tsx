@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Send, Loader2, Sparkles, ImageIcon, Paperclip } from "lucide-react";
+import { MessageCircle, X, Send, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { QrUploadBridge } from "@/components/QrUploadBridge";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 
-type ContentPart =
-  | { type: "text"; text: string }
-  | { type: "image_url"; image_url: { url: string } };
-type Msg = { role: "user" | "assistant"; content: string | ContentPart[]; preview?: string };
+type Msg = { role: "user" | "assistant"; content: string };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
 
@@ -25,12 +19,10 @@ export function AiChatbot() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "আসসালামু আলাইকুম! আমি এই ওয়েবসাইটের AI সহায়ক। কী জানতে চান? ছবিও পাঠাতে পারেন।" },
+    { role: "assistant", content: "আসসালামু আলাইকুম! আমি এই ওয়েবসাইটের AI সহায়ক। কী জানতে চান?" },
   ]);
   const [loading, setLoading] = useState(false);
-  const [attached, setAttached] = useState<{ url: string; preview: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -38,51 +30,13 @@ export function AiChatbot() {
 
   if (!user) return null;
 
-  const onLocalFile = async (file: File) => {
-    if (!file.type.startsWith("image/")) { toast.error("শুধু ছবি"); return; }
-    if (file.size > 10 * 1024 * 1024) { toast.error("১০MB এর কম"); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = reader.result as string;
-      setAttached({ url, preview: url });
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const onQrUploaded = async (_signed: string, filePath: string) => {
-    // Get a long-lived signed url to send to AI; convert to base64 for reliability
-    const { data } = await supabase.storage.from("mobile-uploads").download(filePath);
-    if (!data) { toast.error("ছবি লোড ব্যর্থ"); return; }
-    const blob = data;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = reader.result as string;
-      setAttached({ url, preview: url });
-      toast.success("ছবি যুক্ত হয়েছে");
-    };
-    reader.readAsDataURL(blob);
-  };
-
   const send = async (text: string) => {
     const t = text.trim();
-    if ((!t && !attached) || loading) return;
-
-    const userContent: string | ContentPart[] = attached
-      ? [
-          ...(t ? [{ type: "text" as const, text: t }] : []),
-          { type: "image_url" as const, image_url: { url: attached.url } },
-        ]
-      : t;
-
-    const userMsg: Msg = { role: "user", content: userContent, preview: attached?.preview };
-    const next: Msg[] = [...messages, userMsg];
+    if (!t || loading) return;
+    const next: Msg[] = [...messages, { role: "user", content: t }];
     setMessages(next);
     setInput("");
-    setAttached(null);
     setLoading(true);
-
-    // Strip preview field before sending
-    const apiMessages = next.map(({ role, content }) => ({ role, content }));
 
     try {
       const resp = await fetch(CHAT_URL, {
@@ -91,7 +45,7 @@ export function AiChatbot() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({ messages: next }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -130,25 +84,11 @@ export function AiChatbot() {
           } catch { buf = line + "\n" + buf; break; }
         }
       }
-    } catch {
+    } catch (e) {
       setMessages((p) => [...p, { role: "assistant", content: "নেটওয়ার্ক ত্রুটি।" }]);
     } finally {
       setLoading(false);
     }
-  };
-
-  const renderContent = (m: Msg) => {
-    const text = typeof m.content === "string"
-      ? m.content
-      : m.content.filter((p) => p.type === "text").map((p) => (p as { text: string }).text).join("");
-    return (
-      <>
-        {m.preview && (
-          <img src={m.preview} alt="" className="mb-1 max-h-40 rounded-lg" />
-        )}
-        {text || (loading ? "..." : "")}
-      </>
-    );
   };
 
   return (
@@ -181,7 +121,7 @@ export function AiChatbot() {
                     ? "bg-primary text-primary-foreground"
                     : "bg-muted text-foreground"
                 }`}>
-                  {renderContent(m)}
+                  {m.content || (loading && i === messages.length - 1 ? "..." : "")}
                 </div>
               </div>
             ))}
@@ -201,49 +141,18 @@ export function AiChatbot() {
             )}
           </div>
 
-          {attached && (
-            <div className="flex items-center gap-2 border-t border-border bg-muted/40 px-2 py-1.5">
-              <img src={attached.preview} alt="" className="h-10 w-10 rounded-md object-cover" />
-              <span className="flex-1 text-xs text-muted-foreground">ছবি যুক্ত — পাঠাতে প্রশ্ন লিখুন</span>
-              <button
-                onClick={() => setAttached(null)}
-                className="rounded-md p-1 text-destructive hover:bg-destructive/10"
-                aria-label="সরান"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
-
           <form
             onSubmit={(e) => { e.preventDefault(); send(input); }}
-            className="flex items-center gap-1.5 border-t border-border p-2"
+            className="flex items-center gap-2 border-t border-border p-2"
           >
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && onLocalFile(e.target.files[0])}
-            />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-primary hover:bg-primary/10"
-              title="ছবি যুক্ত করুন"
-              aria-label="ছবি যুক্ত করুন"
-            >
-              <Paperclip className="h-4 w-4" />
-            </button>
-            <QrUploadBridge purpose="application" onUploaded={onQrUploaded} compact label="ফোন থেকে" />
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={attached ? "ছবি সম্পর্কে প্রশ্ন..." : "প্রশ্ন লিখুন..."}
+              placeholder="প্রশ্ন লিখুন..."
               className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
               disabled={loading}
             />
-            <Button type="submit" size="icon" disabled={loading || (!input.trim() && !attached)}>
+            <Button type="submit" size="icon" disabled={loading || !input.trim()}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </form>
