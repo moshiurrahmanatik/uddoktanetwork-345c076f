@@ -288,6 +288,48 @@ function RechargePage() {
             </p>
           </div>
 
+          {/* Payment screenshot (optional) — upload from phone via QR */}
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold">পেমেন্ট স্ক্রিনশট <span className="font-normal text-muted-foreground">(ঐচ্ছিক)</span></label>
+              <QrUploadBridge
+                purpose="payment_proof"
+                label="ফোন থেকে আপলোড"
+                onUploaded={(url, path) => setScreenshot({ url, path })}
+                onCleared={() => setScreenshot(null)}
+              />
+            </div>
+            {screenshot ? (
+              <div className="flex items-start gap-3 rounded-xl border border-success/40 bg-success/5 p-3">
+                <img src={screenshot.url} alt="screenshot" className="h-20 w-20 shrink-0 rounded-lg border border-border object-cover" />
+                <div className="min-w-0 flex-1 text-xs">
+                  <div className="font-semibold text-success">স্ক্রিনশট যুক্ত হয়েছে</div>
+                  <div className="mt-0.5 break-all text-[10px] text-muted-foreground">{screenshot.path}</div>
+                  <button type="button" onClick={() => setScreenshot(null)} className="mt-1 text-[11px] font-semibold text-destructive hover:underline">সরান</button>
+                </div>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-background/50 p-4 text-center text-xs text-muted-foreground hover:border-primary/50 hover:bg-primary/5">
+                <Upload className="h-5 w-5 text-primary" />
+                <span>কম্পিউটার থেকে ছবি বাছাই করুন</span>
+                <span className="text-[10px]">অথবা উপরের "ফোন থেকে আপলোড" বোতাম চেপে QR স্ক্যান করুন</span>
+                <input
+                  type="file" accept="image/*" className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0]; if (!f || !user) return;
+                    const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+                    const path = `${user.id}/recharge/${Date.now()}.${ext}`;
+                    const { error } = await supabase.storage.from("mobile-uploads").upload(path, f, { contentType: f.type, upsert: true });
+                    if (error) { toast.error(error.message); return; }
+                    const { data: signed } = await supabase.storage.from("mobile-uploads").createSignedUrl(path, 3600);
+                    if (signed?.signedUrl) setScreenshot({ url: signed.signedUrl, path });
+                  }}
+                />
+              </label>
+            )}
+          </div>
+
+
           <button
             type="submit" disabled={submitting}
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
