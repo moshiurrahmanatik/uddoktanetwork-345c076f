@@ -410,6 +410,52 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
           <Field label="ওয়ার্ড" value={ward} onChange={setWard} />
           <Field label="ঠিকানা" value={address} onChange={setAddress} full />
 
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-muted-foreground">ছবি (ঐচ্ছিক)</label>
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border bg-muted/20 p-3">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
+                {photoUrl ? (
+                  <img src={photoUrl} alt="member" className="h-full w-full object-cover" />
+                ) : (
+                  <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                )}
+              </div>
+              <div className="flex flex-1 flex-wrap items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPhotoFile(f); e.currentTarget.value = ""; }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50"
+                >
+                  {uploadingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                  কম্পিউটার থেকে
+                </button>
+                <QrUploadBridge
+                  purpose={`list-member:${list.id}`}
+                  label="ফোন থেকে আপলোড"
+                  onUploaded={(url) => setPhotoUrl(url)}
+                  onCleared={() => setPhotoUrl("")}
+                />
+                {photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoUrl("")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> মুছুন
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           {list.extra_fields.map((f) => (
             <Field
               key={f.key}
