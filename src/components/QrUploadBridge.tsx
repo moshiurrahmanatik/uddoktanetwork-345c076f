@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Smartphone, RefreshCw, CheckCircle2, Loader2, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,18 +30,73 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
   const [status, setStatus] = useState<"idle" | "waiting" | "uploaded" | "error">("idle");
   const [mobileUrl, setMobileUrl] = useState("");
   const [preview, setPreview] = useState<{ url: string; path: string } | null>(null);
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const pollTimerRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
+  const handledPathRef = useRef<string | null>(null);
 
-  const cleanup = async () => {
-    if (channelRef.current) {
-      await supabase.removeChannel(channelRef.current);
-      channelRef.current = null;
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current) {
+      window.clearInterval(pollTimerRef.current);
+      pollTimerRef.current = null;
     }
-  };
+  }, []);
+
+  const cleanup = useCallback(() => {
+    stopPolling();
+    handledPathRef.current = null;
+  }, [stopPolling]);
+
+  const handleUploadedRow = useCallback(async (row: SessionRow) => {
+    if (row.status !== "uploaded" || !row.file_path) return;
+    if (handledPathRef.current === row.file_path) return;
+    handledPathRef.current = row.file_path;
+
+    const { data: signed } = await supabase.storage
+      .from("mobile-uploads")
+      .createSignedUrl(row.file_path, 3600);
+    const url = signed?.signedUrl ?? "";
+    if (!url) {
+      handledPathRef.current = null;
+      toast.error("ছবি লোড করতে ব্যর্থ");
+      return;
+    }
+
+    stopPolling();
+    setStatus("uploaded");
+    setPreview({ url, path: row.file_path });
+    onUploaded(url, row.file_path);
+    toast.success("ফোন থেকে ছবি এসেছে");
+  }, [onUploaded, stopPolling]);
+
+  const pollSession = useCallback(async (id: string) => {
+    const { data, error } = await supabase
+      .from("upload_sessions")
+      .select("id,status,file_path,file_url,expires_at")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (error) {
+      setStatus("error");
+      stopPolling();
+      toast.error("আপলোড স্ট্যাটাস দেখা যাচ্ছে না");
+      return;
+    }
+    if (!data) return;
+
+    const row = data as SessionRow;
+    if (new Date(row.expires_at).getTime() < Date.now()) {
+      setStatus("error");
+      stopPolling();
+      toast.error("QR এর মেয়াদ শেষ");
+      return;
+    }
+    await handleUploadedRow(row);
+  }, [handleUploadedRow, stopPolling]);
 
   const start = async () => {
+    cleanup();
     setStatus("idle");
     setPreview(null);
+    handledPathRef.current = null;
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { toast.error("লগইন করুন"); return; }
 
@@ -60,25 +115,8 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
     setQrDataUrl(dataUrl);
     setStatus("waiting");
 
-    const ch = supabase.channel(`upload-${id}`)
-      .on("postgres_changes",
-        { event: "UPDATE", schema: "public", table: "upload_sessions", filter: `id=eq.${id}` },
-        async (payload) => {
-          const row = payload.new as SessionRow;
-          if (row.status === "uploaded" && row.file_path) {
-            const { data: signed } = await supabase.storage
-              .from("mobile-uploads")
-              .createSignedUrl(row.file_path, 3600);
-            const url = signed?.signedUrl ?? "";
-            if (!url) { toast.error("ছবি লোড করতে ব্যর্থ"); return; }
-            setStatus("uploaded");
-            setPreview({ url, path: row.file_path });
-            onUploaded(url, row.file_path);
-            toast.success("ফোন থেকে ছবি এসেছে");
-          }
-        })
-      .subscribe();
-    channelRef.current = ch;
+    await pollSession(id);
+    pollTimerRef.current = window.setInterval(() => void pollSession(id), 1500);
   };
 
   useEffect(() => {
@@ -87,7 +125,7 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
       cleanup();
       setSessionId(null); setQrDataUrl(""); setStatus("idle"); setPreview(null);
     }
-    return () => { cleanup(); };
+    return cleanup;
     // eslint-disable-next-line
   }, [open]);
 
