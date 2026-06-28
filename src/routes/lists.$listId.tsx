@@ -254,43 +254,83 @@ function ListDetailPage() {
           <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। স্ক্যান করে বা ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs">
-              <tr>
-                <th className="px-3 py-2 text-left">ক্রম</th>
-                <th className="px-3 py-2 text-left">নাম</th>
-                <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
-                <th className="px-3 py-2 text-left">NID</th>
-                <th className="px-3 py-2 text-left">মোবাইল</th>
-                <th className="px-3 py-2 text-left">ঠিকানা</th>
-                {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
-                <th className="px-3 py-2 text-right">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((m, i) => (
-                <tr key={m.id} className="border-t border-border hover:bg-muted/30">
-                  <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
-                  <td className="px-3 py-2 font-medium">{m.name}</td>
-                  <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
-                  <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
-                  <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
-                  <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
-                  {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
-                  <td className="px-3 py-2 text-right">
+        <>
+          {/* Mobile: card list */}
+          <div className="space-y-2 sm:hidden">
+            {filtered.map((m, i) => (
+              <div key={m.id} className="rounded-xl border border-border bg-card p-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                    {(i + 1).toLocaleString("bn-BD")}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-semibold">{m.name}</div>
+                    {m.parent_name && <div className="truncate text-xs text-muted-foreground">পিতা/স্বামী: {m.parent_name}</div>}
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                      {m.nid && <span className="font-mono">NID: {m.nid}</span>}
+                      {m.mobile && <span className="font-mono">📱 {m.mobile}</span>}
+                    </div>
+                    {m.address && <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{m.address}</div>}
+                    {list.extra_fields.some((f) => m.extra?.[f.key]) && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {list.extra_fields.filter((f) => m.extra?.[f.key]).map((f) => (
+                          <span key={f.key} className="rounded bg-muted px-1.5 py-0.5 text-[10px]">{f.label}: {m.extra[f.key]}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-1">
                     <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
-                  </td>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop/tablet: table */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card sm:block">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-xs">
+                <tr>
+                  <th className="px-3 py-2 text-left">ক্রম</th>
+                  <th className="px-3 py-2 text-left">নাম</th>
+                  <th className="px-3 py-2 text-left">পিতা/স্বামী</th>
+                  <th className="px-3 py-2 text-left">NID</th>
+                  <th className="px-3 py-2 text-left">মোবাইল</th>
+                  <th className="px-3 py-2 text-left">ঠিকানা</th>
+                  {list.extra_fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
+                  <th className="px-3 py-2 text-right">অ্যাকশন</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {filtered.map((m, i) => (
+                  <tr key={m.id} className="border-t border-border hover:bg-muted/30">
+                    <td className="px-3 py-2 text-xs text-muted-foreground">{(i + 1).toLocaleString("bn-BD")}</td>
+                    <td className="px-3 py-2 font-medium">{m.name}</td>
+                    <td className="px-3 py-2 text-xs">{m.parent_name || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.nid || "—"}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{m.mobile || "—"}</td>
+                    <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
+                    {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
+                    <td className="px-3 py-2 text-right">
+                      <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {showScan && (
