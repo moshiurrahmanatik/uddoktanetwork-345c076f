@@ -379,6 +379,7 @@ function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
       mobile: mobile.trim() || null,
       address: address.trim() || null,
       ward: ward.trim() || null,
+      photo_url: photoUrl || null,
       extra,
       notes: notes.trim() || null,
       source: prefill ? "nid_scan" : (editing ? "manual_edit" : "manual"),
