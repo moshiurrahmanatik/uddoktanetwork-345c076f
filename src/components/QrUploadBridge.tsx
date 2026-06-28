@@ -30,7 +30,7 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
   const [status, setStatus] = useState<"idle" | "waiting" | "uploaded" | "error">("idle");
   const [mobileUrl, setMobileUrl] = useState("");
   const [preview, setPreview] = useState<{ url: string; path: string } | null>(null);
-  const pollTimerRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
+  const pollTimerRef = useRef<number | null>(null);
   const handledPathRef = useRef<string | null>(null);
 
   const stopPolling = useCallback(() => {
