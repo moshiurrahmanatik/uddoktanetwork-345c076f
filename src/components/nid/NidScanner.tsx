@@ -341,7 +341,6 @@ export function NidScanner({
         >
           <UploadIcon className="h-4 w-4" /> গ্যালারি
         </button>
-        <div className="min-w-0 sm:contents">
         <QrUploadBridge
           purpose={`${qrPurpose}-front`}
           label={singleSide ? "ফোন → QR" : "ফোন → সামনের পাশ"}
@@ -358,9 +357,7 @@ export function NidScanner({
           }}
           onCleared={() => setFront(null)}
         />
-        </div>
         {!singleSide && (
-          <div className="min-w-0 sm:contents">
           <QrUploadBridge
             purpose={`${qrPurpose}-back`}
             label="ফোন → পেছনের পাশ"
@@ -377,7 +374,6 @@ export function NidScanner({
             }}
             onCleared={() => setBack(null)}
           />
-          </div>
         )}
 
         {(front || back) && (
