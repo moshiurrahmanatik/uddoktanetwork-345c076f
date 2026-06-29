@@ -375,14 +375,6 @@ function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; 
   );
 }
 
-function Feat({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <div className="flex min-w-0 items-center justify-center gap-1 rounded-lg bg-muted/40 px-1.5 py-1.5 text-[10px] font-medium text-muted-foreground sm:px-2 sm:text-xs">
-      <span className="shrink-0 text-primary">{icon}</span>
-      <span className="truncate">{label}</span>
-    </div>
-  );
-}
 
 type FieldStatus = "extracted" | "edited" | "missing";
 
