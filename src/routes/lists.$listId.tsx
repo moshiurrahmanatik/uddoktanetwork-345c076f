@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Loader2, Plus, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown, Upload, ImageIcon, FileSpreadsheet, FileText } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown, Upload, ImageIcon, FileSpreadsheet, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { AccountGuard } from "@/components/AccountGuard";
+import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
+import { ScanModal } from "@/components/ScanModal";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
 const toBn = (s: string | number | null | undefined) =>
@@ -49,8 +51,10 @@ function ListDetailPage() {
   const [list, setList] = useState<ListInfo | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showScan, setShowScan] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Member | null>(null);
+  const [prefill, setPrefill] = useState<NidScanResult | null>(null);
   const [search, setSearch] = useState("");
 
   const load = async () => {
@@ -81,6 +85,13 @@ function ListDetailPage() {
     if (error) return toast.error(error.message);
     toast.success("মোছা হয়েছে");
     load();
+  };
+
+  const handleScan = (r: NidScanResult) => {
+    setPrefill(r);
+    setShowScan(false);
+    setEditing(null);
+    setShowForm(true);
   };
 
   const [printMenu, setPrintMenu] = useState(false);
@@ -252,7 +263,10 @@ function ListDetailPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => { setEditing(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            <button onClick={() => setShowScan(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
+              <ScanLine className="h-4 w-4" /> স্ক্যান করে যোগ
+            </button>
+            <button onClick={() => { setEditing(null); setPrefill(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Plus className="h-4 w-4" /> ম্যানুয়াল যোগ
             </button>
             <div className="relative">
@@ -310,7 +324,7 @@ function ListDetailPage() {
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-10 text-center">
           <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-          <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। স্ক্যান করে বা ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
         </div>
       ) : (
         <>
@@ -340,7 +354,7 @@ function ListDetailPage() {
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col gap-1">
-                    <button onClick={() => { setEditing(m); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                    <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
@@ -380,7 +394,7 @@ function ListDetailPage() {
                     <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
                     {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
                     <td className="px-3 py-2 text-right">
-                      <button onClick={() => { setEditing(m); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                      <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
@@ -395,32 +409,50 @@ function ListDetailPage() {
         </>
       )}
 
+      <ScanModal
+        open={showScan}
+        title="NID / জন্ম নিবন্ধন স্ক্যান"
+        subtitle="স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।"
+        onClose={() => setShowScan(false)}
+      >
+        <NidScanner
+          source={`list:${list.id}`}
+          saveToDb={false}
+          requireReview
+          singleSide={false}
+          onResult={handleScan}
+        />
+      </ScanModal>
+
+
       {showForm && user && (
         <MemberForm
           list={list}
           editing={editing}
+          prefill={prefill}
           userId={user.id}
-          onClose={() => { setShowForm(false); setEditing(null); }}
-          onSaved={() => { setShowForm(false); setEditing(null); load(); }}
+          onClose={() => { setShowForm(false); setEditing(null); setPrefill(null); }}
+          onSaved={() => { setShowForm(false); setEditing(null); setPrefill(null); load(); }}
         />
       )}
     </div>
   );
 }
 
-function MemberForm({ list, editing, userId, onClose, onSaved }: {
+function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
   list: ListInfo;
   editing: Member | null;
+  prefill: NidScanResult | null;
   userId: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [name, setName] = useState(editing?.name ?? "");
-  const [parentName, setParentName] = useState(editing?.parent_name ?? "");
-  const [dob, setDob] = useState(editing?.date_of_birth ?? "");
-  const [nid, setNid] = useState(editing?.nid ?? "");
+  const [name, setName] = useState(editing?.name ?? prefill?.name ?? "");
+  const [parentName, setParentName] = useState(editing?.parent_name ?? prefill?.parent_name ?? "");
+  const [dob, setDob] = useState(editing?.date_of_birth ?? prefill?.date_of_birth ?? "");
+  const [nid, setNid] = useState(editing?.nid ?? prefill?.nid ?? "");
   const [mobile, setMobile] = useState(editing?.mobile ?? "");
-  const [address, setAddress] = useState(editing?.address ?? "");
+  const [address, setAddress] = useState(editing?.address ?? prefill?.address ?? "");
   const [ward, setWard] = useState(editing?.ward ?? "");
   const [photoUrl, setPhotoUrl] = useState<string>(editing?.photo_url ?? "");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -463,7 +495,7 @@ function MemberForm({ list, editing, userId, onClose, onSaved }: {
       photo_url: photoUrl || null,
       extra,
       notes: notes.trim() || null,
-      source: editing ? "manual_edit" : "manual",
+      source: prefill ? "nid_scan" : (editing ? "manual_edit" : "manual"),
     };
     const { error } = editing
       ? await supabase.from("custom_list_members").update(payload).eq("id", editing.id)
@@ -478,7 +510,7 @@ function MemberForm({ list, editing, userId, onClose, onSaved }: {
     <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={onClose}>
       <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
-          <h2 className="text-base font-bold sm:text-lg">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}</h2>
+          <h2 className="text-base font-bold sm:text-lg">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}{prefill && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">স্ক্যান থেকে</span>}</h2>
           <button onClick={onClose} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
 
