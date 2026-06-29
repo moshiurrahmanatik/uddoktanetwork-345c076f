@@ -1,14 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Loader2, Plus, ScanLine, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown, Upload, ImageIcon, FileSpreadsheet, FileText } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, Trash2, Pencil, Printer, X, Users, Search, FileDown, ChevronDown, Upload, ImageIcon, FileSpreadsheet, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { AccountGuard } from "@/components/AccountGuard";
-import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
-import { ScanModal } from "@/components/ScanModal";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
 const toBn = (s: string | number | null | undefined) =>
