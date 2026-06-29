@@ -159,7 +159,6 @@ export function NidScanner({
     const missingCount = fields.length - extractedCount;
     return (
     <div className="space-y-3 sm:space-y-4">
-        <Stepper step={3} />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Pencil className="h-4 w-4 shrink-0 text-primary" />
