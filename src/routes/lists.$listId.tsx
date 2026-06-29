@@ -310,7 +310,7 @@ function ListDetailPage() {
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-10 text-center">
           <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-          <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। স্ক্যান করে বা ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{members.length === 0 ? "কোনো সদস্য নেই। ম্যানুয়ালি যোগ করুন।" : "মিল পাওয়া যায়নি।"}</p>
         </div>
       ) : (
         <>
