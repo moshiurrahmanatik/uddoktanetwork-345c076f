@@ -340,7 +340,7 @@ function ListDetailPage() {
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col gap-1">
-                    <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                    <button onClick={() => { setEditing(m); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
