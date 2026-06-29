@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState } from "react";
 import {
   Camera,
   Upload as UploadIcon,
@@ -11,11 +11,8 @@ import {
   Sparkles,
   AlertCircle,
   Crop,
-  Smartphone,
   ImagePlus,
   ChevronRight,
-  ShieldCheck,
-  Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -76,11 +73,6 @@ export function NidScanner({
   const [original, setOriginal] = useState<NidScanResult | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const step = useMemo(() => {
-    if (review) return 3;
-    if (front || back) return 2;
-    return 1;
-  }, [review, front, back]);
 
   const accept = async (file: File, side: Side) => {
     setEnhancing(true);
@@ -167,7 +159,6 @@ export function NidScanner({
     const missingCount = fields.length - extractedCount;
     return (
     <div className="space-y-3 sm:space-y-4">
-        <Stepper step={3} />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Pencil className="h-4 w-4 shrink-0 text-primary" />
@@ -275,20 +266,6 @@ export function NidScanner({
   // ───────────────────────── MAIN ─────────────────────────
   return (
     <div className="max-w-full overflow-hidden space-y-3.5 sm:space-y-5">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-3 sm:rounded-2xl sm:p-5">
-        <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-primary/10 blur-2xl" />
-        <div className="relative flex items-start gap-2.5 sm:gap-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-foreground text-background sm:h-10 sm:w-10 sm:rounded-xl">
-            <ScanLine className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-bold sm:text-lg">{"\n"}</h2>
-            <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{"\n"}</p>
-          </div>
-        </div>
-        <div className="mt-3 sm:mt-4"><Stepper step={step} /></div>
-      </div>
 
       {/* Capture grid */}
       <div className={`grid grid-cols-1 gap-2.5 ${singleSide ? "" : "sm:grid-cols-2"}`}>
@@ -347,12 +324,6 @@ export function NidScanner({
         </div>
       </div>
 
-      {/* Feature row */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-        <Feat icon={<Zap className="h-3.5 w-3.5" />} label="\n" />
-        <Feat icon={<Crop className="h-3.5 w-3.5" />} label="\n" />
-        <Feat icon={<ShieldCheck className="h-3.5 w-3.5" />} label="\n" />
-      </div>
 
       {/* Editor */}
       {editing && (
@@ -384,31 +355,6 @@ export function NidScanner({
   );
 }
 
-function Stepper({ step }: { step: number }) {
-  const steps = [
-    { n: 1, label: "\n" },
-    { n: 2, label: "\n" },
-    { n: 3, label: "\n" },
-  ];
-  return (
-    <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
-      {steps.map((s, i) => {
-        const active = step >= s.n;
-        return (
-          <div key={s.n} className="flex min-w-0 items-center justify-center gap-1 sm:flex-1 sm:justify-start sm:gap-1.5">
-            <div className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold transition ${active ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
-              {step > s.n ? <Check className="h-3 w-3" /> : "\n"}
-            </div>
-            <span className={`min-w-0 truncate text-[11px] font-medium ${active ? "text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
-            {i < steps.length - 1 && (
-              <div className={`hidden h-px flex-1 sm:block ${step > s.n ? "bg-foreground" : "bg-border"}`} />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
   return (
@@ -420,14 +366,6 @@ function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; 
   );
 }
 
-function Feat({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <div className="flex min-w-0 items-center justify-center gap-1 rounded-lg bg-muted/40 px-1.5 py-1.5 text-[10px] font-medium text-muted-foreground sm:px-2 sm:text-xs">
-      <span className="shrink-0 text-primary">{icon}</span>
-      <span className="truncate">{label}</span>
-    </div>
-  );
-}
 
 type FieldStatus = "extracted" | "edited" | "missing";
 
