@@ -544,9 +544,12 @@ function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       <DialogHeader><DialogTitle>{editing ? "খরচ এডিট করুন" : "খরচ যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label>তারিখ *</Label>
-          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
-          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
+          <Label>তারিখ ও সময় *</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+            <Input type="time" value={entryTime} onChange={(e) => setEntryTime(e.target.value)} />
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ-সময় নির্বাচন করতে পারেন</p>
         </div>
         {!editing && (
           <div>
