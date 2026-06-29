@@ -388,7 +388,7 @@ function Stepper({ step }: { step: number }) {
   const steps = [
     { n: 1, label: "ছবি যোগ" },
     { n: 2, label: "\n" },
-    { n: 3, label: "রিভিউ" },
+    { n: 3, label: "\n" },
   ];
   return (
     <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
