@@ -49,10 +49,8 @@ function ListDetailPage() {
   const [list, setList] = useState<ListInfo | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showScan, setShowScan] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Member | null>(null);
-  const [prefill, setPrefill] = useState<NidScanResult | null>(null);
   const [search, setSearch] = useState("");
 
   const load = async () => {
@@ -83,13 +81,6 @@ function ListDetailPage() {
     if (error) return toast.error(error.message);
     toast.success("মোছা হয়েছে");
     load();
-  };
-
-  const handleScan = (r: NidScanResult) => {
-    setPrefill(r);
-    setShowScan(false);
-    setEditing(null);
-    setShowForm(true);
   };
 
   const [printMenu, setPrintMenu] = useState(false);
