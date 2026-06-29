@@ -76,11 +76,6 @@ export function NidScanner({
   const [original, setOriginal] = useState<NidScanResult | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const step = useMemo(() => {
-    if (review) return 3;
-    if (front || back) return 2;
-    return 1;
-  }, [review, front, back]);
 
   const accept = async (file: File, side: Side) => {
     setEnhancing(true);
