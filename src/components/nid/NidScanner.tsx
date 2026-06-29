@@ -387,7 +387,7 @@ export function NidScanner({
 function Stepper({ step }: { step: number }) {
   const steps = [
     { n: 1, label: "ছবি যোগ" },
-    { n: 2, label: "স্ক্যান" },
+    { n: 2, label: "\n" },
     { n: 3, label: "রিভিউ" },
   ];
   return (
