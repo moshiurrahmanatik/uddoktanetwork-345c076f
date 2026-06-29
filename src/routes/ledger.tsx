@@ -411,7 +411,7 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
     setSaving(true);
     const due = paid ? 0 : customer * qty;
     const createdAtIso = buildCreatedAt();
-    const payload: Record<string, unknown> = {
+    const payload = {
       entry_date: entryDate,
       label: label.trim(),
       quantity: qty,
@@ -420,8 +420,8 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       customer_name: name.trim() || null,
       customer_phone: phone.trim() || null,
       paid, due_amount: due,
+      ...(createdAtIso ? { created_at: createdAtIso } : {}),
     };
-    if (createdAtIso) payload.created_at = createdAtIso;
     const { error } = editing
       ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
       : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "service" });
