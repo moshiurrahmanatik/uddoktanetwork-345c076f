@@ -411,7 +411,7 @@ function ListDetailPage() {
 
       <ScanModal
         open={showScan}
-        title="\n"
+        title={"\n"}
         subtitle="স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।"
         onClose={() => setShowScan(false)}
       >
