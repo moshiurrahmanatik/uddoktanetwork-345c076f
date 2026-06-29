@@ -364,31 +364,6 @@ export function NidScanner({
   );
 }
 
-function Stepper({ step }: { step: number }) {
-  const steps = [
-    { n: 1, label: "\n" },
-    { n: 2, label: "\n" },
-    { n: 3, label: "\n" },
-  ];
-  return (
-    <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
-      {steps.map((s, i) => {
-        const active = step >= s.n;
-        return (
-          <div key={s.n} className="flex min-w-0 items-center justify-center gap-1 sm:flex-1 sm:justify-start sm:gap-1.5">
-            <div className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold transition ${active ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
-              {step > s.n ? <Check className="h-3 w-3" /> : "\n"}
-            </div>
-            <span className={`min-w-0 truncate text-[11px] font-medium ${active ? "text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
-            {i < steps.length - 1 && (
-              <div className={`hidden h-px flex-1 sm:block ${step > s.n ? "bg-foreground" : "bg-border"}`} />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
   return (
