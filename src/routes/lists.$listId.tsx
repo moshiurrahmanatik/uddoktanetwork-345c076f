@@ -395,30 +395,13 @@ function ListDetailPage() {
         </>
       )}
 
-      <ScanModal
-        open={showScan}
-        title="NID / জন্ম নিবন্ধন স্ক্যান"
-        subtitle="স্ক্যানের পর তথ্য রিভিউ করে তালিকায় যোগ হবে।"
-        onClose={() => setShowScan(false)}
-      >
-        <NidScanner
-          source={`list:${list.id}`}
-          saveToDb={false}
-          requireReview
-          singleSide={false}
-          onResult={handleScan}
-        />
-      </ScanModal>
-
-
       {showForm && user && (
         <MemberForm
           list={list}
           editing={editing}
-          prefill={prefill}
           userId={user.id}
-          onClose={() => { setShowForm(false); setEditing(null); setPrefill(null); }}
-          onSaved={() => { setShowForm(false); setEditing(null); setPrefill(null); load(); }}
+          onClose={() => { setShowForm(false); setEditing(null); }}
+          onSaved={() => { setShowForm(false); setEditing(null); load(); }}
         />
       )}
     </div>
