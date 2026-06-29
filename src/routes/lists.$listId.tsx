@@ -380,7 +380,7 @@ function ListDetailPage() {
                     <td className="px-3 py-2 text-xs">{m.address || "—"}</td>
                     {list.extra_fields.map((f) => <td key={f.key} className="px-3 py-2 text-xs">{m.extra?.[f.key] || "—"}</td>)}
                     <td className="px-3 py-2 text-right">
-                      <button onClick={() => { setEditing(m); setPrefill(null); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
+                      <button onClick={() => { setEditing(m); setShowForm(true); }} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="সম্পাদনা">
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button onClick={() => removeOne(m.id)} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="মুছুন">
