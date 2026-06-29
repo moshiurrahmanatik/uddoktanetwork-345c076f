@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import {
   Camera,
   Upload as UploadIcon,
@@ -11,9 +11,11 @@ import {
   Sparkles,
   AlertCircle,
   Crop,
-  IdCard,
-  RotateCcw,
   Smartphone,
+  ImagePlus,
+  ChevronRight,
+  ShieldCheck,
+  Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -42,12 +44,7 @@ function fileToDataUrl(f: File): Promise<string> {
 }
 
 const STAGE_PCT: Record<ScanStage, number> = {
-  loading: 15,
-  reading: 35,
-  detecting: 55,
-  cropping: 75,
-  enhancing: 92,
-  done: 100,
+  loading: 12, reading: 30, detecting: 50, cropping: 72, enhancing: 90, done: 100,
 };
 
 export function NidScanner({
@@ -71,23 +68,25 @@ export function NidScanner({
   const [enhancing, setEnhancing] = useState(false);
   const [stage, setStage] = useState<ScanStage | null>(null);
   const [editing, setEditing] = useState<{ file: File; side: Side } | null>(null);
+  const [activeSide, setActiveSide] = useState<Side>("front");
   const [dragOver, setDragOver] = useState<Side | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
-  const [target, setTarget] = useState<Side>("front");
   const [review, setReview] = useState<NidScanResult | null>(null);
   const [original, setOriginal] = useState<NidScanResult | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const step = useMemo(() => {
+    if (review) return 3;
+    if (front || back) return 2;
+    return 1;
+  }, [review, front, back]);
 
   const accept = async (file: File, side: Side) => {
     setEnhancing(true);
     setStage("loading");
     let processed = file;
-    try {
-      processed = await autoScanFile(file, (s) => setStage(s));
-    } catch {
-      /* keep original */
-    }
+    try { processed = await autoScanFile(file, (s) => setStage(s)); } catch {}
     setEnhancing(false);
     setStage(null);
     const url = await fileToDataUrl(processed);
@@ -98,12 +97,8 @@ export function NidScanner({
   const onPick = async (files: FileList | null) => {
     if (!files?.length) return;
     const arr = Array.from(files).slice(0, 2);
-    if (arr.length === 1) {
-      await accept(arr[0], target);
-    } else {
-      await accept(arr[0], "front");
-      await accept(arr[1], "back");
-    }
+    if (arr.length === 1) await accept(arr[0], activeSide);
+    else { await accept(arr[0], "front"); await accept(arr[1], "back"); }
   };
 
   const onDrop = async (e: React.DragEvent, side: Side) => {
@@ -113,27 +108,17 @@ export function NidScanner({
     if (f) await accept(f, side);
   };
 
-  const reset = () => {
-    setFront(null);
-    setBack(null);
-    setReview(null);
-  };
+  const reset = () => { setFront(null); setBack(null); setReview(null); };
 
   const persistAndEmit = async (d: NidScanResult, raw: any) => {
     if (saveToDb) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await supabase.from("nid_scans").insert({
           user_id: user.id,
-          name: d.name || null,
-          parent_name: d.parent_name || null,
-          date_of_birth: d.date_of_birth || null,
-          nid: d.nid || null,
-          address: d.address || null,
-          raw: raw ?? d,
-          source,
+          name: d.name || null, parent_name: d.parent_name || null,
+          date_of_birth: d.date_of_birth || null, nid: d.nid || null,
+          address: d.address || null, raw: raw ?? d, source,
         });
       }
     }
@@ -141,10 +126,7 @@ export function NidScanner({
   };
 
   const scan = async () => {
-    if (!front && !back) {
-      toast.error("কমপক্ষে একটি ছবি যোগ করুন");
-      return;
-    }
+    if (!front && !back) { toast.error("কমপক্ষে একটি ছবি যোগ করুন"); return; }
     setScanning(true);
     try {
       const images = [front?.url, back?.url].filter(Boolean) as string[];
@@ -153,17 +135,10 @@ export function NidScanner({
       if (data?.error) throw new Error(data.error);
       const d = (data.data || {}) as NidScanResult;
       toast.success("তথ্য পাওয়া গেছে — রিভিউ করুন");
-      if (requireReview) {
-        setReview({ ...d, raw: data.data });
-        setOriginal({ ...d });
-      } else {
-        await persistAndEmit(d, data.data);
-      }
-    } catch (e: any) {
-      toast.error(e.message || "OCR ব্যর্থ");
-    } finally {
-      setScanning(false);
-    }
+      if (requireReview) { setReview({ ...d, raw: data.data }); setOriginal({ ...d }); }
+      else await persistAndEmit(d, data.data);
+    } catch (e: any) { toast.error(e.message || "OCR ব্যর্থ"); }
+    finally { setScanning(false); }
   };
 
   const confirmReview = async () => {
@@ -172,14 +147,9 @@ export function NidScanner({
     try {
       const { raw, ...clean } = review;
       await persistAndEmit(clean, raw);
-      setReview(null);
-      setFront(null);
-      setBack(null);
-    } catch (e: any) {
-      toast.error(e.message || "সংরক্ষণ ব্যর্থ");
-    } finally {
-      setSaving(false);
-    }
+      setReview(null); setFront(null); setBack(null);
+    } catch (e: any) { toast.error(e.message || "সংরক্ষণ ব্যর্থ"); }
+    finally { setSaving(false); }
   };
 
   // ───────────────────────── REVIEW VIEW ─────────────────────────
@@ -197,18 +167,13 @@ export function NidScanner({
     const missingCount = fields.length - extractedCount;
     return (
       <div className="space-y-4">
+        <Stepper step={3} />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Pencil className="h-4 w-4 shrink-0 text-primary" />
             <h3 className="min-w-0 truncate font-semibold">তথ্য রিভিউ ও সম্পাদনা</h3>
           </div>
-          <button
-            onClick={() => {
-              setReview(null);
-              setOriginal(null);
-            }}
-            className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> পুনরায় স্ক্যান
           </button>
         </div>
@@ -222,9 +187,6 @@ export function NidScanner({
               <AlertCircle className="h-3.5 w-3.5" /> {missingCount} টি ফিল্ড পাওয়া যায়নি
             </span>
           )}
-          <span className="w-full text-muted-foreground sm:ml-auto sm:w-auto">
-            প্রতিটি ফিল্ড যাচাই করে সংরক্ষণ করুন
-          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -234,34 +196,17 @@ export function NidScanner({
             const status: "extracted" | "edited" | "missing" =
               !orig ? "missing" : orig !== cur ? "edited" : "extracted";
             return (
-              <ReviewField
-                key={f.key}
-                label={f.label}
-                value={cur}
+              <ReviewField key={f.key} label={f.label} value={cur}
                 onChange={(v) => set(f.key, v)}
                 className={f.full ? "sm:col-span-2" : ""}
-                textarea={f.textarea}
-                status={status}
-              />
+                textarea={f.textarea} status={status} />
             );
           })}
         </div>
 
         <div className="sticky bottom-0 -mx-3 grid grid-cols-2 gap-2 border-t border-border bg-card px-3 pb-1 pt-3 sm:static sm:mx-0 sm:flex sm:justify-end sm:bg-transparent sm:px-0 sm:pb-0">
-          <button
-            onClick={() => {
-              setReview(null);
-              setOriginal(null);
-            }}
-            className="rounded-xl border border-border px-4 py-2.5 text-sm hover:bg-muted/50"
-          >
-            বাতিল
-          </button>
-          <button
-            onClick={confirmReview}
-            disabled={saving}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-success px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-          >
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="rounded-xl border border-border px-4 py-2.5 text-sm hover:bg-muted/50">বাতিল</button>
+          <button onClick={confirmReview} disabled={saving} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-success px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             {saving ? "সংরক্ষণ..." : "নিশ্চিত করুন"}
           </button>
@@ -270,147 +215,94 @@ export function NidScanner({
     );
   }
 
-  // ───────────────────────── SLOT (NEW DESIGN) ─────────────────────────
-  const Slot = ({
-    side,
-    label,
-    hint,
-    data,
-  }: {
-    side: Side;
-    label: string;
-    hint: string;
-    data: { url: string } | null;
-  }) => {
+  // ───────────────────────── CAPTURE CARD ─────────────────────────
+  const CaptureCard = ({ side, title, subtitle, data }: { side: Side; title: string; subtitle: string; data: { url: string } | null }) => {
     const filled = !!data;
+    const isActive = activeSide === side;
     return (
       <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(side);
-        }}
+        onClick={() => setActiveSide(side)}
+        onDragOver={(e) => { e.preventDefault(); setDragOver(side); }}
         onDragLeave={() => setDragOver(null)}
         onDrop={(e) => onDrop(e, side)}
-        className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br from-card to-muted/20 p-3 shadow-sm transition-all ${
-          dragOver === side
-            ? "border-primary ring-2 ring-primary/30"
-            : filled
-            ? "border-success/40"
-            : "border-dashed border-border hover:border-primary/50"
+        className={`group relative cursor-pointer overflow-hidden rounded-2xl border-2 bg-card p-0 transition-all ${
+          dragOver === side ? "border-primary scale-[1.01]"
+          : filled ? "border-success/50"
+          : isActive ? "border-primary/60" : "border-border hover:border-primary/40"
         }`}
       >
-        {/* Header chip */}
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-            <IdCard className="h-3.5 w-3.5" />
-            <span className="truncate">{label}</span>
-          </div>
-          {filled && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
-              <Check className="h-3 w-3" /> যুক্ত হয়েছে
-            </span>
-          )}
+        {/* corner badge */}
+        <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-bold text-foreground shadow-sm backdrop-blur">
+          <span className={`inline-block h-1.5 w-1.5 rounded-full ${filled ? "bg-success" : "bg-muted-foreground/50"}`} />
+          {title}
         </div>
-
-        {filled ? (
-          <div className="relative">
-            <div className="aspect-[1.586/1] w-full overflow-hidden rounded-2xl bg-black/5">
-              <img src={data!.url} alt={label} className="h-full w-full object-cover" />
-            </div>
-            <div className="absolute right-2 top-2 flex gap-1.5">
-              <button
-                onClick={() =>
-                  setEditing({ file: (side === "front" ? front! : back!).file, side })
-                }
-                className="rounded-full bg-black/70 p-1.5 text-white shadow-lg backdrop-blur transition hover:bg-black/90"
-                aria-label="edit"
-                title="ক্রপ / রোটেট"
-              >
-                <Crop className="h-3.5 w-3.5" />
-              </button>
-              <button
-                onClick={() => (side === "front" ? setFront(null) : setBack(null))}
-                className="rounded-full bg-black/70 p-1.5 text-white shadow-lg backdrop-blur transition hover:bg-destructive"
-                aria-label="remove"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
+        {filled && (
+          <div className="absolute right-3 top-3 z-10 flex gap-1">
+            <button
+              onClick={(e) => { e.stopPropagation(); setEditing({ file: (side === "front" ? front! : back!).file, side }); }}
+              className="rounded-full bg-foreground/80 p-1.5 text-background backdrop-blur transition hover:bg-foreground"
+            ><Crop className="h-3 w-3" /></button>
+            <button
+              onClick={(e) => { e.stopPropagation(); side === "front" ? setFront(null) : setBack(null); }}
+              className="rounded-full bg-foreground/80 p-1.5 text-background backdrop-blur transition hover:bg-destructive hover:text-destructive-foreground"
+            ><X className="h-3 w-3" /></button>
           </div>
-        ) : (
-          <button
-            onClick={() => {
-              setTarget(side);
-              galleryRef.current?.click();
-            }}
-            className="relative flex aspect-[1.586/1] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-muted/30 text-center transition group-hover:bg-primary/5"
-          >
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary">
-              <IdCard className="h-6 w-6" />
-            </div>
-            <div className="px-2">
-              <div className="text-sm font-semibold">{hint}</div>
-              <div className="mt-0.5 text-[11px] text-muted-foreground">
-                ট্যাপ করুন বা ছবি ড্র্যাগ করুন
+        )}
+
+        <div className="relative aspect-[1.586/1] w-full bg-gradient-to-br from-muted/40 to-muted/10">
+          {filled ? (
+            <img src={data!.url} alt={title} className="h-full w-full object-cover" />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
+              {/* ID card outline */}
+              <svg className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] text-border" viewBox="0 0 100 63" preserveAspectRatio="none" fill="none">
+                <rect x="1" y="1" width="98" height="61" rx="4" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2 2" />
+              </svg>
+              <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <ImagePlus className="h-5 w-5" />
+              </div>
+              <div className="relative px-3">
+                <div className="text-xs font-semibold">{subtitle}</div>
+                <div className="mt-0.5 text-[10px] text-muted-foreground">ট্যাপ বা ড্র্যাগ</div>
               </div>
             </div>
-          </button>
-        )}
+          )}
+        </div>
       </div>
     );
   };
 
-  // ───────────────────────── MAIN VIEW ─────────────────────────
+  // ───────────────────────── MAIN ─────────────────────────
   return (
     <div className="space-y-5">
-      {/* Hero header */}
-      <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 sm:p-5">
-        <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
+      {/* Hero */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-primary/10 blur-2xl" />
         <div className="relative flex items-start gap-3">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-lg">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-foreground text-background">
             <ScanLine className="h-5 w-5" />
           </div>
-          <div className="min-w-0">
-            <h2 className="truncate text-base font-bold sm:text-lg">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-bold sm:text-lg">
               {singleSide ? "জন্ম নিবন্ধন স্ক্যান" : "NID / জন্ম নিবন্ধন স্ক্যান"}
             </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
-              ছবি দিন — অটো ক্রপ, enhance ও OCR হবে।
+            <p className="text-xs text-muted-foreground">
+              ছবি যোগ করুন — AI অটো-ক্রপ, enhance ও তথ্য পড়ে দিবে।
             </p>
           </div>
         </div>
+        <div className="mt-4"><Stepper step={step} /></div>
       </div>
 
-      {/* Slots */}
+      {/* Capture grid */}
       <div className={`grid grid-cols-1 gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
-        <Slot
-          side="front"
-          label={singleSide ? "জন্ম নিবন্ধন সনদ" : "সামনের পাশ"}
-          hint={singleSide ? "সনদের ছবি" : "সামনের পাশের ছবি"}
-          data={front}
-        />
-        {!singleSide && (
-          <Slot side="back" label="পেছনের পাশ" hint="ঐচ্ছিক — পেছনের ছবি" data={back} />
-        )}
+        <CaptureCard side="front" title={singleSide ? "সনদ" : "সামনের পাশ"} subtitle={singleSide ? "জন্ম নিবন্ধন সনদ" : "NID সামনের পাশ"} data={front} />
+        {!singleSide && <CaptureCard side="back" title="পেছনের পাশ" subtitle="ঐচ্ছিক" data={back} />}
       </div>
 
       {/* Hidden inputs */}
-      <input
-        ref={cameraRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={(e) => onPick(e.target.files)}
-      />
-      <input
-        ref={galleryRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        onChange={(e) => onPick(e.target.files)}
-      />
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPick(e.target.files)} />
+      <input ref={galleryRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => onPick(e.target.files)} />
 
       {/* Progress */}
       {enhancing && stage && (
@@ -419,53 +311,26 @@ export function NidScanner({
             <Loader2 className="h-4 w-4 animate-spin" />
             <span>{STAGE_LABEL[stage]}</span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-primary/10">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-300"
-              style={{ width: `${STAGE_PCT[stage]}%` }}
-            />
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-primary/10">
+            <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${STAGE_PCT[stage]}%` }} />
           </div>
         </div>
       )}
 
-      {/* Action grid: source buttons */}
-      <div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          ছবি যোগ করুন
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <ActionBtn
-            icon={<Camera className="h-4 w-4" />}
-            label="ক্যামেরা"
-            onClick={() => {
-              setTarget(singleSide ? "front" : front ? "back" : "front");
-              cameraRef.current?.click();
-            }}
-            disabled={enhancing}
-          />
-          <ActionBtn
-            icon={<UploadIcon className="h-4 w-4" />}
-            label="গ্যালারি"
-            onClick={() => {
-              setTarget(singleSide ? "front" : front ? "back" : "front");
-              galleryRef.current?.click();
-            }}
-          />
+      {/* Source chooser — segmented */}
+      <div className="rounded-2xl border border-border bg-card p-2">
+        <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+          <SourceBtn icon={<Camera className="h-4 w-4" />} label="ক্যামেরা" onClick={() => cameraRef.current?.click()} disabled={enhancing} />
+          <SourceBtn icon={<UploadIcon className="h-4 w-4" />} label="গ্যালারি" onClick={() => galleryRef.current?.click()} />
           <QrUploadBridge
             purpose={`${qrPurpose}-front`}
-            label={singleSide ? "ফোন → QR" : "ফোন → সামনে"}
+            label={singleSide ? "ফোন QR" : "ফোন → সামনে"}
             onUploaded={async (url) => {
               try {
-                const r = await fetch(url);
-                const blob = await r.blob();
-                const f = new File([blob], `phone-front-${Date.now()}.jpg`, {
-                  type: blob.type || "image/jpeg",
-                });
-                await accept(f, "front");
-                toast.success("সামনের পাশ যুক্ত হয়েছে");
-              } catch {
-                toast.error("ছবি লোড করা যায়নি");
-              }
+                const r = await fetch(url); const blob = await r.blob();
+                const f = new File([blob], `phone-front-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
+                await accept(f, "front"); toast.success("সামনের পাশ যুক্ত হয়েছে");
+              } catch { toast.error("ছবি লোড করা যায়নি"); }
             }}
             onCleared={() => setFront(null)}
           />
@@ -475,16 +340,10 @@ export function NidScanner({
               label="ফোন → পেছনে"
               onUploaded={async (url) => {
                 try {
-                  const r = await fetch(url);
-                  const blob = await r.blob();
-                  const f = new File([blob], `phone-back-${Date.now()}.jpg`, {
-                    type: blob.type || "image/jpeg",
-                  });
-                  await accept(f, "back");
-                  toast.success("পেছনের পাশ যুক্ত হয়েছে");
-                } catch {
-                  toast.error("ছবি লোড করা যায়নি");
-                }
+                  const r = await fetch(url); const blob = await r.blob();
+                  const f = new File([blob], `phone-back-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
+                  await accept(f, "back"); toast.success("পেছনের পাশ যুক্ত হয়েছে");
+                } catch { toast.error("ছবি লোড করা যায়নি"); }
               }}
               onCleared={() => setBack(null)}
             />
@@ -492,11 +351,11 @@ export function NidScanner({
         </div>
       </div>
 
-      {/* Tip cards */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <Tip icon={<Sparkles className="h-3.5 w-3.5" />} text="অটো ক্রপ + enhance" />
-        <Tip icon={<Crop className="h-3.5 w-3.5" />} text="ম্যানুয়াল ক্রপ/রোটেট" />
-        <Tip icon={<Smartphone className="h-3.5 w-3.5" />} text="ফোন থেকে QR আপলোড" />
+      {/* Feature row */}
+      <div className="grid grid-cols-3 gap-2">
+        <Feat icon={<Zap className="h-3.5 w-3.5" />} label="AI Enhance" />
+        <Feat icon={<Crop className="h-3.5 w-3.5" />} label="Auto Crop" />
+        <Feat icon={<ShieldCheck className="h-3.5 w-3.5" />} label="Secure" />
       </div>
 
       {/* Editor */}
@@ -514,123 +373,95 @@ export function NidScanner({
       )}
 
       {/* Sticky CTA */}
-      <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-2 gap-2 border-t border-border bg-card/95 px-4 pb-1 pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
-        <button
-          onClick={reset}
-          disabled={!front && !back}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium hover:bg-muted/50 disabled:opacity-40"
-        >
-          <RotateCcw className="h-4 w-4" /> রিসেট
+      <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-[auto_1fr] gap-2 border-t border-border bg-card/95 px-4 pb-1 pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
+        <button onClick={reset} disabled={!front && !back} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium hover:bg-muted/50 disabled:opacity-40">
+          <X className="h-4 w-4" /> রিসেট
         </button>
-        <button
-          onClick={scan}
-          disabled={scanning || (!front && !back)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-success to-success/80 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-success/20 hover:opacity-95 disabled:opacity-50"
-        >
-          {scanning ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <ScanLine className="h-4 w-4" />
-          )}
-          {scanning ? "পড়া হচ্ছে..." : "স্ক্যান করুন"}
+        <button onClick={scan} disabled={scanning || (!front && !back)}
+          className="group inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-5 py-2.5 text-sm font-bold text-background shadow-lg transition hover:opacity-90 disabled:opacity-40">
+          {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
+          {scanning ? "পড়া হচ্ছে..." : "স্ক্যান শুরু করুন"}
+          {!scanning && <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />}
         </button>
       </div>
     </div>
   );
 }
 
-function ActionBtn({
-  icon,
-  label,
-  onClick,
-  disabled,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-}) {
+function Stepper({ step }: { step: number }) {
+  const steps = [
+    { n: 1, label: "ছবি যোগ" },
+    { n: 2, label: "স্ক্যান" },
+    { n: 3, label: "রিভিউ" },
+  ];
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-2 py-2.5 text-xs font-semibold shadow-sm transition hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50 sm:text-sm"
-    >
+    <div className="flex items-center gap-1.5">
+      {steps.map((s, i) => {
+        const active = step >= s.n;
+        return (
+          <div key={s.n} className="flex min-w-0 flex-1 items-center gap-1.5">
+            <div className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold transition ${active ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+              {step > s.n ? <Check className="h-3 w-3" /> : s.n}
+            </div>
+            <span className={`min-w-0 truncate text-[11px] font-medium ${active ? "text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
+            {i < steps.length - 1 && (
+              <div className={`hidden h-px flex-1 sm:block ${step > s.n ? "bg-foreground" : "bg-border"}`} />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition hover:bg-muted disabled:opacity-50 sm:text-sm">
       <span className="text-primary">{icon}</span>
       <span className="truncate">{label}</span>
     </button>
   );
 }
 
-function Tip({ icon, text }: { icon: React.ReactNode; text: string }) {
+function Feat({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-1.5 rounded-xl bg-muted/40 px-2.5 py-2 text-[11px] text-muted-foreground">
+    <div className="flex min-w-0 items-center justify-center gap-1 rounded-lg bg-muted/40 px-2 py-1.5 text-[10px] font-medium text-muted-foreground sm:text-xs">
       <span className="text-primary">{icon}</span>
-      <span className="truncate">{text}</span>
+      <span className="truncate">{label}</span>
     </div>
   );
 }
 
 type FieldStatus = "extracted" | "edited" | "missing";
 
-function ReviewField({
-  label,
-  value,
-  onChange,
-  className = "",
-  textarea,
-  status,
-}: {
-  label: string;
-  value?: string;
-  onChange: (v: string) => void;
-  className?: string;
-  textarea?: boolean;
-  status?: FieldStatus;
+function ReviewField({ label, value, onChange, className = "", textarea, status }: {
+  label: string; value?: string; onChange: (v: string) => void;
+  className?: string; textarea?: boolean; status?: FieldStatus;
 }) {
   const ring =
-    status === "missing"
-      ? "border-warning/60 bg-warning/5 focus-within:border-warning"
-      : status === "edited"
-      ? "border-primary/60 bg-primary/5 focus-within:border-primary"
-      : status === "extracted"
-      ? "border-success/50 bg-success/5 focus-within:border-success"
-      : "border-border bg-background focus-within:border-primary";
+    status === "missing" ? "border-warning/60 bg-warning/5 focus-within:border-warning"
+    : status === "edited" ? "border-primary/60 bg-primary/5 focus-within:border-primary"
+    : status === "extracted" ? "border-success/50 bg-success/5 focus-within:border-success"
+    : "border-border bg-background focus-within:border-primary";
   const badge =
-    status === "missing"
-      ? { txt: "পাওয়া যায়নি — পূরণ করুন", cls: "bg-warning/15 text-warning" }
-      : status === "edited"
-      ? { txt: "সম্পাদিত", cls: "bg-primary/15 text-primary" }
-      : status === "extracted"
-      ? { txt: "OCR থেকে", cls: "bg-success/15 text-success" }
-      : null;
+    status === "missing" ? { txt: "পূরণ করুন", cls: "bg-warning/15 text-warning" }
+    : status === "edited" ? { txt: "সম্পাদিত", cls: "bg-primary/15 text-primary" }
+    : status === "extracted" ? { txt: "OCR", cls: "bg-success/15 text-success" } : null;
   return (
     <div className={className}>
       <div className="mb-1 flex items-center justify-between gap-2">
         <label className="block text-xs font-medium text-muted-foreground">{label}</label>
-        {badge && (
-          <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}
-          >
-            {badge.txt}
-          </span>
-        )}
+        {badge && <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${badge.cls}`}>{badge.txt}</span>}
       </div>
       {textarea ? (
-        <textarea
-          value={value || ""}
-          onChange={(e) => onChange(e.target.value)}
-          rows={2}
+        <textarea value={value || ""} onChange={(e) => onChange(e.target.value)} rows={2}
           placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
-          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${ring}`}
-        />
+          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${ring}`} />
       ) : (
-        <input
-          value={value || ""}
-          onChange={(e) => onChange(e.target.value)}
+        <input value={value || ""} onChange={(e) => onChange(e.target.value)}
           placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
-          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${ring}`}
-        />
+          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${ring}`} />
       )}
     </div>
   );
