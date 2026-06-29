@@ -96,11 +96,11 @@ export function ScanModal({ open, title, subtitle, onClose, children }: Props) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="flex w-full flex-col overflow-hidden rounded-2xl bg-card shadow-2xl outline-none ring-1 ring-border animate-scale-in"
+        className="flex w-full flex-col overflow-hidden rounded-xl bg-card shadow-2xl outline-none ring-1 ring-border animate-scale-in mx-auto my-auto"
         style={{
-          width: "min(calc(var(--visual-viewport-width, 100vw) - 1.25rem), 42rem)",
+          width: "min(calc(var(--visual-viewport-width, 100vw) - 1rem), 22rem)",
           maxWidth: "100%",
-          maxHeight: "min(calc(var(--visual-viewport-height, 100dvh) - 1.25rem), 680px)",
+          maxHeight: "min(calc(var(--visual-viewport-height, 100dvh) - 1rem), 560px)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
