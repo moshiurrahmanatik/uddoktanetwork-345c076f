@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { Smartphone, RefreshCw, CheckCircle2, Loader2, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -154,9 +155,22 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
         {!compact && <span className="truncate">{label}</span>}
       </button>
 
-      {open && (
-        <div className="vv-fixed vv-overlay-center vv-modal-pad z-[200] bg-black/60" onClick={() => setOpen(false)}>
-          <div className="max-h-[calc(var(--visual-viewport-height)-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      {open && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] grid place-items-center overflow-y-auto bg-black/60 p-4"
+          style={{
+            paddingTop: "max(1rem, env(safe-area-inset-top))",
+            paddingRight: "max(1rem, env(safe-area-inset-right))",
+            paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+            paddingLeft: "max(1rem, env(safe-area-inset-left))",
+          }}
+          onClick={() => setOpen(false)}
+        >
+          <div
+            className="my-auto w-full max-w-sm overflow-y-auto rounded-2xl bg-card p-5 shadow-2xl ring-1 ring-border"
+            style={{ maxHeight: "calc(100dvh - 2rem)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-bold inline-flex items-center gap-1.5"><Smartphone className="h-4 w-4 text-primary" /> ফোন থেকে আপলোড</h3>
               <button onClick={() => setOpen(false)} className="rounded-md p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
@@ -231,7 +245,8 @@ export function QrUploadBridge({ purpose, onUploaded, onCleared, label = "ফো
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
