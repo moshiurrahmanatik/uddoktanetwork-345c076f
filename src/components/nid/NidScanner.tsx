@@ -350,7 +350,7 @@ export function NidScanner({
       {/* Feature row */}
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         <Feat icon={<Zap className="h-3.5 w-3.5" />} label="\n" />
-        <Feat icon={<Crop className="h-3.5 w-3.5" />} label="Auto Crop" />
+        <Feat icon={<Crop className="h-3.5 w-3.5" />} label="\n" />
         <Feat icon={<ShieldCheck className="h-3.5 w-3.5" />} label="Secure" />
       </div>
 
