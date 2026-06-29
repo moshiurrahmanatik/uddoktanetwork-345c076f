@@ -463,7 +463,7 @@ function MemberForm({ list, editing, userId, onClose, onSaved }: {
       photo_url: photoUrl || null,
       extra,
       notes: notes.trim() || null,
-      source: prefill ? "nid_scan" : (editing ? "manual_edit" : "manual"),
+      source: editing ? "manual_edit" : "manual",
     };
     const { error } = editing
       ? await supabase.from("custom_list_members").update(payload).eq("id", editing.id)
@@ -478,7 +478,7 @@ function MemberForm({ list, editing, userId, onClose, onSaved }: {
     <div className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-black/50" onClick={onClose}>
       <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
-          <h2 className="text-base font-bold sm:text-lg">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}{prefill && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">স্ক্যান থেকে</span>}</h2>
+          <h2 className="text-base font-bold sm:text-lg">{editing ? "সদস্য সম্পাদনা" : "নতুন সদস্য"}</h2>
           <button onClick={onClose} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
 
