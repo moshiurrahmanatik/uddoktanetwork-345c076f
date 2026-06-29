@@ -381,7 +381,10 @@ function SummaryTile({ label, value, icon, tone }: {
 
 function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const initDt = editing?.created_at ? new Date(editing.created_at) : new Date();
   const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [entryTime, setEntryTime] = useState(`${pad(initDt.getHours())}:${pad(initDt.getMinutes())}`);
   const [label, setLabel] = useState(editing?.label ?? "");
   const [qty, setQty] = useState(editing?.quantity ?? 1);
   const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
@@ -395,11 +398,19 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
     setLabel(s.label); setCustomer(s.customer); setGovt(s.govt);
   };
 
+  const buildCreatedAt = () => {
+    if (!entryDate) return undefined;
+    const [yy, mm, dd] = entryDate.split("-").map(Number);
+    const [hh, mi] = (entryTime || "00:00").split(":").map(Number);
+    return new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, mi || 0, 0, 0).toISOString();
+  };
+
   const save = async () => {
     if (!user) return;
     if (!label.trim()) return toast.error("সেবার নাম লিখুন");
     setSaving(true);
     const due = paid ? 0 : customer * qty;
+    const createdAtIso = buildCreatedAt();
     const payload = {
       entry_date: entryDate,
       label: label.trim(),
@@ -409,6 +420,7 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       customer_name: name.trim() || null,
       customer_phone: phone.trim() || null,
       paid, due_amount: due,
+      ...(createdAtIso ? { created_at: createdAtIso } : {}),
     };
     const { error } = editing
       ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
@@ -424,9 +436,12 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       <DialogHeader><DialogTitle>{editing ? "সেবা এডিট করুন" : "সেবা যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label>তারিখ *</Label>
-          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
-          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
+          <Label>তারিখ ও সময় *</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+            <Input type="time" value={entryTime} onChange={(e) => setEntryTime(e.target.value)} />
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ-সময় নির্বাচন করতে পারেন</p>
         </div>
         {!editing && (
           <div>
@@ -489,7 +504,10 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
 
 function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const initDt = editing?.created_at ? new Date(editing.created_at) : new Date();
   const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [entryTime, setEntryTime] = useState(`${pad(initDt.getHours())}:${pad(initDt.getMinutes())}`);
   const [label, setLabel] = useState(editing?.label ?? "");
   const [amount, setAmount] = useState(Number(editing?.expense_amount ?? 0));
   const [notes, setNotes] = useState(editing?.notes ?? "");
@@ -499,11 +517,18 @@ function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
     if (!user) return;
     if (!label.trim() || amount <= 0) return toast.error("খরচের নাম ও পরিমাণ দিন");
     setSaving(true);
+    let createdAtIso: string | undefined;
+    if (entryDate) {
+      const [yy, mm, dd] = entryDate.split("-").map(Number);
+      const [hh, mi] = (entryTime || "00:00").split(":").map(Number);
+      createdAtIso = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, mi || 0, 0, 0).toISOString();
+    }
     const payload = {
       entry_date: entryDate,
       label: label.trim(),
       expense_amount: amount,
       notes: notes.trim() || null,
+      ...(createdAtIso ? { created_at: createdAtIso } : {}),
     };
     const { error } = editing
       ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
@@ -519,9 +544,12 @@ function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       <DialogHeader><DialogTitle>{editing ? "খরচ এডিট করুন" : "খরচ যোগ করুন"}</DialogTitle></DialogHeader>
       <div className="space-y-3">
         <div>
-          <Label>তারিখ *</Label>
-          <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
-          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ নির্বাচন করতে পারেন</p>
+          <Label>তারিখ ও সময় *</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} />
+            <Input type="time" value={entryTime} onChange={(e) => setEntryTime(e.target.value)} />
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">পেছনের বা ভবিষ্যতের যেকোনো তারিখ-সময় নির্বাচন করতে পারেন</p>
         </div>
         {!editing && (
           <div>

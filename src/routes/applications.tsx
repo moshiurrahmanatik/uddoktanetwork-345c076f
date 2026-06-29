@@ -475,9 +475,12 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
   const [tracking, setTracking] = useState(editing?.tracking_no ?? "");
   const [expected, setExpected] = useState(editing?.expected_date ?? "");
   const [notes, setNotes] = useState(editing?.notes ?? "");
+  const initDt = editing?.created_at ? new Date(editing.created_at) : new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
   const [workDate, setWorkDate] = useState(
-    editing?.created_at ? editing.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10)
+    `${initDt.getFullYear()}-${pad(initDt.getMonth() + 1)}-${pad(initDt.getDate())}`
   );
+  const [workTime, setWorkTime] = useState(`${pad(initDt.getHours())}:${pad(initDt.getMinutes())}`);
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -485,13 +488,12 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
     if (!name.trim()) return toast.error("আবেদনকারীর নাম দিন");
     if (appType === "other" && !customType.trim()) return toast.error("কাস্টম ধরন লিখুন");
     setSaving(true);
-    // Combine workDate (YYYY-MM-DD) with original/current time so order is preserved
-    const baseTime = editing?.created_at ? new Date(editing.created_at) : new Date();
+    // Combine workDate (YYYY-MM-DD) with workTime (HH:mm) so order is preserved
     let createdAtIso: string | undefined;
     if (workDate) {
       const [yy, mm, dd] = workDate.split("-").map(Number);
-      const dt = new Date(baseTime);
-      dt.setFullYear(yy, (mm || 1) - 1, dd || 1);
+      const [hh, mi] = (workTime || "00:00").split(":").map(Number);
+      const dt = new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, mi || 0, 0, 0);
       createdAtIso = dt.toISOString();
     }
     const payload: Record<string, unknown> = {
@@ -666,9 +668,12 @@ function AppDialog({ editing, prefill, onClose, onSaved }: {
           </div>
         </div>
         <div>
-          <Label>কাজের তারিখ (ব্যাকডেটেড এন্ট্রি দিতে পারেন)</Label>
-          <Input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} />
-          <p className="mt-1 text-[11px] text-muted-foreground">আজকের কাজ পরে যোগ করলে এখানে আসল তারিখ দিন।</p>
+          <Label>কাজের তারিখ ও সময় (ব্যাকডেটেড এন্ট্রি দিতে পারেন)</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <Input type="date" value={workDate} onChange={(e) => setWorkDate(e.target.value)} />
+            <Input type="time" value={workTime} onChange={(e) => setWorkTime(e.target.value)} />
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">আজকের কাজ পরে যোগ করলে এখানে আসল তারিখ ও সময় দিন।</p>
         </div>
         <div>
           <Label>মন্তব্য</Label>
