@@ -283,9 +283,7 @@ export function NidScanner({
             <ScanLine className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-bold sm:text-lg">
-              {singleSide ? "জন্ম নিবন্ধন স্ক্যান" : "NID / জন্ম নিবন্ধন স্ক্যান"}
-            </h2>
+            <h2 className="truncate text-sm font-bold sm:text-lg">{"\n"}</h2>
             <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">
               ছবি যোগ করুন — AI অটো-ক্রপ, enhance ও তথ্য পড়ে দিবে।
             </p>
