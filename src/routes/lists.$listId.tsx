@@ -252,10 +252,7 @@ function ListDetailPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => setShowScan(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white hover:opacity-90">
-              <ScanLine className="h-4 w-4" /> স্ক্যান করে যোগ
-            </button>
-            <button onClick={() => { setEditing(null); setPrefill(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            <button onClick={() => { setEditing(null); setShowForm(true); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Plus className="h-4 w-4" /> ম্যানুয়াল যোগ
             </button>
             <div className="relative">
