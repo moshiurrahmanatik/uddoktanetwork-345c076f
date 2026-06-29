@@ -16,7 +16,7 @@ export function ScanModal({ open, title, subtitle, onClose, children }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const prevActive = useRef<HTMLElement | null>(null);
 
-  // Body scroll lock
+  // Body scroll lock + hide app chrome (header/footer/bottom-nav)
   useEffect(() => {
     if (!open) return;
     const html = document.documentElement;
@@ -28,10 +28,12 @@ export function ScanModal({ open, title, subtitle, onClose, children }: Props) {
     if (sbw > 0) body.style.paddingRight = `${sbw}px`;
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
+    body.classList.add("scan-modal-open");
     return () => {
       html.style.overflow = prevHtml;
       body.style.overflow = prevBody;
       body.style.paddingRight = prevPadRight;
+      body.classList.remove("scan-modal-open");
     };
   }, [open]);
 
