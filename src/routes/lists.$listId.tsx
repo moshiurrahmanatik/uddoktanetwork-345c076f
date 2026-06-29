@@ -8,6 +8,7 @@ import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
+import { ScanModal } from "@/components/ScanModal";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
 const toBn = (s: string | number | null | undefined) =>
