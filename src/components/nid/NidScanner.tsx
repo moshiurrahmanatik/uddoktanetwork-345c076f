@@ -282,12 +282,7 @@ export function NidScanner({
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-foreground text-background sm:h-10 sm:w-10 sm:rounded-xl">
             <ScanLine className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-bold sm:text-lg">{"\n"}</h2>
-            <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{"\n"}</p>
-          </div>
         </div>
-        <div className="mt-3 sm:mt-4"><Stepper step={step} /></div>
       </div>
 
       {/* Capture grid */}
