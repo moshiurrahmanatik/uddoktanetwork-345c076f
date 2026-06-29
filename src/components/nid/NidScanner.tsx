@@ -266,15 +266,6 @@ export function NidScanner({
   // ───────────────────────── MAIN ─────────────────────────
   return (
     <div className="max-w-full overflow-hidden space-y-3.5 sm:space-y-5">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-3 sm:rounded-2xl sm:p-5">
-        <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-primary/10 blur-2xl" />
-        <div className="relative flex items-start gap-2.5 sm:gap-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-foreground text-background sm:h-10 sm:w-10 sm:rounded-xl">
-            <ScanLine className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-        </div>
-      </div>
 
       {/* Capture grid */}
       <div className={`grid grid-cols-1 gap-2.5 ${singleSide ? "" : "sm:grid-cols-2"}`}>
