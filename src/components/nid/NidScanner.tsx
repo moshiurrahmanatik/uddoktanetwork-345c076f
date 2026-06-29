@@ -5,8 +5,14 @@ import {
   Loader2,
   X,
   ScanLine,
+  Check,
+  Pencil,
+  ArrowLeft,
+  Sparkles,
+  AlertCircle,
   Crop,
   ImagePlus,
+  ChevronRight,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
