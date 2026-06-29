@@ -280,7 +280,7 @@ export function NidScanner({
         <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-primary/10 blur-2xl" />
         <div className="relative flex items-start gap-2.5 sm:gap-3">
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-foreground text-background sm:h-10 sm:w-10 sm:rounded-xl">
-            <ScanLine className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+            <ScanLine className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-bold sm:text-lg">
