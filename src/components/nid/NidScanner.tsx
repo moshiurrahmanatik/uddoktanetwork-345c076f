@@ -166,7 +166,7 @@ export function NidScanner({
     const extractedCount = fields.filter((f) => (original?.[f.key] as string)?.trim()).length;
     const missingCount = fields.length - extractedCount;
     return (
-      <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
         <Stepper step={3} />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -178,7 +178,7 @@ export function NidScanner({
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 rounded-2xl border border-success/30 bg-success/5 p-3 text-xs">
+        <div className="flex flex-wrap gap-2 rounded-xl border border-success/30 bg-success/5 p-2.5 text-xs sm:rounded-2xl sm:p-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 font-medium text-success">
             <Sparkles className="h-3.5 w-3.5" /> {extractedCount} টি ফিল্ড পাওয়া গেছে
           </span>
@@ -189,7 +189,7 @@ export function NidScanner({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
           {fields.map((f) => {
             const orig = (original?.[f.key] as string) || "";
             const cur = (review[f.key] as string) || "";
@@ -204,9 +204,9 @@ export function NidScanner({
           })}
         </div>
 
-        <div className="sticky bottom-0 -mx-3 grid grid-cols-2 gap-2 border-t border-border bg-card px-3 pb-1 pt-3 sm:static sm:mx-0 sm:flex sm:justify-end sm:bg-transparent sm:px-0 sm:pb-0">
-          <button onClick={() => { setReview(null); setOriginal(null); }} className="rounded-xl border border-border px-4 py-2.5 text-sm hover:bg-muted/50">বাতিল</button>
-          <button onClick={confirmReview} disabled={saving} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-success px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+        <div className="sticky bottom-0 -mx-3 grid grid-cols-2 gap-2 border-t border-border bg-card px-3 pb-1 pt-2.5 sm:static sm:mx-0 sm:flex sm:justify-end sm:bg-transparent sm:px-0 sm:pb-0">
+          <button onClick={() => { setReview(null); setOriginal(null); }} className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted/50 sm:rounded-xl sm:px-4 sm:py-2.5">বাতিল</button>
+          <button onClick={confirmReview} disabled={saving} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-success-foreground hover:opacity-90 disabled:opacity-50 sm:rounded-xl sm:px-5 sm:py-2.5">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             {saving ? "সংরক্ষণ..." : "নিশ্চিত করুন"}
           </button>
@@ -274,28 +274,28 @@ export function NidScanner({
 
   // ───────────────────────── MAIN ─────────────────────────
   return (
-    <div className="space-y-5">
+    <div className="max-w-full overflow-hidden space-y-3.5 sm:space-y-5">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-3 sm:rounded-2xl sm:p-5">
         <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-primary/10 blur-2xl" />
-        <div className="relative flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-foreground text-background">
-            <ScanLine className="h-5 w-5" />
+        <div className="relative flex items-start gap-2.5 sm:gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-foreground text-background sm:h-10 sm:w-10 sm:rounded-xl">
+            <ScanLine className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-bold sm:text-lg">
+            <h2 className="truncate text-sm font-bold sm:text-lg">
               {singleSide ? "জন্ম নিবন্ধন স্ক্যান" : "NID / জন্ম নিবন্ধন স্ক্যান"}
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">
               ছবি যোগ করুন — AI অটো-ক্রপ, enhance ও তথ্য পড়ে দিবে।
             </p>
           </div>
         </div>
-        <div className="mt-4"><Stepper step={step} /></div>
+        <div className="mt-3 sm:mt-4"><Stepper step={step} /></div>
       </div>
 
       {/* Capture grid */}
-      <div className={`grid grid-cols-1 gap-3 ${singleSide ? "" : "sm:grid-cols-2"}`}>
+      <div className={`grid grid-cols-1 gap-2.5 ${singleSide ? "" : "sm:grid-cols-2"}`}>
         <CaptureCard side="front" title={singleSide ? "সনদ" : "সামনের পাশ"} subtitle={singleSide ? "জন্ম নিবন্ধন সনদ" : "NID সামনের পাশ"} data={front} />
         {!singleSide && <CaptureCard side="back" title="পেছনের পাশ" subtitle="ঐচ্ছিক" data={back} />}
       </div>
@@ -306,7 +306,7 @@ export function NidScanner({
 
       {/* Progress */}
       {enhancing && stage && (
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3">
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-2.5 sm:rounded-2xl sm:p-3">
           <div className="flex items-center gap-2 text-xs font-medium text-primary">
             <Loader2 className="h-4 w-4 animate-spin" />
             <span>{STAGE_LABEL[stage]}</span>
@@ -318,7 +318,7 @@ export function NidScanner({
       )}
 
       {/* Source chooser — segmented */}
-      <div className="rounded-2xl border border-border bg-card p-2">
+      <div className="rounded-xl border border-border bg-card p-1.5 sm:rounded-2xl sm:p-2">
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           <SourceBtn icon={<Camera className="h-4 w-4" />} label="ক্যামেরা" onClick={() => cameraRef.current?.click()} disabled={enhancing} />
           <SourceBtn icon={<UploadIcon className="h-4 w-4" />} label="গ্যালারি" onClick={() => galleryRef.current?.click()} />
@@ -352,7 +352,7 @@ export function NidScanner({
       </div>
 
       {/* Feature row */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         <Feat icon={<Zap className="h-3.5 w-3.5" />} label="AI Enhance" />
         <Feat icon={<Crop className="h-3.5 w-3.5" />} label="Auto Crop" />
         <Feat icon={<ShieldCheck className="h-3.5 w-3.5" />} label="Secure" />
@@ -373,12 +373,12 @@ export function NidScanner({
       )}
 
       {/* Sticky CTA */}
-      <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-[auto_1fr] gap-2 border-t border-border bg-card/95 px-4 pb-1 pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
-        <button onClick={reset} disabled={!front && !back} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium hover:bg-muted/50 disabled:opacity-40">
+      <div className="sticky bottom-0 z-10 -mx-3.5 grid grid-cols-[auto_1fr] gap-2 border-t border-border bg-card/95 px-3.5 pb-1 pt-2.5 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
+        <button onClick={reset} disabled={!front && !back} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-40 sm:rounded-xl sm:px-4 sm:py-2.5">
           <X className="h-4 w-4" /> রিসেট
         </button>
         <button onClick={scan} disabled={scanning || (!front && !back)}
-          className="group inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-5 py-2.5 text-sm font-bold text-background shadow-lg transition hover:opacity-90 disabled:opacity-40">
+          className="group inline-flex items-center justify-center gap-1.5 rounded-lg bg-foreground px-3 py-2 text-sm font-bold text-background shadow-lg transition hover:opacity-90 disabled:opacity-40 sm:gap-2 sm:rounded-xl sm:px-5 sm:py-2.5">
           {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
           {scanning ? "পড়া হচ্ছে..." : "স্ক্যান শুরু করুন"}
           {!scanning && <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />}
@@ -395,11 +395,11 @@ function Stepper({ step }: { step: number }) {
     { n: 3, label: "রিভিউ" },
   ];
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
       {steps.map((s, i) => {
         const active = step >= s.n;
         return (
-          <div key={s.n} className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div key={s.n} className="flex min-w-0 items-center justify-center gap-1 sm:flex-1 sm:justify-start sm:gap-1.5">
             <div className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold transition ${active ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
               {step > s.n ? <Check className="h-3 w-3" /> : s.n}
             </div>
@@ -417,8 +417,8 @@ function Stepper({ step }: { step: number }) {
 function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-semibold transition hover:bg-muted disabled:opacity-50 sm:text-sm">
-      <span className="text-primary">{icon}</span>
+      className="inline-flex min-w-0 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-semibold transition hover:bg-muted disabled:opacity-50 sm:gap-1.5 sm:rounded-xl sm:px-2 sm:text-sm">
+      <span className="shrink-0 text-primary">{icon}</span>
       <span className="truncate">{label}</span>
     </button>
   );
@@ -426,8 +426,8 @@ function SourceBtn({ icon, label, onClick, disabled }: { icon: React.ReactNode; 
 
 function Feat({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex min-w-0 items-center justify-center gap-1 rounded-lg bg-muted/40 px-2 py-1.5 text-[10px] font-medium text-muted-foreground sm:text-xs">
-      <span className="text-primary">{icon}</span>
+    <div className="flex min-w-0 items-center justify-center gap-1 rounded-lg bg-muted/40 px-1.5 py-1.5 text-[10px] font-medium text-muted-foreground sm:px-2 sm:text-xs">
+      <span className="shrink-0 text-primary">{icon}</span>
       <span className="truncate">{label}</span>
     </div>
   );
@@ -457,11 +457,11 @@ function ReviewField({ label, value, onChange, className = "", textarea, status 
       {textarea ? (
         <textarea value={value || ""} onChange={(e) => onChange(e.target.value)} rows={2}
           placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
-          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${ring}`} />
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition sm:rounded-xl ${ring}`} />
       ) : (
         <input value={value || ""} onChange={(e) => onChange(e.target.value)}
           placeholder={status === "missing" ? "এখানে লিখুন…" : undefined}
-          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${ring}`} />
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none transition sm:rounded-xl ${ring}`} />
       )}
     </div>
   );
