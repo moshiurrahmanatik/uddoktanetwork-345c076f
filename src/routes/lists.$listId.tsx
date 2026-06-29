@@ -408,20 +408,19 @@ function ListDetailPage() {
   );
 }
 
-function MemberForm({ list, editing, prefill, userId, onClose, onSaved }: {
+function MemberForm({ list, editing, userId, onClose, onSaved }: {
   list: ListInfo;
   editing: Member | null;
-  prefill: NidScanResult | null;
   userId: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [name, setName] = useState(editing?.name ?? prefill?.name ?? "");
-  const [parentName, setParentName] = useState(editing?.parent_name ?? prefill?.parent_name ?? "");
-  const [dob, setDob] = useState(editing?.date_of_birth ?? prefill?.date_of_birth ?? "");
-  const [nid, setNid] = useState(editing?.nid ?? prefill?.nid ?? "");
+  const [name, setName] = useState(editing?.name ?? "");
+  const [parentName, setParentName] = useState(editing?.parent_name ?? "");
+  const [dob, setDob] = useState(editing?.date_of_birth ?? "");
+  const [nid, setNid] = useState(editing?.nid ?? "");
   const [mobile, setMobile] = useState(editing?.mobile ?? "");
-  const [address, setAddress] = useState(editing?.address ?? prefill?.address ?? "");
+  const [address, setAddress] = useState(editing?.address ?? "");
   const [ward, setWard] = useState(editing?.ward ?? "");
   const [photoUrl, setPhotoUrl] = useState<string>(editing?.photo_url ?? "");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
