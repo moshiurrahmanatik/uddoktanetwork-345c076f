@@ -284,9 +284,7 @@ export function NidScanner({
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-bold sm:text-lg">{"\n"}</h2>
-            <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">
-              ছবি যোগ করুন — AI অটো-ক্রপ, enhance ও তথ্য পড়ে দিবে।
-            </p>
+            <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{"\n"}</p>
           </div>
         </div>
         <div className="mt-3 sm:mt-4"><Stepper step={step} /></div>
