@@ -381,7 +381,10 @@ function SummaryTile({ label, value, icon, tone }: {
 
 function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const initDt = editing?.created_at ? new Date(editing.created_at) : new Date();
   const [entryDate, setEntryDate] = useState(editing?.entry_date ?? date);
+  const [entryTime, setEntryTime] = useState(`${pad(initDt.getHours())}:${pad(initDt.getMinutes())}`);
   const [label, setLabel] = useState(editing?.label ?? "");
   const [qty, setQty] = useState(editing?.quantity ?? 1);
   const [customer, setCustomer] = useState(Number(editing?.customer_fee ?? 0));
@@ -395,12 +398,20 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
     setLabel(s.label); setCustomer(s.customer); setGovt(s.govt);
   };
 
+  const buildCreatedAt = () => {
+    if (!entryDate) return undefined;
+    const [yy, mm, dd] = entryDate.split("-").map(Number);
+    const [hh, mi] = (entryTime || "00:00").split(":").map(Number);
+    return new Date(yy, (mm || 1) - 1, dd || 1, hh || 0, mi || 0, 0, 0).toISOString();
+  };
+
   const save = async () => {
     if (!user) return;
     if (!label.trim()) return toast.error("সেবার নাম লিখুন");
     setSaving(true);
     const due = paid ? 0 : customer * qty;
-    const payload = {
+    const createdAtIso = buildCreatedAt();
+    const payload: Record<string, unknown> = {
       entry_date: entryDate,
       label: label.trim(),
       quantity: qty,
@@ -410,6 +421,7 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       customer_phone: phone.trim() || null,
       paid, due_amount: due,
     };
+    if (createdAtIso) payload.created_at = createdAtIso;
     const { error } = editing
       ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
       : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "service" });
