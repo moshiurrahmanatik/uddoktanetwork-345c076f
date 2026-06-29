@@ -1,21 +1,12 @@
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState } from "react";
 import {
   Camera,
   Upload as UploadIcon,
   Loader2,
   X,
   ScanLine,
-  Check,
-  Pencil,
-  ArrowLeft,
-  Sparkles,
-  AlertCircle,
   Crop,
-  Smartphone,
   ImagePlus,
-  ChevronRight,
-  ShieldCheck,
-  Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
