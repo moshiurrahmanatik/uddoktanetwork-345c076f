@@ -183,6 +183,7 @@
   /* When ScanModal is open, hide app chrome (header/footer/bottom nav/FABs) */
   body.scan-modal-open header,
   body.scan-modal-open footer,
+  body.scan-modal-open nav.fixed.bottom-0,
   body.scan-modal-open [data-app-chrome] {
     display: none !important;
   }
