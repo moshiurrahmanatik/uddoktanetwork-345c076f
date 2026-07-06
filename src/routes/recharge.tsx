@@ -220,14 +220,14 @@ function RechargePage() {
 
       {/* Mode banner */}
       {mode === "auto" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600">
+        <div className="flex items-start gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-600">
             <Zap className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-amber-700 dark:text-amber-400">অটো পেমেন্ট শীঘ্রই আসছে</div>
-            <p className="text-xs text-amber-700/90 dark:text-amber-400/90">
-              পেমেন্ট গেটওয়ে API যুক্ত হলে রিচার্জ তাৎক্ষণিকভাবে অনুমোদন হবে। ততক্ষণ পর্যন্ত নিচের ম্যানুয়াল প্রক্রিয়া অনুসরণ করুন।
+            <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400">অটো পেমেন্ট চালু (bKash & Nagad)</div>
+            <p className="text-xs text-emerald-700/90 dark:text-emerald-400/90">
+              টাকা পাঠানোর পর TrxID ও আপনার নাম্বার দিয়ে <strong>"অটো ভেরিফাই"</strong> চাপুন — সাথে সাথেই ব্যালেন্স যুক্ত হবে (PayMon দ্বারা)।
             </p>
           </div>
         </div>
