@@ -128,6 +128,59 @@ function RechargePage() {
     }
   };
 
+  const autoVerify = async () => {
+    if (!user) return;
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt < MIN_RECHARGE) {
+      toast.error(`কমপক্ষে ${MIN_RECHARGE} টাকা রিচার্জ করতে হবে`);
+      return;
+    }
+    if (!reference.trim()) {
+      toast.error("ট্রানজেকশন আইডি দিন");
+      return;
+    }
+    if (!/^01[0-9]{9}$/.test(senderPhone)) {
+      toast.error("যে নাম্বার থেকে পাঠিয়েছেন সেটা দিন (১১ ডিজিট, 01 দিয়ে শুরু)");
+      return;
+    }
+    const rule = REF_RULES[method] ?? REF_RULES.bKash;
+    const parsed = z.string().trim().toUpperCase()
+      .min(rule.min).max(rule.max).regex(rule.pattern).safeParse(reference);
+    if (!parsed.success) {
+      toast.error(`অবৈধ ফরম্যাট — ${rule.hint}`);
+      return;
+    }
+    setAutoVerifying(true);
+    try {
+      const res = await verifyPaymon({
+        data: {
+          amount: amt,
+          method,
+          reference: parsed.data,
+          senderMsisdn: senderPhone,
+          screenshot_path: screenshot?.path ?? null,
+        },
+      });
+      if (res.verified) {
+        toast.success(`✅ পেমেন্ট ভেরিফাইড! নতুন ব্যালেন্স: ৳${res.new_balance ?? "—"}`);
+        setReference(""); setSenderPhone(""); setScreenshot(null);
+        await Promise.all([
+          refreshWallet(),
+          listMyRecharges(user.id).then(setHistory as any),
+          listMyTransactions(user.id, 50).then(setTxs as any),
+        ]);
+      } else {
+        toast.error(`ভেরিফাই ব্যর্থ — ${res.error ?? "মিল পাওয়া যায়নি"}। ম্যানুয়াল রিভিউর জন্য পাঠানো হয়েছে।`);
+        const updated = await listMyRecharges(user.id);
+        setHistory(updated as any);
+      }
+    } catch (e: any) {
+      toast.error(e?.message ?? "ভেরিফাই করা যায়নি");
+    } finally {
+      setAutoVerifying(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
