@@ -1,47 +1,66 @@
-# সুপার এডমিন প্যানেল আপগ্রেড পরিকল্পনা
 
-আপনি ৮টি বড় কাজ একসাথে চেয়েছেন। সবগুলো একসাথে করলে অনেক বড় চেঞ্জ হবে — তাই ধাপে ধাপে করব। আগে কনফার্ম দিন কোনগুলো এই রাউন্ডে এবং কোনগুলো পরে।
+নতুন রিচার্জ / নতুন ইউজার সাইনআপ / স্টোরেজ আপগ্রেড আবেদন — এই ৩টার একটাও এলে সুপার এডমিন-এর Telegram + WhatsApp + Email — তিন জায়গায় সাথে সাথে notification যাবে। এডমিন প্যানেলে অন/অফ ও কনফিগ করা যাবে।
 
-## পরিকল্পিত কাজ
+## যেভাবে কাজ করবে
 
-### ১. 🆕 অ্যাডমিন ওভারভিউ ড্যাশবোর্ড (নতুন)
-সুপার এডমিন প্যানেলের প্রথম ট্যাবে একটা **কেন্দ্রীয় ড্যাশবোর্ড** যোগ করব যেখানে কার্ড আকারে দেখাবে:
-- 🔔 পেন্ডিং রিচার্জ অনুরোধ — সংখ্যা + "দেখুন" বাটন
-- 👥 অপেক্ষমান ইউজার অনুমোদন — সংখ্যা + বাটন
-- 📦 স্টোরেজ আপগ্রেড অনুরোধ — সংখ্যা
-- 💬 খোলা ফিডব্যাক — সংখ্যা
-- মোট ইউজার / অনুমোদিত / ব্লকড — গ্লান্স
-- প্রতিটি কার্ডে এক ক্লিকে সংশ্লিষ্ট ট্যাবে নিয়ে যাবে
+```text
+[User action]                           [Alert channels]
+রিচার্জ আবেদন   ─┐                     ┌─→ Telegram bot
+নতুন সাইনআপ    ─┼─→ sendAdminAlert() ─┼─→ WhatsApp (CallMeBot)
+স্টোরেজ আপগ্রেড ─┘   (server fn)       └─→ Email (Lovable Emails)
+```
 
-### ২. 🗑️ সিস্টেম ওভারভিউ — অপ্রয়োজনীয় ডেটা ক্লিনআপ
-টেবিল ও স্টোরেজ বাকেটের পাশে চেকবক্স + "নির্বাচিত মুছুন" বাটন। যেমন: পুরনো `audit_logs`, এক্সপায়ার্ড `upload_sessions`, অরফান ফাইল ইত্যাদি বাছাই করে এক ক্লিকে ডিলিট।
+## ধাপ
 
-### ৩. 💰 ইউজার ম্যানেজমেন্ট — পেমেন্ট রেফারেন্স সরানো
-অ্যাপ্রুভাল ফ্রি — `payment_method`, `payment_reference`, `payment_screenshot_url` ফিল্ড সুপার এডমিন UI থেকে সরাব। শুধু অনুমোদন/বাতিল বাটন থাকবে।
+### 1. এডমিন অ্যালার্ট কনফিগ (app_settings-এ নতুন key)
+Key: `admin_alerts` — allowlist-এ যুক্ত করে সুপার এডমিন-only read/write। ফিল্ড:
+- `enabled_channels`: [telegram, whatsapp, email]
+- `telegram_chat_id` (আপনার নিজের chat ID — @userinfobot থেকে পাবেন)
+- `whatsapp_phone` (আপনার নাম্বার, country code সহ যেমন 8801XXXXXXXXX)
+- `whatsapp_apikey` (CallMeBot API key)
+- `admin_email` (আপনার ইমেইল)
+- `alert_on`: {recharge: true, signup: true, storage_upgrade: true}
 
-### ৪. 🎨 ইউজার ওয়ার্কস্পেস রিডিজাইন
-বর্তমান `FeatureBrowser` জেনেরিক টেবিল দেখায়। বদলে প্রতিটা সেকশন (আবেদন, লেজার, গ্রাহক ইত্যাদি) মূল ওয়েবসাইটের কার্ড/তালিকা স্টাইলে দেখাব।
+### 2. এডমিন প্যানেলে নতুন সেকশন `AdminAlertsSettings.tsx`
+`/admin` → Settings tab-এ যুক্ত হবে। প্রতিটা চ্যানেলের জন্য:
+- চেকবক্স (এনাবল/ডিসাবল)
+- ফিল্ড (chat ID / phone+key / email)
+- **"টেস্ট মেসেজ পাঠান"** বাটন — সাথে সাথে যাচাই
 
-### ৫. 🖼️ বিজ্ঞাপন — ছবি/GIF আপলোড
-বর্তমান `AdsSettings` সম্ভবত URL ইনপুট নেয়। বদলে ফাইল আপলোড (PNG/JPG/GIF) → স্টোরেজ বাকেটে → পাবলিক URL → ad slot এ দেখাবে।
+সেটআপ গাইড কার্ডে থাকবে:
+- **Telegram**: BotFather-এ `/newbot` → token পাবেন → workspace-এ Telegram connector connect করলেই হবে; আপনার chat ID লাগবে (@userinfobot থেকে)।
+- **WhatsApp (CallMeBot)**: +34 644 51 95 23 নাম্বারে "I allow callmebot to send me messages to this number" মেসেজ পাঠান → API key পাবেন।
+- **Email**: Lovable email domain setup করলেই built-in চলবে।
 
-### ৬. 🐛 ফিডব্যাক ম্যানেজমেন্ট ফিক্স
-সুপার এডমিন ফিডব্যাক সেকশন কাজ করছে না — debug + ফিক্স।
+### 3. `sendAdminAlert()` server function
+`src/lib/admin-alerts.functions.ts` — সব চ্যানেলে parallel পাঠাবে, একটার fail অন্যটাকে ব্লক করবে না। ইনপুট: `{ kind, title, body, link }`।
 
-### ৭. 📖 ইউজার প্যানেলে ম্যানুয়াল + ভিডিও টিউটোরিয়াল সেকশন
-ড্যাশবোর্ডে নতুন সেকশন: লিখিত ম্যানুয়াল + এমবেডেড YouTube ভিডিও।
+- Telegram → connector gateway `POST /sendMessage`
+- WhatsApp → `https://api.callmebot.com/whatsapp.php?phone=...&text=...&apikey=...`
+- Email → Lovable email queue (`enqueue_email` RPC) — verified sender থেকে যাবে
 
-### ৮. ✨ Help/সহায়তা গাইড পেজ রিডিজাইন
-`src/routes/help.tsx` সুন্দর করে সাজানো — সব ফিচার ক্যাটাগরাইজ করে।
+### 4. ট্রিগার — যেসব জায়গায় কল হবে
+Client-side, insert সফল হওয়ার পরপরই:
+- `src/routes/recharge.tsx` — নতুন রিচার্জ আবেদন জমা দেওয়ার পর
+- `src/routes/auth.tsx` — নতুন udyokta signup পেন্ডিং হলে
+- `src/routes/storage-upgrade.tsx` — নতুন স্টোরেজ আপগ্রেড আবেদনে
 
----
+মেসেজ ফরম্যাট উদাহরণ:
+```
+🔔 নতুন রিচার্জ আবেদন
+নাম: করিম মিয়া
+পরিমাণ: ৳500
+মাধ্যম: bKash | TrxID: 8N7A6B5C4D
+→ https://uddoktanetwork.com/admin
+```
 
-## প্রস্তাবনা
+## Technical section
 
-একসাথে ৮টা করলে অনেক ফাইল এফেক্টেড হবে এবং QA কঠিন হবে। আমি সাজেস্ট করি **৩ ব্যাচে**:
+- **New file**: `src/lib/admin-alerts.functions.ts` — `sendAdminAlert` (public server fn, no auth — internal call) + `sendTestAlert` (auth + admin role check).
+- **New component**: `src/components/admin/AdminAlertsSettings.tsx` — form, load/save via `getSetting/setSetting('admin_alerts', ...)`.
+- **Migration**: allowlist-এ `admin_alerts` key যোগ করা (app_settings SELECT policy তে); super admin-only WRITE।
+- **Connectors**: Telegram connector connect করতে হবে (`standard_connectors--connect`) — connect হলে `TELEGRAM_API_KEY` env inject হবে। CallMeBot এর কোন secret লাগে না — public URL। Email — Lovable email domain না থাকলে setup dialog দেখাব।
+- **Failure handling**: server fn silently logs channel-wise errors, চ্যানেল fail করলে user flow বাধাগ্রস্ত হয় না।
+- **Rate limit**: CallMeBot free tier = ~15 msg/hour। বেশি হলে skip করে Telegram + Email-এই যাবে।
 
-- **ব্যাচ A (এই রাউন্ড):** ১, ৩, ৬ — অ্যাডমিন ড্যাশবোর্ড + পেমেন্ট সরানো + ফিডব্যাক ফিক্স
-- **ব্যাচ B (পরে):** ২, ৫ — ক্লিনআপ + ছবি/GIF বিজ্ঞাপন
-- **ব্যাচ C (পরে):** ৪, ৭, ৮ — ওয়ার্কস্পেস রিডিজাইন + ম্যানুয়াল সেকশন + Help পেজ
-
-কনফার্ম করুন: **ব্যাচ A দিয়ে শুরু করব?** নাকি অন্য কোনো ক্রম পছন্দ?
+approve দিলে বানানো শুরু করি।

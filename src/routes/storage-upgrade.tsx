@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useStorageStatus, formatBytes } from "@/hooks/use-storage-quota";
 import { RequireAuth } from "@/components/RequireAuth";
+import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
 export const Route = createFileRoute("/storage-upgrade")({
   head: () => ({ meta: [{ title: "স্টোরেজ আপগ্রেড — উদ্যোক্তা নেটওয়ার্ক" }] }),
@@ -79,6 +80,12 @@ function Page() {
     });
     setSubmitting(false);
     if (error) return toast.error(error.message);
+    sendAdminAlert({ data: {
+      kind: "storage_upgrade",
+      title: "নতুন স্টোরেজ আপগ্রেড অনুরোধ",
+      body: `বর্তমান সীমা: ${status.limit_mb} MB\nচাওয়া: ${requestedMb} MB\nইউজার: ${user.email ?? user.id}${reason.trim() ? `\nকারণ: ${reason.trim()}` : ""}`,
+      link: "/admin",
+    }}).catch(() => {});
     toast.success("অনুরোধ পাঠানো হয়েছে");
     setReason("");
     refresh();

@@ -11,6 +11,7 @@ import {
 import { NotificationBroadcaster } from "@/components/admin/NotificationBroadcaster";
 import { AdsSettings } from "@/components/admin/AdsSettings";
 import { PaymentSettings } from "@/components/admin/PaymentSettings";
+import { AdminAlertsSettings } from "@/components/admin/AdminAlertsSettings";
 import { signOut } from "@/hooks/use-auth";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
@@ -49,7 +50,7 @@ type Stats = { users: number; pending: number; uploads: number; records: number 
 type SortKey = "full_name" | "email" | "status" | "submitted_at";
 type SortDir = "asc" | "desc";
 type ActionKind = "approved" | "rejected" | "banned" | "unban";
-type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "wallet" | "audit" | "storage" | "storage_files" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials" | "notify";
+type TabKey = "dashboard" | "users" | "overview" | "content" | "recharge" | "payment" | "alerts" | "wallet" | "audit" | "storage" | "storage_files" | "storage_upgrade" | "settings" | "services" | "branding" | "ads" | "feedback" | "tutorials" | "notify";
 
 const PAGE_SIZE = 10;
 
@@ -59,6 +60,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "notify", label: "নোটিফিকেশন পাঠান", icon: Bell },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
   { k: "payment", label: "পেমেন্ট সেটিংস", icon: CreditCard },
+  { k: "alerts", label: "এডমিন অ্যালার্ট (WA/TG/Email)", icon: Bell },
   { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
   { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
@@ -309,6 +311,7 @@ function AdminPage() {
           {tab === "content" && <PanelCard><ContentBrowser /></PanelCard>}
           {tab === "recharge" && <PanelCard><RechargeRequests /></PanelCard>}
           {tab === "payment" && <PanelCard><PaymentSettings /></PanelCard>}
+          {tab === "alerts" && <PanelCard><AdminAlertsSettings /></PanelCard>}
           {tab === "wallet" && <PanelCard><WalletConsole /></PanelCard>}
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "storage" && <PanelCard><StorageConsole /></PanelCard>}
