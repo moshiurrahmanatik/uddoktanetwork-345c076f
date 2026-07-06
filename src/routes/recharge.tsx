@@ -16,6 +16,7 @@ import {
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
 import { verifyPaymonRecharge } from "@/lib/paymon.functions";
+import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { supabase } from "@/integrations/supabase/client";
 
