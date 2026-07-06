@@ -171,6 +171,17 @@ function AuthPage() {
         });
         if (error) throw error;
 
+        // Fire admin alert only for udyokta (which needs pending approval); shop/freelancer auto-approve
+        if (accountType === "udyokta") {
+          sendAdminAlert({ data: {
+            kind: "signup",
+            title: "নতুন উদ্যোক্তা সাইনআপ (অনুমোদন লাগবে)",
+            body: `নাম: ${nameOk.data}\nফোন: ${ph}${realEmail ? `\nইমেইল: ${realEmail}` : ""}`,
+            link: "/admin",
+          }}).catch(() => {});
+        }
+
+
         const { data: signIn, error: siErr } = await supabase.auth.signInWithPassword({
           email: authEmail, password: passParsed.data,
         });
