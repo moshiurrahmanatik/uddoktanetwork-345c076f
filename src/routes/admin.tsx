@@ -311,6 +311,7 @@ function AdminPage() {
           {tab === "content" && <PanelCard><ContentBrowser /></PanelCard>}
           {tab === "recharge" && <PanelCard><RechargeRequests /></PanelCard>}
           {tab === "payment" && <PanelCard><PaymentSettings /></PanelCard>}
+          {tab === "alerts" && <PanelCard><AdminAlertsSettings /></PanelCard>}
           {tab === "wallet" && <PanelCard><WalletConsole /></PanelCard>}
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
           {tab === "storage" && <PanelCard><StorageConsole /></PanelCard>}
