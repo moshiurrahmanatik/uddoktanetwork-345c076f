@@ -347,6 +347,25 @@ function RechargePage() {
             </p>
           </div>
 
+          {/* Sender phone (needed for auto-verify) */}
+          {autoEligible && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold">
+                যে নাম্বার থেকে টাকা পাঠিয়েছেন <span className="text-destructive">*</span>
+              </label>
+              <input
+                value={senderPhone}
+                onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+                placeholder="01XXXXXXXXX"
+                inputMode="numeric"
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-mono tracking-wider"
+              />
+              <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Info className="h-3 w-3" /> অটো ভেরিফাইর জন্য দরকার — SMS-এর প্রেরকের নাম্বারের সাথে মিলবে
+              </p>
+            </div>
+          )}
+
           {/* Payment screenshot (optional) — upload from phone via QR */}
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
