@@ -11,6 +11,7 @@ import {
 import { NotificationBroadcaster } from "@/components/admin/NotificationBroadcaster";
 import { AdsSettings } from "@/components/admin/AdsSettings";
 import { PaymentSettings } from "@/components/admin/PaymentSettings";
+import { AdminAlertsSettings } from "@/components/admin/AdminAlertsSettings";
 import { signOut } from "@/hooks/use-auth";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminOverview } from "@/components/admin/AdminOverview";
