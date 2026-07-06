@@ -1784,6 +1784,10 @@ export type Database = {
         Returns: Json
       }
       auth_email_for_phone: { Args: { p_phone: string }; Returns: string }
+      auto_approve_recharge: {
+        Args: { _request_id: string; _verification_ref?: string }
+        Returns: Json
+      }
       backfill_shop_consumable_usage: {
         Args: { p_user_id?: string }
         Returns: {
