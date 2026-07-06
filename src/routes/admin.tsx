@@ -60,6 +60,7 @@ const TABS: { k: TabKey; label: string; icon: React.ComponentType<{ className?: 
   { k: "notify", label: "নোটিফিকেশন পাঠান", icon: Bell },
   { k: "recharge", label: "রিচার্জ অনুমোদন", icon: Wallet },
   { k: "payment", label: "পেমেন্ট সেটিংস", icon: CreditCard },
+  { k: "alerts", label: "এডমিন অ্যালার্ট (WA/TG/Email)", icon: Bell },
   { k: "feedback", label: "ফিডব্যাক", icon: MessageSquare },
   { k: "wallet", label: "ওয়ালেট কনসোল", icon: Coins },
   { k: "storage_upgrade", label: "স্টোরেজ আপগ্রেড অনুরোধ", icon: Database },
