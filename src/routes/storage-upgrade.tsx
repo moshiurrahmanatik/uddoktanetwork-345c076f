@@ -80,6 +80,12 @@ function Page() {
     });
     setSubmitting(false);
     if (error) return toast.error(error.message);
+    sendAdminAlert({ data: {
+      kind: "storage_upgrade",
+      title: "নতুন স্টোরেজ আপগ্রেড অনুরোধ",
+      body: `বর্তমান সীমা: ${status.limit_mb} MB\nচাওয়া: ${requestedMb} MB\nইউজার: ${user.email ?? user.id}${reason.trim() ? `\nকারণ: ${reason.trim()}` : ""}`,
+      link: "/admin",
+    }}).catch(() => {});
     toast.success("অনুরোধ পাঠানো হয়েছে");
     setReason("");
     refresh();
