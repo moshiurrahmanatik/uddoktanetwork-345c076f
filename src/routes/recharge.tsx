@@ -44,21 +44,25 @@ const METHOD_LOGOS: Record<string, { color: string; label: string }> = {
 
 function RechargePage() {
   const { user } = useAuth();
-  const { wallet, balance, loading: wLoading, isAdmin } = useWallet();
+  const { wallet, balance, loading: wLoading, isAdmin, refresh: refreshWallet } = useWallet();
   const payment = usePaymentConfig();
 
   const [amount, setAmount] = useState<string>("100");
   const [method, setMethod] = useState("bKash");
   const [reference, setReference] = useState("");
+  const [senderPhone, setSenderPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [autoVerifying, setAutoVerifying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<RechargeRequest[]>([]);
   const [txs, setTxs] = useState<WalletTx[]>([]);
   const [screenshot, setScreenshot] = useState<{ url: string; path: string } | null>(null);
+  const verifyPaymon = useServerFn(verifyPaymonRecharge);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
   const payNumber = payment?.payment_number || "01336633277";
   const mode = payment?.mode ?? "manual";
+  const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
   useEffect(() => {
     if (!user) return;
