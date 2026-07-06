@@ -1815,6 +1815,7 @@ export type Database = {
         }[]
       }
       gen_referral_code: { Args: never; Returns: string }
+      get_admin_alerts_config: { Args: never; Returns: Json }
       get_data_breakdown: { Args: never; Returns: Json }
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_feedback_status: { Args: { p_id: string }; Returns: Json }
@@ -1866,6 +1867,7 @@ export type Database = {
         Args: { _notes?: string; _request_id: string }
         Returns: Json
       }
+      set_admin_alerts_config: { Args: { _config: Json }; Returns: Json }
       set_verification_status: {
         Args: { p_id: string; p_kind: string; p_status: string }
         Returns: boolean
