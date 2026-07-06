@@ -41,6 +41,13 @@ export const verifyPaymonRecharge = createServerFn({ method: "POST" })
     }
 
     // 2. Call PayMon verify
+    const payload = {
+      amountBdt: data.amount.toFixed(2),
+      providerTrxId: data.reference,
+      senderMsisdn: data.senderMsisdn,
+    };
+    console.log("[paymon] verify request", payload);
+
     let res: Response;
     try {
       res = await fetch("https://mobile.bdx.kg/v1/transactions/verify", {
@@ -49,26 +56,24 @@ export const verifyPaymonRecharge = createServerFn({ method: "POST" })
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          amountBdt: data.amount.toFixed(2),
-          providerTrxId: data.reference,
-          senderMsisdn: data.senderMsisdn,
-        }),
+        body: JSON.stringify(payload),
       });
     } catch (e: any) {
+      console.error("[paymon] network error", e);
       return { verified: false, request_id: req.id, error: `network: ${e?.message}`, status: 0 };
     }
 
     const bodyText = await res.text();
     let body: any = null;
     try { body = JSON.parse(bodyText); } catch { /* ignore */ }
+    console.log("[paymon] verify response", res.status, bodyText.slice(0, 500));
 
     // 201 = newly verified; 409 = already verified previously (still valid)
     if (res.status === 201 || res.status === 409) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: appr, error: apprErr } = await supabaseAdmin.rpc("auto_approve_recharge" as any, {
         _request_id: req.id,
-        _verification_ref: body?.verificationRef ?? null,
+        _verification_ref: body?.verificationRef ?? body?.transactionId ?? null,
       });
       if (apprErr) {
         return { verified: false, request_id: req.id, error: apprErr.message, status: res.status };
@@ -82,11 +87,16 @@ export const verifyPaymonRecharge = createServerFn({ method: "POST" })
       };
     }
 
-    // 404 or other: not verified — leaves request as pending for admin review
+    // Not verified — surface exact PayMon reason so user can fix it
+    const reason = body?.message || body?.error || bodyText || `HTTP ${res.status}`;
+    let hint = "";
+    if (res.status === 401) hint = " (API key ভুল বা expired — সুপার এডমিনকে জানান)";
+    else if (res.status === 404) hint = " (SMS পাওয়া যায়নি — TrxID / টাকা / প্রেরকের নাম্বার SMS-এর সাথে হুবহু মিলতে হবে; PayMon অ্যাপে SMS পৌঁছেছে কিনা দেখুন)";
+    else if (res.status === 400) hint = " (ইনপুট ভুল)";
     return {
       verified: false,
       request_id: req.id,
       status: res.status,
-      error: body?.error || body?.message || bodyText || `HTTP ${res.status}`,
+      error: `${reason}${hint}`,
     };
   });
