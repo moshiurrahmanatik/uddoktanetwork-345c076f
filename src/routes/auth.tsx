@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useBranding } from "@/lib/branding";
 import { toast } from "sonner";
+import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
