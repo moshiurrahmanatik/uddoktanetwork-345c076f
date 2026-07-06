@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Wallet as WalletIcon, ArrowLeft, Loader2, Upload, Copy, Check,
   History, CheckCircle2, XCircle, Clock, Gift, Smartphone, Zap, ShieldCheck,
@@ -14,6 +15,7 @@ import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
+import { verifyPaymonRecharge } from "@/lib/paymon.functions";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -42,21 +44,25 @@ const METHOD_LOGOS: Record<string, { color: string; label: string }> = {
 
 function RechargePage() {
   const { user } = useAuth();
-  const { wallet, balance, loading: wLoading, isAdmin } = useWallet();
+  const { wallet, balance, loading: wLoading, isAdmin, refresh: refreshWallet } = useWallet();
   const payment = usePaymentConfig();
 
   const [amount, setAmount] = useState<string>("100");
   const [method, setMethod] = useState("bKash");
   const [reference, setReference] = useState("");
+  const [senderPhone, setSenderPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [autoVerifying, setAutoVerifying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<RechargeRequest[]>([]);
   const [txs, setTxs] = useState<WalletTx[]>([]);
   const [screenshot, setScreenshot] = useState<{ url: string; path: string } | null>(null);
+  const verifyPaymon = useServerFn(verifyPaymonRecharge);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
   const payNumber = payment?.payment_number || "01336633277";
   const mode = payment?.mode ?? "manual";
+  const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
   useEffect(() => {
     if (!user) return;
@@ -122,6 +128,59 @@ function RechargePage() {
     }
   };
 
+  const autoVerify = async () => {
+    if (!user) return;
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt < MIN_RECHARGE) {
+      toast.error(`কমপক্ষে ${MIN_RECHARGE} টাকা রিচার্জ করতে হবে`);
+      return;
+    }
+    if (!reference.trim()) {
+      toast.error("ট্রানজেকশন আইডি দিন");
+      return;
+    }
+    if (!/^01[0-9]{9}$/.test(senderPhone)) {
+      toast.error("যে নাম্বার থেকে পাঠিয়েছেন সেটা দিন (১১ ডিজিট, 01 দিয়ে শুরু)");
+      return;
+    }
+    const rule = REF_RULES[method] ?? REF_RULES.bKash;
+    const parsed = z.string().trim().toUpperCase()
+      .min(rule.min).max(rule.max).regex(rule.pattern).safeParse(reference);
+    if (!parsed.success) {
+      toast.error(`অবৈধ ফরম্যাট — ${rule.hint}`);
+      return;
+    }
+    setAutoVerifying(true);
+    try {
+      const res = await verifyPaymon({
+        data: {
+          amount: amt,
+          method,
+          reference: parsed.data,
+          senderMsisdn: senderPhone,
+          screenshot_path: screenshot?.path ?? null,
+        },
+      });
+      if (res.verified) {
+        toast.success(`✅ পেমেন্ট ভেরিফাইড! নতুন ব্যালেন্স: ৳${res.new_balance ?? "—"}`);
+        setReference(""); setSenderPhone(""); setScreenshot(null);
+        await Promise.all([
+          refreshWallet(),
+          listMyRecharges(user.id).then(setHistory as any),
+          listMyTransactions(user.id, 50).then(setTxs as any),
+        ]);
+      } else {
+        toast.error(`ভেরিফাই ব্যর্থ — ${res.error ?? "মিল পাওয়া যায়নি"}। ম্যানুয়াল রিভিউর জন্য পাঠানো হয়েছে।`);
+        const updated = await listMyRecharges(user.id);
+        setHistory(updated as any);
+      }
+    } catch (e: any) {
+      toast.error(e?.message ?? "ভেরিফাই করা যায়নি");
+    } finally {
+      setAutoVerifying(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -161,14 +220,14 @@ function RechargePage() {
 
       {/* Mode banner */}
       {mode === "auto" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600">
+        <div className="flex items-start gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-600">
             <Zap className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-amber-700 dark:text-amber-400">অটো পেমেন্ট শীঘ্রই আসছে</div>
-            <p className="text-xs text-amber-700/90 dark:text-amber-400/90">
-              পেমেন্ট গেটওয়ে API যুক্ত হলে রিচার্জ তাৎক্ষণিকভাবে অনুমোদন হবে। ততক্ষণ পর্যন্ত নিচের ম্যানুয়াল প্রক্রিয়া অনুসরণ করুন।
+            <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400">অটো পেমেন্ট চালু (bKash & Nagad)</div>
+            <p className="text-xs text-emerald-700/90 dark:text-emerald-400/90">
+              টাকা পাঠানোর পর TrxID ও আপনার নাম্বার দিয়ে <strong>"অটো ভেরিফাই"</strong> চাপুন — সাথে সাথেই ব্যালেন্স যুক্ত হবে (PayMon দ্বারা)।
             </p>
           </div>
         </div>
@@ -288,6 +347,25 @@ function RechargePage() {
             </p>
           </div>
 
+          {/* Sender phone (needed for auto-verify) */}
+          {autoEligible && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold">
+                যে নাম্বার থেকে টাকা পাঠিয়েছেন <span className="text-destructive">*</span>
+              </label>
+              <input
+                value={senderPhone}
+                onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+                placeholder="01XXXXXXXXX"
+                inputMode="numeric"
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-mono tracking-wider"
+              />
+              <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Info className="h-3 w-3" /> অটো ভেরিফাইর জন্য দরকার — SMS-এর প্রেরকের নাম্বারের সাথে মিলবে
+              </p>
+            </div>
+          )}
+
           {/* Payment screenshot (optional) — upload from phone via QR */}
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -330,17 +408,38 @@ function RechargePage() {
           </div>
 
 
-          <button
-            type="submit" disabled={submitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
-          >
-            {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            আবেদন জমা দিন
-          </button>
+          {autoEligible ? (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={autoVerify}
+                disabled={autoVerifying || submitting}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:opacity-60"
+              >
+                {autoVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
+                অটো ভেরিফাই ও তাৎক্ষণিক রিচার্জ
+              </button>
+              <button
+                type="submit" disabled={submitting || autoVerifying}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                অথবা ম্যানুয়াল রিভিউর জন্য পাঠান
+              </button>
+            </div>
+          ) : (
+            <button
+              type="submit" disabled={submitting}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
+            >
+              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+              আবেদন জমা দিন
+            </button>
+          )}
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-            সাধারণত ৫–৩০ মিনিটের মধ্যে অনুমোদন হয়
+            {autoEligible ? "অটো ভেরিফাইতে সাথে সাথেই ব্যালেন্স যুক্ত হয়" : "সাধারণত ৫–৩০ মিনিটের মধ্যে অনুমোদন হয়"}
           </div>
         </div>
       </form>
