@@ -117,6 +117,13 @@ function RechargePage() {
         reference: parsed.data,
         screenshot_url: screenshot?.path ?? null,
       });
+      // Fire-and-forget admin alert
+      sendAdminAlert({ data: {
+        kind: "recharge",
+        title: "নতুন রিচার্জ আবেদন",
+        body: `পরিমাণ: ৳${amt}\nমাধ্যম: ${method}\nTrxID: ${parsed.data}\nইউজার: ${user.email ?? user.id}`,
+        link: "/admin",
+      }}).catch(() => {});
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
       setReference("");
       setScreenshot(null);
