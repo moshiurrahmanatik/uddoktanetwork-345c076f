@@ -408,17 +408,38 @@ function RechargePage() {
           </div>
 
 
-          <button
-            type="submit" disabled={submitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
-          >
-            {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            আবেদন জমা দিন
-          </button>
+          {autoEligible ? (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={autoVerify}
+                disabled={autoVerifying || submitting}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:opacity-60"
+              >
+                {autoVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
+                অটো ভেরিফাই ও তাৎক্ষণিক রিচার্জ
+              </button>
+              <button
+                type="submit" disabled={submitting || autoVerifying}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                অথবা ম্যানুয়াল রিভিউর জন্য পাঠান
+              </button>
+            </div>
+          ) : (
+            <button
+              type="submit" disabled={submitting}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60"
+            >
+              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+              আবেদন জমা দিন
+            </button>
+          )}
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-            সাধারণত ৫–৩০ মিনিটের মধ্যে অনুমোদন হয়
+            {autoEligible ? "অটো ভেরিফাইতে সাথে সাথেই ব্যালেন্স যুক্ত হয়" : "সাধারণত ৫–৩০ মিনিটের মধ্যে অনুমোদন হয়"}
           </div>
         </div>
       </form>
