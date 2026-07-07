@@ -114,7 +114,7 @@ function RechargePage() {
     }
     setSubmitting(true);
     try {
-      await createRechargeRequest({
+      const created = await createRechargeRequest({
         user_id: user.id,
         amount: amt,
         method,
@@ -128,6 +128,7 @@ function RechargePage() {
         title: "নতুন রিচার্জ আবেদন",
         body: `পরিমাণ: ৳${amt}\nমাধ্যম: ${method}\nপ্রেরকের নাম্বার: ${senderPhone}\nTrxID: ${parsed.data}\nইউজার: ${user.email ?? user.id}`,
         link: "/admin",
+        entityId: (created as any)?.id ?? null,
       }}).catch(() => {});
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
       setReference("");
