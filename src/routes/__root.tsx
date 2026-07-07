@@ -77,6 +77,9 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "preconnect", href: "https://banglawebfonts.pages.dev", crossOrigin: "anonymous" },
+      { rel: "dns-prefetch", href: "https://banglawebfonts.pages.dev" },
+      { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: "https://banglawebfonts.pages.dev/css/bornomala.css" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
