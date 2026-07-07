@@ -27,6 +27,7 @@ import { BackupReminderGate } from "@/components/BackupReminderGate";
 import { AiChatbot } from "@/components/AiChatbot";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { ProfileCompletionGate } from "@/components/ProfileCompletionGate";
+import { PushAutoPrompt } from "@/components/PushAutoPrompt";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
