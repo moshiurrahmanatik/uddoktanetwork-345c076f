@@ -6,7 +6,7 @@ import {
   DEFAULT_ADMIN_ALERTS, getAdminAlertsConfig, setAdminAlertsConfig,
   type AdminAlertConfig,
 } from "@/lib/admin-alerts";
-import { sendTestAdminAlert } from "@/lib/admin-alerts.functions";
+import { sendTestAdminAlert, registerTelegramWebhook } from "@/lib/admin-alerts.functions";
 import { PushToggle } from "@/components/PushToggle";
 
 export function AdminAlertsSettings() {
