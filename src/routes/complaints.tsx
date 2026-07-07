@@ -64,6 +64,12 @@ function ComplaintsPage() {
     setSending(false);
     if (error) return toast.error(error.message);
     toast.success("অভিযোগ জমা হয়েছে");
+    sendAdminAlert({ data: {
+      kind: "complaint",
+      title: "নতুন অভিযোগ/আবেদন",
+      body: `ধরন: ${form.category}\nবিষয়: ${form.subject}\nনাগরিক: ${form.citizenName || "—"} (${form.citizenPhone || "—"})\n\n${form.message.slice(0, 500)}`,
+      link: "/admin",
+    }}).catch(() => {});
     setForm({ subject: "", message: "", citizenName: "", citizenPhone: "", category: "general" });
     load();
   };
