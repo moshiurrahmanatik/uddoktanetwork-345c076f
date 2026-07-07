@@ -199,6 +199,11 @@ export function RechargeRequests() {
                         <>
                           <button
                             disabled={busyId === r.id}
+                            onClick={() => openEdit(r)}
+                            className="rounded bg-sky-500/15 p-1.5 text-sky-700 hover:bg-sky-500/25 dark:text-sky-300" title="এডিট"
+                          ><Pencil className="h-3.5 w-3.5" /></button>
+                          <button
+                            disabled={busyId === r.id}
                             onClick={() => onApprove(r.id)}
                             className="rounded bg-emerald-500/20 p-1.5 text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300" title="অনুমোদন"
                           ><CheckCircle2 className="h-3.5 w-3.5" /></button>
