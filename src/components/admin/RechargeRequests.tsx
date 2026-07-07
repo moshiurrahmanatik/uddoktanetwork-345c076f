@@ -249,6 +249,89 @@ export function RechargeRequests() {
           </div>
         </div>
       )}
+
+      {editing && (
+        <div
+          onClick={() => !saving && setEditing(null)}
+          className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/70 backdrop-blur-sm"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-glow">
+            <h3 className="text-base font-bold">রিচার্জ এডিট করুন</h3>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">পরিবর্তনের পর সেভ বা সেভ + অনুমোদন করুন</p>
+
+            <div className="mt-4 grid gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold">পরিমাণ (৳)</label>
+                <input
+                  type="number" inputMode="decimal" min="0" step="1"
+                  value={editing.amount}
+                  onChange={(e) => setEditing({ ...editing, amount: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">মাধ্যম</label>
+                <input
+                  value={editing.method}
+                  onChange={(e) => setEditing({ ...editing, method: e.target.value })}
+                  placeholder="bkash / nagad / rocket / bank"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">প্রেরকের নাম্বার</label>
+                <input
+                  value={editing.sender_msisdn}
+                  onChange={(e) => setEditing({ ...editing, sender_msisdn: e.target.value })}
+                  placeholder="01XXXXXXXXX"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">রেফারেন্স / TrxID</label>
+                <input
+                  value={editing.reference}
+                  onChange={(e) => setEditing({ ...editing, reference: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">নোট</label>
+                <textarea
+                  rows={2}
+                  value={editing.notes}
+                  onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button
+                disabled={saving}
+                onClick={() => setEditing(null)}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted"
+              >বাতিল</button>
+              <button
+                disabled={saving}
+                onClick={() => saveEdit(false)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                সেভ করুন
+              </button>
+              <button
+                disabled={saving}
+                onClick={() => saveEdit(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                সেভ + অনুমোদন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
