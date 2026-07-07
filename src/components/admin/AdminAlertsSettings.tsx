@@ -7,6 +7,7 @@ import {
   type AdminAlertConfig,
 } from "@/lib/admin-alerts";
 import { sendTestAdminAlert } from "@/lib/admin-alerts.functions";
+import { PushToggle } from "@/components/PushToggle";
 
 export function AdminAlertsSettings() {
   const [cfg, setCfg] = useState<AdminAlertConfig>(DEFAULT_ADMIN_ALERTS);
@@ -63,13 +64,25 @@ export function AdminAlertsSettings() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold"><Bell className="h-4 w-4" /> এডমিন অ্যালার্ট</h2>
-          <p className="text-xs text-muted-foreground">নতুন আবেদন এলে সাথে সাথে Telegram / WhatsApp / Email-এ নোটিফিকেশন যাবে।</p>
+          <p className="text-xs text-muted-foreground">নতুন আবেদন এলে সাথে সাথে Telegram / WhatsApp / Email / Push-এ নোটিফিকেশন যাবে।</p>
         </div>
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold">
           <input type="checkbox" checked={cfg.enabled} onChange={(e) => setCfg({ ...cfg, enabled: e.target.checked })} />
           মাস্টার সুইচ
         </label>
       </div>
+
+      {/* Push (browser/mobile) */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="mb-2 flex items-center gap-2 font-semibold"><Bell className="h-4 w-4 text-primary" /> Push নোটিফিকেশন (এই ডিভাইস)</div>
+        <p className="mb-3 text-[11px] text-muted-foreground">
+          Enable করলে এই ব্রাউজার/ফোনে instant notification আসবে — অ্যাপ বন্ধ থাকলেও। iPhone-এ কাজ করতে হলে অ্যাপটি আগে "Add to Home Screen" করতে হবে।
+        </p>
+        <PushToggle />
+      </div>
+
+      {/* dummy so replacement below matches structure */}
+      <div className="hidden">{null}</div>
 
       {/* Which events */}
       <div className="rounded-xl border border-border bg-card p-4">

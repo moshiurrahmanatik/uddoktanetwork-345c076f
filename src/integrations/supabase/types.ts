@@ -678,6 +678,39 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_used_at: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_used_at?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_used_at?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       recharge_requests: {
         Row: {
           admin_notes: string | null
@@ -1816,6 +1849,15 @@ export type Database = {
       }
       gen_referral_code: { Args: never; Returns: string }
       get_admin_alerts_config: { Args: never; Returns: Json }
+      get_admin_push_subs: {
+        Args: never
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }[]
+      }
       get_data_breakdown: { Args: never; Returns: Json }
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_feedback_status: { Args: { p_id: string }; Returns: Json }

@@ -4,6 +4,7 @@ import { BellRing, CheckCheck, Trash2, Loader2, ExternalLink, Inbox, MailOpen, M
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import { PushToggle } from "@/components/PushToggle";
 
 type Notif = {
   id: string;
@@ -113,6 +114,14 @@ function NotificationsInbox() {
 
   return (
     <div className="mx-auto max-w-3xl px-3 py-5 sm:px-4 sm:py-8">
+      {/* Push opt-in */}
+      <div className="mb-4 rounded-2xl border border-border bg-card p-4">
+        <div className="mb-1 text-sm font-semibold">📱 ইনস্ট্যান্ট পুশ নোটিফিকেশন</div>
+        <p className="mb-3 text-xs text-muted-foreground">
+          অ্যাপ বন্ধ থাকলেও নতুন আপডেট সরাসরি ফোনে পাবেন। iPhone-এ কাজ করতে হলে "Add to Home Screen" থেকে অ্যাপটি ইনস্টল করুন।
+        </p>
+        <PushToggle />
+      </div>
       {/* Header */}
       <div className="mb-5 rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
