@@ -16,6 +16,27 @@ export function AdminAlertsSettings() {
   const [testing, setTesting] = useState(false);
   const [lastResult, setLastResult] = useState<Record<string, string> | null>(null);
   const runTest = useServerFn(sendTestAdminAlert);
+  const registerWebhook = useServerFn(registerTelegramWebhook);
+  const [registering, setRegistering] = useState(false);
+
+  const onRegisterWebhook = async () => {
+    if (!cfg.telegram.bot_token || !cfg.telegram.chat_id) {
+      toast.error("আগে bot token ও chat id সেভ করুন");
+      return;
+    }
+    setRegistering(true);
+    try {
+      await save();
+      const origin = window.location.origin;
+      const url = `${origin}/api/public/hooks/telegram-webhook`;
+      await registerWebhook({ data: { webhookUrl: url } });
+      toast.success("Telegram webhook সেট হয়েছে — এখন সরাসরি Telegram থেকে অনুমোদন/প্রত্যাখ্যান করা যাবে");
+    } catch (e: any) {
+      toast.error(e?.message ?? "সেট করা যায়নি");
+    } finally {
+      setRegistering(false);
+    }
+  };
 
   useEffect(() => {
     getAdminAlertsConfig()
