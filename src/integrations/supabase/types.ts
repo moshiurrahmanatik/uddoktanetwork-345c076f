@@ -1865,6 +1865,15 @@ export type Database = {
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_feedback_status: { Args: { p_id: string }; Returns: Json }
       get_my_role: { Args: never; Returns: string }
+      get_push_subs_for_target: {
+        Args: { _target: string; _user_id?: string }
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }[]
+      }
       get_receipt: { Args: { p_id: string }; Returns: Json }
       get_sale_receipt: { Args: { p_id: string }; Returns: Json }
       get_storage_status: { Args: never; Returns: Json }
