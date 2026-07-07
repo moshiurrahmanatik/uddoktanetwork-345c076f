@@ -46,7 +46,7 @@ export const sendPushToUser = createServerFn({ method: "POST" })
     const subs = await loadUserSubs(data.userId);
     if (!subs.length) return { ok: false, reason: "no_subs" };
     const res = await dispatchPush(subs as any, { title: data.title, body: data.body, url: data.url, tag: data.tag });
-    return { ok: true, ...res };
+    return { ok: true, sent: res.ok, failed: res.fail, total: res.total };
   });
 
 /** Admin test — sends to current user's own devices */
@@ -62,5 +62,5 @@ export const sendPushTest = createServerFn({ method: "POST" })
       url: "/",
       tag: "push-test",
     });
-    return { ok: true, ...res };
+    return { ok: true, sent: res.ok, failed: res.fail, total: res.total };
   });
