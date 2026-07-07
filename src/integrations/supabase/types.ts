@@ -1849,6 +1849,15 @@ export type Database = {
       }
       gen_referral_code: { Args: never; Returns: string }
       get_admin_alerts_config: { Args: never; Returns: Json }
+      get_admin_push_subs: {
+        Args: never
+        Returns: {
+          auth: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }[]
+      }
       get_data_breakdown: { Args: never; Returns: Json }
       get_data_owner: { Args: { _user_id: string }; Returns: string }
       get_feedback_status: { Args: { p_id: string }; Returns: Json }
