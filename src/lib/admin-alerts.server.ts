@@ -73,9 +73,20 @@ export async function dispatchAdminAlert(cfg: AdminAlertConfig, input: AlertInpu
 
   const jobs: Promise<void>[] = [];
 
+  // Build inline keyboard for approvable kinds so admin can act from Telegram directly
+  const approvable = (["recharge", "signup", "storage_upgrade"] as const).includes(input.kind as any);
+  const replyMarkup = approvable && input.entityId
+    ? {
+        inline_keyboard: [[
+          { text: "✅ অনুমোদন", callback_data: `${input.kind}:approve:${input.entityId}` },
+          { text: "❌ প্রত্যাখ্যান", callback_data: `${input.kind}:reject:${input.entityId}` },
+        ]],
+      }
+    : undefined;
+
   if (cfg.telegram?.enabled && cfg.telegram.bot_token && cfg.telegram.chat_id) {
     jobs.push(
-      sendTelegram(cfg.telegram.bot_token, cfg.telegram.chat_id, html)
+      sendTelegram(cfg.telegram.bot_token, cfg.telegram.chat_id, html, replyMarkup)
         .then(() => { results.telegram = "ok"; })
         .catch((e) => { results.telegram = `fail: ${e.message}`; console.error("[admin-alert] telegram", e); }),
     );
