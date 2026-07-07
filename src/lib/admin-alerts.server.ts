@@ -92,6 +92,17 @@ export async function dispatchAdminAlert(cfg: AdminAlertConfig, input: AlertInpu
     );
   }
 
+  // Push notification to all admin subscribers (always on if any subs exist)
+  jobs.push(
+    (async () => {
+      const { loadAdminSubs, dispatchPush } = await import("./push.server");
+      const subs = await loadAdminSubs();
+      if (!subs.length) { results.push = "no_subs"; return; }
+      const r = await dispatchPush(subs as any, { title: input.title, body: input.body, url: link, tag: input.kind });
+      results.push = `sent ${r.ok}/${r.total}`;
+    })().catch((e) => { results.push = `fail: ${e.message}`; console.error("[admin-alert] push", e); }),
+  );
+
   await Promise.all(jobs);
   return results;
 }
