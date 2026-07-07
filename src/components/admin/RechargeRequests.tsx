@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  adminListPendingRecharges, approveRecharge, rejectRecharge,
+  adminListPendingRecharges, approveRecharge, rejectRecharge, adminUpdateRecharge,
   type RechargeRequest,
 } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,13 +11,24 @@ import { sendPushToUser } from "@/lib/push.functions";
 
 type Row = RechargeRequest & { profile?: { full_name: string | null; phone: string | null; email: string | null } };
 
+type EditState = {
+  id: string;
+  amount: string;
+  method: string;
+  reference: string;
+  sender_msisdn: string;
+  notes: string;
+};
+
 export function RechargeRequests() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
-  
+
   const [rejecting, setRejecting] = useState<{ id: string; notes: string } | null>(null);
+  const [editing, setEditing] = useState<EditState | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -81,6 +92,44 @@ export function RechargeRequests() {
       setBusyId(null);
     }
   };
+
+  const openEdit = (r: Row) => {
+    setEditing({
+      id: r.id,
+      amount: String(r.amount ?? ""),
+      method: r.method ?? "",
+      reference: r.reference ?? "",
+      sender_msisdn: (r as any).sender_msisdn ?? "",
+      notes: (r as any).notes ?? "",
+    });
+  };
+
+  const saveEdit = async (thenApprove: boolean) => {
+    if (!editing) return;
+    const amt = Number(editing.amount);
+    if (!Number.isFinite(amt) || amt <= 0) { toast.error("সঠিক পরিমাণ দিন"); return; }
+    setSaving(true);
+    try {
+      await adminUpdateRecharge(editing.id, {
+        amount: amt,
+        method: editing.method.trim() || null,
+        reference: editing.reference.trim() || null,
+        sender_msisdn: editing.sender_msisdn.trim() || null,
+        notes: editing.notes.trim() || null,
+      });
+      toast.success("এডিট সংরক্ষিত");
+      const id = editing.id;
+      setEditing(null);
+      await load();
+      if (thenApprove) await onApprove(id);
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+
 
 
   return (
@@ -150,6 +199,11 @@ export function RechargeRequests() {
                         <>
                           <button
                             disabled={busyId === r.id}
+                            onClick={() => openEdit(r)}
+                            className="rounded bg-sky-500/15 p-1.5 text-sky-700 hover:bg-sky-500/25 dark:text-sky-300" title="এডিট"
+                          ><Pencil className="h-3.5 w-3.5" /></button>
+                          <button
+                            disabled={busyId === r.id}
                             onClick={() => onApprove(r.id)}
                             className="rounded bg-emerald-500/20 p-1.5 text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300" title="অনুমোদন"
                           ><CheckCircle2 className="h-3.5 w-3.5" /></button>
@@ -191,6 +245,89 @@ export function RechargeRequests() {
                 onClick={onReject}
                 className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground hover:opacity-90"
               >প্রত্যাখ্যান করুন</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editing && (
+        <div
+          onClick={() => !saving && setEditing(null)}
+          className="vv-fixed vv-overlay-center vv-modal-pad z-50 bg-background/70 backdrop-blur-sm"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-glow">
+            <h3 className="text-base font-bold">রিচার্জ এডিট করুন</h3>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">পরিবর্তনের পর সেভ বা সেভ + অনুমোদন করুন</p>
+
+            <div className="mt-4 grid gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold">পরিমাণ (৳)</label>
+                <input
+                  type="number" inputMode="decimal" min="0" step="1"
+                  value={editing.amount}
+                  onChange={(e) => setEditing({ ...editing, amount: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">মাধ্যম</label>
+                <input
+                  value={editing.method}
+                  onChange={(e) => setEditing({ ...editing, method: e.target.value })}
+                  placeholder="bkash / nagad / rocket / bank"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">প্রেরকের নাম্বার</label>
+                <input
+                  value={editing.sender_msisdn}
+                  onChange={(e) => setEditing({ ...editing, sender_msisdn: e.target.value })}
+                  placeholder="01XXXXXXXXX"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">রেফারেন্স / TrxID</label>
+                <input
+                  value={editing.reference}
+                  onChange={(e) => setEditing({ ...editing, reference: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">নোট</label>
+                <textarea
+                  rows={2}
+                  value={editing.notes}
+                  onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button
+                disabled={saving}
+                onClick={() => setEditing(null)}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted"
+              >বাতিল</button>
+              <button
+                disabled={saving}
+                onClick={() => saveEdit(false)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                সেভ করুন
+              </button>
+              <button
+                disabled={saving}
+                onClick={() => saveEdit(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                সেভ + অনুমোদন
+              </button>
             </div>
           </div>
         </div>
