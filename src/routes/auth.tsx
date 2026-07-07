@@ -185,6 +185,15 @@ function AuthPage() {
           setInfo("অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন।");
           setMode("login"); setPassword("");
         } else {
+          if (accountType === "udyokta") {
+            sendAdminAlert({ data: {
+              kind: "signup",
+              title: "নতুন উদ্যোক্তা সাইনআপ (অনুমোদন লাগবে)",
+              body: `নাম: ${nameOk.data}\nফোন: ${ph}${realEmail ? `\nইমেইল: ${realEmail}` : ""}`,
+              link: "/admin",
+              entityId: signIn.user.id,
+            }}).catch(() => {});
+          }
           await routeByRole(signIn.user.id);
         }
         return;
