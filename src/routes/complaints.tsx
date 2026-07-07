@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
 import { useAuth } from "@/hooks/use-auth";
+import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
 export const Route = createFileRoute("/complaints")({
   component: ComplaintsPage,
