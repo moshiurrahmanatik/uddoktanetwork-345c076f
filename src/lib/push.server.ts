@@ -138,6 +138,14 @@ export async function loadUserSubs(userId: string) {
   return data ?? [];
 }
 
+export async function loadTargetSubs(target: string, userId?: string) {
+  const { data } = await supabaseAdmin.rpc("get_push_subs_for_target" as any, {
+    _target: target,
+    _user_id: userId ?? null,
+  });
+  return (data as any[] | null) ?? [];
+}
+
 export async function pruneSubscription(id: string) {
   await supabaseAdmin.from("push_subscriptions").delete().eq("id", id);
 }
