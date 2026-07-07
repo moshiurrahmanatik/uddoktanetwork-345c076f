@@ -8,6 +8,7 @@ type AlertInput = {
   title: string;
   body: string;
   link?: string | null;
+  entityId?: string | null;
 };
 
 /** Called from client after a user action (recharge, signup, storage-upgrade). */
