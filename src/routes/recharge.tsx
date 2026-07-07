@@ -98,6 +98,10 @@ function RechargePage() {
       toast.error("ট্রানজেকশন আইডি / রেফারেন্স দিন");
       return;
     }
+    if (!/^01[0-9]{9}$/.test(senderPhone)) {
+      toast.error("যে নাম্বার থেকে টাকা পাঠিয়েছেন সেটা দিন (01XXXXXXXXX)");
+      return;
+    }
     const rule = REF_RULES[method] ?? REF_RULES.bKash;
     const refSchema = z.string().trim().toUpperCase()
       .min(rule.min, { message: `রেফারেন্স কমপক্ষে ${rule.min} অক্ষরের হতে হবে` })
@@ -116,12 +120,13 @@ function RechargePage() {
         method,
         reference: parsed.data,
         screenshot_url: screenshot?.path ?? null,
+        sender_msisdn: senderPhone,
       });
       // Fire-and-forget admin alert
       sendAdminAlert({ data: {
         kind: "recharge",
         title: "নতুন রিচার্জ আবেদন",
-        body: `পরিমাণ: ৳${amt}\nমাধ্যম: ${method}\nTrxID: ${parsed.data}\nইউজার: ${user.email ?? user.id}`,
+        body: `পরিমাণ: ৳${amt}\nমাধ্যম: ${method}\nপ্রেরকের নাম্বার: ${senderPhone}\nTrxID: ${parsed.data}\nইউজার: ${user.email ?? user.id}`,
         link: "/admin",
       }}).catch(() => {});
       toast.success("রিচার্জ আবেদন জমা হয়েছে — সুপার এডমিন রিভিউ করবেন");
@@ -355,24 +360,23 @@ function RechargePage() {
             </p>
           </div>
 
-          {/* Sender phone (needed for auto-verify) */}
-          {autoEligible && (
-            <div>
-              <label className="mb-1 block text-xs font-semibold">
-                যে নাম্বার থেকে টাকা পাঠিয়েছেন <span className="text-destructive">*</span>
-              </label>
-              <input
-                value={senderPhone}
-                onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
-                placeholder="01XXXXXXXXX"
-                inputMode="numeric"
-                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-mono tracking-wider"
-              />
-              <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-                <Info className="h-3 w-3" /> অটো ভেরিফাইর জন্য দরকার — SMS-এর প্রেরকের নাম্বারের সাথে মিলবে
-              </p>
-            </div>
-          )}
+          {/* Sender phone — always required now */}
+          <div>
+            <label className="mb-1 block text-xs font-semibold">
+              যে নাম্বার থেকে টাকা পাঠিয়েছেন <span className="text-destructive">*</span>
+            </label>
+            <input
+              value={senderPhone}
+              onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+              placeholder="01XXXXXXXXX"
+              inputMode="numeric"
+              required
+              className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-mono tracking-wider"
+            />
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+              <Info className="h-3 w-3" /> এডমিন এই নাম্বার দিয়ে পেমেন্ট যাচাই করবেন
+            </p>
+          </div>
 
           {/* Payment screenshot (optional) — upload from phone via QR */}
           <div>
@@ -484,6 +488,7 @@ function RechargePage() {
                   <div className="font-semibold">৳ {h.amount} • {h.method}</div>
                   <div className="break-all text-[10px] text-muted-foreground">
                     {new Date(h.created_at).toLocaleString("bn-BD")} • Ref: {h.reference}
+                    {h.sender_msisdn && <> • প্রেরক: <span className="font-mono">{h.sender_msisdn}</span></>}
                   </div>
                   {h.admin_notes && <div className="mt-0.5 text-[10px] text-destructive">{h.admin_notes}</div>}
                 </div>

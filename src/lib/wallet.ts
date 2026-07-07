@@ -82,6 +82,7 @@ export async function createRechargeRequest(input: {
   method: string;
   reference: string;
   screenshot_url?: string | null;
+  sender_msisdn?: string | null;
 }) {
   const { data, error } = await supabase
     .from("recharge_requests" as any)
