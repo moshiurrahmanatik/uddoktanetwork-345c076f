@@ -325,157 +325,187 @@ function AdminPage() {
           {tab === "notify" && <PanelCard><NotificationBroadcaster /></PanelCard>}
 
           {tab === "users" && (
-            <PanelCard>
-              {/* Account type quick tabs */}
-              <div className="mb-3 inline-flex rounded-xl border border-border bg-muted/40 p-1">
-                {([
-                  { k: "all", label: "সবাই", icon: UsersIcon },
-                  { k: "udyokta", label: "উদ্যোক্তা", icon: Building2 },
-                  { k: "shop", label: "দোকানদার", icon: Store },
-                ] as const).map((t) => (
-                  <button
-                    key={t.k}
-                    onClick={() => setTypeFilter(t.k)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      typeFilter === t.k ? "bg-primary text-primary-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <t.icon className="h-3.5 w-3.5" /> {t.label}
-                    <span className="ml-1 rounded-full bg-background/30 px-1.5 text-[10px]">
-                      {t.k === "all" ? rows.length : rows.filter((r) => (r.account_type ?? "udyokta") === t.k).length}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Filters */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="relative sm:col-span-2">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="নাম, ইমেইল বা ফোনে সার্চ…"
-                    className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary"
-                  />
+            <div className="space-y-4">
+              {/* Hero header with gradient + summary stats */}
+              <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-card to-card p-5 shadow-card sm:p-6">
+                <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
+                <div className="relative flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur">
+                      <UsersIcon className="h-3 w-3" /> User Management
+                    </div>
+                    <h3 className="mt-2 text-xl font-bold sm:text-2xl">সকল ইউজার ব্যবস্থাপনা</h3>
+                    <p className="mt-1 max-w-lg text-xs text-muted-foreground sm:text-sm">
+                      অনুমোদন, প্রত্যাখ্যান, ব্যান বা ওয়ার্কস্পেসে প্রবেশ — এক জায়গা থেকেই সব কিছু নিয়ন্ত্রণ করুন।
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { label: "মোট", val: rows.length, cls: "from-primary/20 to-primary/5 text-primary" },
+                      { label: "অপেক্ষমাণ", val: rows.filter((r) => r.status === "pending").length, cls: "from-amber-500/20 to-amber-500/5 text-amber-600 dark:text-amber-400" },
+                      { label: "অনুমোদিত", val: rows.filter((r) => r.status === "approved").length, cls: "from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400" },
+                      { label: "ব্যানড", val: rows.filter((r) => r.status === "banned").length, cls: "from-rose-500/20 to-rose-500/5 text-rose-600 dark:text-rose-400" },
+                    ].map((s) => (
+                      <div key={s.label} className={`rounded-2xl border border-border bg-gradient-to-br ${s.cls} px-3 py-2 backdrop-blur`}>
+                        <div className="text-[10px] font-medium uppercase tracking-wide opacity-80">{s.label}</div>
+                        <div className="text-lg font-bold sm:text-xl">{s.val.toLocaleString("bn-BD")}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as any)}
-                  className="h-11 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-                >
-                  <option value="all">সব স্ট্যাটাস</option>
-                  <option value="pending">অপেক্ষমাণ</option>
-                  <option value="approved">অনুমোদিত</option>
-                  <option value="rejected">প্রত্যাখ্যাত</option>
-                  <option value="banned">ব্যানড</option>
-                </select>
               </div>
 
-              <div className="mt-3 text-xs text-muted-foreground">
-                মোট {sorted.length.toLocaleString("bn-BD")} জন · পৃষ্ঠা {page}/{totalPages} · অনুমোদন ফ্রি
-              </div>
+              <PanelCard>
+                {/* Account type quick tabs */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex rounded-2xl border border-border bg-muted/40 p-1">
+                    {([
+                      { k: "all", label: "সবাই", icon: UsersIcon },
+                      { k: "udyokta", label: "উদ্যোক্তা", icon: Building2 },
+                      { k: "shop", label: "দোকানদার", icon: Store },
+                    ] as const).map((t) => (
+                      <button
+                        key={t.k}
+                        onClick={() => setTypeFilter(t.k)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                          typeFilter === t.k ? "bg-primary text-primary-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <t.icon className="h-3.5 w-3.5" /> {t.label}
+                        <span className={`ml-1 rounded-full px-1.5 text-[10px] ${typeFilter === t.k ? "bg-background/30" : "bg-background/60"}`}>
+                          {t.k === "all" ? rows.length : rows.filter((r) => (r.account_type ?? "udyokta") === t.k).length}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    মোট <span className="font-semibold text-foreground">{sorted.length.toLocaleString("bn-BD")}</span> জন · পৃষ্ঠা {page}/{totalPages}
+                  </div>
+                </div>
 
-              {/* Desktop table */}
-              <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-border md:block">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-muted text-xs uppercase text-muted-foreground">
-                    <tr>
-                      <Th label="নাম" k="full_name" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
-                      <Th label="ইমেইল" k="email" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
-                      <Th label="স্ট্যাটাস" k="status" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
-                      <Th label="জমা" k="submitted_at" sortKey={sortKey} sortDir={sortDir} onClick={toggleSort} />
-                      <th className="px-3 py-2.5 text-right">অ্যাকশন</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {loading ? (
-                      <tr><td colSpan={5} className="p-8 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" /></td></tr>
-                    ) : pageRows.length === 0 ? (
-                      <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">কোনো ইউজার পাওয়া যায়নি।</td></tr>
-                    ) : (
-                      pageRows.map((p) => (
-                        <tr key={p.id} className="hover:bg-muted/40">
-                          <td className="px-3 py-3 align-top">
-                            <div className="flex items-center gap-2">
-                              <Avatar name={p.full_name || p.email || "?"} />
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="truncate font-semibold">{p.full_name || "—"}</span>
-                                  <TypeBadge type={p.account_type} />
+                {/* Filters */}
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
+                  <div className="relative sm:col-span-3">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="নাম, ইমেইল বা ফোনে সার্চ…"
+                      className="h-11 w-full rounded-2xl border border-border bg-background pl-9 pr-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as any)}
+                    className="h-11 rounded-2xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+                  >
+                    <option value="all">সব স্ট্যাটাস</option>
+                    <option value="pending">অপেক্ষমাণ</option>
+                    <option value="approved">অনুমোদিত</option>
+                    <option value="rejected">প্রত্যাখ্যাত</option>
+                    <option value="banned">ব্যানড</option>
+                  </select>
+                </div>
+
+                {/* Sort chips */}
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="mr-1">সাজান:</span>
+                  {([
+                    { k: "submitted_at" as SortKey, label: "জমা তারিখ" },
+                    { k: "full_name" as SortKey, label: "নাম" },
+                    { k: "email" as SortKey, label: "ইমেইল" },
+                    { k: "status" as SortKey, label: "স্ট্যাটাস" },
+                  ]).map((s) => {
+                    const active = sortKey === s.k;
+                    const Icon = !active ? ArrowUpDown : sortDir === "asc" ? ArrowUp : ArrowDown;
+                    return (
+                      <button
+                        key={s.k}
+                        onClick={() => toggleSort(s.k)}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition-all ${
+                          active
+                            ? "border-primary/40 bg-primary/10 text-primary"
+                            : "border-border bg-card hover:border-primary/30 hover:text-foreground"
+                        }`}
+                      >
+                        {s.label} <Icon className="h-3 w-3" />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* User card grid */}
+                <div className="mt-5">
+                  {loading ? (
+                    <div className="flex justify-center p-12">
+                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    </div>
+                  ) : pageRows.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-10 text-center">
+                      <UsersIcon className="mx-auto h-8 w-8 text-muted-foreground/60" />
+                      <div className="mt-2 text-sm font-medium text-muted-foreground">কোনো ইউজার পাওয়া যায়নি।</div>
+                      <div className="text-[11px] text-muted-foreground/70">সার্চ বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।</div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                      {pageRows.map((p) => (
+                        <div
+                          key={p.id}
+                          className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-glow"
+                        >
+                          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/70 via-primary/30 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                          <div className="flex items-start gap-3">
+                            <Avatar name={p.full_name || p.email || "?"} />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="truncate text-sm font-semibold">{p.full_name || "—"}</span>
+                                    <TypeBadge type={p.account_type} />
+                                  </div>
+                                  <div className="truncate text-[11px] text-muted-foreground">{p.email}</div>
                                 </div>
-                                <div className="text-[11px] text-muted-foreground">📞 {p.phone || "—"}</div>
+                                <StatusBadge status={p.status} />
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                                <span>📞 {p.phone || "—"}</span>
+                                <span>🗓 {p.submitted_at ? new Date(p.submitted_at).toLocaleDateString("bn-BD") : "—"}</span>
                               </div>
                             </div>
-                          </td>
-                          <td className="px-3 py-3 align-top text-muted-foreground">{p.email}</td>
-                          <td className="px-3 py-3 align-top"><StatusBadge status={p.status} /></td>
-                          <td className="px-3 py-3 align-top text-[11px] text-muted-foreground">
-                            {p.submitted_at ? new Date(p.submitted_at).toLocaleString("bn-BD") : "—"}
-                          </td>
-                          <td className="px-3 py-3 align-top">
-                            <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile cards */}
-              <div className="mt-4 grid gap-3 md:hidden">
-                {loading ? (
-                  <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
-                ) : pageRows.length === 0 ? (
-                  <div className="rounded-2xl border border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-                    কোনো ইউজার পাওয়া যায়নি।
-                  </div>
-                ) : (
-                  pageRows.map((p) => (
-                    <div key={p.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
-                      <div className="flex items-start gap-3">
-                        <Avatar name={p.full_name || p.email || "?"} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <span className="truncate font-semibold">{p.full_name || "—"}</span>
-                              <TypeBadge type={p.account_type} />
-                            </div>
-                            <StatusBadge status={p.status} />
                           </div>
-                          <div className="truncate text-xs text-muted-foreground">{p.email}</div>
-                          <div className="mt-1 text-[11px] text-muted-foreground">📞 {p.phone || "—"}</div>
+                          <div className="mt-3 flex flex-wrap justify-end gap-1.5 border-t border-border pt-3">
+                            <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
+                          </div>
                         </div>
-                      </div>
-                      <div className="mt-3 flex flex-wrap justify-end gap-1.5 border-t border-border pt-3">
-                        <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
-                      </div>
+                      ))}
                     </div>
-                  ))
-                )}
-              </div>
-
-              {totalPages > 1 && (
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted disabled:opacity-40"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" /> পূর্ববর্তী
-                  </button>
-                  <div className="text-xs text-muted-foreground">পৃষ্ঠা {page} / {totalPages}</div>
-                  <button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted disabled:opacity-40"
-                  >
-                    পরবর্তী <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
+                  )}
                 </div>
-              )}
-            </PanelCard>
+
+                {totalPages > 1 && (
+                  <div className="mt-5 flex items-center justify-between gap-2">
+                    <button
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-2 text-xs hover:bg-muted disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" /> পূর্ববর্তী
+                    </button>
+                    <div className="rounded-full border border-border bg-muted/40 px-3 py-1 text-[11px] text-muted-foreground">
+                      পৃষ্ঠা <span className="font-semibold text-foreground">{page}</span> / {totalPages}
+                    </div>
+                    <button
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-2 text-xs hover:bg-muted disabled:opacity-40"
+                    >
+                      পরবর্তী <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+              </PanelCard>
+            </div>
           )}
           </section>
         </main>
