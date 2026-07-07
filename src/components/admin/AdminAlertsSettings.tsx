@@ -6,7 +6,7 @@ import {
   DEFAULT_ADMIN_ALERTS, getAdminAlertsConfig, setAdminAlertsConfig,
   type AdminAlertConfig,
 } from "@/lib/admin-alerts";
-import { sendTestAdminAlert } from "@/lib/admin-alerts.functions";
+import { sendTestAdminAlert, registerTelegramWebhook } from "@/lib/admin-alerts.functions";
 import { PushToggle } from "@/components/PushToggle";
 
 export function AdminAlertsSettings() {
@@ -16,6 +16,27 @@ export function AdminAlertsSettings() {
   const [testing, setTesting] = useState(false);
   const [lastResult, setLastResult] = useState<Record<string, string> | null>(null);
   const runTest = useServerFn(sendTestAdminAlert);
+  const registerWebhook = useServerFn(registerTelegramWebhook);
+  const [registering, setRegistering] = useState(false);
+
+  const onRegisterWebhook = async () => {
+    if (!cfg.telegram.bot_token || !cfg.telegram.chat_id) {
+      toast.error("আগে bot token ও chat id সেভ করুন");
+      return;
+    }
+    setRegistering(true);
+    try {
+      await save();
+      const origin = window.location.origin;
+      const url = `${origin}/api/public/hooks/telegram-webhook`;
+      await registerWebhook({ data: { webhookUrl: url } });
+      toast.success("Telegram webhook সেট হয়েছে — এখন সরাসরি Telegram থেকে অনুমোদন/প্রত্যাখ্যান করা যাবে");
+    } catch (e: any) {
+      toast.error(e?.message ?? "সেট করা যায়নি");
+    } finally {
+      setRegistering(false);
+    }
+  };
 
   useEffect(() => {
     getAdminAlertsConfig()
@@ -123,6 +144,20 @@ export function AdminAlertsSettings() {
           <input placeholder="Chat ID (যেমন 123456789)" value={cfg.telegram.chat_id}
             onChange={(e) => setCfg({ ...cfg, telegram: { ...cfg.telegram, chat_id: e.target.value.trim() } })}
             className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-mono" />
+        </div>
+        <div className="mt-3 rounded-lg border border-dashed border-primary/40 bg-primary/5 p-3">
+          <div className="text-xs font-semibold">Telegram থেকে সরাসরি Approve / Reject</div>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            একবার এই বাটনে ক্লিক করে webhook সেট করুন। এরপর প্রতিটি নতুন রিচার্জ, সাইনআপ, ও স্টোরেজ আপগ্রেড মেসেজে <b>✅ অনুমোদন</b> / <b>❌ প্রত্যাখ্যান</b> বাটন আসবে — ওয়েবসাইটে না গিয়েই Telegram থেকে decision নেওয়া যাবে।
+          </p>
+          <button
+            onClick={onRegisterWebhook}
+            disabled={registering}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+          >
+            {registering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+            Telegram webhook সেট করুন
+          </button>
         </div>
       </div>
 

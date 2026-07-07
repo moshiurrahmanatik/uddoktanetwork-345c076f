@@ -71,13 +71,13 @@ function Page() {
     if (requestedMb <= status.limit_mb) return toast.error(`বর্তমান সীমার (${status.limit_mb} MB) চেয়ে বেশি দিন`);
     if (requestedMb > 5000) return toast.error("সর্বোচ্চ ৫০০০ MB অনুরোধ করা যাবে");
     setSubmitting(true);
-    const { error } = await supabase.from("storage_upgrade_requests").insert({
+    const { data: inserted, error } = await supabase.from("storage_upgrade_requests").insert({
       user_id: user.id,
       current_used_bytes: status.used_bytes,
       current_limit_mb: status.limit_mb,
       requested_mb: requestedMb,
       reason: reason.trim() || null,
-    });
+    }).select("id").single();
     setSubmitting(false);
     if (error) return toast.error(error.message);
     sendAdminAlert({ data: {
@@ -85,6 +85,7 @@ function Page() {
       title: "নতুন স্টোরেজ আপগ্রেড অনুরোধ",
       body: `বর্তমান সীমা: ${status.limit_mb} MB\nচাওয়া: ${requestedMb} MB\nইউজার: ${user.email ?? user.id}${reason.trim() ? `\nকারণ: ${reason.trim()}` : ""}`,
       link: "/admin",
+      entityId: (inserted as any)?.id ?? null,
     }}).catch(() => {});
     toast.success("অনুরোধ পাঠানো হয়েছে");
     setReason("");
