@@ -4,6 +4,7 @@ import { BellRing, CheckCheck, Trash2, Loader2, ExternalLink, Inbox, MailOpen, M
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import { PushToggle } from "@/components/PushToggle";
 
 type Notif = {
   id: string;
