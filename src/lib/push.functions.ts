@@ -25,7 +25,7 @@ export const sendPushAlert = createServerFn({ method: "POST" })
       const subs = await loadSubsFor(data.audience);
       if (!subs.length) return { ok: false, reason: "no_subs" };
       const res = await dispatchPush(subs as any, { title: data.title, body: data.body, url: data.url, tag: data.tag });
-      return { ok: true, ...res };
+      return { ok: true, sent: res.ok, failed: res.fail, total: res.total };
     } catch (e: any) {
       console.error("[push] fatal", e);
       return { ok: false, reason: e?.message ?? "error" };
