@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export type AdminAlertConfig = {
   enabled?: boolean;
-  telegram?: { enabled: boolean; bot_token: string; chat_id: string };
+  telegram?: { enabled: boolean; bot_token: string; chat_id: string; webhook_secret?: string };
   whatsapp?: { enabled: boolean; phone: string; apikey: string };
   email?: { enabled: boolean; address: string };
   alert_on?: { recharge?: boolean; signup?: boolean; storage_upgrade?: boolean; feedback?: boolean; complaint?: boolean; login?: boolean; activity?: boolean };
@@ -15,6 +15,7 @@ export type AlertInput = {
   title: string;
   body: string;
   link?: string | null;
+  entityId?: string | null;
 };
 
 const PUBLIC_HOST = "https://uddoktanetwork.com";
