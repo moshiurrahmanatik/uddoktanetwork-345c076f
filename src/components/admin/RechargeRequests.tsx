@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  adminListPendingRecharges, approveRecharge, rejectRecharge,
+  adminListPendingRecharges, approveRecharge, rejectRecharge, adminUpdateRecharge,
   type RechargeRequest,
 } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,13 +11,24 @@ import { sendPushToUser } from "@/lib/push.functions";
 
 type Row = RechargeRequest & { profile?: { full_name: string | null; phone: string | null; email: string | null } };
 
+type EditState = {
+  id: string;
+  amount: string;
+  method: string;
+  reference: string;
+  sender_msisdn: string;
+  notes: string;
+};
+
 export function RechargeRequests() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
-  
+
   const [rejecting, setRejecting] = useState<{ id: string; notes: string } | null>(null);
+  const [editing, setEditing] = useState<EditState | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const load = async () => {
     setLoading(true);
