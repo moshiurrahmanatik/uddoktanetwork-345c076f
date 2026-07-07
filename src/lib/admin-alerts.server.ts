@@ -5,10 +5,10 @@ export type AdminAlertConfig = {
   telegram?: { enabled: boolean; bot_token: string; chat_id: string };
   whatsapp?: { enabled: boolean; phone: string; apikey: string };
   email?: { enabled: boolean; address: string };
-  alert_on?: { recharge?: boolean; signup?: boolean; storage_upgrade?: boolean };
+  alert_on?: { recharge?: boolean; signup?: boolean; storage_upgrade?: boolean; feedback?: boolean; complaint?: boolean; login?: boolean; activity?: boolean };
 };
 
-export type AlertKind = "recharge" | "signup" | "storage_upgrade" | "test";
+export type AlertKind = "recharge" | "signup" | "storage_upgrade" | "feedback" | "complaint" | "login" | "activity" | "test";
 
 export type AlertInput = {
   kind: AlertKind;

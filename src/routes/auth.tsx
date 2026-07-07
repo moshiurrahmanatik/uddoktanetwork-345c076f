@@ -195,6 +195,14 @@ function AuthPage() {
       }
 
       // LOGIN
+      const fireLoginAlert = (uid: string, id: string) => {
+        sendAdminAlert({ data: {
+          kind: "login",
+          title: "উদ্যোক্তা লগইন",
+          body: `ইউজার আইডি: ${uid}\nআইডেন্টিফায়ার: ${id}\nসময়: ${new Date().toLocaleString("bn-BD")}`,
+          link: "/admin",
+        }}).catch(() => {});
+      };
       if (loginBy === "phone") {
         const ph = normalizePhone(phone);
         const phoneOk = phoneSchema.safeParse(ph);
@@ -206,11 +214,13 @@ function AuthPage() {
           if (typeof lookup === "string" && lookup) {
             const second = await supabase.auth.signInWithPassword({ email: lookup, password: passParsed.data });
             if (second.error) throw second.error;
+            fireLoginAlert(second.data.user!.id, ph);
             await routeByRole(second.data.user!.id);
             return;
           }
           throw trial.error;
         }
+        fireLoginAlert(trial.data.user!.id, ph);
         await routeByRole(trial.data.user!.id);
       } else {
         const eOk = emailSchema.safeParse(email);
@@ -219,6 +229,7 @@ function AuthPage() {
           email: eOk.data, password: passParsed.data,
         });
         if (error) throw error;
+        fireLoginAlert(data.user!.id, eOk.data);
         await routeByRole(data.user!.id);
       }
     } catch (err: any) {

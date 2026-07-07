@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
 import { useAuth } from "@/hooks/use-auth";
+import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
 export const Route = createFileRoute("/complaints")({
   component: ComplaintsPage,
@@ -63,6 +64,12 @@ function ComplaintsPage() {
     setSending(false);
     if (error) return toast.error(error.message);
     toast.success("অভিযোগ জমা হয়েছে");
+    sendAdminAlert({ data: {
+      kind: "complaint",
+      title: "নতুন অভিযোগ/আবেদন",
+      body: `ধরন: ${form.category}\nবিষয়: ${form.subject}\nনাগরিক: ${form.citizenName || "—"} (${form.citizenPhone || "—"})\n\n${form.message.slice(0, 500)}`,
+      link: "/admin",
+    }}).catch(() => {});
     setForm({ subject: "", message: "", citizenName: "", citizenPhone: "", category: "general" });
     load();
   };

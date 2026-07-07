@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type AlertKind = "recharge" | "signup" | "storage_upgrade" | "test";
+type AlertKind = "recharge" | "signup" | "storage_upgrade" | "feedback" | "complaint" | "login" | "activity" | "test";
 
 type AlertInput = {
   kind: AlertKind;

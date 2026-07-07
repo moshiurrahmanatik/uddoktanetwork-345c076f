@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { MessageSquare, Send, CheckCircle2, Bug, Lightbulb, HelpCircle, MessageCircle, Copy, ExternalLink, Ticket } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -57,6 +58,12 @@ export function FeedbackForm() {
     setDone(true);
     setSubject(""); setMessage(""); setEmail("");
     toast.success("ধন্যবাদ! আপনার মতামত গ্রহণ করা হয়েছে।");
+    sendAdminAlert({ data: {
+      kind: "feedback",
+      title: "নতুন ফিডব্যাক",
+      body: `ধরন: ${parsed.data.category}\nবিষয়: ${parsed.data.subject}\n\n${parsed.data.message.slice(0, 500)}${user?.email ? `\n\nইউজার: ${user.email}` : parsed.data.email ? `\n\nইমেইল: ${parsed.data.email}` : ""}`,
+      link: "/admin",
+    }}).catch(() => {});
   };
 
   const shortId = (id: string) => id.slice(0, 8).toUpperCase();
