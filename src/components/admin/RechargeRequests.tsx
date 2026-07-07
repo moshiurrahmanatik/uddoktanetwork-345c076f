@@ -93,6 +93,44 @@ export function RechargeRequests() {
     }
   };
 
+  const openEdit = (r: Row) => {
+    setEditing({
+      id: r.id,
+      amount: String(r.amount ?? ""),
+      method: r.method ?? "",
+      reference: r.reference ?? "",
+      sender_msisdn: (r as any).sender_msisdn ?? "",
+      notes: (r as any).notes ?? "",
+    });
+  };
+
+  const saveEdit = async (thenApprove: boolean) => {
+    if (!editing) return;
+    const amt = Number(editing.amount);
+    if (!Number.isFinite(amt) || amt <= 0) { toast.error("সঠিক পরিমাণ দিন"); return; }
+    setSaving(true);
+    try {
+      await adminUpdateRecharge(editing.id, {
+        amount: amt,
+        method: editing.method.trim() || null,
+        reference: editing.reference.trim() || null,
+        sender_msisdn: editing.sender_msisdn.trim() || null,
+        notes: editing.notes.trim() || null,
+      });
+      toast.success("এডিট সংরক্ষিত");
+      const id = editing.id;
+      setEditing(null);
+      await load();
+      if (thenApprove) await onApprove(id);
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+
+
 
   return (
     <div className="space-y-4">
