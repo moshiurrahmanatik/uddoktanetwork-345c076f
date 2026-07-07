@@ -58,19 +58,39 @@ export const Route = createFileRoute("/api/public/hooks/telegram-webhook")({
           let resultText = "";
           try {
             if (kind === "recharge" && action === "approve") {
-              const { error } = await supabaseAdmin.rpc("approve_recharge" as any, { _request_id: entityId });
+              const { error } = await supabaseAdmin.rpc("auto_approve_recharge" as any, {
+                _request_id: entityId,
+                _verification_ref: "Telegram approval",
+              });
               if (error) throw error;
               resultText = "✅ রিচার্জ অনুমোদিত";
             } else if (kind === "recharge" && action === "reject") {
-              const { error } = await supabaseAdmin.rpc("reject_recharge" as any, { _request_id: entityId, _notes: "Telegram থেকে প্রত্যাখ্যান" });
+              const { error } = await supabaseAdmin
+                .from("recharge_requests" as any)
+                .update({
+                  status: "rejected",
+                  admin_notes: "Telegram থেকে প্রত্যাখ্যান",
+                  reviewed_by: null,
+                  reviewed_at: new Date().toISOString(),
+                } as any)
+                .eq("id", entityId)
+                .eq("status", "pending");
               if (error) throw error;
               resultText = "❌ রিচার্জ প্রত্যাখ্যাত";
             } else if (kind === "storage_upgrade" && action === "approve") {
-              const { error } = await supabaseAdmin.rpc("approve_storage_upgrade" as any, { _request_id: entityId, _approved_mb: null, _notes: null });
-              if (error) throw error;
+              await approveStorageFromTelegram(supabaseAdmin, entityId);
               resultText = "✅ স্টোরেজ আপগ্রেড অনুমোদিত";
             } else if (kind === "storage_upgrade" && action === "reject") {
-              const { error } = await supabaseAdmin.rpc("reject_storage_upgrade" as any, { _request_id: entityId, _notes: "Telegram থেকে প্রত্যাখ্যান" });
+              const { error } = await supabaseAdmin
+                .from("storage_upgrade_requests" as any)
+                .update({
+                  status: "rejected",
+                  admin_notes: "Telegram থেকে প্রত্যাখ্যান",
+                  reviewed_by: null,
+                  reviewed_at: new Date().toISOString(),
+                } as any)
+                .eq("id", entityId)
+                .eq("status", "pending");
               if (error) throw error;
               resultText = "❌ স্টোরেজ আপগ্রেড প্রত্যাখ্যাত";
             } else if (kind === "signup" && (action === "approve" || action === "reject")) {
@@ -88,8 +108,10 @@ export const Route = createFileRoute("/api/public/hooks/telegram-webhook")({
             } else {
               resultText = "অজানা কমান্ড";
             }
+            console.info("[telegram-webhook] action processed", { kind, action, entityId, resultText });
           } catch (e: any) {
             resultText = `⚠️ ব্যর্থ: ${String(e?.message ?? e).slice(0, 120)}`;
+            console.error("[telegram-webhook] action failed", { kind, action, entityId, error: String(e?.message ?? e) });
           }
 
           // Answer the callback (removes loading spinner) + edit the message
@@ -105,6 +127,38 @@ export const Route = createFileRoute("/api/public/hooks/telegram-webhook")({
     },
   },
 });
+
+async function approveStorageFromTelegram(supabaseAdmin: any, requestId: string) {
+  const { data: req, error: loadError } = await supabaseAdmin
+    .from("storage_upgrade_requests")
+    .select("id,user_id,requested_mb,status")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (loadError) throw loadError;
+  if (!req) throw new Error("not found");
+  if (req.status !== "pending") throw new Error(`already ${req.status}`);
+
+  const approvedMb = Number(req.requested_mb);
+  const now = new Date().toISOString();
+  const { error: profileError } = await supabaseAdmin
+    .from("profiles")
+    .update({ storage_limit_mb: approvedMb })
+    .eq("user_id", req.user_id);
+  if (profileError) throw profileError;
+
+  const { error: requestError } = await supabaseAdmin
+    .from("storage_upgrade_requests")
+    .update({
+      status: "approved",
+      approved_mb: approvedMb,
+      admin_notes: "Telegram থেকে অনুমোদন",
+      reviewed_by: null,
+      reviewed_at: now,
+    })
+    .eq("id", requestId)
+    .eq("status", "pending");
+  if (requestError) throw requestError;
+}
 
 async function answerCallback(botToken: string, id: string, text: string, alert: boolean) {
   try {

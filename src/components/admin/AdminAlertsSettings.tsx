@@ -27,7 +27,7 @@ export function AdminAlertsSettings() {
     setRegistering(true);
     try {
       await save();
-      const origin = window.location.origin;
+      const origin = getPublicWebhookOrigin();
       const url = `${origin}/api/public/hooks/telegram-webhook`;
       await registerWebhook({ data: { webhookUrl: url } });
       toast.success("Telegram webhook সেট হয়েছে — এখন সরাসরি Telegram থেকে অনুমোদন/প্রত্যাখ্যান করা যাবে");
@@ -220,4 +220,18 @@ export function AdminAlertsSettings() {
       )}
     </div>
   );
+}
+
+function getPublicWebhookOrigin() {
+  const { protocol, host, origin } = window.location;
+  if (host.startsWith("id-preview--")) {
+    const [previewPrefix, ...rest] = host.split(".");
+    const projectId = previewPrefix.replace("id-preview--", "");
+    const suffix = rest.join(".");
+    if (projectId && suffix) return `${protocol}//project--${projectId}-dev.${suffix}`;
+  }
+  if (host.startsWith("localhost") || host.endsWith(".lovable.app")) {
+    return "https://uddoktanetwork.com";
+  }
+  return origin;
 }
