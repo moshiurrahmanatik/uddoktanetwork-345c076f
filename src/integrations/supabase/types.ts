@@ -722,6 +722,7 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           screenshot_url: string | null
+          sender_msisdn: string | null
           status: string
           updated_at: string
           user_id: string
@@ -736,6 +737,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           screenshot_url?: string | null
+          sender_msisdn?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -750,6 +752,7 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           screenshot_url?: string | null
+          sender_msisdn?: string | null
           status?: string
           updated_at?: string
           user_id?: string

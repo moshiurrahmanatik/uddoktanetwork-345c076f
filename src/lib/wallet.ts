@@ -25,6 +25,7 @@ export type RechargeRequest = {
   method: string | null;
   reference: string | null;
   screenshot_url: string | null;
+  sender_msisdn: string | null;
   status: "pending" | "approved" | "rejected";
   admin_notes: string | null;
   reviewed_at: string | null;
@@ -82,6 +83,7 @@ export async function createRechargeRequest(input: {
   method: string;
   reference: string;
   screenshot_url?: string | null;
+  sender_msisdn?: string | null;
 }) {
   const { data, error } = await supabase
     .from("recharge_requests" as any)

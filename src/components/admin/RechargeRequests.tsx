@@ -116,6 +116,7 @@ export function RechargeRequests() {
                 <th className="px-2 py-2">ইউজার</th>
                 <th className="px-2 py-2">পরিমাণ</th>
                 <th className="px-2 py-2">মাধ্যম</th>
+                <th className="px-2 py-2">প্রেরকের নাম্বার</th>
                 <th className="px-2 py-2">রেফারেন্স</th>
                 <th className="px-2 py-2">তারিখ</th>
                 <th className="px-2 py-2">স্ট্যাটাস</th>
@@ -131,6 +132,7 @@ export function RechargeRequests() {
                   </td>
                   <td className="px-2 py-2 font-bold text-emerald-600 dark:text-emerald-400">৳ {r.amount}</td>
                   <td className="px-2 py-2">{r.method ?? "—"}</td>
+                  <td className="px-2 py-2 font-mono text-[11px]">{(r as any).sender_msisdn ?? "—"}</td>
                   <td className="px-2 py-2 font-mono text-primary">{r.reference ?? "—"}</td>
                   <td className="px-2 py-2 text-[10px] text-muted-foreground">{new Date(r.created_at).toLocaleString("bn-BD")}</td>
                   <td className="px-2 py-2">
