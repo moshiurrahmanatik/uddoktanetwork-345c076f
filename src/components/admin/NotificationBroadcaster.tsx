@@ -125,6 +125,24 @@ export function NotificationBroadcaster() {
     if (error) { toast.error(error.message); return; }
     const sent = (data as { sent?: number } | null)?.sent ?? 0;
     toast.success(`${sent} জন ইউজারকে নোটিফিকেশন পাঠানো হয়েছে`);
+
+    // Also fire Web Push to all subscribed devices in the target
+    try {
+      const pushRes = await sendPushBroadcast({ data: {
+        target,
+        userId: userId ?? undefined,
+        title: title.trim(),
+        body: body.trim() || undefined,
+        url: link.trim() || undefined,
+        tag: "broadcast",
+      }});
+      if ((pushRes as any)?.sent > 0) {
+        toast.success(`${(pushRes as any).sent}টি ডিভাইসে push পাঠানো হয়েছে`);
+      }
+    } catch (e: any) {
+      console.error("[push broadcast]", e);
+    }
+
     setTitle(""); setBody(""); setLink(""); setUserQuery("");
   };
 
