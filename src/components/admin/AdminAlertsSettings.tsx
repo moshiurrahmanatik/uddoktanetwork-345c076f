@@ -7,6 +7,7 @@ import {
   type AdminAlertConfig,
 } from "@/lib/admin-alerts";
 import { sendTestAdminAlert } from "@/lib/admin-alerts.functions";
+import { PushToggle } from "@/components/PushToggle";
 
 export function AdminAlertsSettings() {
   const [cfg, setCfg] = useState<AdminAlertConfig>(DEFAULT_ADMIN_ALERTS);
