@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Loader2, CheckCircle2, XCircle, Clock, HardDrive } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { sendPushToUser } from "@/lib/push.functions";
 
 type Req = {
   id: string;
@@ -49,6 +51,8 @@ export function StorageUpgradeRequests() {
 
   useEffect(() => { refresh(); }, []);
 
+  const pushToUser = useServerFn(sendPushToUser);
+
   const approve = async (r: Req) => {
     setBusy(r.id);
     const o = overrides[r.id] ?? {};
@@ -60,6 +64,7 @@ export function StorageUpgradeRequests() {
     setBusy(null);
     if (error) return toast.error(error.message);
     toast.success("আপগ্রেড অনুমোদিত");
+    pushToUser({ data: { userId: r.user_id, title: "স্টোরেজ আপগ্রেড অনুমোদিত ✅", body: `${o.mb ?? r.requested_mb} MB অতিরিক্ত স্টোরেজ পেয়েছেন।`, url: "/storage", tag: `storage-${r.id}` } }).catch(() => {});
     refresh();
   };
 
@@ -71,6 +76,7 @@ export function StorageUpgradeRequests() {
     setBusy(null);
     if (error) return toast.error(error.message);
     toast.success("প্রত্যাখ্যাত");
+    pushToUser({ data: { userId: r.user_id, title: "স্টোরেজ আপগ্রেড প্রত্যাখ্যাত ❌", body: `কারণ: ${notes}`, url: "/storage", tag: `storage-${r.id}` } }).catch(() => {});
     refresh();
   };
 
