@@ -64,3 +64,25 @@ export const sendPushTest = createServerFn({ method: "POST" })
     });
     return { ok: true, sent: res.ok, failed: res.fail, total: res.total };
   });
+
+/** Admin broadcast — sends push to all devices of a target audience */
+export const sendPushBroadcast = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { target: string; userId?: string | null; title: string; body?: string; url?: string; tag?: string }) => {
+    if (!d?.target || !d?.title) throw new Error("invalid input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role" as any, { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("forbidden");
+    const { dispatchPush, loadTargetSubs } = await import("./push.server");
+    const subs = await loadTargetSubs(data.target, data.userId ?? undefined);
+    if (!subs.length) return { ok: true, sent: 0, failed: 0, total: 0, reason: "no_subs" };
+    const res = await dispatchPush(subs as any, {
+      title: data.title,
+      body: data.body ?? "",
+      url: data.url,
+      tag: data.tag ?? "broadcast",
+    });
+    return { ok: true, sent: res.ok, failed: res.fail, total: res.total };
+  });

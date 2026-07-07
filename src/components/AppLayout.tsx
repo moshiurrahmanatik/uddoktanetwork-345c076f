@@ -27,6 +27,7 @@ import { BackupReminderGate } from "@/components/BackupReminderGate";
 import { AiChatbot } from "@/components/AiChatbot";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { ProfileCompletionGate } from "@/components/ProfileCompletionGate";
+import { PushAutoPrompt } from "@/components/PushAutoPrompt";
 
 export function AppLayout() {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -142,6 +143,7 @@ export function AppLayout() {
         
         <main className="flex-1 pb-20 md:pb-0">
           <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
+            <PushAutoPrompt />
             <AdSlot placement="header" />
             <WalletGate><BackupReminderGate><Outlet /></BackupReminderGate></WalletGate>
             <AdSlot placement="footer" />
