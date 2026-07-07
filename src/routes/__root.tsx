@@ -76,6 +76,8 @@ export const Route = createRootRoute({
       { property: "og:type", content: "website" },
     ],
     links: [
+      { rel: "preconnect", href: "https://banglawebfonts.pages.dev", crossOrigin: "anonymous" },
+      { rel: "dns-prefetch", href: "https://banglawebfonts.pages.dev" },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: "https://banglawebfonts.pages.dev/css/bornomala.css" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
@@ -90,7 +92,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const [queryClient] = useState(() => new QueryClient({
-    defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
+    defaultOptions: { queries: { staleTime: 60_000, gcTime: 5 * 60_000, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: 1 } },
   }));
 
   useEffect(() => {
