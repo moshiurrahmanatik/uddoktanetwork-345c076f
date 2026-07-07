@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Loader2, CheckCircle2, XCircle, Clock, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import {
   adminListPendingRecharges, approveRecharge, rejectRecharge,
   type RechargeRequest,
 } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
+import { sendPushToUser } from "@/lib/push.functions";
 
 type Row = RechargeRequest & { profile?: { full_name: string | null; phone: string | null; email: string | null } };
 
@@ -41,12 +43,18 @@ export function RechargeRequests() {
 
   const filtered = filter === "pending" ? rows.filter((r) => r.status === "pending") : rows;
 
+  const pushToUser = useServerFn(sendPushToUser);
+
   const onApprove = async (id: string) => {
     if (!confirm("এই রিচার্জ অনুমোদন করবেন? ব্যালেন্সে যোগ হয়ে যাবে।")) return;
     setBusyId(id);
     try {
       await approveRecharge(id);
       toast.success("রিচার্জ অনুমোদিত — ব্যালেন্সে যোগ হয়েছে");
+      const row = rows.find((r) => r.id === id);
+      if (row) {
+        pushToUser({ data: { userId: row.user_id, title: "রিচার্জ অনুমোদিত ✅", body: `আপনার ৳${row.amount} রিচার্জ অনুমোদিত হয়েছে।`, url: "/recharge", tag: `recharge-${id}` } }).catch(() => {});
+      }
       load();
     } catch (e: any) {
       toast.error(e.message);
@@ -61,6 +69,10 @@ export function RechargeRequests() {
     try {
       await rejectRecharge(rejecting.id, rejecting.notes);
       toast.success("প্রত্যাখ্যাত");
+      const row = rows.find((r) => r.id === rejecting!.id);
+      if (row) {
+        pushToUser({ data: { userId: row.user_id, title: "রিচার্জ প্রত্যাখ্যাত ❌", body: `কারণ: ${rejecting!.notes || "উল্লেখ নেই"}`, url: "/recharge", tag: `recharge-${row.id}` } }).catch(() => {});
+      }
       setRejecting(null);
       load();
     } catch (e: any) {
