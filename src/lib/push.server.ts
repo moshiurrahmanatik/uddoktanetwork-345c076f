@@ -46,14 +46,14 @@ async function vapidJwt(audience: string): Promise<string> {
     sub: process.env.VAPID_SUBJECT || "mailto:admin@example.com",
   };
   const signingInput = `${bytesToB64u(strToBytes(JSON.stringify(header)))}.${bytesToB64u(strToBytes(JSON.stringify(payload)))}`;
-  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, strToBytes(signingInput));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, strToBytes(signingInput) as BufferSource);
   return `${signingInput}.${bytesToB64u(sig)}`;
 }
 
 // ---------- ECDH + HKDF encryption (aes128gcm per RFC 8291) ----------
 async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, length: number): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, key, length * 8);
+  const key = await crypto.subtle.importKey("raw", ikm as BufferSource, "HKDF", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: salt as BufferSource, info: info as BufferSource }, key, length * 8);
   return new Uint8Array(bits);
 }
 
@@ -89,9 +89,9 @@ async function encryptPayload(payload: string, p256dhB64u: string, authB64u: str
   // NONCE = HKDF(salt, ikm, "Content-Encoding: nonce\0", 12)
   const nonce = await hkdf(salt, ikm, concat(strToBytes("Content-Encoding: nonce\0")), 12);
 
-  const aesKey = await crypto.subtle.importKey("raw", cek, { name: "AES-GCM" }, false, ["encrypt"]);
+  const aesKey = await crypto.subtle.importKey("raw", cek as BufferSource, { name: "AES-GCM" }, false, ["encrypt"]);
   const plaintext = concat(strToBytes(payload), new Uint8Array([0x02])); // padding delimiter + no padding
-  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aesKey, plaintext));
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce as BufferSource }, aesKey, plaintext as BufferSource));
 
   // aes128gcm header: salt(16) || rs(4, big-endian 4096) || idlen(1)=65 || keyid(65 = ephPubRaw)
   const rs = new Uint8Array([0x00, 0x00, 0x10, 0x00]);
@@ -119,7 +119,7 @@ export async function sendPushToSubscription(
       "Urgency": "high",
       "Authorization": `vapid t=${jwt}, k=${process.env.VAPID_PUBLIC_KEY}`,
     },
-    body,
+    body: body as BodyInit,
   });
   const text = res.ok ? "" : await res.text().catch(() => "");
   return { ok: res.ok, status: res.status, body: text };
