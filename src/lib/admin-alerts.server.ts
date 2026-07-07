@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export type AdminAlertConfig = {
   enabled?: boolean;
-  telegram?: { enabled: boolean; bot_token: string; chat_id: string; webhook_secret?: string };
+  telegram?: { enabled: boolean; bot_token: string; chat_id: string };
   whatsapp?: { enabled: boolean; phone: string; apikey: string };
   email?: { enabled: boolean; address: string };
   alert_on?: { recharge?: boolean; signup?: boolean; storage_upgrade?: boolean; feedback?: boolean; complaint?: boolean; login?: boolean; activity?: boolean };
@@ -15,7 +15,6 @@ export type AlertInput = {
   title: string;
   body: string;
   link?: string | null;
-  entityId?: string | null;
 };
 
 const PUBLIC_HOST = "https://uddoktanetwork.com";
@@ -29,14 +28,12 @@ export async function loadAdminAlertsConfig(): Promise<AdminAlertConfig | null> 
   return ((data as any)?.value as AdminAlertConfig) ?? null;
 }
 
-async function sendTelegram(bot_token: string, chat_id: string, text: string, replyMarkup?: unknown) {
+async function sendTelegram(bot_token: string, chat_id: string, text: string) {
   const url = `https://api.telegram.org/bot${encodeURIComponent(bot_token)}/sendMessage`;
-  const body: Record<string, unknown> = { chat_id, text, parse_mode: "HTML", disable_web_page_preview: true };
-  if (replyMarkup) body.reply_markup = replyMarkup;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ chat_id, text, parse_mode: "HTML", disable_web_page_preview: true }),
   });
   const t = await res.text();
   if (!res.ok) throw new Error(`telegram ${res.status}: ${t.slice(0, 200)}`);
@@ -73,20 +70,9 @@ export async function dispatchAdminAlert(cfg: AdminAlertConfig, input: AlertInpu
 
   const jobs: Promise<void>[] = [];
 
-  // Build inline keyboard for approvable kinds so admin can act from Telegram directly
-  const approvable = (["recharge", "signup", "storage_upgrade"] as const).includes(input.kind as any);
-  const replyMarkup = approvable && input.entityId
-    ? {
-        inline_keyboard: [[
-          { text: "✅ অনুমোদন", callback_data: `${input.kind}:approve:${input.entityId}` },
-          { text: "❌ প্রত্যাখ্যান", callback_data: `${input.kind}:reject:${input.entityId}` },
-        ]],
-      }
-    : undefined;
-
   if (cfg.telegram?.enabled && cfg.telegram.bot_token && cfg.telegram.chat_id) {
     jobs.push(
-      sendTelegram(cfg.telegram.bot_token, cfg.telegram.chat_id, html, replyMarkup)
+      sendTelegram(cfg.telegram.bot_token, cfg.telegram.chat_id, html)
         .then(() => { results.telegram = "ok"; })
         .catch((e) => { results.telegram = `fail: ${e.message}`; console.error("[admin-alert] telegram", e); }),
     );
