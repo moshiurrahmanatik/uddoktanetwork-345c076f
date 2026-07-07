@@ -141,6 +141,20 @@ export async function rejectRecharge(requestId: string, notes?: string) {
   if (error) throw error;
 }
 
+export async function adminUpdateRecharge(requestId: string, patch: {
+  amount?: number;
+  method?: string | null;
+  reference?: string | null;
+  sender_msisdn?: string | null;
+  notes?: string | null;
+}) {
+  const { error } = await supabase
+    .from("recharge_requests" as any)
+    .update(patch as any)
+    .eq("id", requestId);
+  if (error) throw error;
+}
+
 export async function getRechargeScreenshotUrl(path: string) {
   const { data } = await supabase.storage.from("payment-proofs").createSignedUrl(path, 600);
   return data?.signedUrl ?? null;
