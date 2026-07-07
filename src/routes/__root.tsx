@@ -76,7 +76,6 @@ export const Route = createRootRoute({
       { property: "og:type", content: "website" },
     ],
     links: [
-      { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://banglawebfonts.pages.dev", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://banglawebfonts.pages.dev" },
       { rel: "stylesheet", href: appCss },
