@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/nid-scan")({
   component: NidScanPage,
   head: () => ({
@@ -127,7 +128,7 @@ function NidScanPage() {
                     {h.date_of_birth ? ` • জন্ম: ${h.date_of_birth}` : ""}
                   </div>
                   <div className="mt-0.5 text-[10px] text-muted-foreground">
-                    {new Date(h.created_at).toLocaleString("bn-BD")}
+                    {formatBnDateTime(h.created_at)}
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">

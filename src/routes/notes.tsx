@@ -10,6 +10,7 @@ import { confirm } from "@/components/ConfirmDialog";
 import { notesStore, type NoteItem } from "@/lib/notes-store";
 import { EmptyState } from "@/components/EmptyState";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/notes")({
   head: () => ({
     meta: [
@@ -107,7 +108,7 @@ function NotesPage() {
                 </div>
               </div>
               <div className="mt-2 text-[10px] text-muted-foreground">
-                {new Date(n.updated_at).toLocaleString("bn-BD")}
+                {formatBnDateTime(n.updated_at)}
               </div>
             </div>
           ))}

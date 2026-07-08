@@ -13,6 +13,7 @@ import { useBranding } from "@/lib/branding";
 import { toast } from "sonner";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
@@ -199,7 +200,7 @@ function AuthPage() {
         sendAdminAlert({ data: {
           kind: "login",
           title: "উদ্যোক্তা লগইন",
-          body: `ইউজার আইডি: ${uid}\nআইডেন্টিফায়ার: ${id}\nসময়: ${new Date().toLocaleString("bn-BD")}`,
+          body: `ইউজার আইডি: ${uid}\nআইডেন্টিফায়ার: ${id}\nসময়: ${formatBnDateTime()}`,
           link: "/admin",
         }}).catch(() => {});
       };

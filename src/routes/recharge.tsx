@@ -20,6 +20,7 @@ import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 import { QrUploadBridge } from "@/components/QrUploadBridge";
 import { supabase } from "@/integrations/supabase/client";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/recharge")({
   head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: RechargePage,
@@ -487,7 +488,7 @@ function RechargePage() {
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">৳ {h.amount} • {h.method}</div>
                   <div className="break-all text-[10px] text-muted-foreground">
-                    {new Date(h.created_at).toLocaleString("bn-BD")} • Ref: {h.reference}
+                    {formatBnDateTime(h.created_at)} • Ref: {h.reference}
                     {h.sender_msisdn && <> • প্রেরক: <span className="font-mono">{h.sender_msisdn}</span></>}
                   </div>
                   {h.admin_notes && <div className="mt-0.5 text-[10px] text-destructive">{h.admin_notes}</div>}
@@ -520,7 +521,7 @@ function RechargePage() {
               <tbody className="divide-y divide-border">
                 {txs.map((t) => (
                   <tr key={t.id}>
-                    <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{new Date(t.created_at).toLocaleString("bn-BD")}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{formatBnDateTime(t.created_at)}</td>
                     <td className="px-2 py-1.5">{TX_LABEL[t.kind] ?? t.kind}</td>
                     <td className={`px-2 py-1.5 text-right font-semibold ${t.amount >= 0 ? "text-emerald-500" : "text-destructive"}`}>
                       {t.amount >= 0 ? "+" : ""}{t.amount}

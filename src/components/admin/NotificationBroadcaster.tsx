@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { sendPushBroadcast } from "@/lib/push.functions";
 
+import { formatBnDateTime } from "@/lib/utils";
 type Target = "all" | "approved" | "pending" | "udyokta" | "shop" | "user";
 type NotifType = "info" | "success" | "warning" | "error";
 
@@ -363,7 +364,7 @@ export function NotificationBroadcaster() {
                     </div>
                     {s.body && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{s.body}</p>}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-                      <span>⏰ {new Date(s.scheduled_at).toLocaleString("bn-BD")}</span>
+                      <span>⏰ {formatBnDateTime(s.scheduled_at)}</span>
                       <span>🎯 {TARGETS.find((t) => t.k === s.target)?.label ?? s.target}</span>
                       {s.sent_count != null && <span>📨 {s.sent_count} জন</span>}
                       {s.error && <span className="text-destructive">⚠️ {s.error}</span>}

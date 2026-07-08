@@ -1,3 +1,4 @@
+import { formatBnDate } from "@/lib/utils";
 // Government-style certificate / receipt print templates (Bangladesh format).
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
@@ -45,7 +46,7 @@ function row(k: string, v?: string) {
 }
 
 function buildCertificateBodyHtml(d: CertificateData) {
-  const today = d.date || new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+  const today = d.date || formatBnDate();
   const fields = (d.fields || []).map((f) => row(f.label, f.value)).join("");
   return `
     <div class="cert-frame">

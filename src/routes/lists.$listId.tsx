@@ -11,6 +11,7 @@ import { confirm } from "@/components/ConfirmDialog";
 import { ScanModal } from "@/components/ScanModal";
 import { renderOrgPrintHeader, PRINT_FONT_FAMILY, NIKOSH_FONT_CSS, orgStore } from "@/lib/org-store";
 
+import { formatBnDate } from "@/lib/utils";
 const toBn = (s: string | number | null | undefined) =>
   s == null ? "" : String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
 
@@ -168,7 +169,7 @@ function ListDetailPage() {
       </style></head><body>
       ${isThermal ? "" : renderOrgPrintHeader(org)}
       <h2>${esc(list.name)}</h2>
-      <div class="meta">${list.category ? `${esc(list.category)} • ` : ""}মোট: ${filtered.length.toLocaleString("bn-BD")} জন • ${new Date().toLocaleDateString("bn-BD")}</div>
+      <div class="meta">${list.category ? `${esc(list.category)} • ` : ""}মোট: ${filtered.length.toLocaleString("bn-BD")} জন • ${formatBnDate()}</div>
       ${hint}
       ${body}
       <div class="noprint" style="margin-top:14px;text-align:center">
@@ -229,7 +230,7 @@ function ListDetailPage() {
         .meta { text-align: center; font-size: 11px; color: #444; margin-bottom: 8px; }
       </style></head><body>
       <h2>${esc(list.name)}</h2>
-      <div class="meta">${list.category ? `${esc(list.category)} • ` : ""}মোট: ${rows.length} জন • ${new Date().toLocaleDateString("bn-BD")}</div>
+      <div class="meta">${list.category ? `${esc(list.category)} • ` : ""}মোট: ${rows.length} জন • ${formatBnDate()}</div>
       <table><thead>${head}</thead><tbody>${body}</tbody></table>
     </body></html>`;
     const blob = new Blob(["\ufeff", html], { type: "application/msword" });

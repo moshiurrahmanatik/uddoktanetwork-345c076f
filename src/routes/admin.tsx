@@ -31,6 +31,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile, type Profile, type AccountStatus } from "@/hooks/use-profile";
 import { toast } from "sonner";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "সুপার এডমিন প্যানেল" }] }),
   component: AdminPage,
@@ -411,7 +412,7 @@ function AdminPage() {
                           <td className="px-3 py-3 align-top text-muted-foreground">{p.email}</td>
                           <td className="px-3 py-3 align-top"><StatusBadge status={p.status} /></td>
                           <td className="px-3 py-3 align-top text-[11px] text-muted-foreground">
-                            {p.submitted_at ? new Date(p.submitted_at).toLocaleString("bn-BD") : "—"}
+                            {p.submitted_at ? formatBnDateTime(p.submitted_at) : "—"}
                           </td>
                           <td className="px-3 py-3 align-top">
                             <UserActions p={p} busyId={busyId} askConfirm={askConfirm} />
