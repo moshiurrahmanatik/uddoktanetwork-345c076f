@@ -229,7 +229,7 @@ function ReportsPage() {
     if (error) { toast.error(error.message); return; }
     const yearEntries = (data ?? []) as LedgerEntry[];
     const monthly = Array.from({ length: 12 }, (_, i) => ({
-      month: formatBnDate(y, i, 1),
+      month: bnMonthName(i),
       services: 0, income: 0, govt: 0, expense: 0, net: 0,
     }));
     let totalSvc = 0, totalInc = 0, totalGovt = 0, totalExp = 0;
@@ -283,7 +283,7 @@ function ReportsPage() {
     const start = `${y}-${String(m).padStart(2, "0")}-01`;
     const endDate = new Date(y, m, 0); // last day of month
     const end = `${y}-${String(m).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
-    const monthName = formatBnDate(y, m - 1, 1);
+    const monthName = bnMonthName(m - 1);
 
     const { data, error } = await supabase
       .from("ledger_entries").select("*")
@@ -414,7 +414,7 @@ function ReportsPage() {
                 <select value={reportMonth} onChange={(e) => setReportMonth(Number(e.target.value))}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                    <option key={m} value={m}>{formatBnDate(2000, m - 1, 1)}</option>
+                    <option key={m} value={m}>{bnMonthName(m - 1)}</option>
                   ))}
                 </select>
               </div>
