@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
 import { exportListPdf } from "@/lib/list-pdf";
 
-import { formatBnDate } from "@/lib/utils";
+import { formatBnDate, bnMonthName } from "@/lib/utils";
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
