@@ -12,18 +12,20 @@ const BN_MONTHS = [
 const toBn = (s: string | number) =>
   String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
-/** Format a date as "দিন মাস বছর" (e.g. ০৮ জুলাই ২০২৬). */
-export function formatBnDate(input: string | number | Date | null | undefined): string {
-  if (!input) return "";
-  const d = input instanceof Date ? input : new Date(input);
+/** Format a date as "দিন মাস বছর" (e.g. ০৮ জুলাই ২০২৬). Defaults to now. */
+export function formatBnDate(input?: string | number | Date | null): string {
+  const d = input === undefined || input === null || input === ""
+    ? new Date()
+    : input instanceof Date ? input : new Date(input);
   if (isNaN(d.getTime())) return "";
   return `${toBn(String(d.getDate()).padStart(2, "0"))} ${BN_MONTHS[d.getMonth()]} ${toBn(d.getFullYear())}`;
 }
 
-/** Format a date+time as "দিন মাস বছর, ঘ:ম AM/PM". */
-export function formatBnDateTime(input: string | number | Date | null | undefined): string {
-  if (!input) return "";
-  const d = input instanceof Date ? input : new Date(input);
+/** Format a date+time as "দিন মাস বছর, ঘ:ম AM/PM". Defaults to now. */
+export function formatBnDateTime(input?: string | number | Date | null): string {
+  const d = input === undefined || input === null || input === ""
+    ? new Date()
+    : input instanceof Date ? input : new Date(input);
   if (isNaN(d.getTime())) return "";
   let h = d.getHours();
   const m = d.getMinutes();
@@ -31,6 +33,11 @@ export function formatBnDateTime(input: string | number | Date | null | undefine
   h = h % 12 || 12;
   const time = `${toBn(String(h).padStart(2, "0"))}:${toBn(String(m).padStart(2, "0"))} ${ampm}`;
   return `${formatBnDate(d)}, ${time}`;
+}
+
+/** Bangla month name for a 0-based month index. */
+export function bnMonthName(monthIndex: number): string {
+  return BN_MONTHS[((monthIndex % 12) + 12) % 12] ?? "";
 }
 
 /**
