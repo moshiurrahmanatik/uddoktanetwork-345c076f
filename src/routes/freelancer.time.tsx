@@ -4,6 +4,7 @@ import { Clock, Play, Square, Trash2, Plus } from "lucide-react";
 import { AccountGuard } from "@/components/AccountGuard";
 import { freelancerStore, useFreelancerData } from "@/lib/freelancer-store";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/freelancer/time")({
   head: () => ({ meta: [{ title: "টাইম ট্র্যাকিং — ফ্রিল্যান্সার" }] }),
   component: () => (
@@ -132,7 +133,7 @@ function TimePage() {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{t.task}</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {p?.title || "—"} · {new Date(t.created_at).toLocaleString("bn-BD")}{!t.billable && " · নন-বিলেবল"}
+                  {p?.title || "—"} · {formatBnDateTime(t.created_at)}{!t.billable && " · নন-বিলেবল"}
                 </div>
               </div>
               <div className="ml-3 flex items-center gap-2">

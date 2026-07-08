@@ -6,6 +6,7 @@ const loadXLSX = async () => (_XLSX ??= await import("xlsx"));
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 import { supabase } from "@/integrations/supabase/client";
 
+import { formatBnDateTime } from "@/lib/utils";
 export type ExportRange = { from: string; to: string };
 
 const bn = (n: number) => Number(n || 0);
@@ -242,7 +243,7 @@ export async function printShopReportPdf(range: ExportRange) {
       </table>
     ` : ""}
 
-    <div class="foot">তৈরি: ${new Date().toLocaleString("bn-BD")}</div>
+    <div class="foot">তৈরি: ${formatBnDateTime()}</div>
     <div class="noprint">
       <p style="margin-bottom:8px;font-size:12px;color:#555">PDF সংরক্ষণ করতে প্রিন্ট ডায়ালগে "Save as PDF" নির্বাচন করুন।</p>
       <button onclick="window.print()" style="padding:10px 20px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700">প্রিন্ট / PDF</button>

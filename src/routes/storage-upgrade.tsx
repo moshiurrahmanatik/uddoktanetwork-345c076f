@@ -8,6 +8,7 @@ import { useStorageStatus, formatBytes } from "@/hooks/use-storage-quota";
 import { RequireAuth } from "@/components/RequireAuth";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/storage-upgrade")({
   head: () => ({ meta: [{ title: "স্টোরেজ আপগ্রেড — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: () => <RequireAuth><Page /></RequireAuth>,
@@ -165,8 +166,8 @@ function Page() {
                   <Badge status={r.status} />
                 </div>
                 <div className="text-[10px] text-muted-foreground">
-                  পাঠানো: {new Date(r.created_at).toLocaleString("bn-BD")}
-                  {r.reviewed_at && <> • রিভিউ: {new Date(r.reviewed_at).toLocaleString("bn-BD")}</>}
+                  পাঠানো: {formatBnDateTime(r.created_at)}
+                  {r.reviewed_at && <> • রিভিউ: {formatBnDateTime(r.reviewed_at)}</>}
                 </div>
                 {r.reason && <div className="text-[11px]">কারণ: {r.reason}</div>}
                 {r.admin_notes && (

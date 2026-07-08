@@ -16,6 +16,7 @@ import { ContentBrowser } from "@/components/admin/ContentBrowser";
 import { UserWorkspace } from "@/components/admin/UserWorkspace";
 import { TransferDataPanel } from "@/components/admin/TransferDataPanel";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/admin_/$userId")({
   head: () => ({ meta: [{ title: "ইউজার ডিটেইল — সুপার এডমিন" }] }),
   component: AdminUserPage,
@@ -130,7 +131,7 @@ function Inner({ userId }: { userId: string }) {
               <p className="text-xs text-muted-foreground">{profile.email} · {profile.phone ?? "ফোন নেই"}</p>
               <p className="mt-1 text-[11px] text-muted-foreground">
                 স্ট্যাটাস: <span className="text-amber-300">{profile.status}</span>
-                {summary.data && (<> · শেষ লগইন: {summary.data.last_sign_in_at ? new Date(summary.data.last_sign_in_at).toLocaleString("bn-BD") : "—"}</>)}
+                {summary.data && (<> · শেষ লগইন: {summary.data.last_sign_in_at ? formatBnDateTime(summary.data.last_sign_in_at) : "—"}</>)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

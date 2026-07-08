@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { adminGetOverview, adminProcessStorageCleanup, adminGetStorageCleanupStats } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 
+import { formatBnDateTime, formatBnDate } from "@/lib/utils";
 function fmtBytes(n: number) {
   if (!n) return "0 B";
   const u = ["B", "KB", "MB", "GB", "TB"];
@@ -121,7 +122,7 @@ export function AdminOverview() {
         </div>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        তৈরি: {new Date(data.generated_at).toLocaleString("bn-BD")}
+        তৈরি: {formatBnDateTime(data.generated_at)}
       </p>
 
       <StorageCleanupPanel />
@@ -257,7 +258,7 @@ function CleanupPanel({ tables, onDone }: { tables: string[]; onDone: () => void
             className="h-8 w-24 rounded border border-border bg-background px-2 text-sm outline-none focus:border-primary"
           />
         </label>
-        <span className="text-[11px] text-muted-foreground">কাটঅফ: {new Date(cutoff).toLocaleDateString("bn-BD")}</span>
+        <span className="text-[11px] text-muted-foreground">কাটঅফ: {formatBnDate(cutoff)}</span>
       </div>
 
       <div className="mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">

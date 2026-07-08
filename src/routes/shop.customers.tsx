@@ -13,6 +13,7 @@ import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 import { NewSaleForm, type SaleProduct } from "@/components/shop/NewSaleForm";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/shop/customers")({
   head: () => ({
     meta: [
@@ -246,7 +247,7 @@ function CustomersPage() {
         <tbody>${salesRows}</tbody>
       </table>` : ""}
       ${c.notes ? `<p style="margin-top:10px;font-size:11px"><b>নোট:</b> ${c.notes}</p>` : ""}
-      <div class="foot">তৈরি: ${new Date().toLocaleString("bn-BD")}</div>
+      <div class="foot">তৈরি: ${formatBnDateTime()}</div>
       <div class="noprint">
         <button onclick="window.print()" style="padding:10px 20px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700">প্রিন্ট</button>
       </div>

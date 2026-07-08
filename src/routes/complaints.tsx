@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { useAuth } from "@/hooks/use-auth";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/complaints")({
   component: ComplaintsPage,
   head: () => ({ meta: [
@@ -123,7 +124,7 @@ function ComplaintsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{r.subject.replace(COMPLAINT_TAG, "").trim()}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("bn-BD")} • {r.category}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{formatBnDateTime(r.created_at)} • {r.category}</div>
                     <pre className="mt-2 whitespace-pre-wrap text-xs">{r.message}</pre>
                   </div>
                   <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs">{r.status}</span>

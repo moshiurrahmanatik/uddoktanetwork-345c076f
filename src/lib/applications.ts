@@ -1,3 +1,4 @@
+import { formatBnDate } from "@/lib/utils";
 export type AppStatus =
   | "new"
   | "docs_collected"
@@ -127,5 +128,5 @@ export function alertLabel(a: Exclude<DeliveryAlert, null>, expected: string): s
   if (a === "overdue") return `${bn(Math.abs(diff))} দিন বিলম্ব`;
   if (a === "today") return "আজ ডেলিভারি";
   if (a === "soon") return `${bn(diff)} দিনে ডেলিভারি`;
-  return new Date(expected).toLocaleDateString("bn-BD");
+  return formatBnDate(expected);
 }

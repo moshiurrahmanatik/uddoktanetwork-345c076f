@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
-import { shortNumId, toBnDigits } from "@/lib/utils";
+import { shortNumId, toBnDigits, formatBnDate } from "@/lib/utils";
 import {
   APP_TYPE_LABEL, APP_TYPES, STATUS_LABEL, STATUS_TONE, STATUS_FLOW, bn, bnTk,
   type Application, type AppStatus,
@@ -219,7 +219,7 @@ function CustomerEditPage() {
                       <span>{a.custom_type || APP_TYPE_LABEL[a.app_type] || a.app_type}</span>
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {new Date(a.created_at).toLocaleDateString("bn-BD")}
+                      {formatBnDate(a.created_at)}
                       {a.applicant_phone ? ` • ` : ""}
                       {a.applicant_phone && <span className="inline-flex items-center gap-0.5"><Phone className="h-3 w-3" />{a.applicant_phone}</span>}
                     </div>

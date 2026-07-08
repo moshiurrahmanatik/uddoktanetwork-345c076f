@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { PushToggle } from "@/components/PushToggle";
 
+import { formatBnDateTime } from "@/lib/utils";
 type Notif = {
   id: string;
   user_id: string;
@@ -217,7 +218,7 @@ function NotificationsInbox() {
                     </p>
                   )}
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                    <span>{new Date(n.created_at).toLocaleString("bn-BD")}</span>
+                    <span>{formatBnDateTime(n.created_at)}</span>
                     {n.link && (
                       <Link
                         to={n.link as any}
