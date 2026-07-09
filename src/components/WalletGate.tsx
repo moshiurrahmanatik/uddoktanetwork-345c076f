@@ -17,9 +17,9 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     if (!insufficient) return;
     if (toastedFor.current === path) return;
     toastedFor.current = path;
-    toast.info("ব্যালেন্স ফুরিয়ে এসেছে", {
+    toast.error("রিচার্জ প্রয়োজন", {
       id: "wallet-locked",
-      description: "অল্প রিচার্জেই সেবাটি আবার চালু হয়ে যাবে।",
+      description: "ব্যালেন্স শেষ হয়ে গেছে। সেবাটি চালু রাখতে রিচার্জ করুন।",
       duration: 4500,
     });
   }, [path, insufficient, loading, isAdmin]);
@@ -31,7 +31,7 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     const bal = (balance as number)?.toFixed(2) ?? "0.00";
     const statusLabel = trialActive
       ? `ফ্রি ট্রায়াল চালু — আর ${trialDaysLeft} দিন বাকি`
-      : "ব্যালেন্স ফুরিয়ে এসেছে — অল্প রিচার্জেই সেবাটি আবার চালু হবে";
+      : "ব্যালেন্স শেষ — সেবাটি চালু রাখতে রিচার্জ করুন";
 
     const Icon = trialActive ? Clock : WalletIcon;
     const accent = trialActive ? "text-primary" : "text-primary";
@@ -44,40 +44,40 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
         aria-modal="true"
         aria-labelledby="wallet-gate-title"
         aria-describedby="wallet-gate-desc"
-        className="mx-auto flex w-full max-w-[420px] items-center justify-center px-4 py-5 sm:px-0"
+        className="mx-auto flex w-full max-w-[400px] items-center justify-center px-3 py-4 sm:px-0"
       >
         <span className="sr-only" role="status" aria-live="polite">{statusLabel}</span>
 
-        <div className="w-full animate-fade-in rounded-3xl border border-border/70 bg-card p-5 shadow-2xl shadow-muted/40 sm:rounded-[2rem] sm:p-8">
+        <div className="w-full animate-fade-in rounded-[2rem] border border-border/70 bg-card p-5 shadow-2xl shadow-muted/40 sm:p-8">
           {/* Status Badge */}
-          <div className="mb-5 flex justify-center sm:mb-8">
+          <div className="mb-6 flex justify-center sm:mb-8">
             <div className="relative">
               <div aria-hidden="true" className={`absolute inset-0 scale-150 rounded-full opacity-60 blur-xl ${glowBg}`} />
-              <div className={`relative flex h-16 w-16 items-center justify-center rounded-2xl border sm:h-20 sm:w-20 sm:rounded-3xl ${accentBg}`}>
-                <Icon className={`h-7 w-7 sm:h-9 sm:w-9 ${accent}`} strokeWidth={2} aria-hidden="true" />
+              <div className={`relative flex h-20 w-20 items-center justify-center rounded-3xl border ${accentBg}`}>
+                <Icon className={`h-9 w-9 ${accent}`} strokeWidth={2} aria-hidden="true" />
               </div>
             </div>
           </div>
 
           {/* Content */}
-          <div className="mb-5 space-y-2.5 text-center sm:mb-8 sm:space-y-3">
-            <h1 id="wallet-gate-title" className="text-[19px] font-bold leading-snug tracking-tight text-foreground sm:text-2xl">
-              {trialActive ? "ফ্রি ট্রায়াল সময় চলছে" : "একটু রিচার্জ করলেই আবার চালু"}
+          <div className="mb-6 space-y-2 text-center sm:mb-8 sm:space-y-3">
+            <h1 id="wallet-gate-title" className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              {trialActive ? "ফ্রি ট্রায়াল সময় চলছে" : "একটু রিচার্জ প্রয়োজন"}
             </h1>
-            <p id="wallet-gate-desc" className="mx-auto max-w-[32ch] px-1 text-[13.5px] leading-[1.7] text-muted-foreground sm:max-w-none sm:px-4 sm:text-sm sm:leading-relaxed">
+            <p id="wallet-gate-desc" className="px-2 text-[13px] leading-relaxed text-muted-foreground sm:px-4 sm:text-sm">
               {trialActive
-                ? `আপনার ফ্রি ট্রায়ালের আর ${trialDaysLeft} দিন বাকি। ট্রায়াল শেষে দৈনিক মাত্র ৳২ কেটে নেওয়া হবে।`
-                : "আপনার ওয়ালেটে এই মুহূর্তে পর্যাপ্ত ব্যালেন্স নেই, তাই সেবাটি সাময়িকভাবে বিরতিতে আছে। ছোট্ট একটি রিচার্জেই সবকিছু আগের মতো চালু হয়ে যাবে।"}
+                ? `আপনার ফ্রি ট্রায়ালের আর ${trialDaysLeft} দিন বাকি। ট্রায়াল শেষে দৈনিক ৳২ কেটে নেওয়া হবে।`
+                : "আপনার ওয়ালেটে ব্যালেন্স শেষ হয়ে গেছে, তাই আপাতত এই সেবাটি ব্যবহার করা যাচ্ছে না। রিচার্জ করলেই আবার সাথে সাথে চালু হয়ে যাবে।"}
             </p>
           </div>
 
           {/* Balance Card */}
-          <div className="mb-5 flex w-full flex-col items-center rounded-2xl border border-border bg-muted/40 px-4 py-3.5 sm:mb-8 sm:p-5">
-            <span className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-xs">
+          <div className="mb-6 flex w-full flex-col items-center rounded-2xl border border-border bg-muted/40 p-4 sm:mb-8 sm:p-5">
+            <span className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
               বর্তমান ব্যালেন্স
             </span>
             <div
-              className="flex items-baseline gap-1 text-[26px] font-bold leading-none tabular-nums text-foreground sm:text-3xl"
+              className="flex items-baseline gap-1 text-2xl font-bold tabular-nums text-foreground sm:text-3xl"
               aria-label={`বর্তমান ব্যালেন্স ${bal} টাকা`}
             >
               <span className="text-base font-medium sm:text-lg">৳</span>
