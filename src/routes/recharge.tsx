@@ -170,11 +170,11 @@ function RechargePage() {
             <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
           </div>
           <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {wLoading ? "—" : isAdmin ? "∞" : `৳${(balance as number).toFixed(2)}`}
+            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnNum((balance as number).toFixed(2))}`}
           </div>
           {!isAdmin && (
             <div className="mt-0.5 text-[11px] opacity-90">
-              দৈনিক ৳২ • ≈ {Math.max(0, Math.floor((Number(balance) || 0) / 2))} দিন বাকি
+              দৈনিক ৳২ • ≈ {bnNum(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
             </div>
           )}
         </div>
