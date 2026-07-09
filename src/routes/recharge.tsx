@@ -262,7 +262,7 @@ function RechargePage() {
               const selected = String(a) === amount;
               return (
                 <button key={a} type="button" onClick={() => setAmount(String(a))}
-                  className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
+                  className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-transparent bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white shadow" : "border-white/40 bg-white/50 backdrop-blur hover:border-fuchsia-400/60 dark:border-white/10 dark:bg-white/5"}`}>
                   ৳{toBn(a)}
                 </button>
               );
@@ -271,9 +271,10 @@ function RechargePage() {
           <input
             type="number" min={MIN_RECHARGE} required
             value={amount} onChange={(e) => setAmount(e.target.value)}
-            className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
+            className="mt-2 h-10 w-full rounded-lg border border-white/40 bg-white/60 px-3 text-sm font-semibold backdrop-blur focus:border-fuchsia-500 focus:outline-none dark:border-white/10 dark:bg-white/5"
             placeholder={`কাস্টম (কমপক্ষে ৳${toBn(MIN_RECHARGE)})`}
           />
+
         </div>
 
         {/* Method */}
