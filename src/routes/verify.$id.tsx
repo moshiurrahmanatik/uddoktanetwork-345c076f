@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, AlertCircle, Loader2, ShieldCheck, Calendar, Receipt, Building2, Home, User, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { bn, bnTk } from "@/lib/applications";
-import { formatReceiptNo } from "@/lib/utils";
+import { formatReceiptNo, formatBnDate } from "@/lib/utils";
 
 export const Route = createFileRoute("/verify/$id")({
   head: () => ({
@@ -182,7 +182,7 @@ function ServiceCard({ data }: { data: ServiceReceipt }) {
         <Row label="তারিখ" value={
           <span className="inline-flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            {new Date(data.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}
+            {formatBnDate(data.date)}
           </span>
         } />
         {data.customer_name && <Row label="গ্রাহক" value={data.customer_name} />}
@@ -284,7 +284,7 @@ function SaleCard({ data }: { data: SaleReceipt }) {
         <Row label="তারিখ" value={
           <span className="inline-flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            {new Date(data.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}
+            {formatBnDate(data.date)}
           </span>
         } />
         {data.customer_name && <Row label="গ্রাহক" value={data.customer_name} />}

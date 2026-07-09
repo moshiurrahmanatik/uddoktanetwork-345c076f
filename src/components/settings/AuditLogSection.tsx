@@ -5,6 +5,7 @@ import { useStaffContext } from "@/hooks/use-staff-context";
 import { fetchAuditLogs, type AuditLog } from "@/lib/staff";
 import { supabase } from "@/integrations/supabase/client";
 
+import { formatBnDateTime } from "@/lib/utils";
 const ACTION_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   INSERT: Plus,
   UPDATE: Pencil,
@@ -83,7 +84,7 @@ export function AuditLogSection() {
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {actorNames[log.actor_id || ""] || "—"} ·{" "}
-                    {new Date(log.created_at).toLocaleString("bn-BD")}
+                    {formatBnDateTime(log.created_at)}
                   </div>
                 </div>
               </li>

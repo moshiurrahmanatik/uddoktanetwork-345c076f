@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { sendPushToUser } from "@/lib/push.functions";
 
+import { formatBnDateTime } from "@/lib/utils";
 type Req = {
   id: string;
   user_id: string;
@@ -106,7 +107,7 @@ export function StorageUpgradeRequests() {
               বর্তমান সীমা: <strong>{r.current_limit_mb} MB</strong> →
               অনুরোধ: <strong>{r.requested_mb} MB</strong>
               {r.approved_mb && <> • অনুমোদিত: <strong>{r.approved_mb} MB</strong></>}
-              <br />পাঠানো: {new Date(r.created_at).toLocaleString("bn-BD")}
+              <br />পাঠানো: {formatBnDateTime(r.created_at)}
             </div>
             {r.reason && <div className="text-xs">কারণ: {r.reason}</div>}
             {r.admin_notes && <div className="text-xs text-muted-foreground">এডমিন: {r.admin_notes}</div>}

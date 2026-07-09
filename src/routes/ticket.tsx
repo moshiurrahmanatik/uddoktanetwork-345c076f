@@ -5,6 +5,7 @@ import { ArrowLeft, Ticket, Search, Clock, CheckCircle2, AlertCircle, MessageSqu
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+import { formatBnDateTime } from "@/lib/utils";
 const searchSchema = z.object({ id: z.string().optional() });
 
 export const Route = createFileRoute("/ticket")({
@@ -152,7 +153,7 @@ function TicketPage() {
               </div>
               <div className="rounded-xl border border-border bg-background p-3">
                 <div className="text-muted-foreground">তৈরির তারিখ</div>
-                <div className="mt-0.5 font-semibold">{new Date(ticket.created_at).toLocaleString("bn-BD")}</div>
+                <div className="mt-0.5 font-semibold">{formatBnDateTime(ticket.created_at)}</div>
               </div>
             </div>
 
@@ -163,7 +164,7 @@ function TicketPage() {
                 </div>
                 <p className="whitespace-pre-wrap text-sm">{ticket.admin_notes}</p>
                 <div className="mt-2 text-[10px] text-muted-foreground">
-                  সর্বশেষ আপডেট: {new Date(ticket.updated_at).toLocaleString("bn-BD")}
+                  সর্বশেষ আপডেট: {formatBnDateTime(ticket.updated_at)}
                 </div>
               </div>
             ) : (

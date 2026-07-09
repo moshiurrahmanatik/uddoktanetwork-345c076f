@@ -9,6 +9,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { sendPushToUser } from "@/lib/push.functions";
 
+import { formatBnDateTime } from "@/lib/utils";
 type Row = RechargeRequest & { profile?: { full_name: string | null; phone: string | null; email: string | null } };
 
 type EditState = {
@@ -183,7 +184,7 @@ export function RechargeRequests() {
                   <td className="px-2 py-2">{r.method ?? "—"}</td>
                   <td className="px-2 py-2 font-mono text-[11px]">{(r as any).sender_msisdn ?? "—"}</td>
                   <td className="px-2 py-2 font-mono text-primary">{r.reference ?? "—"}</td>
-                  <td className="px-2 py-2 text-[10px] text-muted-foreground">{new Date(r.created_at).toLocaleString("bn-BD")}</td>
+                  <td className="px-2 py-2 text-[10px] text-muted-foreground">{formatBnDateTime(r.created_at)}</td>
                   <td className="px-2 py-2">
                     {r.status === "pending" ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] text-amber-700 dark:text-amber-300"><Clock className="h-3 w-3" /> অপেক্ষমাণ</span>

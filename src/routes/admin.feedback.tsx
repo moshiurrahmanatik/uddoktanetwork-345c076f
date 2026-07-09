@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { confirm as confirmDlg } from "@/components/ConfirmDialog";
 
+import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/admin/feedback")({
   head: () => ({ meta: [{ title: "ফিডব্যাক ম্যানেজমেন্ট — সুপার এডমিন" }] }),
   component: FeedbackAdminPage,
@@ -262,7 +263,7 @@ function FeedbackRow({
           </div>
           <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{f.message}</p>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-            <span>{new Date(f.created_at).toLocaleString("bn-BD")}</span>
+            <span>{formatBnDateTime(f.created_at)}</span>
             {f.email && <span>• {f.email}</span>}
           </div>
         </div>

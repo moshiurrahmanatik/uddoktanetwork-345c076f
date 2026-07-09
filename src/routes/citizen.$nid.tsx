@@ -6,6 +6,7 @@ import { AccountGuard } from "@/components/AccountGuard";
 import { Users, BabyIcon, Landmark, ClipboardList, ArrowLeft, Phone, MapPin, User, Search, IdCard, Printer, FileBadge2 } from "lucide-react";
 import { previewCitizenshipCertificate, previewBirthCertificate } from "@/lib/cert-presets";
 
+import { formatBnDate } from "@/lib/utils";
 export const Route = createFileRoute("/citizen/$nid")({
   head: () => ({
     meta: [
@@ -298,7 +299,7 @@ function CitizenProfile() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{a.custom_type || a.app_type}</div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {new Date(a.created_at).toLocaleDateString("bn-BD")} · {a.applicant_phone || "ফোন নেই"}
+                      {formatBnDate(a.created_at)} · {a.applicant_phone || "ফোন নেই"}
                     </div>
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs ${
