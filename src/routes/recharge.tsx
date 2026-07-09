@@ -381,7 +381,7 @@ function RechargePage() {
               ) : (
                 <div className="space-y-2">
                   {history.map((h) => {
-                    const meta = METHODS[h.method] ?? null;
+                    const meta = h.method ? METHODS[h.method] ?? null : null;
                     return (
                       <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-2xl border border-white/20 bg-white/20 p-3 text-xs backdrop-blur dark:bg-white/5">
                         <div className="flex min-w-0 flex-1 items-start gap-2.5">
