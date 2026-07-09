@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   Wallet as WalletIcon, ArrowLeft, Loader2, Copy, Check,
   History, CheckCircle2, XCircle, Clock, Gift, Zap, ShieldCheck,
-  Sparkles,
+  Sparkles, X, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
