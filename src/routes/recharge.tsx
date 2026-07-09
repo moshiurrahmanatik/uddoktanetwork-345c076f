@@ -25,7 +25,7 @@ export const Route = createFileRoute("/recharge")({
 });
 
 // English digits → Bengali digits
-const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+const toBn = (n: number | string | null | undefined) => String(n ?? "").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
 const bnMoney = (n: number) => toBn(n.toFixed(2));
 
 const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hint: string }> = {
