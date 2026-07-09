@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { Wallet as WalletIcon, Lock, ArrowRight, RefreshCw, ShieldAlert, Sparkles, Clock } from "lucide-react";
+import { Wallet as WalletIcon, Lock, ArrowRight, RefreshCw, ShieldAlert, Sparkles, Clock, LifeBuoy } from "lucide-react";
 import { toast } from "sonner";
 import { useWallet } from "@/hooks/use-wallet";
 
