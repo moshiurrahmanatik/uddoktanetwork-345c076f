@@ -7,12 +7,22 @@ import { chargeDailyFee, getMyWallet, type Wallet } from "@/lib/wallet";
 const charged = new Set<string>();
 const notified = new Set<string>();
 
+const TRIAL_DAYS = 7;
+
 export function useWallet() {
   const { user } = useAuth();
   const { isAdmin } = useProfile();
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const [chargedToday, setChargedToday] = useState(false);
+
+  // Trial: first 7 days from account creation → no charge, no lock
+  const createdAt = user?.created_at ? new Date(user.created_at).getTime() : 0;
+  const trialEndsAt = createdAt ? createdAt + TRIAL_DAYS * 86400_000 : 0;
+  const trialActive = !!createdAt && Date.now() < trialEndsAt;
+  const trialDaysLeft = trialActive
+    ? Math.max(0, Math.ceil((trialEndsAt - Date.now()) / 86400_000))
+    : 0;
 
   const refresh = useCallback(async () => {
     if (!user) { setWallet(null); setLoading(false); return; }
@@ -26,9 +36,9 @@ export function useWallet() {
     let mounted = true;
     (async () => {
       if (!user) { setWallet(null); setLoading(false); return; }
-      // Charge daily fee once per session
+      // Charge daily fee once per session (skipped during trial)
       let didCharge = false;
-      if (!isAdmin && !charged.has(user.id)) {
+      if (!isAdmin && !trialActive && !charged.has(user.id)) {
         charged.add(user.id);
         const res = await chargeDailyFee();
         if (mounted && res?.charged) {
@@ -41,7 +51,6 @@ export function useWallet() {
         setWallet(w);
         setLoading(false);
         if (!isAdmin && w) {
-          // Charge deducted notification — once per session per day
           if (didCharge) {
             toast.success(
               `আজকের দৈনিক ফি ৳২ কাটা হয়েছে • নতুন ব্যালেন্স: ৳${w.balance.toFixed(2)}`,
@@ -53,10 +62,15 @@ export function useWallet() {
               }
             );
           }
-          // Low / empty balance alerts — once per session, only when truly low
           if (!notified.has(user.id)) {
             notified.add(user.id);
-            if (w.balance <= 0) {
+            if (trialActive) {
+              toast.info(`ফ্রি ট্রায়াল চালু — আর ${trialDaysLeft} দিন বাকি`, {
+                id: "wallet-trial",
+                duration: 6000,
+                description: "৭ দিনের ট্রায়ালের পর দৈনিক ৳২ কাটা শুরু হবে।",
+              });
+            } else if (w.balance <= 0) {
               toast.error(`ব্যালেন্স শূন্য (৳${w.balance.toFixed(2)})`, {
                 id: "wallet-balance",
                 duration: 8000,
@@ -77,7 +91,7 @@ export function useWallet() {
       }
     })();
     return () => { mounted = false; };
-  }, [user, isAdmin]);
+  }, [user, isAdmin, trialActive, trialDaysLeft]);
 
   const balance = isAdmin ? Infinity : (wallet?.balance ?? 0);
   return {
@@ -86,10 +100,11 @@ export function useWallet() {
     loading,
     isAdmin,
     chargedToday,
-    // Only treat as insufficient when we actually have a wallet record loaded — avoids
-    // momentary "balance = 0" while wallet is still being fetched.
-    insufficient: !isAdmin && wallet !== null && balance < 2,
-    lowBalance: !isAdmin && wallet !== null && balance < 10,
+    trialActive,
+    trialDaysLeft,
+    // During trial, never treat as insufficient — website stays unlocked
+    insufficient: !isAdmin && !trialActive && wallet !== null && balance < 2,
+    lowBalance: !isAdmin && !trialActive && wallet !== null && balance < 10,
     refresh,
   };
 }
