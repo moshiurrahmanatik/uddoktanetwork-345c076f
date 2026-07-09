@@ -412,9 +412,9 @@ function RechargePage() {
                         <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{formatBnDateTime(t.created_at)}</td>
                         <td className="px-2 py-1.5">{TX_LABEL[t.kind] ?? t.kind}</td>
                         <td className={`px-2 py-1.5 text-right font-semibold ${t.amount >= 0 ? "text-emerald-500" : "text-destructive"}`}>
-                          {t.amount >= 0 ? "+" : ""}{t.amount}
+                          {t.amount >= 0 ? "+" : ""}{bnNum(t.amount)}
                         </td>
-                        <td className="px-2 py-1.5 text-right">{t.balance_after ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right">{t.balance_after == null ? "—" : bnNum(t.balance_after)}</td>
                       </tr>
                     ))}
                   </tbody>
