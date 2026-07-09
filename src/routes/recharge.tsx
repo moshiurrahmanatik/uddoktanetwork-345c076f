@@ -269,15 +269,11 @@ function RechargePage() {
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
             {methods.map((m) => {
               const selected = method === m;
-              const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40" };
+              const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40", bg: "bg-slate-500", short: "•" };
               return (
                 <button key={m} type="button" onClick={() => setMethod(m)}
                   className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
-                  {meta.logo ? (
-                    <img src={meta.logo} alt={meta.bn} loading="lazy"
-                      className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-0.5"
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
-                  ) : null}
+                  <MethodLogo meta={meta} />
                   <span className="truncate">{meta.bn}</span>
                 </button>
               );
