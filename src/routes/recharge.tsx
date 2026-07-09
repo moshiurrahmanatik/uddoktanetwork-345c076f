@@ -197,44 +197,68 @@ function RechargePage() {
     } finally { setAutoVerifying(false); }
   };
 
+  const selectedMeta = METHODS[method] ?? METHODS.bKash;
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
       </Link>
 
-      {/* Balance strip */}
-      <div className="flex items-center justify-between rounded-2xl border border-primary/30 bg-gradient-to-r from-primary to-primary/80 p-4 text-primary-foreground shadow-card">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-90">
-            <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
-          </div>
-          <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
-          </div>
-          {!isAdmin && (
-            <div className="mt-0.5 text-[11px] opacity-90">
-              দৈনিক ৳{toBn(2)} • ≈ {toBn(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
+      {/* Balance strip — colorful gradient */}
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-pink-500 p-4 text-white shadow-lg">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-cyan-300/25 blur-2xl" />
+        <div className="relative flex items-center justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-90">
+              <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
             </div>
-          )}
+            <div className="mt-0.5 text-3xl font-extrabold tracking-tight drop-shadow sm:text-4xl">
+              {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
+            </div>
+            {!isAdmin && (
+              <div className="mt-0.5 text-[11px] opacity-95">
+                দৈনিক ৳{toBn(2)} • ≈ {toBn(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
+              </div>
+            )}
+          </div>
+          <Link to="/referral" className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-white/20 px-3 py-2 text-xs font-semibold backdrop-blur hover:bg-white/30 sm:inline-flex">
+            <Gift className="h-3.5 w-3.5" /> রেফার করুন
+          </Link>
         </div>
-        <Link to="/referral" className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold backdrop-blur hover:bg-white/25 sm:inline-flex">
-          <Gift className="h-3.5 w-3.5" /> রেফার করুন
-        </Link>
       </div>
 
-      {/* Pay-to number */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে Send Money করুন</div>
-        <div className="flex items-center gap-3">
+      {/* 3-step guide */}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { n: "১", t: "Send Money করুন", c: "from-emerald-400 to-teal-500" },
+          { n: "২", t: "TrxID লিখুন", c: "from-sky-400 to-indigo-500" },
+          { n: "৩", t: "ব্যালেন্স যোগ", c: "from-pink-400 to-fuchsia-500" },
+        ].map((s) => (
+          <div key={s.n} className="rounded-xl border border-border bg-card p-2.5 text-center shadow-sm">
+            <div className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${s.c} text-xs font-extrabold text-white shadow`}>{s.n}</div>
+            <div className="mt-1 text-[11px] font-semibold">{s.t}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Pay-to number — colored by selected method */}
+      <div className={`relative overflow-hidden rounded-2xl border-2 p-4 shadow-card ${selectedMeta.bg} text-white`}>
+        <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
+        <div className="relative mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider opacity-95">
+          <MethodLogo meta={selectedMeta} />
+          {selectedMeta.bn} নাম্বারে Send Money করুন
+        </div>
+        <div className="relative flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{payNumber}</div>
-            <div className="text-[11px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • অটো ভেরিফাই চালু" : ""}</div>
+            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider drop-shadow sm:text-3xl">{payNumber}</div>
+            <div className="text-[11px] opacity-90">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • ⚡ অটো ভেরিফাই" : ""}</div>
           </div>
           <button onClick={copyNumber} type="button"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90">
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            কপি
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow hover:bg-white/90">
+            {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+            {copied ? "কপি হয়েছে" : "কপি"}
           </button>
         </div>
       </div>
