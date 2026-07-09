@@ -344,10 +344,11 @@ function RechargePage() {
           </div>
         ) : (
           <button type="submit" disabled={!formValid || submitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-violet-600 to-cyan-500 text-base font-bold text-white shadow-lg hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             {formValid ? "আবেদন জমা দিন" : "ফর্ম পূরণ করুন"}
           </button>
+
         )}
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
