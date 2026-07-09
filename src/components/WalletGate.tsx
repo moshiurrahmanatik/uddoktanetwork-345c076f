@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { Wallet as WalletIcon, Lock, ArrowRight, RefreshCw, ShieldAlert, Sparkles } from "lucide-react";
+import { Wallet as WalletIcon, Lock, ArrowRight, RefreshCw, Zap, ShieldCheck, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { useWallet } from "@/hooks/use-wallet";
 
@@ -30,69 +30,87 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
   if (insufficient) {
     const bal = (balance as number)?.toFixed(2) ?? "0.00";
     return (
-      <div className="mx-auto max-w-md animate-fade-in">
-        <div className="relative overflow-hidden rounded-[2rem] border border-border/60 bg-card shadow-2xl">
-          {/* Top hero band */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-6 pb-14 pt-10 text-center">
-            <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, hsl(var(--primary)/0.35), transparent 50%), radial-gradient(circle at 80% 80%, hsl(var(--destructive)/0.35), transparent 50%)" }} />
-            <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(hsl(0 0% 100% / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100% / 0.04) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+      <div className="mx-auto flex min-h-[80vh] max-w-lg items-center justify-center px-4 animate-fade-in">
+        <div className="relative w-full">
+          {/* Ambient glow */}
+          <div className="pointer-events-none absolute -inset-6 rounded-[3rem] bg-gradient-to-tr from-primary/20 via-transparent to-destructive/20 blur-3xl" />
 
-            <div className="relative mx-auto flex h-24 w-24 items-center justify-center">
-              <span className="absolute inset-0 rounded-3xl bg-white/5 backdrop-blur-sm" />
-              <span className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/15" />
-              <span className="absolute -inset-3 rounded-[2rem] border border-destructive/40 [mask-image:radial-gradient(circle,black,transparent_70%)]" />
-              <Lock className="relative h-11 w-11 text-white drop-shadow" strokeWidth={2.2} />
-            </div>
+          <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card/90 shadow-2xl backdrop-blur-xl">
+            {/* Ticket-style notches */}
+            <span className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background border border-border/60" />
+            <span className="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background border border-border/60" />
 
-            <div className="relative mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white/90 backdrop-blur">
-              <ShieldAlert className="h-3 w-3" /> Account Locked
-            </div>
-          </div>
-
-          {/* Curved divider */}
-          <svg className="-mt-8 block h-8 w-full text-card" viewBox="0 0 100 20" preserveAspectRatio="none">
-            <path d="M0,20 Q50,0 100,20 L100,20 L0,20 Z" fill="currentColor" />
-          </svg>
-
-          {/* Body */}
-          <div className="px-6 pb-7 pt-1 text-center">
-            <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">অ্যাকাউন্ট সাময়িকভাবে লক</h2>
-            <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-              আপনার ওয়ালেট ব্যালেন্স শেষ। একটি ছোট্ট রিচার্জেই সব ফিচার আবার সাথে সাথে চালু হয়ে যাবে।
-            </p>
-
-            {/* Balance card */}
-            <div className="mt-5 flex items-center justify-between rounded-2xl border border-border bg-gradient-to-br from-muted/50 to-background px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-                  <WalletIcon className="h-4.5 w-4.5" />
-                </div>
-                <div className="text-left">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">বর্তমান ব্যালেন্স</div>
-                  <div className="text-lg font-extrabold leading-tight text-destructive">৳ {bal}</div>
-                </div>
+            {/* Header */}
+            <div className="flex items-center gap-3 px-6 pt-6">
+              <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+                <Lock className="h-5 w-5" strokeWidth={2.4} />
+                <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive/60" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-destructive" />
+                </span>
               </div>
-              <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-[10px] font-bold text-destructive">কম</span>
+              <div className="flex-1">
+                <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-destructive">Locked</div>
+                <div className="text-base font-extrabold leading-tight">অ্যাক্সেস সাময়িক বন্ধ</div>
+              </div>
+              <span className="rounded-full border border-border bg-muted/50 px-2 py-1 text-[10px] font-semibold text-muted-foreground">#WALLET</span>
+            </div>
+
+            {/* Balance readout */}
+            <div className="mx-6 mt-5 rounded-2xl bg-gradient-to-br from-muted/60 via-background to-muted/30 p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">বর্তমান ব্যালেন্স</span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-destructive">
+                  <Clock className="h-3 w-3" /> এখনই অ্যাকশন দরকার
+                </span>
+              </div>
+              <div className="mt-2 flex items-end gap-2">
+                <span className="text-4xl font-black tracking-tight text-destructive">৳{bal}</span>
+                <span className="mb-1 text-xs text-muted-foreground">/ নূন্যতম ৳২</span>
+              </div>
+              {/* Progress track */}
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div className="h-full w-[6%] rounded-full bg-gradient-to-r from-destructive to-destructive/60" />
+              </div>
+            </div>
+
+            {/* Dashed separator */}
+            <div className="mx-6 my-5 border-t border-dashed border-border" />
+
+            {/* Perks */}
+            <div className="grid grid-cols-3 gap-2 px-6">
+              {[
+                { i: Zap, t: "তাৎক্ষণিক" },
+                { i: ShieldCheck, t: "নিরাপদ" },
+                { i: WalletIcon, t: "সহজ পেমেন্ট" },
+              ].map(({ i: Icon, t }) => (
+                <div key={t} className="flex flex-col items-center gap-1 rounded-xl border border-border/60 bg-muted/30 py-2.5">
+                  <Icon className="h-4 w-4 text-primary" />
+                  <span className="text-[10px] font-semibold text-muted-foreground">{t}</span>
+                </div>
+              ))}
             </div>
 
             {/* Actions */}
-            <Link
-              to="/recharge"
-              className="group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:shadow-xl hover:shadow-primary/40 active:scale-[0.98]"
-            >
-              <Sparkles className="h-4 w-4" /> এখনই রিচার্জ করুন
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <button
-              onClick={() => refresh()}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
-            >
-              <RefreshCw className="h-3.5 w-3.5" /> আবার যাচাই করুন
-            </button>
-
-            <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
-              রিচার্জ অনুমোদনের সাথে সাথেই সব ফিচার স্বয়ংক্রিয়ভাবে আনলক হবে।
-            </p>
+            <div className="px-6 pb-6 pt-5">
+              <Link
+                to="/recharge"
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition-all hover:shadow-xl active:scale-[0.98]"
+              >
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <Zap className="h-4 w-4" /> এখনই রিচার্জ করুন
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <button
+                onClick={() => refresh()}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> ব্যালেন্স আবার যাচাই করুন
+              </button>
+              <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+                অনুমোদন হলে সাথে সাথেই সব ফিচার আনলক হয়ে যাবে।
+              </p>
+            </div>
           </div>
         </div>
       </div>
