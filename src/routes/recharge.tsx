@@ -434,7 +434,7 @@ function RechargePage() {
                       {txs.map((t) => (
                         <tr key={t.id}>
                           <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{formatBnDateTime(t.created_at)}</td>
-                          <td className="px-2 py-1.5 font-semibold">{TX_LABEL[t.kind] ?? t.kind}</td>
+                          <td className="px-2 py-1.5 font-semibold">{(t.kind && TX_LABEL[t.kind]) ?? t.kind ?? "—"}</td>
                           <td className={`px-2 py-1.5 text-right font-bold ${t.amount >= 0 ? "text-emerald-500" : "text-red-500"}`}>
                             {t.amount >= 0 ? "+" : "−"}{toBn(Math.abs(t.amount))}
                           </td>
