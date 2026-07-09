@@ -560,11 +560,11 @@ function RechargeDetailModal({ req, onClose }: { req: RechargeRequest; onClose: 
         </div>
 
         <div>
-          {row("মাধ্যম", (["bKash","Nagad","Rocket","Upay","ব্যাংক"].includes(req.method) ? bnMethod(req.method) : req.method))}
+          {row("মাধ্যম", bnMethod(req.method))}
           {row("TrxID / রেফারেন্স", <span className="font-mono">{req.reference}</span>)}
           {row("প্রেরকের নাম্বার", <span className="font-mono">{req.sender_msisdn ?? "—"}</span>)}
           {row("আবেদনের সময়", formatBnDateTime(req.created_at))}
-          {req.reviewed_at && row("রিভিউ সময়", formatBnDateTime(req.reviewed_at))}
+          {req.reviewed_at ? row("রিভিউ সময়", formatBnDateTime(req.reviewed_at as string)) : null}
           {req.admin_notes && row("এডমিন নোট", <span className="text-destructive">{req.admin_notes}</span>)}
           {row("রিকোয়েস্ট আইডি", <span className="font-mono text-[10px]">{req.id}</span>)}
         </div>
