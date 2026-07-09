@@ -270,9 +270,9 @@ function RechargePage() {
             </div>
 
             <div className="rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে ৳{amt} Send Money করুন</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে ৳{bnNum(amt)} Send Money করুন</div>
               <div className="mt-1 flex items-center gap-2">
-                <div className="min-w-0 flex-1 select-all break-all font-mono text-xl font-extrabold tracking-wider sm:text-2xl">{payNumber}</div>
+                <div className="min-w-0 flex-1 select-all break-all font-mono text-xl font-extrabold tracking-wider sm:text-2xl">{bnNum(payNumber)}</div>
                 <button onClick={copyNumber} type="button"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:opacity-90">
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
