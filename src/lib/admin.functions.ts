@@ -350,16 +350,13 @@ export const adminWalletOverview = createServerFn({ method: "GET" })
       .from("user_wallets")
       .select("user_id, balance, last_charged_on, updated_at")
       .order("balance", { ascending: false })
-      .limit(20);
+      .limit(2000);
     if (e1) throw new Error(e1.message);
-    const { data: agg, error: e2 } = await admin
-      .from("user_wallets")
-      .select("balance");
-    if (e2) throw new Error(e2.message);
-    const total = (agg ?? []).reduce((s: number, r: any) => s + Number(r.balance ?? 0), 0);
-    const negative = (agg ?? []).filter((r: any) => Number(r.balance ?? 0) < 0).length;
-    const userCount = (agg ?? []).length;
-    return { top: top ?? [], total, negative, userCount };
+    const rows = top ?? [];
+    const total = rows.reduce((s: number, r: any) => s + Number(r.balance ?? 0), 0);
+    const negative = rows.filter((r: any) => Number(r.balance ?? 0) < 0).length;
+    const userCount = rows.length;
+    return { top: rows, total, negative, userCount };
   });
 
 // Tables whose rows are owned by user_id and are safely re-pointable to another user.
