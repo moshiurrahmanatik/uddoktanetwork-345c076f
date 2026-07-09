@@ -77,7 +77,7 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
               বর্তমান ব্যালেন্স
             </span>
             <div
-              className={`flex items-baseline gap-1 text-2xl font-bold tabular-nums sm:text-3xl ${bal === "0.00" ? "text-destructive" : "text-foreground"}`}
+              className="flex items-baseline gap-1 text-2xl font-bold tabular-nums text-foreground sm:text-3xl"
               aria-label={`বর্তমান ব্যালেন্স ${bal} টাকা`}
             >
               <span className="text-base font-medium sm:text-lg">৳</span>
@@ -89,7 +89,7 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
           <div className="w-full space-y-2 sm:space-y-3">
             <Link
               to="/recharge"
-              aria-label="রিচার্জ পেজে যান এবং অ্যাকাউন্ট আনলক করুন"
+              aria-label="রিচার্জ পেজে যান এবং সেবা আবার চালু করুন"
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:py-4"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
