@@ -436,7 +436,7 @@ function RechargePage() {
                           {positive ? <ArrowDownCircle className="h-4 w-4" /> : <ArrowUpCircle className="h-4 w-4" />}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="font-semibold">{TX_LABEL[t.kind] ?? t.kind}</div>
+                          <div className="font-semibold">{(t.kind && TX_LABEL[t.kind]) ?? t.kind ?? "—"}</div>
                           <div className="text-[10px] text-muted-foreground">{formatBnDateTime(t.created_at)}</div>
                         </div>
                         <div className="text-right">
