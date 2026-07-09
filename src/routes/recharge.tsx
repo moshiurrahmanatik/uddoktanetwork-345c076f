@@ -299,9 +299,9 @@ function RechargePage() {
         {step === 2 && (
           <div className="space-y-4">
             <div className="rounded-xl bg-muted/50 p-3 text-xs">
-              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">পরিমাণ</span><span className="font-bold">৳{amt}</span></div>
-              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">মাধ্যম</span><span className="font-semibold">{method}</span></div>
-              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">প্রাপক</span><span className="font-mono">{payNumber}</span></div>
+              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">পরিমাণ</span><span className="font-bold">৳{bnNum(amt)}</span></div>
+              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">মাধ্যম</span><span className="font-semibold">{METHOD_META[method]?.label ?? method}</span></div>
+              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">প্রাপক</span><span className="font-mono">{bnNum(payNumber)}</span></div>
             </div>
 
             <div>
