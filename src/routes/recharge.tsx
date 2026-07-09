@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Wallet as WalletIcon, ArrowLeft, Loader2, Upload, Copy, Check,
+  Wallet as WalletIcon, ArrowLeft, Loader2, Copy, Check,
   History, CheckCircle2, XCircle, Clock, Gift, Zap, ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -17,32 +17,36 @@ import {
 } from "@/lib/wallet";
 import { verifyPaymonRecharge } from "@/lib/paymon.functions";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
-import { QrUploadBridge } from "@/components/QrUploadBridge";
-import { supabase } from "@/integrations/supabase/client";
-
 import { formatBnDateTime } from "@/lib/utils";
+
 export const Route = createFileRoute("/recharge")({
   head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: RechargePage,
 });
 
+// English digits → Bengali digits
+const toBn = (n: number | string | null | undefined) => String(n ?? "").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
+const bnMoney = (n: number) => toBn(n.toFixed(2));
+
 const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hint: string }> = {
-  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের bKash TrxID" },
-  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Nagad TrxID" },
-  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Rocket TrxID" },
-  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের Upay TrxID" },
+  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের বিকাশ TrxID" },
+  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের নগদ TrxID" },
+  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের রকেট TrxID" },
+  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের উপায় TrxID" },
   "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স" },
 };
 
 const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
 
-const METHOD_LOGOS: Record<string, { color: string; label: string }> = {
-  bKash:  { color: "bg-pink-500", label: "bK" },
-  Nagad:  { color: "bg-orange-500", label: "N" },
-  Rocket: { color: "bg-purple-500", label: "R" },
-  Upay:   { color: "bg-cyan-500", label: "U" },
-  "ব্যাংক": { color: "bg-slate-600", label: "৳" },
+// Bangla name + online logo for each method
+const METHODS: Record<string, { bn: string; logo: string; ring: string }> = {
+  bKash:  { bn: "বিকাশ",  logo: "https://logo.clearbit.com/bkash.com",           ring: "ring-pink-500/40" },
+  Nagad:  { bn: "নগদ",    logo: "https://logo.clearbit.com/nagad.com.bd",         ring: "ring-orange-500/40" },
+  Rocket: { bn: "রকেট",   logo: "https://logo.clearbit.com/dutchbanglabank.com",  ring: "ring-purple-500/40" },
+  Upay:   { bn: "উপায়",   logo: "https://logo.clearbit.com/upaybd.com",           ring: "ring-cyan-500/40" },
+  "ব্যাংক": { bn: "ব্যাংক", logo: "https://cdn-icons-png.flaticon.com/128/2830/2830284.png", ring: "ring-slate-500/40" },
 };
+const bnMethod = (m: string | null | undefined) => (m ? METHODS[m]?.bn ?? m : "—");
 
 function RechargePage() {
   const { user } = useAuth();
@@ -58,7 +62,6 @@ function RechargePage() {
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<RechargeRequest[]>([]);
   const [txs, setTxs] = useState<WalletTx[]>([]);
-  const [screenshot, setScreenshot] = useState<{ url: string; path: string } | null>(null);
   const [tab, setTab] = useState<"requests" | "ledger">("requests");
   const verifyPaymon = useServerFn(verifyPaymonRecharge);
 
@@ -91,7 +94,7 @@ function RechargePage() {
   const validate = () => {
     const amt = Number(amount);
     if (!Number.isFinite(amt) || amt < MIN_RECHARGE) {
-      toast.error(`কমপক্ষে ৳${MIN_RECHARGE} রিচার্জ করতে হবে`); return null;
+      toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} রিচার্জ করতে হবে`); return null;
     }
     if (!reference.trim()) { toast.error("ট্রানজেকশন আইডি দিন"); return null; }
     if (!/^01[0-9]{9}$/.test(senderPhone)) { toast.error("সঠিক ১১ ডিজিটের নাম্বার দিন (01XXXXXXXXX)"); return null; }
@@ -109,15 +112,15 @@ function RechargePage() {
     try {
       await createRechargeRequest({
         user_id: user.id, amount: v.amt, method, reference: v.ref,
-        screenshot_url: screenshot?.path ?? null, sender_msisdn: senderPhone,
+        screenshot_url: null, sender_msisdn: senderPhone,
       });
       sendAdminAlert({ data: {
         kind: "recharge", title: "নতুন রিচার্জ আবেদন",
-        body: `৳${v.amt} • ${method} • ${senderPhone} • ${v.ref}`,
+        body: `৳${v.amt} • ${bnMethod(method)} • ${senderPhone} • ${v.ref}`,
         link: "/admin",
       }}).catch(() => {});
       toast.success("আবেদন জমা হয়েছে — শীঘ্রই অনুমোদন হবে");
-      setReference(""); setScreenshot(null);
+      setReference("");
       const updated = await listMyRecharges(user.id);
       setHistory(updated as any);
     } catch (err: any) {
@@ -131,11 +134,11 @@ function RechargePage() {
     setAutoVerifying(true);
     try {
       const res = await verifyPaymon({
-        data: { amount: v.amt, method, reference: v.ref, senderMsisdn: senderPhone, screenshot_path: screenshot?.path ?? null },
+        data: { amount: v.amt, method, reference: v.ref, senderMsisdn: senderPhone, screenshot_path: null },
       });
       if (res.verified) {
-        toast.success(`✅ ভেরিফাইড! নতুন ব্যালেন্স: ৳${res.new_balance ?? "—"}`);
-        setReference(""); setSenderPhone(""); setScreenshot(null);
+        toast.success(`✅ ভেরিফাইড! নতুন ব্যালেন্স: ৳${res.new_balance != null ? toBn(res.new_balance) : "—"}`);
+        setReference(""); setSenderPhone("");
         await Promise.all([
           refreshWallet(),
           listMyRecharges(user.id).then(setHistory as any),
@@ -164,11 +167,11 @@ function RechargePage() {
             <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
           </div>
           <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {wLoading ? "—" : isAdmin ? "∞" : `৳${(balance as number).toFixed(2)}`}
+            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
           </div>
           {!isAdmin && (
             <div className="mt-0.5 text-[11px] opacity-90">
-              দৈনিক ৳২ • ≈ {Math.max(0, Math.floor((Number(balance) || 0) / 2))} দিন বাকি
+              দৈনিক ৳{toBn(2)} • ≈ {toBn(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
             </div>
           )}
         </div>
@@ -182,13 +185,13 @@ function RechargePage() {
         <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে Send Money করুন</div>
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{payNumber}</div>
+            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{toBn(payNumber)}</div>
             <div className="text-[11px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • অটো ভেরিফাই চালু" : ""}</div>
           </div>
           <button onClick={copyNumber} type="button"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "কপি" : "কপি"}
+            কপি
           </button>
         </div>
       </div>
@@ -204,7 +207,7 @@ function RechargePage() {
               return (
                 <button key={a} type="button" onClick={() => setAmount(String(a))}
                   className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
-                  ৳{a}
+                  ৳{toBn(a)}
                 </button>
               );
             })}
@@ -213,7 +216,7 @@ function RechargePage() {
             type="number" min={MIN_RECHARGE} required
             value={amount} onChange={(e) => setAmount(e.target.value)}
             className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
-            placeholder={`কাস্টম (কমপক্ষে ৳${MIN_RECHARGE})`}
+            placeholder={`কাস্টম (কমপক্ষে ৳${toBn(MIN_RECHARGE)})`}
           />
         </div>
 
@@ -223,19 +226,23 @@ function RechargePage() {
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
             {methods.map((m) => {
               const selected = method === m;
-              const logo = METHOD_LOGOS[m] ?? { color: "bg-slate-500", label: "•" };
+              const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40" };
               return (
                 <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? "border-primary bg-primary/10" : "border-border bg-background hover:border-primary/50"}`}>
-                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${logo.color}`}>{logo.label}</span>
-                  <span className="truncate">{m}</span>
+                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
+                  {meta.logo ? (
+                    <img src={meta.logo} alt={meta.bn} loading="lazy"
+                      className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-0.5"
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+                  ) : null}
+                  <span className="truncate">{meta.bn}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* TrxID + sender in a compact grid */}
+        {/* TrxID + sender */}
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-semibold">TrxID / রেফারেন্স</label>
@@ -259,40 +266,6 @@ function RechargePage() {
             />
           </div>
         </div>
-
-        {/* Screenshot — collapsed */}
-        <details className="rounded-lg border border-border bg-background/50">
-          <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground">
-            📎 পেমেন্ট স্ক্রিনশট যুক্ত করুন <span className="font-normal">(ঐচ্ছিক)</span>
-          </summary>
-          <div className="border-t border-border p-3">
-            <div className="mb-2 flex justify-end">
-              <QrUploadBridge purpose="payment_proof" label="ফোন থেকে"
-                onUploaded={(url, path) => setScreenshot({ url, path })}
-                onCleared={() => setScreenshot(null)} />
-            </div>
-            {screenshot ? (
-              <div className="flex items-start gap-3 rounded-lg border border-success/40 bg-success/5 p-2">
-                <img src={screenshot.url} alt="" className="h-16 w-16 rounded-md border border-border object-cover" />
-                <button type="button" onClick={() => setScreenshot(null)} className="text-[11px] font-semibold text-destructive hover:underline">সরান</button>
-              </div>
-            ) : (
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background p-3 text-xs text-muted-foreground hover:border-primary/50">
-                <Upload className="h-4 w-4 text-primary" /> ছবি বাছাই করুন
-                <input type="file" accept="image/*" className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0]; if (!f || !user) return;
-                    const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
-                    const path = `${user.id}/recharge/${Date.now()}.${ext}`;
-                    const { error } = await supabase.storage.from("mobile-uploads").upload(path, f, { contentType: f.type, upsert: true });
-                    if (error) { toast.error(error.message); return; }
-                    const { data: signed } = await supabase.storage.from("mobile-uploads").createSignedUrl(path, 3600);
-                    if (signed?.signedUrl) setScreenshot({ url: signed.signedUrl, path });
-                  }} />
-              </label>
-            )}
-          </div>
-        </details>
 
         {/* Submit */}
         {autoEligible ? (
@@ -342,7 +315,7 @@ function RechargePage() {
                 {history.map((h) => (
                   <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border bg-background p-3 text-xs">
                     <div className="min-w-0 flex-1">
-                      <div className="font-semibold">৳ {h.amount} • {h.method}</div>
+                      <div className="font-semibold">৳ {toBn(h.amount)} • {bnMethod(h.method)}</div>
                       <div className="break-all text-[10px] text-muted-foreground">
                         {formatBnDateTime(h.created_at)} • {h.reference}
                       </div>
@@ -373,9 +346,9 @@ function RechargePage() {
                         <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{formatBnDateTime(t.created_at)}</td>
                         <td className="px-2 py-1.5">{TX_LABEL[t.kind] ?? t.kind}</td>
                         <td className={`px-2 py-1.5 text-right font-semibold ${t.amount >= 0 ? "text-emerald-500" : "text-destructive"}`}>
-                          {t.amount >= 0 ? "+" : ""}{t.amount}
+                          {t.amount >= 0 ? "+" : "−"}{toBn(Math.abs(t.amount))}
                         </td>
-                        <td className="px-2 py-1.5 text-right">{t.balance_after ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right">{t.balance_after != null ? toBn(t.balance_after) : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
