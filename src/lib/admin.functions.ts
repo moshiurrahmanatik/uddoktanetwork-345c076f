@@ -322,7 +322,7 @@ export const adminGetUserLabels = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { ids: string[] }) => {
     if (!Array.isArray(input.ids)) throw new Error("ids required");
-    return { ids: Array.from(new Set(input.ids)).slice(0, 200) };
+    return { ids: Array.from(new Set(input.ids)).slice(0, 2000) };
   })
   .handler(async ({ context, data }) => {
     const admin = getAdmin();
