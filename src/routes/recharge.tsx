@@ -289,11 +289,15 @@ function RechargePage() {
               required
               value={reference}
               onChange={(e) => setReference(e.target.value.toUpperCase().replace(/\s+/g, ""))}
-              minLength={REF_RULES[method]?.min ?? 8}
-              maxLength={REF_RULES[method]?.max ?? 20}
-              placeholder={REF_RULES[method]?.hint ?? "TrxID"}
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 font-mono text-sm uppercase tracking-wider"
+              minLength={rule.min}
+              maxLength={rule.max}
+              placeholder={rule.hint}
+              aria-invalid={reference.length > 0 && !refValid}
+              className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm uppercase tracking-wider ${reference.length === 0 ? "border-border" : refValid ? "border-emerald-500/60" : "border-destructive"}`}
             />
+            <p className={`mt-1 text-[10px] ${reference.length === 0 ? "text-muted-foreground" : refValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+              {reference.length === 0 ? rule.hint : refValid ? "✓ সঠিক ফরম্যাট" : `✗ ${rule.hint}`}
+            </p>
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold">প্রেরকের নাম্বার <span className="text-destructive">*</span></label>
@@ -301,8 +305,12 @@ function RechargePage() {
               value={senderPhone}
               onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
               placeholder="01XXXXXXXXX" inputMode="numeric" required
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 font-mono text-sm tracking-wider"
+              aria-invalid={senderPhone.length > 0 && !phoneValid}
+              className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm tracking-wider ${senderPhone.length === 0 ? "border-border" : phoneValid ? "border-emerald-500/60" : "border-destructive"}`}
             />
+            <p className={`mt-1 text-[10px] ${senderPhone.length === 0 ? "text-muted-foreground" : phoneValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+              {senderPhone.length === 0 ? "১১ ডিজিটের নাম্বার (01…)" : phoneValid ? "✓ সঠিক নাম্বার" : "✗ ১১ ডিজিটের নাম্বার (01…)"}
+            </p>
           </div>
         </div>
 
