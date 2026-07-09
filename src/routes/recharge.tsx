@@ -105,6 +105,14 @@ function RechargePage() {
   const mode = payment?.mode ?? "manual";
   const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
+  // ----- Inline validation -----
+  const amt = Number(amount);
+  const amtValid = Number.isFinite(amt) && amt >= MIN_RECHARGE;
+  const rule = REF_RULES[method] ?? REF_RULES.bKash;
+  const refValid = rule.pattern.test(reference);
+  const phoneValid = /^01[0-9]{9}$/.test(senderPhone);
+  const formValid = amtValid && refValid && phoneValid;
+
   useEffect(() => {
     if (!user) return;
     listMyRecharges(user.id).then(setHistory as any);
