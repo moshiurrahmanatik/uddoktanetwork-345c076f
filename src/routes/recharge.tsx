@@ -20,7 +20,16 @@ import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 import { formatBnDateTime } from "@/lib/utils";
 
 export const Route = createFileRoute("/recharge")({
-  head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
+  head: () => ({
+    meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }],
+    links: [
+      { rel: "preconnect", href: "https://logo.clearbit.com", crossOrigin: "" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/bkash.com" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/nagad.com.bd" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/dutchbanglabank.com" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/upaybd.com" },
+    ],
+  }),
   component: RechargePage,
 });
 
@@ -38,15 +47,41 @@ const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hin
 
 const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
 
-// Bangla name + online logo for each method
-const METHODS: Record<string, { bn: string; logo: string; ring: string }> = {
-  bKash:  { bn: "বিকাশ",  logo: "https://logo.clearbit.com/bkash.com",           ring: "ring-pink-500/40" },
-  Nagad:  { bn: "নগদ",    logo: "https://logo.clearbit.com/nagad.com.bd",         ring: "ring-orange-500/40" },
-  Rocket: { bn: "রকেট",   logo: "https://logo.clearbit.com/dutchbanglabank.com",  ring: "ring-purple-500/40" },
-  Upay:   { bn: "উপায়",   logo: "https://logo.clearbit.com/upaybd.com",           ring: "ring-cyan-500/40" },
-  "ব্যাংক": { bn: "ব্যাংক", logo: "https://cdn-icons-png.flaticon.com/128/2830/2830284.png", ring: "ring-slate-500/40" },
+// Bangla name + online logo + fallback colors for each method
+const METHODS: Record<string, { bn: string; logo: string; ring: string; bg: string; short: string }> = {
+  bKash:  { bn: "বিকাশ",  logo: "https://logo.clearbit.com/bkash.com",           ring: "ring-pink-500/40",   bg: "bg-pink-500",   short: "বি" },
+  Nagad:  { bn: "নগদ",    logo: "https://logo.clearbit.com/nagad.com.bd",         ring: "ring-orange-500/40", bg: "bg-orange-500", short: "ন" },
+  Rocket: { bn: "রকেট",   logo: "https://logo.clearbit.com/dutchbanglabank.com",  ring: "ring-purple-500/40", bg: "bg-purple-500", short: "র" },
+  Upay:   { bn: "উপায়",   logo: "https://logo.clearbit.com/upaybd.com",           ring: "ring-cyan-500/40",   bg: "bg-cyan-500",   short: "উ" },
+  "ব্যাংক": { bn: "ব্যাংক", logo: "https://cdn-icons-png.flaticon.com/128/2830/2830284.png", ring: "ring-slate-500/40", bg: "bg-slate-600", short: "৳" },
 };
 const bnMethod = (m: string | null | undefined) => (m ? METHODS[m]?.bn ?? m : "—");
+
+// Session-scoped cache of failed logo URLs → skip network, show fallback instantly
+const LOGO_FAIL = new Set<string>();
+
+function MethodLogo({ meta }: { meta: { bn: string; logo: string; bg: string; short: string } }) {
+  const [failed, setFailed] = useState(() => LOGO_FAIL.has(meta.logo));
+  if (failed || !meta.logo) {
+    return (
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${meta.bg}`}>
+        {meta.short}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={meta.logo}
+      alt={meta.bn}
+      loading="eager"
+      decoding="async"
+      // @ts-expect-error non-standard but supported
+      fetchpriority="high"
+      className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-0.5"
+      onError={() => { LOGO_FAIL.add(meta.logo); setFailed(true); }}
+    />
+  );
+}
 
 function RechargePage() {
   const { user } = useAuth();
@@ -69,6 +104,14 @@ function RechargePage() {
   const payNumber = payment?.payment_number || "01336633277";
   const mode = payment?.mode ?? "manual";
   const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
+
+  // ----- Inline validation -----
+  const amt = Number(amount);
+  const amtValid = Number.isFinite(amt) && amt >= MIN_RECHARGE;
+  const rule = REF_RULES[method] ?? REF_RULES.bKash;
+  const refValid = rule.pattern.test(reference);
+  const phoneValid = /^01[0-9]{9}$/.test(senderPhone);
+  const formValid = amtValid && refValid && phoneValid;
 
   useEffect(() => {
     if (!user) return;
@@ -226,15 +269,11 @@ function RechargePage() {
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
             {methods.map((m) => {
               const selected = method === m;
-              const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40" };
+              const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40", bg: "bg-slate-500", short: "•" };
               return (
                 <button key={m} type="button" onClick={() => setMethod(m)}
                   className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
-                  {meta.logo ? (
-                    <img src={meta.logo} alt={meta.bn} loading="lazy"
-                      className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-0.5"
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
-                  ) : null}
+                  <MethodLogo meta={meta} />
                   <span className="truncate">{meta.bn}</span>
                 </button>
               );
@@ -250,11 +289,15 @@ function RechargePage() {
               required
               value={reference}
               onChange={(e) => setReference(e.target.value.toUpperCase().replace(/\s+/g, ""))}
-              minLength={REF_RULES[method]?.min ?? 8}
-              maxLength={REF_RULES[method]?.max ?? 20}
-              placeholder={REF_RULES[method]?.hint ?? "TrxID"}
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 font-mono text-sm uppercase tracking-wider"
+              minLength={rule.min}
+              maxLength={rule.max}
+              placeholder={rule.hint}
+              aria-invalid={reference.length > 0 && !refValid}
+              className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm uppercase tracking-wider ${reference.length === 0 ? "border-border" : refValid ? "border-emerald-500/60" : "border-destructive"}`}
             />
+            <p className={`mt-1 text-[10px] ${reference.length === 0 ? "text-muted-foreground" : refValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+              {reference.length === 0 ? rule.hint : refValid ? "✓ সঠিক ফরম্যাট" : `✗ ${rule.hint}`}
+            </p>
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold">প্রেরকের নাম্বার <span className="text-destructive">*</span></label>
@@ -262,29 +305,33 @@ function RechargePage() {
               value={senderPhone}
               onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
               placeholder="01XXXXXXXXX" inputMode="numeric" required
-              className="h-10 w-full rounded-lg border border-border bg-background px-3 font-mono text-sm tracking-wider"
+              aria-invalid={senderPhone.length > 0 && !phoneValid}
+              className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm tracking-wider ${senderPhone.length === 0 ? "border-border" : phoneValid ? "border-emerald-500/60" : "border-destructive"}`}
             />
+            <p className={`mt-1 text-[10px] ${senderPhone.length === 0 ? "text-muted-foreground" : phoneValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+              {senderPhone.length === 0 ? "১১ ডিজিটের নাম্বার (01…)" : phoneValid ? "✓ সঠিক নাম্বার" : "✗ ১১ ডিজিটের নাম্বার (01…)"}
+            </p>
           </div>
         </div>
 
         {/* Submit */}
         {autoEligible ? (
           <div className="space-y-2">
-            <button type="button" onClick={autoVerify} disabled={autoVerifying || submitting}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:opacity-60">
+            <button type="button" onClick={autoVerify} disabled={!formValid || autoVerifying || submitting}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {autoVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
               অটো ভেরিফাই ও তাৎক্ষণিক রিচার্জ
             </button>
-            <button type="submit" disabled={submitting || autoVerifying}
-              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60">
+            <button type="submit" disabled={!formValid || submitting || autoVerifying}
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null} অথবা ম্যানুয়াল রিভিউতে পাঠান
             </button>
           </div>
         ) : (
-          <button type="submit" disabled={submitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60">
+          <button type="submit" disabled={!formValid || submitting}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            আবেদন জমা দিন
+            {formValid ? "আবেদন জমা দিন" : "ফর্ম পূরণ করুন"}
           </button>
         )}
 
