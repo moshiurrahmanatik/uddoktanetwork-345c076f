@@ -20,7 +20,16 @@ import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 import { formatBnDateTime } from "@/lib/utils";
 
 export const Route = createFileRoute("/recharge")({
-  head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
+  head: () => ({
+    meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }],
+    links: [
+      { rel: "preconnect", href: "https://logo.clearbit.com", crossOrigin: "" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/bkash.com" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/nagad.com.bd" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/dutchbanglabank.com" },
+      { rel: "preload", as: "image", href: "https://logo.clearbit.com/upaybd.com" },
+    ],
+  }),
   component: RechargePage,
 });
 
