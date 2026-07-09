@@ -217,24 +217,24 @@ function RechargePage() {
                 {QUICK_AMOUNTS.map((a) => {
                   const selected = String(a) === amount;
                   return (
-                    <button key={a} type="button" onClick={() => setAmount(String(a))}
-                      className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
-                      ৳{a}
-                    </button>
-                  );
-                })}
-              </div>
-              <input
-                type="number" min={MIN_RECHARGE}
-                value={amount} onChange={(e) => setAmount(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
-                placeholder={`কাস্টম (কমপক্ষে ৳${MIN_RECHARGE})`}
-              />
-              {amountValid && (
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
-                  ৳{amt} দিয়ে ≈ <strong>{Math.floor(amt / 2)} দিন</strong> চলবে
-                </p>
-              )}
+                  <button key={a} type="button" onClick={() => setAmount(String(a))}
+                    className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
+                    ৳{bnNum(a)}
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              type="number" min={MIN_RECHARGE}
+              value={amount} onChange={(e) => setAmount(e.target.value)}
+              className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
+              placeholder={`কাস্টম (কমপক্ষে ৳${bnNum(MIN_RECHARGE)})`}
+            />
+            {amountValid && (
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                ৳{bnNum(amt)} দিয়ে ≈ <strong>{bnNum(Math.floor(amt / 2))} দিন</strong> চলবে
+              </p>
+            )}
             </div>
             <button type="button" onClick={next} disabled={!amountValid}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50">
