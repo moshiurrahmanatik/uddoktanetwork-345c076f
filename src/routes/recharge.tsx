@@ -381,7 +381,7 @@ function RechargePage() {
                 {history.map((h) => (
                   <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border bg-background p-3 text-xs">
                     <div className="min-w-0 flex-1">
-                      <div className="font-semibold">৳ {bnNum(h.amount)} • {METHOD_META[h.method]?.label ?? h.method}</div>
+                      <div className="font-semibold">৳ {bnNum(h.amount)} • {(h.method && METHOD_META[h.method]?.label) || h.method || "—"}</div>
                       <div className="break-all text-[10px] text-muted-foreground">
                         {formatBnDateTime(h.created_at)} • {h.reference}
                       </div>
