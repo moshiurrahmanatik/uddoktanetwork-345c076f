@@ -342,9 +342,19 @@ function RechargePage() {
         </div>
       </form>
 
-      {/* History tabs */}
+      {/* History (collapsed by default) */}
       <div className="rounded-2xl border border-border bg-card shadow-card">
-        <div className="flex items-center gap-1 border-b border-border p-1">
+        <button
+          type="button"
+          onClick={() => setShowHistory((v) => !v)}
+          className="flex w-full items-center justify-between px-4 py-3 text-xs font-semibold"
+        >
+          <span className="inline-flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> আবেদন ও লেনদেন</span>
+          <span className="text-muted-foreground">{showHistory ? "লুকান ▲" : "দেখুন ▼"}</span>
+        </button>
+        {showHistory && (
+        <>
+        <div className="flex items-center gap-1 border-t border-border p-1">
           <button onClick={() => setTab("requests")}
             className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${tab === "requests" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"}`}>
             <History className="mr-1 inline h-3.5 w-3.5" /> আবেদন
