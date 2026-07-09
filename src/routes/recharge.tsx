@@ -286,7 +286,8 @@ function RechargePage() {
               const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40", bg: "bg-slate-500", short: "•" };
               return (
                 <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
+                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-transparent bg-white/80 text-foreground ring-2 shadow ${meta.ring} dark:bg-white/10` : "border-white/40 bg-white/50 backdrop-blur hover:border-fuchsia-400/60 dark:border-white/10 dark:bg-white/5"}`}>
+
                   <MethodLogo meta={meta} />
                   <span className="truncate">{meta.bn}</span>
                 </button>
