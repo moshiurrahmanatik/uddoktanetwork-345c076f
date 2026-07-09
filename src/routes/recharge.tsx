@@ -16,7 +16,7 @@ import {
 } from "@/lib/wallet";
 import { verifyPaymonRecharge } from "@/lib/paymon.functions";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
-import { formatBnDateTime } from "@/lib/utils";
+import { formatBnDateTime, bnNum } from "@/lib/utils";
 
 export const Route = createFileRoute("/recharge")({
   head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
@@ -24,21 +24,22 @@ export const Route = createFileRoute("/recharge")({
 });
 
 const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hint: string }> = {
-  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের bKash TrxID" },
-  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Nagad TrxID" },
-  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Rocket TrxID" },
-  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের Upay TrxID" },
+  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের বিকাশ TrxID" },
+  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের নগদ TrxID" },
+  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের রকেট TrxID" },
+  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের উপায় TrxID" },
   "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স" },
 };
 
 const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
 
-const METHOD_LOGOS: Record<string, { color: string; label: string }> = {
-  bKash:  { color: "bg-pink-500", label: "bK" },
-  Nagad:  { color: "bg-orange-500", label: "N" },
-  Rocket: { color: "bg-purple-500", label: "R" },
-  Upay:   { color: "bg-cyan-500", label: "U" },
-  "ব্যাংক": { color: "bg-slate-600", label: "৳" },
+// Real brand logos (Wikimedia Commons — cacheable, no key)
+const METHOD_META: Record<string, { label: string; logo?: string; bg: string }> = {
+  bKash:  { label: "বিকাশ", logo: "https://upload.wikimedia.org/wikipedia/commons/4/41/BKash_logo.svg", bg: "bg-pink-50 dark:bg-pink-950/30" },
+  Nagad:  { label: "নগদ",   logo: "https://upload.wikimedia.org/wikipedia/commons/2/26/Nagad_Logo.svg", bg: "bg-orange-50 dark:bg-orange-950/30" },
+  Rocket: { label: "রকেট",  logo: "https://upload.wikimedia.org/wikipedia/commons/8/86/Rocket_mobile_banking_logo.png", bg: "bg-purple-50 dark:bg-purple-950/30" },
+  Upay:   { label: "উপায়",  logo: "https://upay.com.bd/assets/img/upay-logo.png", bg: "bg-cyan-50 dark:bg-cyan-950/30" },
+  "ব্যাংক": { label: "ব্যাংক", bg: "bg-slate-100 dark:bg-slate-800" },
 };
 
 const STEPS = ["পরিমাণ", "পেমেন্ট", "নিশ্চিত করুন"] as const;
