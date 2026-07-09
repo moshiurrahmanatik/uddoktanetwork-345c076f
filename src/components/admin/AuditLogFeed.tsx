@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 import { adminGetUserLabels, adminListRows } from "@/lib/admin.functions";
 
-import { formatBnDateTime } from "@/lib/utils";
 async function unwrap<T>(p: Promise<T>): Promise<T> {
   try { return await p; } catch (e) {
     if (e instanceof Response) {
@@ -151,7 +150,7 @@ export function AuditLogFeed() {
                       <User2 className="h-3 w-3" /> অ্যাক্টর: <span className="text-foreground">{userLabel(r.actor_id)}</span>
                     </span>
                     <span>মালিক: <span className="text-foreground">{userLabel(r.owner_id)}</span></span>
-                    <span>{formatBnDateTime(r.created_at)}</span>
+                    <span>{new Date(r.created_at).toLocaleString("bn-BD")}</span>
                   </div>
                 </div>
               </li>

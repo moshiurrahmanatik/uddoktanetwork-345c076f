@@ -3,7 +3,6 @@
 // underlying stores (already localStorage-backed).
 import { FileSpreadsheet, FileText, Folder, X, Check } from "lucide-react";
 
-import { formatBnDateTime } from "@/lib/utils";
 export type UploadCard = {
   id: string;
   fileName: string;
@@ -96,7 +95,7 @@ export function UploadSections({
                     {u.badge ? ` · ${u.badge}` : ""}
                   </p>
                   <p className="text-[10px] text-muted-foreground/80">
-                    {formatBnDateTime(u.uploadedAt)}
+                    {new Date(u.uploadedAt).toLocaleString("bn-BD")}
                   </p>
                 </div>
                 {active && <Check className="h-4 w-4 text-primary" />}

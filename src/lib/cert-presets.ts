@@ -2,8 +2,7 @@
 // Each helper builds CertificateData and opens the preview window.
 import { printGovtCertificate, type CertificateData } from "@/lib/certificate-template";
 
-import { formatBnDate } from "@/lib/utils";
-const today = () => formatBnDate();
+const today = () => new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
 const refNo = (prefix: string) => {
   const d = new Date();
   const yy = d.getFullYear().toString().slice(-2);

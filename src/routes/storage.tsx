@@ -16,7 +16,6 @@ import {
 import { toast } from "sonner";
 import { RequireAuth } from "@/components/RequireAuth";
 
-import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/storage")({
   component: StoragePage,
   head: () => ({ meta: [{ title: "স্টোরেজ ম্যানেজমেন্ট" }] }),
@@ -180,7 +179,7 @@ function StorageInner() {
     try {
       const data = await fetchYearData(year, tables);
       if (Object.keys(data).length === 0) { toast.info("নির্বাচিত টেবিলে কোনো ডাটা নেই"); return; }
-      const parts: string[] = [`# ${year} সালের ব্যাকআপ — ${formatBnDateTime()}\n`];
+      const parts: string[] = [`# ${year} সালের ব্যাকআপ — ${new Date().toLocaleString("bn-BD")}\n`];
       for (const [table, rows] of Object.entries(data)) {
         parts.push(`\n## ${TABLE_LABELS[table] || table} (${rows.length})`);
         parts.push(tableToCsv(rows));
@@ -220,7 +219,7 @@ function StorageInner() {
         folder.file(`csv/${table}.csv`, tableToCsv(rows));
       }
       // combined CSV
-      const combined: string[] = [`# ${year} সালের ব্যাকআপ — ${formatBnDateTime()}\n`];
+      const combined: string[] = [`# ${year} সালের ব্যাকআপ — ${new Date().toLocaleString("bn-BD")}\n`];
       for (const [table, rows] of Object.entries(data)) {
         combined.push(`\n## ${TABLE_LABELS[table] || table} (${rows.length})`);
         combined.push(tableToCsv(rows));

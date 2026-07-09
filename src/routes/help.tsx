@@ -4,7 +4,6 @@ import { FeedbackSection } from "@/components/FeedbackForm";
 import { DownloadManualButton } from "@/components/DownloadManualButton";
 import { TutorialVideos } from "@/components/TutorialVideos";
 
-import { formatBnDate } from "@/lib/utils";
 const HELP_URL = "https://uddoktanetwork.com/help";
 const HELP_TITLE = "সহায়তা — কিভাবে ব্যবহার করবেন | উদ্যোক্তা নেটওয়ার্ক";
 const HELP_DESC = "ধাপে ধাপে গাইড: জন্ম নিবন্ধন ও ভোটার তালিকা আপলোড, অনুসন্ধান, ফিল্টার, এক্সপোর্ট ও কীবোর্ড শর্টকাট।";
@@ -422,7 +421,7 @@ function PrintableManual() {
       <div style={{ textAlign: "center", borderBottom: "2px solid #1a7a3f", paddingBottom: "16px", marginBottom: "24px" }}>
         <h1 style={{ fontSize: "28px", fontWeight: 700, color: "#1a7a3f", margin: 0 }}>উদ্যোক্তা নেটওয়ার্ক</h1>
         <p style={{ fontSize: "16px", margin: "8px 0 0", color: "#444" }}>ব্যবহারিক গাইড / User Manual</p>
-        <p style={{ fontSize: "11px", margin: "4px 0 0", color: "#888" }}>{formatBnDate()}</p>
+        <p style={{ fontSize: "11px", margin: "4px 0 0", color: "#888" }}>{new Date().toLocaleDateString("bn-BD")}</p>
       </div>
 
       <h2 style={h2Style}>১. পরিচিতি</h2>

@@ -11,7 +11,6 @@ import { confirm } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { installmentStore, type Installment } from "@/lib/installment-store";
 
-import { formatBnDate } from "@/lib/utils";
 export const Route = createFileRoute("/payments")({
   component: PaymentsPage,
   head: () => ({ meta: [
@@ -114,7 +113,7 @@ function PaymentsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{r.label}</div>
-                    <div className="text-xs text-muted-foreground">{r.customer_name || "—"} • {formatBnDate(r.entry_date)}</div>
+                    <div className="text-xs text-muted-foreground">{r.customer_name || "—"} • {new Date(r.entry_date).toLocaleDateString("bn-BD")}</div>
                   </div>
                   <div className="shrink-0 text-right">
                     <div className="text-sm font-bold text-destructive">{Number(r.due_amount).toFixed(0)}৳</div>

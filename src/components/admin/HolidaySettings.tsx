@@ -3,12 +3,13 @@ import { CalendarOff, Plus, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getSetting, setSetting } from "@/lib/app-settings";
 
-import { formatBnDate } from "@/lib/utils";
 type HolidaysValue = { dates: string[] };
 
 function toBnDate(d: string) {
   try {
-    return formatBnDate(d + "T00:00:00");
+    return new Date(d + "T00:00:00").toLocaleDateString("bn-BD", {
+      weekday: "long", year: "numeric", month: "long", day: "numeric",
+    });
   } catch { return d; }
 }
 

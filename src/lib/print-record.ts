@@ -1,6 +1,5 @@
 import type { BirthRecord } from "@/lib/birth-store";
 import type { Voter } from "@/lib/voter-store";
-import { formatBnDateTime } from "@/lib/utils";
 import {
   NIKOSH_FONT_CSS, PRINT_FONT_FAMILY, ORG_PRINT_CSS,
   renderOrgPrintHeader, renderOrgPrintFooter,
@@ -61,7 +60,7 @@ const row = (label: string, value: unknown, mono = false) => {
 function San(v: unknown) { return san(v); }
 
 export function printBirthRecord(r: BirthRecord) {
-  const stamp = formatBnDateTime();
+  const stamp = new Date().toLocaleString("bn-BD");
   const html = `
     <div class="head">
       <div class="head-inner">
@@ -96,7 +95,7 @@ export function printBirthRecord(r: BirthRecord) {
 }
 
 export function printVoter(v: Voter) {
-  const stamp = formatBnDateTime();
+  const stamp = new Date().toLocaleString("bn-BD");
   const html = `
     <div class="head">
       <div class="head-inner">

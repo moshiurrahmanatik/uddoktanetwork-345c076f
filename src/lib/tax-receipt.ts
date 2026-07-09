@@ -9,7 +9,7 @@ import {
   renderOrgPrintHeader, renderOrgPrintFooter, orgStore,
 } from "@/lib/org-store";
 import type { TaxRecord } from "@/lib/tax-store";
-import { formatReceiptNo, formatBnDate } from "@/lib/utils";
+import { formatReceiptNo } from "@/lib/utils";
 
 export type PaperWidth = "80mm" | "a5" | "a4";
 export type PrintMode = "print" | "download";
@@ -111,7 +111,7 @@ async function buildReceiptBody(r: TaxRecord, opts: Required<TaxReceiptOptions>)
         <tr><td class="label">আগের বকেয়া</td><td class="mono num">${bnTk(arrears)}</td></tr>
         ${paid > 0 ? `<tr><td class="label">পরিশোধিত</td><td class="mono num">${bnTk(paid)}</td></tr>` : ""}
         <tr class="total"><td class="label">মোট প্রদেয় কর</td><td class="mono num">${bnTk(totalDue)}</td></tr>
-        ${row("ইস্যুর তারিখ", formatBnDate())}
+        ${row("ইস্যুর তারিখ", new Date().toLocaleDateString("bn-BD"))}
       </table>
     </div>
 

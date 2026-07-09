@@ -18,7 +18,6 @@ import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
 import { exportListPdf } from "@/lib/list-pdf";
 
-import { formatBnDate, bnMonthName } from "@/lib/utils";
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
@@ -113,7 +112,7 @@ function ReportsPage() {
     }
     return [...map.values()].map((r) => ({
       ...r,
-      label: formatBnDate(r.date),
+      label: new Date(r.date).toLocaleDateString("bn-BD", { day: "numeric", month: "short" }),
     }));
   }, [entries, range]);
 
@@ -229,7 +228,7 @@ function ReportsPage() {
     if (error) { toast.error(error.message); return; }
     const yearEntries = (data ?? []) as LedgerEntry[];
     const monthly = Array.from({ length: 12 }, (_, i) => ({
-      month: bnMonthName(i),
+      month: new Date(y, i, 1).toLocaleDateString("bn-BD", { month: "long" }),
       services: 0, income: 0, govt: 0, expense: 0, net: 0,
     }));
     let totalSvc = 0, totalInc = 0, totalGovt = 0, totalExp = 0;
@@ -283,7 +282,7 @@ function ReportsPage() {
     const start = `${y}-${String(m).padStart(2, "0")}-01`;
     const endDate = new Date(y, m, 0); // last day of month
     const end = `${y}-${String(m).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
-    const monthName = bnMonthName(m - 1);
+    const monthName = new Date(y, m - 1, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
 
     const { data, error } = await supabase
       .from("ledger_entries").select("*")
@@ -414,7 +413,7 @@ function ReportsPage() {
                 <select value={reportMonth} onChange={(e) => setReportMonth(Number(e.target.value))}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary">
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                    <option key={m} value={m}>{bnMonthName(m - 1)}</option>
+                    <option key={m} value={m}>{new Date(2000, m - 1, 1).toLocaleDateString("bn-BD", { month: "long" })}</option>
                   ))}
                 </select>
               </div>
@@ -451,7 +450,7 @@ function ReportsPage() {
           icon={<Activity className="h-4 w-4" />}
           tone="indigo"
           label="ব্যস্ত দিন"
-          primary={insights.busiest ? formatBnDate(insights.busiest.date) : "—"}
+          primary={insights.busiest ? new Date(insights.busiest.date).toLocaleDateString("bn-BD", { day: "numeric", month: "long" }) : "—"}
           secondary={insights.busiest ? `${bn(insights.busiest.count)} টি সেবা · ${bnTk(insights.busiest.income)}` : "এই সময়ে সেবা নেই"}
         />
         <InsightTile
@@ -605,7 +604,7 @@ function ReportsPage() {
                       )}
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {formatBnDate(e.entry_date)}
+                        {new Date(e.entry_date).toLocaleDateString("bn-BD")}
                       </span>
                     </div>
                   </div>

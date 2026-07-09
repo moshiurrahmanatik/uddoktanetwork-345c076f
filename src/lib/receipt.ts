@@ -5,7 +5,7 @@ import {
   renderOrgPrintHeader, orgStore,
 } from "@/lib/org-store";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
-import { formatReceiptNo, formatBnDateTime, formatBnDate } from "@/lib/utils";
+import { formatReceiptNo } from "@/lib/utils";
 
 function esc(s: unknown) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -21,8 +21,8 @@ export async function printReceipt(e: LedgerEntry) {
 
   const total = Number(e.customer_fee) * e.quantity;
   const govt = Number(e.govt_fee) * e.quantity;
-  const date = formatBnDate(e.entry_date);
-  const stamp = formatBnDateTime();
+  const date = new Date(e.entry_date).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+  const stamp = new Date().toLocaleString("bn-BD");
   const org = orgStore.get();
 
   const w = window.open("", "_blank", "width=420,height=720");

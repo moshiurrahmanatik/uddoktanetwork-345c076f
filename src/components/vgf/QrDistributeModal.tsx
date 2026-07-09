@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { toBn, type VgfProgram, type VgfBeneficiary } from "@/lib/vgf";
 
-import { formatBnDateTime } from "@/lib/utils";
 type Props = {
   program: VgfProgram;
   items: VgfBeneficiary[];
@@ -232,7 +231,7 @@ export function QrDistributeModal({ program, items, onClose, onChanged }: Props)
                   <div><span className="text-muted-foreground">ওয়ার্ড:</span> {result.b.ward} · {result.b.village || "—"}</div>
                   <div><span className="text-muted-foreground">এনআইডি:</span> <span className="font-mono">{result.b.nid || "—"}</span></div>
                   {result.alreadyDistributed && result.b.distributed_at && (
-                    <div className="text-xs text-muted-foreground">বিতরণের সময়: {formatBnDateTime(result.b.distributed_at)}</div>
+                    <div className="text-xs text-muted-foreground">বিতরণের সময়: {new Date(result.b.distributed_at).toLocaleString("bn-BD")}</div>
                   )}
                 </div>
                 <div className="mt-3 flex gap-2">

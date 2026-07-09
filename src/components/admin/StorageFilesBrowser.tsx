@@ -7,7 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatBytes } from "@/hooks/use-storage-quota";
 import { toast } from "sonner";
 
-import { formatBnDate } from "@/lib/utils";
 type FileItem = {
   id: string;
   bucket_id: string;
@@ -257,7 +256,7 @@ export function StorageFilesBrowser() {
                       </td>
                       <td className="p-2 text-right text-xs tabular-nums">{formatBytes(it.size_bytes)}</td>
                       <td className="p-2 text-xs text-muted-foreground">
-                        {formatBnDate(it.created_at)}
+                        {new Date(it.created_at).toLocaleDateString("bn-BD")}
                       </td>
                       <td className="p-2">
                         <button

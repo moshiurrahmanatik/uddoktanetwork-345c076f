@@ -6,7 +6,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-import { formatBnDateTime } from "@/lib/utils";
 type Notification = {
   id: string;
   user_id: string;
@@ -281,7 +280,7 @@ export function NotificationBell() {
                           <div className="text-sm font-semibold leading-tight">{n.title}</div>
                           {n.body && <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.body}</div>}
                           <div className="mt-1 text-[10px] text-muted-foreground">
-                            {formatBnDateTime(n.created_at)}
+                            {new Date(n.created_at).toLocaleString("bn-BD")}
                           </div>
                         </button>
                         <button
@@ -332,7 +331,7 @@ export function NotificationBell() {
                 )}
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Calendar className="h-3.5 w-3.5" />
-                  {formatBnDateTime(detail.created_at)}
+                  {new Date(detail.created_at).toLocaleString("bn-BD")}
                 </div>
 
                 {relatedLoading ? (

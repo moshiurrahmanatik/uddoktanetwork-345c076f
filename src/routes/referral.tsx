@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { getMyReferralStats } from "@/lib/wallet";
 
-import { formatBnDateTime } from "@/lib/utils";
 export const Route = createFileRoute("/referral")({
   head: () => ({ meta: [{ title: "রেফারেল প্রোগ্রাম — উদ্যোক্তা নেটওয়ার্ক" }] }),
   component: ReferralPage,
@@ -195,7 +194,7 @@ function ReferralPage() {
                   <div>
                     <div className="font-semibold">রেফারেল #{i + 1}</div>
                     <div className="text-[10px] text-muted-foreground">
-                      {formatBnDateTime(r.created_at)}
+                      {new Date(r.created_at).toLocaleString("bn-BD")}
                     </div>
                   </div>
                 </div>

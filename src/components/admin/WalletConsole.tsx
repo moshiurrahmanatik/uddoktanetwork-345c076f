@@ -6,7 +6,6 @@ import {
   TrendingDown, TrendingUp, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatBnDateTime } from "@/lib/utils";
 import {
   adminAdjustWallet, adminGetUserLabels, adminListRows, adminWalletOverview,
 } from "@/lib/admin.functions";
@@ -216,7 +215,7 @@ export function WalletConsole() {
                       <div className="flex flex-wrap items-center gap-x-2 text-[10px] text-muted-foreground">
                         <span className="rounded bg-muted px-1.5 py-0.5 text-foreground">{r.kind}</span>
                         {r.note && <span className="truncate">{r.note}</span>}
-                        <span className="ml-auto">{formatBnDateTime(r.created_at)}</span>
+                        <span className="ml-auto">{new Date(r.created_at).toLocaleString("bn-BD")}</span>
                       </div>
                     </div>
                   </li>
