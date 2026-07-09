@@ -61,12 +61,14 @@ const bnMethod = (m: string | null | undefined) => (m ? METHODS[m]?.bn ?? m : "â
 const LOGO_FAIL_KEY = "recharge_logo_fail_v1";
 const LOGO_FAIL = new Set<string>(
   (() => {
-    try { return JSON.parse(localStorage.getItem(LOGO_FAIL_KEY) || "[]") as string[]; }
+    if (typeof window === "undefined") return [];
+    try { return JSON.parse(window.localStorage.getItem(LOGO_FAIL_KEY) || "[]") as string[]; }
     catch { return []; }
   })(),
 );
 const persistLogoFail = () => {
-  try { localStorage.setItem(LOGO_FAIL_KEY, JSON.stringify([...LOGO_FAIL])); } catch {}
+  if (typeof window === "undefined") return;
+  try { window.localStorage.setItem(LOGO_FAIL_KEY, JSON.stringify([...LOGO_FAIL])); } catch {}
 };
 
 function MethodLogo({ meta }: { meta: { bn: string; logo: string; bg: string; short: string; ring?: string } }) {
