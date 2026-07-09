@@ -251,12 +251,18 @@ function RechargePage() {
               <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                 {methods.map((m) => {
                   const selected = method === m;
-                  const logo = METHOD_LOGOS[m] ?? { color: "bg-slate-500", label: "•" };
+                  const meta = METHOD_META[m] ?? { label: m, bg: "bg-muted" };
                   return (
                     <button key={m} type="button" onClick={() => setMethod(m)}
-                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? "border-primary bg-primary/10" : "border-border bg-background hover:border-primary/50"}`}>
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${logo.color}`}>{logo.label}</span>
-                      <span className="truncate">{m}</span>
+                      className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-semibold transition ${selected ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border bg-background hover:border-primary/50"}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md ${meta.bg}`}>
+                        {meta.logo ? (
+                          <img src={meta.logo} alt={meta.label} className="h-6 w-6 object-contain" loading="lazy" />
+                        ) : (
+                          <span className="text-xs font-bold">৳</span>
+                        )}
+                      </span>
+                      <span className="truncate">{meta.label}</span>
                     </button>
                   );
                 })}
