@@ -46,7 +46,7 @@ const METHODS: Record<string, { bn: string; logo: string; ring: string }> = {
   Upay:   { bn: "উপায়",   logo: "https://logo.clearbit.com/upaybd.com",           ring: "ring-cyan-500/40" },
   "ব্যাংক": { bn: "ব্যাংক", logo: "https://cdn-icons-png.flaticon.com/128/2830/2830284.png", ring: "ring-slate-500/40" },
 };
-const bnMethod = (m: string) => METHODS[m]?.bn ?? m;
+const bnMethod = (m: string | null | undefined) => (m ? METHODS[m]?.bn ?? m : "—");
 
 function RechargePage() {
   const { user } = useAuth();
