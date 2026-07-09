@@ -358,7 +358,7 @@ function RechargePage() {
       </form>
 
       {/* History tabs */}
-      <div className="rounded-2xl border border-border bg-card shadow-card">
+      <div className="rounded-2xl border border-white/40 bg-white/60 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
         <div className="flex items-center gap-1 border-b border-border p-1">
           <button onClick={() => setTab("requests")}
             className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${tab === "requests" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"}`}>
