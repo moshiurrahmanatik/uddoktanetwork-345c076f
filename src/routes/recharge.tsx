@@ -57,29 +57,46 @@ const METHODS: Record<string, { bn: string; logo: string; ring: string; bg: stri
 };
 const bnMethod = (m: string | null | undefined) => (m ? METHODS[m]?.bn ?? m : "—");
 
-// Session-scoped cache of failed logo URLs → skip network, show fallback instantly
-const LOGO_FAIL = new Set<string>();
+// Persistent cache of failed logo URLs (localStorage) → skip network, show fallback instantly
+const LOGO_FAIL_KEY = "recharge_logo_fail_v1";
+const LOGO_FAIL = new Set<string>(
+  (() => {
+    try { return JSON.parse(localStorage.getItem(LOGO_FAIL_KEY) || "[]") as string[]; }
+    catch { return []; }
+  })(),
+);
+const persistLogoFail = () => {
+  try { localStorage.setItem(LOGO_FAIL_KEY, JSON.stringify([...LOGO_FAIL])); } catch {}
+};
 
-function MethodLogo({ meta }: { meta: { bn: string; logo: string; bg: string; short: string } }) {
+function MethodLogo({ meta }: { meta: { bn: string; logo: string; bg: string; short: string; ring?: string } }) {
   const [failed, setFailed] = useState(() => LOGO_FAIL.has(meta.logo));
+  const [loaded, setLoaded] = useState(false);
   if (failed || !meta.logo) {
     return (
-      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${meta.bg}`}>
+      <span
+        title={`${meta.bn} — লোগো লোড হয়নি`}
+        className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ring-1 ring-white/40 ${meta.bg}`}
+      >
         {meta.short}
+        <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-destructive ring-1 ring-white" aria-hidden />
       </span>
     );
   }
   return (
-    <img
-      src={meta.logo}
-      alt={meta.bn}
-      loading="eager"
-      decoding="async"
-      // @ts-expect-error non-standard but supported
-      fetchpriority="high"
-      className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-0.5"
-      onError={() => { LOGO_FAIL.add(meta.logo); setFailed(true); }}
-    />
+    <span className={`relative flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${loaded ? "" : "animate-pulse bg-muted"}`}>
+      <img
+        src={meta.logo}
+        alt={meta.bn}
+        loading="eager"
+        decoding="async"
+        // @ts-expect-error non-standard but supported
+        fetchpriority="high"
+        className={`h-5 w-5 object-contain p-0.5 transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+        onLoad={() => setLoaded(true)}
+        onError={() => { LOGO_FAIL.add(meta.logo); persistLogoFail(); setFailed(true); }}
+      />
+    </span>
   );
 }
 
