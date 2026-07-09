@@ -267,13 +267,21 @@ function RechargePage() {
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
         {/* Amount */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold">পরিমাণ (৳)</label>
+          <label className="mb-1.5 block text-xs font-semibold">💰 পরিমাণ (৳)</label>
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-            {QUICK_AMOUNTS.map((a) => {
+            {QUICK_AMOUNTS.map((a, i) => {
               const selected = String(a) === amount;
+              const grads = [
+                "from-rose-500 to-pink-500",
+                "from-orange-500 to-amber-500",
+                "from-emerald-500 to-teal-500",
+                "from-sky-500 to-blue-500",
+                "from-violet-500 to-purple-500",
+                "from-fuchsia-500 to-pink-500",
+              ];
               return (
                 <button key={a} type="button" onClick={() => setAmount(String(a))}
-                  className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
+                  className={`rounded-xl border px-2 py-2 text-sm font-bold transition ${selected ? `border-transparent bg-gradient-to-br ${grads[i % grads.length]} text-white shadow-md scale-[1.02]` : "border-border bg-background hover:border-primary/50 hover:bg-muted/50"}`}>
                   ৳{toBn(a)}
                 </button>
               );
@@ -289,14 +297,14 @@ function RechargePage() {
 
         {/* Method */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold">মাধ্যম</label>
+          <label className="mb-1.5 block text-xs font-semibold">💳 মাধ্যম নির্বাচন করুন</label>
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
             {methods.map((m) => {
               const selected = method === m;
               const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40", bg: "bg-slate-500", short: "•" };
               return (
                 <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-xs font-bold transition ${selected ? `border-transparent ${meta.bg} text-white shadow-md scale-[1.03]` : "border-border bg-background hover:border-primary/50"}`}>
                   <MethodLogo meta={meta} />
                   <span className="truncate">{meta.bn}</span>
                 </button>
@@ -304,6 +312,7 @@ function RechargePage() {
             })}
           </div>
         </div>
+
 
         {/* TrxID + sender */}
         <div className="grid gap-3 sm:grid-cols-2">
