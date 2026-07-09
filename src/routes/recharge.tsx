@@ -317,21 +317,21 @@ function RechargePage() {
         {/* Submit */}
         {autoEligible ? (
           <div className="space-y-2">
-            <button type="button" onClick={autoVerify} disabled={autoVerifying || submitting}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:opacity-60">
+            <button type="button" onClick={autoVerify} disabled={!formValid || autoVerifying || submitting}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
               {autoVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
               অটো ভেরিফাই ও তাৎক্ষণিক রিচার্জ
             </button>
-            <button type="submit" disabled={submitting || autoVerifying}
-              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60">
+            <button type="submit" disabled={!formValid || submitting || autoVerifying}
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null} অথবা ম্যানুয়াল রিভিউতে পাঠান
             </button>
           </div>
         ) : (
-          <button type="submit" disabled={submitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:opacity-60">
+          <button type="submit" disabled={!formValid || submitting}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            আবেদন জমা দিন
+            {formValid ? "আবেদন জমা দিন" : "ফর্ম পূরণ করুন"}
           </button>
         )}
 
