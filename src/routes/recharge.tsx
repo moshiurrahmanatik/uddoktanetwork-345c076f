@@ -371,7 +371,10 @@ function RechargePage() {
           <span className="inline-flex items-center gap-1.5"><History className="h-3.5 w-3.5" /> আবেদন ও লেনদেন</span>
           <span className="text-muted-foreground">{showHistory ? "লুকান ▲" : "দেখুন ▼"}</span>
         </button>
-        {showHistory && (
+        <div
+          className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out ${showHistory ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        >
+          <div className="min-h-0 overflow-hidden">
         <>
         <div className="flex items-center gap-1 border-t border-border p-1">
           <button onClick={() => setTab("requests")}
