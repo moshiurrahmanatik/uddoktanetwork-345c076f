@@ -98,6 +98,7 @@ function RechargePage() {
   const [history, setHistory] = useState<RechargeRequest[]>([]);
   const [txs, setTxs] = useState<WalletTx[]>([]);
   const [tab, setTab] = useState<"requests" | "ledger">("requests");
+  const [showHistory, setShowHistory] = useState(false);
   const verifyPaymon = useServerFn(verifyPaymonRecharge);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
