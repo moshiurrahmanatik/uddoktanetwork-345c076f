@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Wallet as WalletIcon, ArrowLeft, Loader2, Copy, Check,
   History, CheckCircle2, XCircle, Clock, Gift, Zap, ShieldCheck,
-  Sparkles,
+  Sparkles, X, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -118,6 +118,8 @@ function RechargePage() {
   const [txs, setTxs] = useState<WalletTx[]>([]);
   const [tab, setTab] = useState<"requests" | "ledger">("requests");
   const [showHistory, setShowHistory] = useState(false);
+  const [selected, setSelected] = useState<RechargeRequest | null>(null);
+  const prevStatusRef = useRef<Map<string, RechargeRequest["status"]>>(new Map());
   const verifyPaymon = useServerFn(verifyPaymonRecharge);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
@@ -138,6 +140,36 @@ function RechargePage() {
     listMyRecharges(user.id).then(setHistory as any);
     listMyTransactions(user.id, 50).then(setTxs as any);
   }, [user]);
+
+  // Detect status transitions (pending → approved/rejected) and toast
+  useEffect(() => {
+    const prev = prevStatusRef.current;
+    for (const h of history) {
+      const old = prev.get(h.id);
+      if (old === "pending" && h.status !== "pending") {
+        if (h.status === "approved") {
+          toast.success(`রিচার্জ অনুমোদিত ✅ — ৳${toBn(h.amount)} যোগ হয়েছে`);
+          refreshWallet();
+        } else if (h.status === "rejected") {
+          toast.error(`রিচার্জ প্রত্যাখ্যাত ❌ — ৳${toBn(h.amount)}`);
+        }
+        if (selected?.id === h.id) setSelected(h);
+      }
+    }
+    prevStatusRef.current = new Map(history.map((h) => [h.id, h.status]));
+  }, [history, refreshWallet, selected?.id]);
+
+  // Auto-refresh polling while there is any pending request
+  useEffect(() => {
+    if (!user) return;
+    const hasPending = history.some((h) => h.status === "pending");
+    if (!hasPending) return;
+    const t = setInterval(() => {
+      listMyRecharges(user.id).then(setHistory as any).catch(() => {});
+    }, 5000);
+    return () => clearInterval(t);
+  }, [user, history]);
+
 
   useEffect(() => {
     if (!methods.includes(method)) setMethod(methods[0]);
@@ -265,24 +297,34 @@ function RechargePage() {
         if (pending.length === 0) return null;
         return (
           <div className="animate-fade-in rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 shadow-card">
-            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-              <Clock className="h-3.5 w-3.5" /> {toBn(pending.length)}টি রিচার্জ আবেদন পেন্ডিং
+            <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 animate-pulse" /> {toBn(pending.length)}টি রিচার্জ আবেদন পেন্ডিং</span>
+              <span className="inline-flex items-center gap-1 text-[9px] font-medium normal-case text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> স্বয়ংক্রিয় রিফ্রেশ</span>
             </div>
             <div className="space-y-1.5">
               {pending.slice(0, 3).map((p) => (
-                <div key={p.id} className="flex items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-xs">
-                  <div className="min-w-0">
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelected(p)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-left text-xs transition hover:bg-background hover:shadow-sm"
+                >
+                  <div className="min-w-0 flex-1">
                     <div className="font-semibold">৳ {toBn(p.amount)} • {bnMethod(p.method)}</div>
                     <div className="truncate text-[10px] text-muted-foreground">{formatBnDateTime(p.created_at)} • {p.reference}</div>
                   </div>
                   <StatusBadge status={p.status} />
-                </div>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                </button>
               ))}
             </div>
-            <p className="mt-2 text-[10px] text-muted-foreground">এডমিন অনুমোদন করলে ব্যালেন্সে যোগ হবে।</p>
+            <p className="mt-2 text-[10px] text-muted-foreground">বিস্তারিত দেখতে ট্যাপ করুন — স্ট্যাটাস পরিবর্তন হলে স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
           </div>
         );
       })()}
+
+      {/* Detail modal */}
+      {selected && <RechargeDetailModal req={selected} onClose={() => setSelected(null)} />}
 
       {/* Form */}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
@@ -465,6 +507,74 @@ function RechargePage() {
         </>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function RechargeDetailModal({ req, onClose }: { req: RechargeRequest; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [onClose]);
+
+  const statusUI =
+    req.status === "approved"
+      ? { icon: <CheckCircle2 className="h-6 w-6" />, label: "অনুমোদিত", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40" }
+      : req.status === "rejected"
+      ? { icon: <XCircle className="h-6 w-6" />, label: "প্রত্যাখ্যাত", cls: "bg-destructive/15 text-destructive border-destructive/40" }
+      : { icon: <Clock className="h-6 w-6 animate-pulse" />, label: "অপেক্ষমাণ", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40" };
+
+  const row = (k: string, v: React.ReactNode) => (
+    <div className="flex items-start justify-between gap-3 border-b border-border/50 py-2 text-xs last:border-0">
+      <span className="text-muted-foreground">{k}</span>
+      <span className="max-w-[60%] break-all text-right font-semibold">{v}</span>
+    </div>
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4" onClick={onClose}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-t-2xl border border-border bg-card p-4 shadow-lg animate-scale-in sm:rounded-2xl"
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm font-bold">রিচার্জ আবেদনের বিস্তারিত</h3>
+          <button onClick={onClose} className="rounded-full p-1 hover:bg-muted" aria-label="বন্ধ করুন">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className={`mb-3 flex items-center gap-3 rounded-xl border p-3 ${statusUI.cls}`}>
+          {statusUI.icon}
+          <div className="min-w-0">
+            <div className="text-[10px] font-semibold uppercase opacity-75">স্ট্যাটাস</div>
+            <div className="text-base font-bold">{statusUI.label}</div>
+          </div>
+          <div className="ml-auto text-right">
+            <div className="text-[10px] font-semibold uppercase opacity-75">পরিমাণ</div>
+            <div className="text-lg font-extrabold">৳{(Number(req.amount) || 0).toFixed(2).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d])}</div>
+          </div>
+        </div>
+
+        <div>
+          {row("মাধ্যম", bnMethod(req.method))}
+          {row("TrxID / রেফারেন্স", <span className="font-mono">{req.reference}</span>)}
+          {row("প্রেরকের নাম্বার", <span className="font-mono">{req.sender_msisdn ?? "—"}</span>)}
+          {row("আবেদনের সময়", formatBnDateTime(req.created_at))}
+          {req.reviewed_at ? row("রিভিউ সময়", formatBnDateTime(req.reviewed_at as string)) : null}
+          {req.admin_notes && row("এডমিন নোট", <span className="text-destructive">{req.admin_notes}</span>)}
+          {row("রিকোয়েস্ট আইডি", <span className="font-mono text-[10px]">{req.id}</span>)}
+        </div>
+
+        <button
+          onClick={onClose}
+          className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground hover:opacity-90"
+        >
+          বন্ধ করুন
+        </button>
       </div>
     </div>
   );
