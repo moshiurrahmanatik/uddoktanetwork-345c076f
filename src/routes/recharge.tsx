@@ -331,7 +331,7 @@ function RechargePage() {
           <button type="submit" disabled={!formValid || submitting}
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
             {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            {formValid ? "আবেদন জমা দিন" : "ফর্ম পূরণ করুন"}
+            {formValid ? "রিচার্জ করুন" : "ফর্ম পূরণ করুন"}
           </button>
         )}
 
