@@ -12,12 +12,6 @@ const BN_MONTHS = [
 const toBn = (s: string | number) =>
   String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
-/** Convert any string/number's ASCII digits to Bangla digits. */
-export function bnNum(s: string | number | null | undefined): string {
-  if (s === null || s === undefined) return "";
-  return toBn(s);
-}
-
 /** Format a date as "দিন মাস বছর" (e.g. ০৮ জুলাই ২০২৬). Defaults to now. */
 export function formatBnDate(input?: string | number | Date | null): string {
   const d = input === undefined || input === null || input === ""
