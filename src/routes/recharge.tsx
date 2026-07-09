@@ -38,15 +38,41 @@ const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hin
 
 const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
 
-// Bangla name + online logo for each method
-const METHODS: Record<string, { bn: string; logo: string; ring: string }> = {
-  bKash:  { bn: "বিকাশ",  logo: "https://logo.clearbit.com/bkash.com",           ring: "ring-pink-500/40" },
-  Nagad:  { bn: "নগদ",    logo: "https://logo.clearbit.com/nagad.com.bd",         ring: "ring-orange-500/40" },
-  Rocket: { bn: "রকেট",   logo: "https://logo.clearbit.com/dutchbanglabank.com",  ring: "ring-purple-500/40" },
-  Upay:   { bn: "উপায়",   logo: "https://logo.clearbit.com/upaybd.com",           ring: "ring-cyan-500/40" },
-  "ব্যাংক": { bn: "ব্যাংক", logo: "https://cdn-icons-png.flaticon.com/128/2830/2830284.png", ring: "ring-slate-500/40" },
+// Bangla name + online logo + fallback colors for each method
+const METHODS: Record<string, { bn: string; logo: string; ring: string; bg: string; short: string }> = {
+  bKash:  { bn: "বিকাশ",  logo: "https://logo.clearbit.com/bkash.com",           ring: "ring-pink-500/40",   bg: "bg-pink-500",   short: "বি" },
+  Nagad:  { bn: "নগদ",    logo: "https://logo.clearbit.com/nagad.com.bd",         ring: "ring-orange-500/40", bg: "bg-orange-500", short: "ন" },
+  Rocket: { bn: "রকেট",   logo: "https://logo.clearbit.com/dutchbanglabank.com",  ring: "ring-purple-500/40", bg: "bg-purple-500", short: "র" },
+  Upay:   { bn: "উপায়",   logo: "https://logo.clearbit.com/upaybd.com",           ring: "ring-cyan-500/40",   bg: "bg-cyan-500",   short: "উ" },
+  "ব্যাংক": { bn: "ব্যাংক", logo: "https://cdn-icons-png.flaticon.com/128/2830/2830284.png", ring: "ring-slate-500/40", bg: "bg-slate-600", short: "৳" },
 };
 const bnMethod = (m: string | null | undefined) => (m ? METHODS[m]?.bn ?? m : "—");
+
+// Session-scoped cache of failed logo URLs → skip network, show fallback instantly
+const LOGO_FAIL = new Set<string>();
+
+function MethodLogo({ meta }: { meta: { bn: string; logo: string; bg: string; short: string } }) {
+  const [failed, setFailed] = useState(() => LOGO_FAIL.has(meta.logo));
+  if (failed || !meta.logo) {
+    return (
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${meta.bg}`}>
+        {meta.short}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={meta.logo}
+      alt={meta.bn}
+      loading="eager"
+      decoding="async"
+      // @ts-expect-error non-standard but supported
+      fetchpriority="high"
+      className="h-5 w-5 shrink-0 rounded-full bg-white object-contain p-0.5"
+      onError={() => { LOGO_FAIL.add(meta.logo); setFailed(true); }}
+    />
+  );
+}
 
 function RechargePage() {
   const { user } = useAuth();
