@@ -141,6 +141,36 @@ function RechargePage() {
     listMyTransactions(user.id, 50).then(setTxs as any);
   }, [user]);
 
+  // Detect status transitions (pending → approved/rejected) and toast
+  useEffect(() => {
+    const prev = prevStatusRef.current;
+    for (const h of history) {
+      const old = prev.get(h.id);
+      if (old === "pending" && h.status !== "pending") {
+        if (h.status === "approved") {
+          toast.success(`রিচার্জ অনুমোদিত ✅ — ৳${toBn(h.amount)} যোগ হয়েছে`);
+          refreshWallet();
+        } else if (h.status === "rejected") {
+          toast.error(`রিচার্জ প্রত্যাখ্যাত ❌ — ৳${toBn(h.amount)}`);
+        }
+        if (selected?.id === h.id) setSelected(h);
+      }
+    }
+    prevStatusRef.current = new Map(history.map((h) => [h.id, h.status]));
+  }, [history, refreshWallet, selected?.id]);
+
+  // Auto-refresh polling while there is any pending request
+  useEffect(() => {
+    if (!user) return;
+    const hasPending = history.some((h) => h.status === "pending");
+    if (!hasPending) return;
+    const t = setInterval(() => {
+      listMyRecharges(user.id).then(setHistory as any).catch(() => {});
+    }, 5000);
+    return () => clearInterval(t);
+  }, [user, history]);
+
+
   useEffect(() => {
     if (!methods.includes(method)) setMethod(methods[0]);
   }, [methods, method]);
