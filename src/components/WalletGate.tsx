@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { Wallet as WalletIcon, Lock, ArrowRight, RefreshCw, ShieldAlert, Sparkles, Clock, LifeBuoy } from "lucide-react";
+import { Lock, RefreshCw, Sparkles, Clock, LifeBuoy, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { useWallet } from "@/hooks/use-wallet";
 
@@ -32,131 +32,116 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     const statusLabel = trialActive
       ? `ফ্রি ট্রায়াল চালু — আর ${trialDaysLeft} দিন বাকি`
       : "অ্যাকাউন্ট লক — ব্যালেন্স শেষ, রিচার্জ প্রয়োজন";
+
+    const Icon = trialActive ? Clock : Lock;
+    const accent = trialActive ? "text-primary" : "text-destructive";
+    const accentBg = trialActive ? "bg-primary/10 border-primary/15" : "bg-destructive/10 border-destructive/15";
+    const glowBg = trialActive ? "bg-primary/20" : "bg-destructive/15";
+
     return (
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="wallet-gate-title"
         aria-describedby="wallet-gate-desc"
-        aria-live="assertive"
-        className="mx-auto w-full max-w-md animate-fade-in px-3 sm:px-0"
+        className="mx-auto flex w-full max-w-[400px] items-center justify-center px-3 py-4 sm:px-0"
       >
         <span className="sr-only" role="status" aria-live="polite">{statusLabel}</span>
-        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card shadow-2xl sm:rounded-[2rem]">
-          {/* Top hero band */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4 pb-12 pt-8 text-center sm:px-6 sm:pb-14 sm:pt-10">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, hsl(var(--primary)/0.35), transparent 50%), radial-gradient(circle at 80% 80%, hsl(var(--destructive)/0.35), transparent 50%)" }} />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(hsl(0 0% 100% / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100% / 0.04) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
 
-            <div className="relative mx-auto flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24" aria-hidden="true">
-              <span className="absolute inset-0 rounded-3xl bg-white/5 backdrop-blur-sm" />
-              <span className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/15" />
-              <span className="absolute -inset-3 rounded-[2rem] border border-destructive/40 [mask-image:radial-gradient(circle,black,transparent_70%)]" />
-              {trialActive ? (
-                <Clock className="relative h-9 w-9 text-white drop-shadow sm:h-11 sm:w-11" strokeWidth={2.2} />
-              ) : (
-                <Lock className="relative h-9 w-9 text-white drop-shadow sm:h-11 sm:w-11" strokeWidth={2.2} />
-              )}
-            </div>
-
-            <div className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white/90 backdrop-blur sm:mt-5">
-              {trialActive ? (
-                <><Sparkles className="h-3 w-3" aria-hidden="true" /> Free Trial</>
-              ) : (
-                <><ShieldAlert className="h-3 w-3" aria-hidden="true" /> Account Locked</>
-              )}
+        <div className="w-full animate-fade-in rounded-[2rem] border border-border/70 bg-card p-5 shadow-2xl shadow-muted/40 sm:p-8">
+          {/* Status Badge */}
+          <div className="mb-6 flex justify-center sm:mb-8">
+            <div className="relative">
+              <div aria-hidden="true" className={`absolute inset-0 scale-150 rounded-full opacity-60 blur-xl ${glowBg}`} />
+              <div className={`relative flex h-20 w-20 items-center justify-center rounded-3xl border ${accentBg}`}>
+                <Icon className={`h-9 w-9 ${accent}`} strokeWidth={2} aria-hidden="true" />
+              </div>
             </div>
           </div>
 
-          {/* Curved divider */}
-          <svg aria-hidden="true" className="-mt-8 block h-8 w-full text-card" viewBox="0 0 100 20" preserveAspectRatio="none">
-            <path d="M0,20 Q50,0 100,20 L100,20 L0,20 Z" fill="currentColor" />
-          </svg>
-
-          {/* Body */}
-          <div className="px-4 pb-6 pt-1 text-center sm:px-6 sm:pb-7">
-            <h2 id="wallet-gate-title" className="text-lg font-extrabold tracking-tight sm:text-2xl">
-              {trialActive ? "ফ্রি ট্রায়াল সময় চলছে" : "অ্যাকাউন্ট সাময়িকভাবে লক"}
-            </h2>
-            <p id="wallet-gate-desc" className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-muted-foreground sm:text-[13px]">
+          {/* Content */}
+          <div className="mb-6 space-y-2 text-center sm:mb-8 sm:space-y-3">
+            <h1 id="wallet-gate-title" className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              {trialActive ? "ফ্রি ট্রায়াল সময় চলছে" : "একাউন্ট লক করা হয়েছে"}
+            </h1>
+            <p id="wallet-gate-desc" className="px-2 text-[13px] leading-relaxed text-muted-foreground sm:px-4 sm:text-sm">
               {trialActive
                 ? `আপনার ফ্রি ট্রায়ালের আর ${trialDaysLeft} দিন বাকি। ট্রায়াল শেষে দৈনিক ৳২ কেটে নেওয়া হবে।`
-                : "আপনার ওয়ালেট ব্যালেন্স শেষ। একটি ছোট্ট রিচার্জেই সব ফিচার আবার সাথে সাথে চালু হয়ে যাবে।"}
+                : "আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স নেই। সেবাটি পুনরায় চালু করতে রিচার্জ করুন।"}
             </p>
+          </div>
 
-            {/* Balance card */}
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border bg-gradient-to-br from-muted/50 to-background px-3 py-3 sm:mt-5 sm:px-4">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive" aria-hidden="true">
-                  <WalletIcon className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 text-left">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">বর্তমান ব্যালেন্স</div>
-                  <div className="truncate text-base font-extrabold leading-tight text-destructive sm:text-lg" aria-label={`বর্তমান ব্যালেন্স ${bal} টাকা`}>৳ {bal}</div>
-                </div>
-              </div>
-              <span className="shrink-0 rounded-full bg-destructive/10 px-2.5 py-1 text-[10px] font-bold text-destructive">কম</span>
+          {/* Balance Card */}
+          <div className="mb-6 flex w-full flex-col items-center rounded-2xl border border-border bg-muted/40 p-4 sm:mb-8 sm:p-5">
+            <span className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">
+              বর্তমান ব্যালেন্স
+            </span>
+            <div
+              className={`flex items-baseline gap-1 text-2xl font-bold tabular-nums sm:text-3xl ${bal === "0.00" ? "text-destructive" : "text-foreground"}`}
+              aria-label={`বর্তমান ব্যালেন্স ${bal} টাকা`}
+            >
+              <span className="text-base font-medium sm:text-lg">৳</span>
+              {bal}
             </div>
+          </div>
 
-            {/* Actions */}
+          {/* Actions */}
+          <div className="w-full space-y-2 sm:space-y-3">
             <Link
               to="/recharge"
               aria-label="রিচার্জ পেজে যান এবং অ্যাকাউন্ট আনলক করুন"
-              className="group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary/80 px-4 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:shadow-xl hover:shadow-primary/40 active:scale-[0.98] sm:px-6 sm:py-3.5"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:py-4"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" /> এখনই রিচার্জ করুন
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              ব্যালেন্স রিচার্জ করুন
             </Link>
             <button
               type="button"
               onClick={() => refresh()}
               aria-label="ওয়ালেট ব্যালেন্স আবার যাচাই করুন"
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:py-3"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> আবার যাচাই করুন
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              রিফ্রেশ করুন
             </button>
+          </div>
 
-            {/* Support CTA */}
-            <div className="mt-4 rounded-2xl border border-dashed border-border bg-muted/30 p-3 text-left">
-              <div className="flex items-start gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
-                  <LifeBuoy className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[12px] font-bold">সাহায্য প্রয়োজন?</div>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    রিচার্জ বা অ্যাকাউন্ট সংক্রান্ত সমস্যায় সাপোর্ট টিমের সাথে যোগাযোগ করুন।
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Link
-                      to="/support"
-                      aria-label="সাপোর্ট পেজে যান এবং সাহায্য নিন"
-                      className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <LifeBuoy className="h-3 w-3" aria-hidden="true" /> সাপোর্ট
-                    </Link>
-                    <Link
-                      to="/ticket"
-                      aria-label="নতুন সাপোর্ট টিকিট খুলুন"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      টিকিট খুলুন
-                    </Link>
-                    <Link
-                      to="/contact"
-                      aria-label="যোগাযোগ পেজে যান"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      যোগাযোগ
-                    </Link>
-                  </div>
-                </div>
-              </div>
+          {/* Support Block */}
+          <div className="mt-6 w-full border-t border-border pt-5 sm:mt-8 sm:pt-6">
+            <div className="mb-2 grid grid-cols-3 gap-2">
+              <Link
+                to="/support"
+                aria-label="সাপোর্ট পেজে যান"
+                className="flex flex-col items-center gap-1 rounded-xl border border-transparent bg-muted/40 p-2.5 transition-all hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <LifeBuoy className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span className="text-[10px] font-semibold text-foreground">সাপোর্ট</span>
+              </Link>
+              <Link
+                to="/ticket"
+                aria-label="নতুন সাপোর্ট টিকিট খুলুন"
+                className="flex flex-col items-center gap-1 rounded-xl border border-transparent bg-muted/40 p-2.5 transition-all hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="M3 15h6"/><path d="M3 12h6"/><path d="M3 18h6"/></svg>
+                <span className="text-[10px] font-semibold text-foreground">টিকিট</span>
+              </Link>
+              <Link
+                to="/contact"
+                aria-label="যোগাযোগ পেজে যান"
+                className="flex flex-col items-center gap-1 rounded-xl border border-transparent bg-muted/40 p-2.5 transition-all hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span className="text-[10px] font-semibold text-foreground">যোগাযোগ</span>
+              </Link>
             </div>
-
-            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground sm:mt-4">
-              রিচার্জ অনুমোদনের সাথে সাথেই সব ফিচার স্বয়ংক্রিয়ভাবে আনলক হবে।
-            </p>
+            <Link
+              to="/help"
+              aria-label="সাহায্য কেন্দ্রে যান"
+              className="group flex items-center justify-between rounded-xl border border-transparent bg-muted/30 px-3 py-2.5 transition-all hover:border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="text-xs font-medium text-muted-foreground">সাহায্য প্রয়োজন? আমরা সাথে আছি</span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>
