@@ -152,15 +152,16 @@ export function WalletConsole() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Top wallets */}
         <div className="rounded-xl border border-border bg-card">
-          <div className="border-b border-border px-4 py-2.5 text-xs font-semibold">
-            শীর্ষ ব্যালেন্সধারী
+          <div className="flex items-center justify-between border-b border-border px-4 py-2.5 text-xs font-semibold">
+            <span>সব ইউজার ওয়ালেট</span>
+            <span className="text-[10px] font-normal text-muted-foreground">{filteredTop.length.toLocaleString("bn-BD")} জন</span>
           </div>
           {ov.isLoading ? (
             <div className="p-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-primary" /></div>
           ) : filteredTop.length === 0 ? (
             <div className="p-10 text-center text-xs text-muted-foreground">কোনো ওয়ালেট নেই।</div>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="max-h-[480px] divide-y divide-border overflow-y-auto">
               {filteredTop.map((r) => {
                 const bal = Number(r.balance ?? 0);
                 return (
@@ -179,7 +180,7 @@ export function WalletConsole() {
                         onClick={() => setTarget({ userId: r.user_id, label: userLabel(r.user_id) })}
                         className="rounded-md bg-primary/15 px-2 py-1 text-[10px] font-semibold text-primary hover:bg-primary/25"
                       >
-                        সমন্বয়
+                        এডিট
                       </button>
                     </div>
                   </li>
