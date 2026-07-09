@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { Wallet, RefreshCw, Sparkles, Clock, LifeBuoy, ChevronRight } from "lucide-react";
+import { Wallet as WalletIcon, RefreshCw, Sparkles, Clock, LifeBuoy, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { useWallet } from "@/hooks/use-wallet";
 
@@ -17,9 +17,9 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     if (!insufficient) return;
     if (toastedFor.current === path) return;
     toastedFor.current = path;
-    toast.error("ফিচারটি লক — ব্যালেন্স শেষ", {
+    toast.error("রিচার্জ প্রয়োজন", {
       id: "wallet-locked",
-      description: "ব্যবহার চালিয়ে যেতে রিচার্জ করুন।",
+      description: "ব্যালেন্স শেষ হয়ে গেছে। সেবাটি চালু রাখতে রিচার্জ করুন।",
       duration: 4500,
     });
   }, [path, insufficient, loading, isAdmin]);
@@ -31,12 +31,12 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
     const bal = (balance as number)?.toFixed(2) ?? "0.00";
     const statusLabel = trialActive
       ? `ফ্রি ট্রায়াল চালু — আর ${trialDaysLeft} দিন বাকি`
-      : "অ্যাকাউন্ট লক — ব্যালেন্স শেষ, রিচার্জ প্রয়োজন";
+      : "ব্যালেন্স শেষ — সেবাটি চালু রাখতে রিচার্জ করুন";
 
-    const Icon = trialActive ? Clock : Lock;
-    const accent = trialActive ? "text-primary" : "text-destructive";
-    const accentBg = trialActive ? "bg-primary/10 border-primary/15" : "bg-destructive/10 border-destructive/15";
-    const glowBg = trialActive ? "bg-primary/20" : "bg-destructive/15";
+    const Icon = trialActive ? Clock : WalletIcon;
+    const accent = trialActive ? "text-primary" : "text-primary";
+    const accentBg = trialActive ? "bg-primary/10 border-primary/15" : "bg-primary/10 border-primary/15";
+    const glowBg = trialActive ? "bg-primary/20" : "bg-primary/20";
 
     return (
       <div
@@ -62,12 +62,12 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
           {/* Content */}
           <div className="mb-6 space-y-2 text-center sm:mb-8 sm:space-y-3">
             <h1 id="wallet-gate-title" className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {trialActive ? "ফ্রি ট্রায়াল সময় চলছে" : "একাউন্ট লক করা হয়েছে"}
+              {trialActive ? "ফ্রি ট্রায়াল সময় চলছে" : "একটু রিচার্জ প্রয়োজন"}
             </h1>
             <p id="wallet-gate-desc" className="px-2 text-[13px] leading-relaxed text-muted-foreground sm:px-4 sm:text-sm">
               {trialActive
                 ? `আপনার ফ্রি ট্রায়ালের আর ${trialDaysLeft} দিন বাকি। ট্রায়াল শেষে দৈনিক ৳২ কেটে নেওয়া হবে।`
-                : "আপনার একাউন্টে পর্যাপ্ত ব্যালেন্স নেই। সেবাটি পুনরায় চালু করতে রিচার্জ করুন।"}
+                : "আপনার ওয়ালেটে ব্যালেন্স শেষ হয়ে গেছে, তাই আপাতত এই সেবাটি ব্যবহার করা যাচ্ছে না। রিচার্জ করলেই আবার সাথে সাথে চালু হয়ে যাবে।"}
             </p>
           </div>
 
