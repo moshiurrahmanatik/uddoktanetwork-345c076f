@@ -116,6 +116,44 @@ export function WalletGate({ children }: { children: React.ReactNode }) {
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> আবার যাচাই করুন
             </button>
 
+            {/* Support CTA */}
+            <div className="mt-4 rounded-2xl border border-dashed border-border bg-muted/30 p-3 text-left">
+              <div className="flex items-start gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+                  <LifeBuoy className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12px] font-bold">সাহায্য প্রয়োজন?</div>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    রিচার্জ বা অ্যাকাউন্ট সংক্রান্ত সমস্যায় সাপোর্ট টিমের সাথে যোগাযোগ করুন।
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Link
+                      to="/support"
+                      aria-label="সাপোর্ট পেজে যান এবং সাহায্য নিন"
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <LifeBuoy className="h-3 w-3" aria-hidden="true" /> সাপোর্ট
+                    </Link>
+                    <Link
+                      to="/ticket"
+                      aria-label="নতুন সাপোর্ট টিকিট খুলুন"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      টিকিট খুলুন
+                    </Link>
+                    <Link
+                      to="/contact"
+                      aria-label="যোগাযোগ পেজে যান"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      যোগাযোগ
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground sm:mt-4">
               রিচার্জ অনুমোদনের সাথে সাথেই সব ফিচার স্বয়ংক্রিয়ভাবে আনলক হবে।
             </p>
