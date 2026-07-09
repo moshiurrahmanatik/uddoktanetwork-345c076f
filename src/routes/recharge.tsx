@@ -199,7 +199,7 @@ function RechargePage() {
                     done ? "bg-emerald-500 text-white" : active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                  {done ? <Check className="h-3.5 w-3.5" /> : bnNum(i + 1)}
                 </button>
                 <span className={`hidden text-xs font-semibold sm:inline ${active ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
                 {i < STEPS.length - 1 && <div className={`h-0.5 flex-1 rounded ${done ? "bg-emerald-500" : "bg-muted"}`} />}
