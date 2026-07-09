@@ -198,49 +198,62 @@ function RechargePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="relative mx-auto max-w-2xl space-y-4">
+      {/* Colorful ambient background */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-pink-500/30 blur-3xl" />
+        <div className="absolute top-1/3 -right-24 h-72 w-72 rounded-full bg-cyan-400/30 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-violet-500/30 blur-3xl" />
+      </div>
+
       <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
       </Link>
 
-      {/* Balance strip */}
-      <div className="flex items-center justify-between rounded-2xl border border-primary/30 bg-gradient-to-r from-primary to-primary/80 p-4 text-primary-foreground shadow-card">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-90">
-            <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
-          </div>
-          <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
-          </div>
-          {!isAdmin && (
-            <div className="mt-0.5 text-[11px] opacity-90">
-              দৈনিক ৳{toBn(2)} • ≈ {toBn(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
+      {/* Balance strip — glass */}
+      <div className="relative overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-br from-fuchsia-500/80 via-violet-500/80 to-cyan-500/80 p-4 text-white shadow-xl backdrop-blur-xl">
+        <div className="absolute inset-0 -z-10 bg-white/5" />
+        <div className="flex items-center justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-90">
+              <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
             </div>
-          )}
+            <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl drop-shadow">
+              {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
+            </div>
+            {!isAdmin && (
+              <div className="mt-0.5 text-[11px] opacity-95">
+                দৈনিক ৳{toBn(2)} • ≈ {toBn(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
+              </div>
+            )}
+          </div>
+          <Link to="/referral" className="hidden shrink-0 items-center gap-1.5 rounded-xl border border-white/40 bg-white/20 px-3 py-2 text-xs font-semibold backdrop-blur hover:bg-white/30 sm:inline-flex">
+            <Gift className="h-3.5 w-3.5" /> রেফার
+          </Link>
         </div>
-        <Link to="/referral" className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold backdrop-blur hover:bg-white/25 sm:inline-flex">
-          <Gift className="h-3.5 w-3.5" /> রেফার করুন
-        </Link>
       </div>
 
-      {/* Pay-to number */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে Send Money করুন</div>
+      {/* Pay-to number — glass */}
+      <div className="rounded-2xl border border-white/40 bg-white/60 p-4 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <Sparkles className="h-3 w-3 text-fuchsia-500" /> এই নাম্বারে Send Money করুন
+        </div>
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{payNumber}</div>
+            <div className="select-all break-all bg-gradient-to-r from-fuchsia-600 via-violet-600 to-cyan-600 bg-clip-text font-mono text-2xl font-extrabold tracking-wider text-transparent sm:text-3xl">{payNumber}</div>
             <div className="text-[11px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • অটো ভেরিফাই চালু" : ""}</div>
           </div>
           <button onClick={copyNumber} type="button"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90">
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:opacity-90">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             কপি
           </button>
         </div>
       </div>
 
-      {/* Form */}
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
+      {/* Form — glass */}
+      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-white/40 bg-white/60 p-4 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:p-5">
+
         {/* Amount */}
         <div>
           <label className="mb-1.5 block text-xs font-semibold">পরিমাণ (৳)</label>
