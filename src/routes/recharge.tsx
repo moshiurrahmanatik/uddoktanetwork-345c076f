@@ -228,7 +228,7 @@ function RechargePage() {
         <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে Send Money করুন</div>
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{toBn(payNumber)}</div>
+            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{payNumber}</div>
             <div className="text-[11px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • অটো ভেরিফাই চালু" : ""}</div>
           </div>
           <button onClick={copyNumber} type="button"
