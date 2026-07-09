@@ -16,7 +16,7 @@ import {
 } from "@/lib/wallet";
 import { verifyPaymonRecharge } from "@/lib/paymon.functions";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
-import { formatBnDateTime } from "@/lib/utils";
+import { formatBnDateTime, bnNum } from "@/lib/utils";
 
 export const Route = createFileRoute("/recharge")({
   head: () => ({ meta: [{ title: "রিচার্জ ও ব্যালেন্স — উদ্যোক্তা নেটওয়ার্ক" }] }),
@@ -24,21 +24,22 @@ export const Route = createFileRoute("/recharge")({
 });
 
 const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hint: string }> = {
-  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের bKash TrxID" },
-  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Nagad TrxID" },
-  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের Rocket TrxID" },
-  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের Upay TrxID" },
+  bKash:  { min: 10, max: 10, pattern: /^[A-Z0-9]{10}$/,    hint: "১০ অক্ষরের বিকাশ TrxID" },
+  Nagad:  { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের নগদ TrxID" },
+  Rocket: { min: 8,  max: 12, pattern: /^[A-Z0-9]{8,12}$/,  hint: "৮–১২ অক্ষরের রকেট TrxID" },
+  Upay:   { min: 8,  max: 14, pattern: /^[A-Z0-9]{8,14}$/,  hint: "৮–১৪ অক্ষরের উপায় TrxID" },
   "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স" },
 };
 
 const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
 
-const METHOD_LOGOS: Record<string, { color: string; label: string }> = {
-  bKash:  { color: "bg-pink-500", label: "bK" },
-  Nagad:  { color: "bg-orange-500", label: "N" },
-  Rocket: { color: "bg-purple-500", label: "R" },
-  Upay:   { color: "bg-cyan-500", label: "U" },
-  "ব্যাংক": { color: "bg-slate-600", label: "৳" },
+// Real brand logos (Wikimedia Commons — cacheable, no key)
+const METHOD_META: Record<string, { label: string; logo?: string; bg: string }> = {
+  bKash:  { label: "বিকাশ", logo: "https://upload.wikimedia.org/wikipedia/commons/4/41/BKash_logo.svg", bg: "bg-pink-50 dark:bg-pink-950/30" },
+  Nagad:  { label: "নগদ",   logo: "https://upload.wikimedia.org/wikipedia/commons/2/26/Nagad_Logo.svg", bg: "bg-orange-50 dark:bg-orange-950/30" },
+  Rocket: { label: "রকেট",  logo: "https://upload.wikimedia.org/wikipedia/commons/8/86/Rocket_mobile_banking_logo.png", bg: "bg-purple-50 dark:bg-purple-950/30" },
+  Upay:   { label: "উপায়",  logo: "https://upay.com.bd/assets/img/upay-logo.png", bg: "bg-cyan-50 dark:bg-cyan-950/30" },
+  "ব্যাংক": { label: "ব্যাংক", bg: "bg-slate-100 dark:bg-slate-800" },
 };
 
 const STEPS = ["পরিমাণ", "পেমেন্ট", "নিশ্চিত করুন"] as const;
@@ -169,11 +170,11 @@ function RechargePage() {
             <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
           </div>
           <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {wLoading ? "—" : isAdmin ? "∞" : `৳${(balance as number).toFixed(2)}`}
+            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnNum((balance as number).toFixed(2))}`}
           </div>
           {!isAdmin && (
             <div className="mt-0.5 text-[11px] opacity-90">
-              দৈনিক ৳২ • ≈ {Math.max(0, Math.floor((Number(balance) || 0) / 2))} দিন বাকি
+              দৈনিক ৳২ • ≈ {bnNum(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
             </div>
           )}
         </div>
@@ -198,7 +199,7 @@ function RechargePage() {
                     done ? "bg-emerald-500 text-white" : active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                  {done ? <Check className="h-3.5 w-3.5" /> : bnNum(i + 1)}
                 </button>
                 <span className={`hidden text-xs font-semibold sm:inline ${active ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
                 {i < STEPS.length - 1 && <div className={`h-0.5 flex-1 rounded ${done ? "bg-emerald-500" : "bg-muted"}`} />}
@@ -216,24 +217,24 @@ function RechargePage() {
                 {QUICK_AMOUNTS.map((a) => {
                   const selected = String(a) === amount;
                   return (
-                    <button key={a} type="button" onClick={() => setAmount(String(a))}
-                      className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
-                      ৳{a}
-                    </button>
-                  );
-                })}
-              </div>
-              <input
-                type="number" min={MIN_RECHARGE}
-                value={amount} onChange={(e) => setAmount(e.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
-                placeholder={`কাস্টম (কমপক্ষে ৳${MIN_RECHARGE})`}
-              />
-              {amountValid && (
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
-                  ৳{amt} দিয়ে ≈ <strong>{Math.floor(amt / 2)} দিন</strong> চলবে
-                </p>
-              )}
+                  <button key={a} type="button" onClick={() => setAmount(String(a))}
+                    className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
+                    ৳{bnNum(a)}
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              type="number" min={MIN_RECHARGE}
+              value={amount} onChange={(e) => setAmount(e.target.value)}
+              className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
+              placeholder={`কাস্টম (কমপক্ষে ৳${bnNum(MIN_RECHARGE)})`}
+            />
+            {amountValid && (
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                ৳{bnNum(amt)} দিয়ে ≈ <strong>{bnNum(Math.floor(amt / 2))} দিন</strong> চলবে
+              </p>
+            )}
             </div>
             <button type="button" onClick={next} disabled={!amountValid}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50">
@@ -250,12 +251,18 @@ function RechargePage() {
               <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                 {methods.map((m) => {
                   const selected = method === m;
-                  const logo = METHOD_LOGOS[m] ?? { color: "bg-slate-500", label: "•" };
+                  const meta = METHOD_META[m] ?? { label: m, bg: "bg-muted" };
                   return (
                     <button key={m} type="button" onClick={() => setMethod(m)}
-                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? "border-primary bg-primary/10" : "border-border bg-background hover:border-primary/50"}`}>
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${logo.color}`}>{logo.label}</span>
-                      <span className="truncate">{m}</span>
+                      className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-[11px] font-semibold transition ${selected ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border bg-background hover:border-primary/50"}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md ${meta.bg}`}>
+                        {meta.logo ? (
+                          <img src={meta.logo} alt={meta.label} className="h-6 w-6 object-contain" loading="lazy" />
+                        ) : (
+                          <span className="text-xs font-bold">৳</span>
+                        )}
+                      </span>
+                      <span className="truncate">{meta.label}</span>
                     </button>
                   );
                 })}
@@ -263,9 +270,9 @@ function RechargePage() {
             </div>
 
             <div className="rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে ৳{amt} Send Money করুন</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে ৳{bnNum(amt)} Send Money করুন</div>
               <div className="mt-1 flex items-center gap-2">
-                <div className="min-w-0 flex-1 select-all break-all font-mono text-xl font-extrabold tracking-wider sm:text-2xl">{payNumber}</div>
+                <div className="min-w-0 flex-1 select-all break-all font-mono text-xl font-extrabold tracking-wider sm:text-2xl">{bnNum(payNumber)}</div>
                 <button onClick={copyNumber} type="button"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:opacity-90">
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -292,9 +299,9 @@ function RechargePage() {
         {step === 2 && (
           <div className="space-y-4">
             <div className="rounded-xl bg-muted/50 p-3 text-xs">
-              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">পরিমাণ</span><span className="font-bold">৳{amt}</span></div>
-              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">মাধ্যম</span><span className="font-semibold">{method}</span></div>
-              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">প্রাপক</span><span className="font-mono">{payNumber}</span></div>
+              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">পরিমাণ</span><span className="font-bold">৳{bnNum(amt)}</span></div>
+              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">মাধ্যম</span><span className="font-semibold">{METHOD_META[method]?.label ?? method}</span></div>
+              <div className="flex justify-between py-0.5"><span className="text-muted-foreground">প্রাপক</span><span className="font-mono">{bnNum(payNumber)}</span></div>
             </div>
 
             <div>
@@ -374,7 +381,7 @@ function RechargePage() {
                 {history.map((h) => (
                   <div key={h.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border bg-background p-3 text-xs">
                     <div className="min-w-0 flex-1">
-                      <div className="font-semibold">৳ {h.amount} • {h.method}</div>
+                      <div className="font-semibold">৳ {bnNum(h.amount)} • {(h.method && METHOD_META[h.method]?.label) || h.method || "—"}</div>
                       <div className="break-all text-[10px] text-muted-foreground">
                         {formatBnDateTime(h.created_at)} • {h.reference}
                       </div>
@@ -405,9 +412,9 @@ function RechargePage() {
                         <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{formatBnDateTime(t.created_at)}</td>
                         <td className="px-2 py-1.5">{TX_LABEL[t.kind] ?? t.kind}</td>
                         <td className={`px-2 py-1.5 text-right font-semibold ${t.amount >= 0 ? "text-emerald-500" : "text-destructive"}`}>
-                          {t.amount >= 0 ? "+" : ""}{t.amount}
+                          {t.amount >= 0 ? "+" : ""}{bnNum(t.amount)}
                         </td>
-                        <td className="px-2 py-1.5 text-right">{t.balance_after ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right">{t.balance_after == null ? "—" : bnNum(t.balance_after)}</td>
                       </tr>
                     ))}
                   </tbody>
