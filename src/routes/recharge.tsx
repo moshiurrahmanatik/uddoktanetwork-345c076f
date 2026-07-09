@@ -297,24 +297,34 @@ function RechargePage() {
         if (pending.length === 0) return null;
         return (
           <div className="animate-fade-in rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 shadow-card">
-            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-              <Clock className="h-3.5 w-3.5" /> {toBn(pending.length)}টি রিচার্জ আবেদন পেন্ডিং
+            <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 animate-pulse" /> {toBn(pending.length)}টি রিচার্জ আবেদন পেন্ডিং</span>
+              <span className="inline-flex items-center gap-1 text-[9px] font-medium normal-case text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> স্বয়ংক্রিয় রিফ্রেশ</span>
             </div>
             <div className="space-y-1.5">
               {pending.slice(0, 3).map((p) => (
-                <div key={p.id} className="flex items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-xs">
-                  <div className="min-w-0">
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelected(p)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-left text-xs transition hover:bg-background hover:shadow-sm"
+                >
+                  <div className="min-w-0 flex-1">
                     <div className="font-semibold">৳ {toBn(p.amount)} • {bnMethod(p.method)}</div>
                     <div className="truncate text-[10px] text-muted-foreground">{formatBnDateTime(p.created_at)} • {p.reference}</div>
                   </div>
                   <StatusBadge status={p.status} />
-                </div>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                </button>
               ))}
             </div>
-            <p className="mt-2 text-[10px] text-muted-foreground">এডমিন অনুমোদন করলে ব্যালেন্সে যোগ হবে।</p>
+            <p className="mt-2 text-[10px] text-muted-foreground">বিস্তারিত দেখতে ট্যাপ করুন — স্ট্যাটাস পরিবর্তন হলে স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
           </div>
         );
       })()}
+
+      {/* Detail modal */}
+      {selected && <RechargeDetailModal req={selected} onClose={() => setSelected(null)} />}
 
       {/* Form */}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
