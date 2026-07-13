@@ -1,0 +1,105 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+// ZiniPay verify endpoint — re-fetch the payment status server-side
+// before approving, so the webhook cannot be spoofed by a random POST.
+const ZINIPAY_VERIFY_URL = "https://api.zinipay.com/v1/payment/verify";
+
+async function verifyWithZiniPay(invoiceId: string, apiKey: string) {
+  try {
+    const res = await fetch(ZINIPAY_VERIFY_URL, {
+      method: "POST",
+      headers: { "zini-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ invoiceId }),
+    });
+    const text = await res.text();
+    let body: any = null;
+    try { body = JSON.parse(text); } catch { /* */ }
+    console.log("[zinipay:webhook] verify", invoiceId, res.status, text.slice(0, 400));
+    const status: string | undefined =
+      body?.data?.status ?? body?.status ?? body?.data?.payment_status ?? body?.payment_status;
+    const amount = Number(body?.data?.amount ?? body?.amount ?? 0);
+    const trxId: string | undefined =
+      body?.data?.transactionId ?? body?.data?.trxId ?? body?.transactionId ?? body?.trxId ?? body?.data?.val_id;
+    const ok = res.ok && typeof status === "string" &&
+      ["COMPLETED", "SUCCESS", "PAID", "VERIFIED", "APPROVED"].includes(status.toUpperCase());
+    return { ok, amount, trxId, raw: body };
+  } catch (e: any) {
+    console.error("[zinipay:webhook] verify error", e?.message);
+    return { ok: false as const, amount: 0, trxId: undefined, raw: null };
+  }
+}
+
+export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const apiKey = process.env.ZINIPAY_API_KEY;
+        if (!apiKey) {
+          return new Response(JSON.stringify({ error: "not configured" }), {
+            status: 500, headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        let body: any = null;
+        try { body = await request.json(); } catch { /* */ }
+        console.log("[zinipay:webhook] payload", JSON.stringify(body ?? {}).slice(0, 500));
+
+        const invoiceId: string | undefined =
+          body?.invoiceId ?? body?.data?.invoiceId ?? body?.metadata?.request_id;
+        if (!invoiceId) {
+          return new Response(JSON.stringify({ error: "missing invoiceId" }), {
+            status: 400, headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        // Re-verify with ZiniPay before touching the wallet
+        const verified = await verifyWithZiniPay(invoiceId, apiKey);
+        if (!verified.ok) {
+          return new Response(JSON.stringify({ error: "not verified", raw: verified.raw }), {
+            status: 400, headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        const admin = createClient<Database>(
+          process.env.SUPABASE_URL!,
+          process.env.SUPABASE_SERVICE_ROLE_KEY!,
+          { auth: { persistSession: false, autoRefreshToken: false } }
+        );
+
+        // Idempotency — skip if already approved
+        const { data: existing } = await admin
+          .from("recharge_requests")
+          .select("id, status")
+          .eq("id", invoiceId)
+          .maybeSingle();
+        if (!existing) {
+          return new Response(JSON.stringify({ error: "request not found" }), {
+            status: 404, headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (existing.status === "approved") {
+          return new Response(JSON.stringify({ ok: true, already: true }), {
+            status: 200, headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        const { data: appr, error: apprErr } = await admin.rpc("auto_approve_recharge" as any, {
+          _request_id: invoiceId,
+          _verification_ref: verified.trxId ?? invoiceId,
+        });
+        if (apprErr) {
+          console.error("[zinipay:webhook] approve error", apprErr.message);
+          return new Response(JSON.stringify({ error: apprErr.message }), {
+            status: 500, headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        return new Response(JSON.stringify({ ok: true, approved: appr }), {
+          status: 200, headers: { "Content-Type": "application/json" },
+        });
+      },
+    },
+  },
+});
