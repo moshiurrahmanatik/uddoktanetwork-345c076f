@@ -47,24 +47,37 @@ export function BalanceBadge() {
   const textTone = low ? "text-destructive" : "text-foreground/90 group-hover:text-foreground";
 
   return (
-    <button
-      type="button"
-      onClick={() => setOpen((v) => !v)}
-      aria-expanded={open}
-      aria-label={open ? "ব্যালেন্স লুকান" : "ব্যালেন্স দেখুন"}
-      className={`group flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 backdrop-blur-md transition-all duration-300 ${tone}`}
-    >
-      <WalletIcon className={`h-4 w-4 transition-colors ${iconTone}`} />
-      <span
-        className={`text-xs font-semibold tabular-nums transition-colors sm:text-sm ${textTone}`}
+    <div className={`group flex h-10 shrink-0 items-center gap-1 rounded-full border pl-3 pr-1 backdrop-blur-md transition-all duration-300 ${tone}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label={open ? "ব্যালেন্স লুকান" : "ব্যালেন্স দেখুন"}
+        className="flex items-center gap-2"
       >
-        {open ? (
-          <span className="animate-in fade-in slide-in-from-left-1">{display}</span>
-        ) : (
-          <span className="hidden sm:inline">ব্যালেন্স দেখুন</span>
-        )}
-        {!open && <span className="sm:hidden">ব্যালেন্স</span>}
-      </span>
-    </button>
+        <WalletIcon className={`h-4 w-4 transition-colors ${iconTone}`} />
+        <span
+          className={`text-xs font-semibold tabular-nums transition-colors sm:text-sm ${textTone}`}
+        >
+          {open ? (
+            <span className="animate-in fade-in slide-in-from-left-1">{display}</span>
+          ) : (
+            <span className="hidden sm:inline">ব্যালেন্স দেখুন</span>
+          )}
+          {!open && <span className="sm:hidden">ব্যালেন্স</span>}
+        </span>
+      </button>
+      {!isAdmin && (
+        <Link
+          to="/recharge"
+          aria-label="ব্যালেন্স যোগ করুন"
+          title="ব্যালেন্স যোগ করুন"
+          className="ml-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 hover:bg-primary hover:text-primary-foreground"
+        >
+          <Plus className="h-4 w-4" strokeWidth={3} />
+        </Link>
+      )}
+    </div>
   );
 }
+
