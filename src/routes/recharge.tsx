@@ -434,13 +434,7 @@ function RechargePage() {
             <div className="relative overflow-hidden rounded-2xl border-2 border-emerald-500/50 bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-transparent p-4 shadow-[0_0_0_4px_rgba(16,185,129,0.08)]">
               <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl" aria-hidden />
               <div className="relative">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-                    <Sparkles className="h-3 w-3" /> সুপারিশকৃত
-                  </div>
-                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">তাৎক্ষণিক</span>
-                </div>
-                <div className="mt-3 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
                   বিকাশ / নগদ / রকেট / কার্ড — কোনো TrxID লাগবে না
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-3">
