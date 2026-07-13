@@ -47,7 +47,7 @@ const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hin
   "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স" },
 };
 
-const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
+const QUICK_AMOUNTS = [10, 20, 50, 100, 500, 1000];
 
 // Bangla name + online logo + fallback colors for each method
 const METHODS: Record<string, { bn: string; logo: string; ring: string; bg: string; short: string }> = {
