@@ -138,7 +138,10 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     const payUrl: string | undefined = body?.payment_url ?? body?.data?.payment_url;
 
     if (!res.ok || body?.status === false || !payUrl) {
-      const reason = body?.message || body?.error || text || `HTTP ${res.status}`;
+      const details = body?.errors
+        ? ` — ${typeof body.errors === "string" ? body.errors : JSON.stringify(body.errors)}`
+        : "";
+      const reason = (body?.message || body?.error || text || `HTTP ${res.status}`) + details;
       return { ok: false as const, request_id: requestId, status: res.status, error: reason };
     }
 
