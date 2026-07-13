@@ -64,7 +64,25 @@ export function ZinipaySettings() {
       <div className="flex items-start gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
         <Zap className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold">ZiniPay অটোমেটিক পেমেন্ট</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-bold">ZiniPay অটোমেটিক পেমেন্ট</h3>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                cfg.mode === "live"
+                  ? "bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/40"
+                  : "bg-amber-500/15 text-amber-700 ring-1 ring-amber-500/40"
+              }`}
+              aria-label={`বর্তমান মোড: ${cfg.mode}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${cfg.mode === "live" ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+              {cfg.mode === "live" ? "LIVE মোড" : "TEST মোড"}
+            </span>
+            {!cfg.enabled && (
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                বন্ধ
+              </span>
+            )}
+          </div>
           <p className="mt-0.5 text-xs text-muted-foreground">
             হোস্টেড চেকআউট — ইউজার সরাসরি ZiniPay-এ পে করে, webhook দিয়ে ব্যালেন্স অটো যোগ হয়।
           </p>
