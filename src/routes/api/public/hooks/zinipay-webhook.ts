@@ -95,11 +95,6 @@ async function handle(request: Request) {
     });
   }
 
-  const admin = createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } }
-  );
 
   const { data: existing } = await admin
     .from("recharge_requests")
