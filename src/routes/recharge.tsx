@@ -401,6 +401,11 @@ function RechargePage() {
             placeholder={`কাস্টম পরিমাণ`}
           />
         </div>
+        {amtValid && !isAdmin && (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            ৳{toBn(amt)} দিয়ে দৈনিক ৳{toBn(2)} ফিতে ≈ <span className="font-bold text-foreground">{toBn(Math.floor(amt / 2))} দিন</span> চলবে
+          </p>
+        )}
       </section>
 
       {/* STEP 2 — Pay method (auto payment prioritized) */}
