@@ -434,13 +434,7 @@ function RechargePage() {
             <div className="relative overflow-hidden rounded-2xl border-2 border-emerald-500/50 bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-transparent p-4 shadow-[0_0_0_4px_rgba(16,185,129,0.08)]">
               <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl" aria-hidden />
               <div className="relative">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-                    <Sparkles className="h-3 w-3" /> সুপারিশকৃত
-                  </div>
-                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">তাৎক্ষণিক</span>
-                </div>
-                <div className="mt-3 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                <div className="text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
                   বিকাশ / নগদ / রকেট / কার্ড — কোনো TrxID লাগবে না
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-3">
@@ -477,7 +471,7 @@ function RechargePage() {
                   className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {zpLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                  এখনই পে করুন
+                  রিচার্জ করুন
                 </button>
                 <p className="mt-2 text-center text-[10px] text-muted-foreground">
                   পেমেন্ট সফল হলে ব্যালেন্স সাথে সাথেই যোগ হয়ে যাবে।
@@ -487,7 +481,7 @@ function RechargePage() {
 
             {/* Discreet manual fallback link */}
             <button type="button" onClick={() => setPayTab("manual")}
-              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold text-primary hover:text-primary/80 hover:underline">
               <WalletIcon className="h-3 w-3" /> অথবা ম্যানুয়াল Send Money করে TrxID দিন
             </button>
           </div>
@@ -769,12 +763,12 @@ function StatusBadge({ status }: { status: RechargeRequest["status"] }) {
 function StepHeader({ n, title, hint }: { n: number; title: string; hint?: string }) {
   return (
     <div className="mb-3 flex items-center gap-2.5">
-      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-sm">
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-sm">
         {"০১২৩৪৫৬৭৮৯"[n]}
       </span>
       <div className="min-w-0">
-        <h2 className="text-sm font-bold leading-tight">{title}</h2>
-        {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+        <h2 className="text-lg font-extrabold leading-tight text-primary sm:text-xl">{title}</h2>
+        {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
