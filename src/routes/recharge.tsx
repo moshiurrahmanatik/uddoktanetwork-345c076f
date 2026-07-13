@@ -17,7 +17,7 @@ import {
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
 } from "@/lib/wallet";
 import { verifyPaymonRecharge } from "@/lib/paymon.functions";
-import { createZinipayPayment } from "@/lib/zinipay.functions";
+import { createZinipayPayment, cancelAutoPayment } from "@/lib/zinipay.functions";
 import { sendAdminAlert } from "@/lib/admin-alerts.functions";
 import { formatBnDateTime } from "@/lib/utils";
 
