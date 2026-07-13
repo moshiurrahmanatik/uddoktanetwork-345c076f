@@ -395,7 +395,7 @@ function RechargePage() {
         <div className="relative mt-2.5">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">৳</span>
           <input
-            type="number" min={MIN_RECHARGE} required
+            type="number" min={effectiveMin} required
             value={amount} onChange={(e) => setAmount(e.target.value)}
             className={`h-11 w-full rounded-lg border bg-background pl-7 pr-3 text-base font-bold ${!amount || amtValid ? "border-border" : "border-destructive"}`}
             placeholder={`কাস্টম পরিমাণ`}
