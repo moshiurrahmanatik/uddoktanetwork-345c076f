@@ -462,7 +462,12 @@ function RechargePage() {
                         toast.success("পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…");
                         window.location.href = res.payment_url;
                       } else {
-                        toast.error((res as any).error ?? "পেমেন্ট শুরু করা যায়নি");
+                        const err = String((res as any).error ?? "");
+                        if (/কমপক্ষে|min/i.test(err)) {
+                          toast.error(`সর্বনিম্ন রিচার্জ ৳${toBn(effectiveMin)} — ${err}`);
+                        } else {
+                          toast.error(err || "পেমেন্ট শুরু করা যায়নি");
+                        }
                       }
                     } catch (e: any) {
                       toast.error(e?.message ?? "পেমেন্ট শুরু করা যায়নি");
