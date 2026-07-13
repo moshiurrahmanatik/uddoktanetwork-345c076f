@@ -170,7 +170,9 @@ function RechargePage() {
   const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
   // ----- Inline validation -----
-  const effectiveMin = Math.max(1, Number(zinipay?.min_amount) || MIN_RECHARGE);
+  // Mirror server trigger exactly: COALESCE(zinipay_config.min_amount, 10), floor 1.
+  const rawMin = zinipay?.min_amount;
+  const effectiveMin = Math.max(1, Number.isFinite(Number(rawMin)) && Number(rawMin) > 0 ? Number(rawMin) : 10);
   const amt = Number(amount);
   const amtValid = Number.isFinite(amt) && amt >= effectiveMin;
   const rule = REF_RULES[method] ?? REF_RULES.bKash;
