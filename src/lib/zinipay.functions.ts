@@ -32,7 +32,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       site_url?: string;
     };
     if (cfg.enabled === false) {
-      return { ok: false as const, error: "ZiniPay বর্তমানে বন্ধ আছে" };
+      return { ok: false as const, error: "অটো পেমেন্ট বর্তমানে বন্ধ আছে" };
     }
     if (typeof cfg.min_amount === "number" && data.amount < cfg.min_amount) {
       return { ok: false as const, error: `কমপক্ষে ৳${cfg.min_amount} দিন` };
