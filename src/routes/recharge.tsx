@@ -264,7 +264,12 @@ function RechargePage() {
       const updated = await listMyRecharges(user.id);
       setHistory(updated as any);
     } catch (err: any) {
-      toast.error(err?.message ?? "জমা দিতে সমস্যা হয়েছে");
+      const msg = String(err?.message ?? "");
+      if (/কমপক্ষে|check_violation|min_amount/i.test(msg)) {
+        toast.error(`সর্বনিম্ন রিচার্জ ৳${toBn(effectiveMin)} — ${msg}`);
+      } else {
+        toast.error(msg || "জমা দিতে সমস্যা হয়েছে");
+      }
     } finally { setSubmitting(false); }
   };
 
