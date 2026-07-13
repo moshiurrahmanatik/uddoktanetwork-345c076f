@@ -1,0 +1,1 @@
+CREATE POLICY "rr self cancel pending" ON public.recharge_requests FOR UPDATE TO authenticated USING (auth.uid() = user_id AND status = 'pending') WITH CHECK (auth.uid() = user_id AND status = 'rejected');
