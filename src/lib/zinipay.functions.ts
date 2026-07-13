@@ -32,7 +32,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       site_url?: string;
     };
     if (cfg.enabled === false) {
-      return { ok: false as const, error: "ZiniPay বর্তমানে বন্ধ আছে" };
+      return { ok: false as const, error: "অটো পেমেন্ট বর্তমানে বন্ধ আছে" };
     }
     if (typeof cfg.min_amount === "number" && data.amount < cfg.min_amount) {
       return { ok: false as const, error: `কমপক্ষে ৳${cfg.min_amount} দিন` };
@@ -56,7 +56,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       .insert({
         user_id: context.userId,
         amount: data.amount,
-        method: "ZiniPay",
+        method: "অটো পেমেন্ট",
         reference: `zp-pending-${Date.now()}`,
       })
       .select("id")
@@ -84,7 +84,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       return {
         ok: false as const,
         request_id: requestId,
-        error: "ZiniPay সাইট URL সেট নেই — এডমিন সেটিংসে আপনার ব্র্যান্ডে রেজিস্টার করা ডোমেইন (যেমন https://uddoktanetwork.com) দিন",
+        error: "পেমেন্ট সাইট URL সেট নেই — এডমিন সেটিংসে আপনার ডোমেইন (যেমন https://uddoktanetwork.com) দিন",
       };
     }
     const origin = configuredOrigin;
