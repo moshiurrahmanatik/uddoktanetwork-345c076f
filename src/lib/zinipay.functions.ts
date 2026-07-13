@@ -84,7 +84,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       return {
         ok: false as const,
         request_id: requestId,
-        error: "ZiniPay সাইট URL সেট নেই — এডমিন সেটিংসে আপনার ব্র্যান্ডে রেজিস্টার করা ডোমেইন (যেমন https://uddoktanetwork.com) দিন",
+        error: "পেমেন্ট সাইট URL সেট নেই — এডমিন সেটিংসে আপনার ডোমেইন (যেমন https://uddoktanetwork.com) দিন",
       };
     }
     const origin = configuredOrigin;
