@@ -72,10 +72,18 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       .update({ reference: invoiceId })
       .eq("id", invoiceId);
 
-    // 2) Build absolute URLs from the request origin
+    // 2) Build absolute URLs. Prefer admin-configured site_url so the
+    //    redirect_url domain matches your registered ZiniPay brand
+    //    (ZiniPay rejects mismatched domains).
     const { getRequest } = await import("@tanstack/react-start/server");
     const request = getRequest();
-    const origin = new URL(request.url).origin;
+    const reqOrigin = new URL(request.url).origin;
+    const configuredOrigin = (() => {
+      const raw = (cfg.site_url ?? "").trim();
+      if (!raw) return null;
+      try { return new URL(raw).origin; } catch { return null; }
+    })();
+    const origin = configuredOrigin ?? reqOrigin;
     const webhookUrl = `${origin}/api/public/hooks/zinipay-webhook`;
     const redirectUrl = data.redirectUrl?.startsWith("http")
       ? data.redirectUrl
