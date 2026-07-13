@@ -170,7 +170,9 @@ function RechargePage() {
   const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
   // ----- Inline validation -----
-  const effectiveMin = Math.max(1, Number(zinipay?.min_amount) || MIN_RECHARGE);
+  // Mirror server trigger exactly: COALESCE(zinipay_config.min_amount, 10), floor 1.
+  const rawMin = zinipay?.min_amount;
+  const effectiveMin = Math.max(1, Number.isFinite(Number(rawMin)) && Number(rawMin) > 0 ? Number(rawMin) : 10);
   const amt = Number(amount);
   const amtValid = Number.isFinite(amt) && amt >= effectiveMin;
   const rule = REF_RULES[method] ?? REF_RULES.bKash;
@@ -262,7 +264,12 @@ function RechargePage() {
       const updated = await listMyRecharges(user.id);
       setHistory(updated as any);
     } catch (err: any) {
-      toast.error(err?.message ?? "জমা দিতে সমস্যা হয়েছে");
+      const msg = String(err?.message ?? "");
+      if (/কমপক্ষে|check_violation|min_amount/i.test(msg)) {
+        toast.error(`সর্বনিম্ন রিচার্জ ৳${toBn(effectiveMin)} — ${msg}`);
+      } else {
+        toast.error(msg || "জমা দিতে সমস্যা হয়েছে");
+      }
     } finally { setSubmitting(false); }
   };
 
@@ -401,9 +408,16 @@ function RechargePage() {
             placeholder={`কাস্টম পরিমাণ`}
           />
         </div>
-        {amtValid && !isAdmin && (
+        {amount && !amtValid ? (
+          <p className="mt-2 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5 text-[11px] font-semibold text-destructive">
+            সর্বনিম্ন রিচার্জ ৳{toBn(effectiveMin)} — অনুগ্রহ করে ৳{toBn(effectiveMin)} বা তার বেশি দিন।
+          </p>
+        ) : (
           <p className="mt-2 text-[11px] text-muted-foreground">
-            ৳{toBn(amt)} দিয়ে দৈনিক ৳{toBn(2)} ফিতে ≈ <span className="font-bold text-foreground">{toBn(Math.floor(amt / 2))} দিন</span> চলবে
+            বর্তমানে কার্যকর সর্বনিম্ন: <span className="font-bold text-foreground">৳{toBn(effectiveMin)}</span>
+            {amtValid && !isAdmin && (
+              <> • ৳{toBn(amt)} দিয়ে দৈনিক ৳{toBn(2)} ফিতে ≈ <span className="font-bold text-foreground">{toBn(Math.floor(amt / 2))} দিন</span> চলবে</>
+            )}
           </p>
         )}
       </section>
@@ -448,7 +462,12 @@ function RechargePage() {
                         toast.success("পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…");
                         window.location.href = res.payment_url;
                       } else {
-                        toast.error((res as any).error ?? "পেমেন্ট শুরু করা যায়নি");
+                        const err = String((res as any).error ?? "");
+                        if (/কমপক্ষে|min/i.test(err)) {
+                          toast.error(`সর্বনিম্ন রিচার্জ ৳${toBn(effectiveMin)} — ${err}`);
+                        } else {
+                          toast.error(err || "পেমেন্ট শুরু করা যায়নি");
+                        }
                       }
                     } catch (e: any) {
                       toast.error(e?.message ?? "পেমেন্ট শুরু করা যায়নি");
