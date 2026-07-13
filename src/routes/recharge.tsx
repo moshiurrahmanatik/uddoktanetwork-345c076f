@@ -769,12 +769,12 @@ function StatusBadge({ status }: { status: RechargeRequest["status"] }) {
 function StepHeader({ n, title, hint }: { n: number; title: string; hint?: string }) {
   return (
     <div className="mb-3 flex items-center gap-2.5">
-      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-sm">
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-sm">
         {"০১২৩৪৫৬৭৮৯"[n]}
       </span>
       <div className="min-w-0">
-        <h2 className="text-sm font-bold leading-tight">{title}</h2>
-        {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+        <h2 className="text-lg font-extrabold leading-tight text-primary sm:text-xl">{title}</h2>
+        {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
