@@ -671,3 +671,17 @@ function StatusBadge({ status }: { status: RechargeRequest["status"] }) {
   if (status === "rejected") return <span className="inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 text-[10px] font-semibold text-destructive"><XCircle className="h-3 w-3" /> প্রত্যাখ্যাত</span>;
   return <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400"><Clock className="h-3 w-3" /> অপেক্ষমাণ</span>;
 }
+
+function StepHeader({ n, title, hint }: { n: number; title: string; hint?: string }) {
+  return (
+    <div className="mb-3 flex items-center gap-2.5">
+      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-sm">
+        {"০১২৩৪৫৬৭৮৯"[n]}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-sm font-bold leading-tight">{title}</h2>
+        {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      </div>
+    </div>
+  );
+}
