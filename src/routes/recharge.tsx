@@ -435,7 +435,7 @@ function RechargePage() {
                   type="button"
                   disabled={zpLoading || !amtValid || !user}
                   onClick={async () => {
-                    if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
+                    if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(effectiveMin)} দিন`); return; }
                     setZpLoading(true);
                     try {
                       const res = await startZinipay({ data: { amount: Number(amount) } });
