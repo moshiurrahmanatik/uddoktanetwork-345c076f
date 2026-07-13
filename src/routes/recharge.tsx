@@ -122,6 +122,8 @@ function RechargePage() {
   const [selected, setSelected] = useState<RechargeRequest | null>(null);
   const prevStatusRef = useRef<Map<string, RechargeRequest["status"]>>(new Map());
   const verifyPaymon = useServerFn(verifyPaymonRecharge);
+  const startZinipay = useServerFn(createZinipayPayment);
+  const [zpLoading, setZpLoading] = useState(false);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
   const payNumber = payment?.payment_number || "01336633277";
