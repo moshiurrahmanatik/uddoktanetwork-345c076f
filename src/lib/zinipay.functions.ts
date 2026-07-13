@@ -56,7 +56,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       .insert({
         user_id: context.userId,
         amount: data.amount,
-        method: "ZiniPay",
+        method: "অটো পেমেন্ট",
         reference: `zp-pending-${Date.now()}`,
       })
       .select("id")
