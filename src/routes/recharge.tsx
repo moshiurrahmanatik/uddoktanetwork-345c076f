@@ -294,6 +294,51 @@ function RechargePage() {
         </div>
       </div>
 
+      {/* ZiniPay hosted checkout — instant auto pay */}
+      <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-card to-card p-4 shadow-card">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <Zap className="h-3.5 w-3.5" /> ZiniPay দিয়ে অটো পেমেন্ট
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              বিকাশ / নগদ / রকেট / কার্ড — পে করার সাথে সাথেই ব্যালেন্স যোগ হবে। কোনো TrxID দিতে হবে না।
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] uppercase text-muted-foreground">পরিমাণ</div>
+            <div className="text-xl font-extrabold">৳{toBn(amount || "0")}</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={zpLoading || !amtValid || !user}
+          onClick={async () => {
+            if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
+            setZpLoading(true);
+            try {
+              const res = await startZinipay({ data: { amount: Number(amount) } });
+              if (res.ok && res.payment_url) {
+                toast.success("ZiniPay-এ নিয়ে যাওয়া হচ্ছে…");
+                window.location.href = res.payment_url;
+              } else {
+                toast.error(`ZiniPay: ${(res as any).error ?? "শুরু করা যায়নি"}`);
+              }
+            } catch (e: any) {
+              toast.error(e?.message ?? "ZiniPay কাজ করছে না");
+            } finally { setZpLoading(false); }
+          }}
+          aria-label="ZiniPay দিয়ে অটো পেমেন্ট শুরু করুন"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {zpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+          এখনই ZiniPay-এ পে করুন
+        </button>
+        <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
+          উপরে "পরিমাণ" ফিল্ডে যা লিখেছেন সেটাই ব্যবহৃত হবে (কমপক্ষে ৳{toBn(MIN_RECHARGE)})।
+        </p>
+      </div>
+
       {/* Pending recharge banner */}
       {(() => {
         const pending = history.filter((h) => h.status === "pending");
