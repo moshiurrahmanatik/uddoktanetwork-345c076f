@@ -257,7 +257,7 @@ function RechargePage() {
   const daysLeft = Math.max(0, Math.floor((Number(balance) || 0) / 2));
   const zpEnabled = !!zinipay?.enabled;
   const [payTab, setPayTab] = useState<"instant" | "manual">(zpEnabled ? "instant" : "manual");
-  useEffect(() => { if (!zpEnabled) setPayTab("manual"); }, [zpEnabled]);
+  useEffect(() => { setPayTab(zpEnabled ? "instant" : "manual"); }, [zpEnabled]);
 
   return (
     <div className="mx-auto max-w-lg space-y-5 pb-8">
