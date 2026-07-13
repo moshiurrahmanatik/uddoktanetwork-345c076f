@@ -380,7 +380,7 @@ function RechargePage() {
 
       {/* STEP 1 — Amount */}
       <section className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
-        <StepHeader n={1} title="কত টাকা রিচার্জ করবেন?" hint={`কমপক্ষে ৳${toBn(MIN_RECHARGE)}`} />
+        <StepHeader n={1} title="কত টাকা রিচার্জ করবেন?" hint={`কমপক্ষে ৳${toBn(effectiveMin)}`} />
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
           {QUICK_AMOUNTS.map((a) => {
             const active = String(a) === amount;
