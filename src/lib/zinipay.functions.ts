@@ -111,6 +111,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       cus_email: cusEmail,
       amount: Number(data.amount),
       redirect_url: redirectUrl,
+      cancel_url: `${baseRedirect}${redirectSep}zp=cancel&ref=${requestId}`,
       webhook_url: webhookUrl,
       metadata: { request_id: requestId, user_id: context.userId },
     };
