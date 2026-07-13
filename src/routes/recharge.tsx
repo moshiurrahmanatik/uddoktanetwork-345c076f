@@ -471,7 +471,7 @@ function RechargePage() {
                   className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {zpLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                  এখনই পে করুন
+                  রিচার্জ করুন
                 </button>
                 <p className="mt-2 text-center text-[10px] text-muted-foreground">
                   পেমেন্ট সফল হলে ব্যালেন্স সাথে সাথেই যোগ হয়ে যাবে।
@@ -481,7 +481,7 @@ function RechargePage() {
 
             {/* Discreet manual fallback link */}
             <button type="button" onClick={() => setPayTab("manual")}
-              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold text-primary hover:text-primary/80 hover:underline">
               <WalletIcon className="h-3 w-3" /> অথবা ম্যানুয়াল Send Money করে TrxID দিন
             </button>
           </div>
