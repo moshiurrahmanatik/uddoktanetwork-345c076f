@@ -345,70 +345,82 @@ function RechargePage() {
         </div>
       </section>
 
-      {/* STEP 2 — Pay method (tabs when ZiniPay is enabled) */}
+      {/* STEP 2 — Pay method (auto payment prioritized) */}
       <section className="rounded-2xl border border-border bg-card shadow-card">
         <div className="px-4 pt-4 sm:px-5 sm:pt-5">
-          <StepHeader n={2} title="কীভাবে পে করবেন?" hint={zpEnabled ? "অটো (তাৎক্ষণিক) অথবা ম্যানুয়াল" : "Send Money করে TrxID দিন"} />
+          <StepHeader n={2} title="কীভাবে পে করবেন?" hint={zpEnabled ? "অটো পেমেন্টে ব্যালেন্স সাথে সাথেই যোগ হয়" : "Send Money করে TrxID দিন"} />
         </div>
 
-        {zpEnabled && (
-          <div className="mx-4 mb-3 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:mx-5">
-            <button type="button" onClick={() => setPayTab("instant")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${payTab === "instant" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
-              <Zap className="h-3.5 w-3.5" /> অটো পেমেন্ট
-              <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">তাৎক্ষণিক</span>
-            </button>
+        {/* --- INSTANT (auto) — prioritized, always shown first when enabled --- */}
+        {zpEnabled && payTab === "instant" && (
+          <div className="px-4 pb-4 sm:px-5">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-emerald-500/50 bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-transparent p-4 shadow-[0_0_0_4px_rgba(16,185,129,0.08)]">
+              <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl" aria-hidden />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+                    <Sparkles className="h-3 w-3" /> সুপারিশকৃত
+                  </div>
+                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">তাৎক্ষণিক</span>
+                </div>
+                <div className="mt-3 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  বিকাশ / নগদ / রকেট / কার্ড — কোনো TrxID লাগবে না
+                </div>
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] uppercase text-muted-foreground">পে করবেন</div>
+                    <div className="text-3xl font-extrabold tracking-tight">৳{toBn(amount || "0")}</div>
+                  </div>
+                  <ShieldCheck className="h-8 w-8 text-emerald-500/70" />
+                </div>
+                <button
+                  type="button"
+                  disabled={zpLoading || !amtValid || !user}
+                  onClick={async () => {
+                    if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
+                    setZpLoading(true);
+                    try {
+                      const res = await startZinipay({ data: { amount: Number(amount) } });
+                      if (res.ok && res.payment_url) {
+                        toast.success("পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…");
+                        window.location.href = res.payment_url;
+                      } else {
+                        toast.error((res as any).error ?? "পেমেন্ট শুরু করা যায়নি");
+                      }
+                    } catch (e: any) {
+                      toast.error(e?.message ?? "পেমেন্ট শুরু করা যায়নি");
+                    } finally { setZpLoading(false); }
+                  }}
+                  aria-label="অটো পেমেন্ট"
+                  className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {zpLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
+                  এখনই পে করুন
+                </button>
+                <p className="mt-2 text-center text-[10px] text-muted-foreground">
+                  পেমেন্ট সফল হলে ব্যালেন্স সাথে সাথেই যোগ হয়ে যাবে।
+                </p>
+              </div>
+            </div>
+
+            {/* Discreet manual fallback link */}
             <button type="button" onClick={() => setPayTab("manual")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${payTab === "manual" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
-              <WalletIcon className="h-3.5 w-3.5" /> ম্যানুয়াল
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+              <WalletIcon className="h-3 w-3" /> অথবা ম্যানুয়াল Send Money করে TrxID দিন
             </button>
           </div>
         )}
 
-        {/* --- INSTANT (ZiniPay) --- */}
-        {zpEnabled && payTab === "instant" && (
-          <div className="px-4 pb-5 sm:px-5">
-            <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 to-transparent p-4">
-              <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                <Sparkles className="h-3.5 w-3.5" /> বিকাশ / নগদ / রকেট / কার্ড — কোনো TrxID লাগবে না
-              </div>
-              <div className="mt-3 flex items-end justify-between gap-3">
-                <div>
-                  <div className="text-[10px] uppercase text-muted-foreground">পে করবেন</div>
-                  <div className="text-3xl font-extrabold tracking-tight">৳{toBn(amount || "0")}</div>
-                </div>
-                <ShieldCheck className="h-8 w-8 text-emerald-500/60" />
-              </div>
-              <button
-                type="button"
-                disabled={zpLoading || !amtValid || !user}
-                onClick={async () => {
-                  if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
-                  setZpLoading(true);
-                  try {
-                    const res = await startZinipay({ data: { amount: Number(amount) } });
-                    if (res.ok && res.payment_url) {
-                      toast.success("পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…");
-                      window.location.href = res.payment_url;
-                    } else {
-                      toast.error((res as any).error ?? "পেমেন্ট শুরু করা যায়নি");
-                    }
-                  } catch (e: any) {
-                    toast.error(e?.message ?? "পেমেন্ট শুরু করা যায়নি");
-                  } finally { setZpLoading(false); }
-                }}
-                aria-label="অটো পেমেন্ট"
-                className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {zpLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-                এখনই পে করুন
-              </button>
-              <p className="mt-2 text-center text-[10px] text-muted-foreground">
-                পেমেন্ট সফল হলে ব্যালেন্স সাথে সাথেই যোগ হয়ে যাবে।
-              </p>
-            </div>
+        {/* Back-to-auto hint when user picked manual */}
+        {zpEnabled && payTab === "manual" && (
+          <div className="mx-4 mb-3 sm:mx-5">
+            <button type="button" onClick={() => setPayTab("instant")}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 py-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400">
+              <Zap className="h-3.5 w-3.5" /> অটো পেমেন্টে ফিরে যান (তাৎক্ষণিক)
+            </button>
           </div>
         )}
+
 
         {/* --- MANUAL --- */}
         {(!zpEnabled || payTab === "manual") && (
