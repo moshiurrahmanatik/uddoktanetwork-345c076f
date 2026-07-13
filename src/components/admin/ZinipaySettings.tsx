@@ -112,6 +112,20 @@ export function ZinipaySettings() {
         )}
       </div>
 
+      {/* Site URL (must match ZiniPay brand domain) */}
+      <Field label="সাইট URL (ZiniPay brand ডোমেইনের সাথে মিলতে হবে)">
+        <input
+          type="url"
+          placeholder="https://uddoktanetwork.com"
+          value={cfg.site_url}
+          onChange={(e) => setCfg({ ...cfg, site_url: e.target.value })}
+          className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm"
+        />
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          এই origin থেকে <code>redirect_url</code> ও <code>webhook_url</code> তৈরি হবে। খালি রাখলে preview/production ডোমেইন ব্যবহার হবে — যা ZiniPay reject করতে পারে।
+        </p>
+      </Field>
+
       {/* Min amount + merchant label */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="সর্বনিম্ন পরিমাণ (৳)">
