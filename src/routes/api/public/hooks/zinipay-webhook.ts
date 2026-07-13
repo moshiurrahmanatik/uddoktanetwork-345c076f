@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-// ZiniPay verify endpoint — re-fetch the payment status server-side
-// before approving, so the webhook cannot be spoofed by a random POST.
+// Docs: POST /v1/payment/verify — body { invoice_id }
+// Response includes { invoice_id, transaction_id, amount, status }
+// status ∈ PENDING | COMPLETED | FAILED
 const ZINIPAY_VERIFY_URL = "https://api.zinipay.com/v1/payment/verify";
 
 async function verifyWithZiniPay(invoiceId: string, apiKey: string) {
@@ -21,9 +22,9 @@ async function verifyWithZiniPay(invoiceId: string, apiKey: string) {
       body?.status ?? body?.data?.status ?? body?.payment_status;
     const amount = Number(body?.amount ?? body?.data?.amount ?? 0);
     const trxId: string | undefined =
-      body?.transaction_id ?? body?.data?.transaction_id ?? body?.trxId ?? body?.transactionId;
+      body?.transaction_id ?? body?.data?.transaction_id;
     const ok = res.ok && typeof status === "string" &&
-      ["COMPLETED", "SUCCESS", "PAID", "VERIFIED", "APPROVED"].includes(status.toUpperCase());
+      status.toUpperCase() === "COMPLETED";
     return { ok, amount, trxId, raw: body };
   } catch (e: any) {
     console.error("[zinipay:webhook] verify error", e?.message);
@@ -31,86 +32,124 @@ async function verifyWithZiniPay(invoiceId: string, apiKey: string) {
   }
 }
 
+async function handle(request: Request) {
+  const url = new URL(request.url);
+
+  // Docs webhook payload:
+  //   Body: { invoice_id, status: "true" }
+  //   Query: ?invoice_id=...&status=true
+  let body: any = null;
+  try { body = await request.json(); } catch { /* */ }
+  console.log("[zinipay:webhook]", request.method, url.pathname + url.search,
+    "body:", JSON.stringify(body ?? {}).slice(0, 300));
+
+  const invoiceId: string | undefined =
+    body?.invoice_id ?? body?.invoiceId ??
+    url.searchParams.get("invoice_id") ?? undefined;
+  const rawStatus: string | undefined =
+    body?.status ?? url.searchParams.get("status") ?? undefined;
+
+  // ref = our recharge_requests.id (embedded in webhook_url at create time)
+  const ref = url.searchParams.get("ref") ?? body?.metadata?.request_id;
+
+  if (!invoiceId) {
+    return new Response(JSON.stringify({ error: "missing invoice_id" }), {
+      status: 400, headers: { "Content-Type": "application/json" },
+    });
+  }
+  if (!ref) {
+    return new Response(JSON.stringify({ error: "missing ref" }), {
+      status: 400, headers: { "Content-Type": "application/json" },
+    });
+  }
+  // ZiniPay marks failed callbacks with status != "true"
+  if (rawStatus !== undefined && String(rawStatus).toLowerCase() !== "true") {
+    return new Response(JSON.stringify({ ok: false, reason: "status not true" }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // Verify server-side before touching the wallet — try live → test → fallback
+  const candidates = [
+    process.env.ZINIPAY_API_KEY_LIVE,
+    process.env.ZINIPAY_API_KEY_TEST,
+    process.env.ZINIPAY_API_KEY,
+  ].filter((v): v is string => !!v);
+  if (candidates.length === 0) {
+    return new Response(JSON.stringify({ error: "no zinipay key configured" }), {
+      status: 500, headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  let verified: Awaited<ReturnType<typeof verifyWithZiniPay>> | null = null;
+  for (const key of candidates) {
+    const r = await verifyWithZiniPay(invoiceId, key);
+    if (r.ok) { verified = r; break; }
+    verified = r;
+  }
+  if (!verified?.ok) {
+    return new Response(JSON.stringify({ error: "not verified", raw: verified?.raw }), {
+      status: 400, headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const admin = createClient<Database>(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } }
+  );
+
+  const { data: existing } = await admin
+    .from("recharge_requests")
+    .select("id, status, amount")
+    .eq("id", ref)
+    .maybeSingle();
+  if (!existing) {
+    return new Response(JSON.stringify({ error: "request not found" }), {
+      status: 404, headers: { "Content-Type": "application/json" },
+    });
+  }
+  if (existing.status === "approved") {
+    return new Response(JSON.stringify({ ok: true, already: true }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    });
+  }
+  // Guard against amount tampering — verified amount must match our row
+  if (verified.amount && Math.abs(verified.amount - Number(existing.amount)) > 0.01) {
+    console.error("[zinipay:webhook] amount mismatch", verified.amount, existing.amount);
+    return new Response(JSON.stringify({ error: "amount mismatch" }), {
+      status: 400, headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  // Persist ZiniPay invoice_id + trx_id in the reference for audit
+  await admin
+    .from("recharge_requests")
+    .update({ reference: `zp:${invoiceId}:${verified.trxId ?? ""}` })
+    .eq("id", existing.id);
+
+  const { data: appr, error: apprErr } = await admin.rpc("auto_approve_recharge" as any, {
+    _request_id: existing.id,
+    _verification_ref: verified.trxId ?? invoiceId,
+  });
+  if (apprErr) {
+    console.error("[zinipay:webhook] approve error", apprErr.message);
+    return new Response(JSON.stringify({ error: apprErr.message }), {
+      status: 500, headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  return new Response(JSON.stringify({ ok: true, approved: appr }), {
+    status: 200, headers: { "Content-Type": "application/json" },
+  });
+}
+
 export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        // Try live → test → fallback until one verifies (webhook payload
-        // does not tell us which mode created the invoice)
-        const candidates = [
-          process.env.ZINIPAY_API_KEY_LIVE,
-          process.env.ZINIPAY_API_KEY_TEST,
-          process.env.ZINIPAY_API_KEY,
-        ].filter((v): v is string => !!v);
-        if (candidates.length === 0) {
-          return new Response(JSON.stringify({ error: "no zinipay key configured" }), {
-            status: 500, headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        let body: any = null;
-        try { body = await request.json(); } catch { /* */ }
-        console.log("[zinipay:webhook] payload", JSON.stringify(body ?? {}).slice(0, 500));
-
-        const invoiceId: string | undefined =
-          body?.invoice_id ?? body?.invoiceId ?? body?.data?.invoice_id ?? body?.data?.invoiceId;
-        if (!invoiceId) {
-          return new Response(JSON.stringify({ error: "missing invoice_id" }), {
-            status: 400, headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        // Re-verify with ZiniPay before touching the wallet — try each key
-        let verified: Awaited<ReturnType<typeof verifyWithZiniPay>> | null = null;
-        for (const key of candidates) {
-          const r = await verifyWithZiniPay(invoiceId, key);
-          if (r.ok) { verified = r; break; }
-          verified = r;
-        }
-        if (!verified?.ok) {
-          return new Response(JSON.stringify({ error: "not verified", raw: verified?.raw }), {
-            status: 400, headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        const admin = createClient<Database>(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_SERVICE_ROLE_KEY!,
-          { auth: { persistSession: false, autoRefreshToken: false } }
-        );
-
-        // ZiniPay's invoice_id is stored in `reference` at create time
-        const { data: existing } = await admin
-          .from("recharge_requests")
-          .select("id, status")
-          .eq("reference", invoiceId)
-          .maybeSingle();
-        if (!existing) {
-          return new Response(JSON.stringify({ error: "request not found" }), {
-            status: 404, headers: { "Content-Type": "application/json" },
-          });
-        }
-        if (existing.status === "approved") {
-          return new Response(JSON.stringify({ ok: true, already: true }), {
-            status: 200, headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        const { data: appr, error: apprErr } = await admin.rpc("auto_approve_recharge" as any, {
-          _request_id: existing.id,
-          _verification_ref: verified.trxId ?? invoiceId,
-        });
-        if (apprErr) {
-          console.error("[zinipay:webhook] approve error", apprErr.message);
-          return new Response(JSON.stringify({ error: apprErr.message }), {
-            status: 500, headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        return new Response(JSON.stringify({ ok: true, approved: appr }), {
-          status: 200, headers: { "Content-Type": "application/json" },
-        });
-      },
+      // Docs say webhook can arrive as body or query — accept both methods
+      POST: async ({ request }) => handle(request),
+      GET: async ({ request }) => handle(request),
     },
   },
 });

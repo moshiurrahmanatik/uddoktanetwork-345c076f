@@ -57,20 +57,14 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
         user_id: context.userId,
         amount: data.amount,
         method: "ZiniPay",
-        reference: `pending-${Date.now()}`,
+        reference: `zp-pending-${Date.now()}`,
       })
       .select("id")
       .single();
     if (insErr || !req) {
       return { ok: false as const, error: insErr?.message ?? "failed to create request" };
     }
-
-    const invoiceId = req.id; // use our uuid as the invoiceId
-    // Persist invoiceId as the reference so the webhook can find it
-    await context.supabase
-      .from("recharge_requests")
-      .update({ reference: invoiceId })
-      .eq("id", invoiceId);
+    const requestId: string = req.id;
 
     // 2) Build absolute URLs. Prefer admin-configured site_url so the
     //    redirect_url domain matches your registered ZiniPay brand
@@ -84,29 +78,33 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       try { return new URL(raw).origin; } catch { return null; }
     })();
     const origin = configuredOrigin ?? reqOrigin;
-    const webhookUrl = `${origin}/api/public/hooks/zinipay-webhook`;
-    const redirectUrl = data.redirectUrl?.startsWith("http")
-      ? data.redirectUrl
-      : `${origin}/recharge?zp=success`;
 
-    // 3) Fetch user email/phone for cus_* fields
+    // ZiniPay's create response does NOT return invoice_id — only payment_url.
+    // The webhook only receives { invoice_id, status }, with no metadata.
+    // So we embed our request_id as a ?ref= query param on both webhook_url
+    // and redirect_url; the webhook reads ref from its own URL to map back.
+    const webhookUrl = `${origin}/api/public/hooks/zinipay-webhook?ref=${requestId}`;
+    const baseRedirect = data.redirectUrl?.startsWith("http")
+      ? data.redirectUrl
+      : `${origin}/recharge`;
+    const redirectSep = baseRedirect.includes("?") ? "&" : "?";
+    const redirectUrl = `${baseRedirect}${redirectSep}zp=success&ref=${requestId}`;
+
+    // 3) Customer fields (all optional per docs; sensible defaults)
     const cusEmail = context.claims?.email ?? "user@uddoktanetwork.com";
     const cusName = (context.claims as any)?.user_metadata?.full_name ?? "Uddokta User";
 
-    // ZiniPay API field names are snake_case; amount is a number.
-    // Note: ZiniPay does not accept a client-supplied invoice id — it
-    // generates one and returns it. We pass our request_id via metadata
-    // and read the generated invoice_id back from the response so the
-    // webhook can map it to our row.
+    // Docs: POST /v1/payment/create — snake_case, amount is a number,
+    // redirect_url is required, metadata ≤ 1KB.
     const payload = {
       cus_name: cusName,
       cus_email: cusEmail,
       amount: Number(data.amount),
       redirect_url: redirectUrl,
       webhook_url: webhookUrl,
-      metadata: { user_id: context.userId, request_id: invoiceId },
+      metadata: { request_id: requestId, user_id: context.userId },
     };
-    console.log("[zinipay] create request", { request_id: invoiceId, amount: payload.amount });
+    console.log("[zinipay] create request", { requestId, amount: payload.amount, origin });
 
     let res: Response;
     try {
@@ -119,7 +117,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
         body: JSON.stringify(payload),
       });
     } catch (e: any) {
-      return { ok: false as const, request_id: invoiceId, error: `network: ${e?.message}` };
+      return { ok: false as const, request_id: requestId, error: `network: ${e?.message}` };
     }
 
     const text = await res.text();
@@ -127,23 +125,12 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     try { body = JSON.parse(text); } catch { /* ignore */ }
     console.log("[zinipay] create response", res.status, text.slice(0, 400));
 
-    const payUrl: string | undefined =
-      body?.payment_url ?? body?.data?.payment_url ?? body?.paymentUrl ?? body?.data?.paymentUrl;
-    const zpInvoiceId: string | undefined =
-      body?.invoice_id ?? body?.data?.invoice_id ?? body?.invoiceId ?? body?.data?.invoiceId;
+    const payUrl: string | undefined = body?.payment_url ?? body?.data?.payment_url;
 
-    // Persist ZiniPay's invoice_id in reference so the webhook lookup works
-    if (zpInvoiceId) {
-      await context.supabase
-        .from("recharge_requests")
-        .update({ reference: zpInvoiceId })
-        .eq("id", invoiceId);
-    }
-
-    if (!res.ok || !payUrl) {
+    if (!res.ok || body?.status === false || !payUrl) {
       const reason = body?.message || body?.error || text || `HTTP ${res.status}`;
-      return { ok: false as const, request_id: invoiceId, status: res.status, error: reason };
+      return { ok: false as const, request_id: requestId, status: res.status, error: reason };
     }
 
-    return { ok: true as const, request_id: invoiceId, payment_url: payUrl };
+    return { ok: true as const, request_id: requestId, payment_url: payUrl };
   });
