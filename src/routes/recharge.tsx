@@ -231,8 +231,8 @@ function RechargePage() {
 
   const validate = () => {
     const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt < MIN_RECHARGE) {
-      toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} রিচার্জ করতে হবে`); return null;
+    if (!Number.isFinite(amt) || amt < effectiveMin) {
+      toast.error(`কমপক্ষে ৳${toBn(effectiveMin)} রিচার্জ করতে হবে`); return null;
     }
     if (!reference.trim()) { toast.error("ট্রানজেকশন আইডি দিন"); return null; }
     if (!/^01[0-9]{9}$/.test(senderPhone)) { toast.error("সঠিক ১১ ডিজিটের নাম্বার দিন (01XXXXXXXXX)"); return null; }
