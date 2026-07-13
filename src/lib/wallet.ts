@@ -35,7 +35,7 @@ export type RechargeRequest = {
 };
 
 export const DAILY_FEE = 2;
-export const MIN_RECHARGE = 60;
+export const MIN_RECHARGE = 10;
 
 export async function getMyWallet(userId: string): Promise<Wallet | null> {
   const { data } = await supabase
