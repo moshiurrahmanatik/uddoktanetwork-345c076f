@@ -341,6 +341,7 @@ function RechargePage() {
           উপরে "পরিমাণ" ফিল্ডে যা লিখেছেন সেটাই ব্যবহৃত হবে (কমপক্ষে ৳{toBn(MIN_RECHARGE)})।
         </p>
       </div>
+      )}
 
       {/* Pending recharge banner */}
       {(() => {
