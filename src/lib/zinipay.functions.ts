@@ -66,18 +66,22 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     }
     const requestId: string = req.id;
 
-    // 2) Build absolute URLs. Prefer admin-configured site_url so the
-    //    redirect_url domain matches your registered ZiniPay brand
-    //    (ZiniPay rejects mismatched domains).
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const request = getRequest();
-    const reqOrigin = new URL(request.url).origin;
+    // 2) Build absolute URLs. ZiniPay REQUIRES redirect_url domain to match
+    //    the brand's registered website domain — otherwise it returns
+    //    "Invalid request data". So site_url MUST be configured in admin.
     const configuredOrigin = (() => {
       const raw = (cfg.site_url ?? "").trim();
       if (!raw) return null;
       try { return new URL(raw).origin; } catch { return null; }
     })();
-    const origin = configuredOrigin ?? reqOrigin;
+    if (!configuredOrigin) {
+      return {
+        ok: false as const,
+        request_id: requestId,
+        error: "ZiniPay সাইট URL সেট নেই — এডমিন সেটিংসে আপনার ব্র্যান্ডে রেজিস্টার করা ডোমেইন (যেমন https://uddoktanetwork.com) দিন",
+      };
+    }
+    const origin = configuredOrigin;
 
     // ZiniPay's create response does NOT return invoice_id — only payment_url.
     // The webhook only receives { invoice_id, status }, with no metadata.
