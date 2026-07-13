@@ -117,6 +117,18 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     };
     console.log("[zinipay] create request", { requestId, amount: payload.amount, origin });
 
+    const markFailed = async (reason: string) => {
+      await context.supabase
+        .from("recharge_requests")
+        .update({
+          status: "rejected",
+          admin_notes: `অটো পেমেন্ট ব্যর্থ: ${reason}`.slice(0, 500),
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq("id", requestId)
+        .eq("status", "pending");
+    };
+
     let res: Response;
     try {
       res = await fetch(ZINIPAY_CREATE_URL, {
@@ -128,6 +140,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
         body: JSON.stringify(payload),
       });
     } catch (e: any) {
+      await markFailed(`network: ${e?.message}`);
       return { ok: false as const, request_id: requestId, error: `network: ${e?.message}` };
     }
 
@@ -143,10 +156,12 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
         ? ` — ${typeof body.errors === "string" ? body.errors : JSON.stringify(body.errors)}`
         : "";
       const reason = (body?.message || body?.error || text || `HTTP ${res.status}`) + details;
+      await markFailed(reason);
       return { ok: false as const, request_id: requestId, status: res.status, error: reason };
     }
 
     return { ok: true as const, request_id: requestId, payment_url: payUrl };
+
   });
 
 // Cancel a pending auto-payment recharge. Owner-only, pending-only, auto-only.
