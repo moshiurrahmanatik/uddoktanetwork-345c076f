@@ -47,7 +47,7 @@ const REF_RULES: Record<string, { min: number; max: number; pattern: RegExp; hin
   "ব্যাংক": { min: 4, max: 30, pattern: /^[A-Z0-9\-\/]{4,30}$/, hint: "৪–৩০ অক্ষরের ব্যাংক রেফারেন্স" },
 };
 
-const QUICK_AMOUNTS = [60, 100, 200, 500, 1000, 2000];
+const QUICK_AMOUNTS = [10, 20, 50, 100, 500, 1000];
 
 // Bangla name + online logo + fallback colors for each method
 const METHODS: Record<string, { bn: string; logo: string; ring: string; bg: string; short: string }> = {
@@ -401,6 +401,11 @@ function RechargePage() {
             placeholder={`কাস্টম পরিমাণ`}
           />
         </div>
+        {amtValid && !isAdmin && (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            ৳{toBn(amt)} দিয়ে দৈনিক ৳{toBn(2)} ফিতে ≈ <span className="font-bold text-foreground">{toBn(Math.floor(amt / 2))} দিন</span> চলবে
+          </p>
+        )}
       </section>
 
       {/* STEP 2 — Pay method (auto payment prioritized) */}
