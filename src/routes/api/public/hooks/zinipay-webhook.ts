@@ -53,9 +53,9 @@ export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
         console.log("[zinipay:webhook] payload", JSON.stringify(body ?? {}).slice(0, 500));
 
         const invoiceId: string | undefined =
-          body?.invoiceId ?? body?.data?.invoiceId ?? body?.metadata?.request_id;
+          body?.invoice_id ?? body?.invoiceId ?? body?.data?.invoice_id ?? body?.data?.invoiceId;
         if (!invoiceId) {
-          return new Response(JSON.stringify({ error: "missing invoiceId" }), {
+          return new Response(JSON.stringify({ error: "missing invoice_id" }), {
             status: 400, headers: { "Content-Type": "application/json" },
           });
         }
@@ -79,11 +79,11 @@ export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
           { auth: { persistSession: false, autoRefreshToken: false } }
         );
 
-        // Idempotency — skip if already approved
+        // ZiniPay's invoice_id is stored in `reference` at create time
         const { data: existing } = await admin
           .from("recharge_requests")
           .select("id, status")
-          .eq("id", invoiceId)
+          .eq("reference", invoiceId)
           .maybeSingle();
         if (!existing) {
           return new Response(JSON.stringify({ error: "request not found" }), {
@@ -97,7 +97,7 @@ export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
         }
 
         const { data: appr, error: apprErr } = await admin.rpc("auto_approve_recharge" as any, {
-          _request_id: invoiceId,
+          _request_id: existing.id,
           _verification_ref: verified.trxId ?? invoiceId,
         });
         if (apprErr) {
