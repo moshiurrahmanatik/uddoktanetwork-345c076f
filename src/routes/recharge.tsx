@@ -108,6 +108,7 @@ function RechargePage() {
   const { user } = useAuth();
   const { wallet, balance, loading: wLoading, isAdmin, refresh: refreshWallet } = useWallet();
   const payment = usePaymentConfig();
+  const zinipay = useZinipayConfig();
 
   const [amount, setAmount] = useState<string>("100");
   const [method, setMethod] = useState("bKash");
