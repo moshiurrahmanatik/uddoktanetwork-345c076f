@@ -60,10 +60,15 @@ export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
           });
         }
 
-        // Re-verify with ZiniPay before touching the wallet
-        const verified = await verifyWithZiniPay(invoiceId, apiKey);
-        if (!verified.ok) {
-          return new Response(JSON.stringify({ error: "not verified", raw: verified.raw }), {
+        // Re-verify with ZiniPay before touching the wallet — try each key
+        let verified: Awaited<ReturnType<typeof verifyWithZiniPay>> | null = null;
+        for (const key of candidates) {
+          const r = await verifyWithZiniPay(invoiceId, key);
+          if (r.ok) { verified = r; break; }
+          verified = r;
+        }
+        if (!verified?.ok) {
+          return new Response(JSON.stringify({ error: "not verified", raw: verified?.raw }), {
             status: 400, headers: { "Content-Type": "application/json" },
           });
         }
