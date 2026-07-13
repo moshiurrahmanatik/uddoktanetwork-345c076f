@@ -339,17 +339,37 @@ function RechargePage() {
               <span className="inline-flex items-center gap-1 text-[9px] font-medium normal-case text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> রিফ্রেশ হচ্ছে</span>
             </div>
             <div className="space-y-1.5">
-              {pending.slice(0, 3).map((p) => (
-                <button key={p.id} type="button" onClick={() => setSelected(p)}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-left text-xs transition hover:bg-background hover:shadow-sm">
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold">৳ {toBn(p.amount)} • {bnMethod(p.method)}</div>
-                    <div className="truncate text-[10px] text-muted-foreground">{formatBnDateTime(p.created_at)} • {p.reference}</div>
+              {pending.slice(0, 3).map((p) => {
+                const isAuto = p.method === "অটো পেমেন্ট";
+                return (
+                  <div key={p.id} className="flex w-full items-center gap-2 rounded-lg bg-background/60 px-3 py-2 text-xs transition hover:bg-background hover:shadow-sm">
+                    <button type="button" onClick={() => setSelected(p)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">৳ {toBn(p.amount)} • {bnMethod(p.method)}</div>
+                        <div className="truncate text-[10px] text-muted-foreground">{formatBnDateTime(p.created_at)} • {p.reference}</div>
+                      </div>
+                      <StatusBadge status={p.status} />
+                    </button>
+                    {isAuto ? (
+                      <button
+                        type="button"
+                        disabled={cancellingId === p.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.confirm("এই অটো পেমেন্ট বাতিল করবেন?")) doCancelAuto(p.id);
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 text-[10px] font-bold text-destructive hover:bg-destructive/20 disabled:opacity-50"
+                        aria-label="অটো পেমেন্ট বাতিল করুন"
+                      >
+                        {cancellingId === p.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
+                        বাতিল
+                      </button>
+                    ) : (
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                    )}
                   </div>
-                  <StatusBadge status={p.status} />
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                </button>
-              ))}
+                );
+              })}
             </div>
           </div>
         );
