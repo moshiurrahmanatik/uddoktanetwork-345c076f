@@ -69,35 +69,32 @@ async function handle(request: Request) {
     });
   }
 
-  // Verify server-side before touching the wallet — try live → test → fallback
-  const candidates = [
-    process.env.ZINIPAY_API_KEY_LIVE,
-    process.env.ZINIPAY_API_KEY_TEST,
-    process.env.ZINIPAY_API_KEY,
-  ].filter((v): v is string => !!v);
-  if (candidates.length === 0) {
-    return new Response(JSON.stringify({ error: "no zinipay key configured" }), {
-      status: 500, headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  let verified: Awaited<ReturnType<typeof verifyWithZiniPay>> | null = null;
-  for (const key of candidates) {
-    const r = await verifyWithZiniPay(invoiceId, key);
-    if (r.ok) { verified = r; break; }
-    verified = r;
-  }
-  if (!verified?.ok) {
-    return new Response(JSON.stringify({ error: "not verified", raw: verified?.raw }), {
-      status: 400, headers: { "Content-Type": "application/json" },
-    });
-  }
-
+  // Load admin-selected mode so verify uses the same key that created the invoice
   const admin = createClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } }
   );
+  const { data: cfgRow } = await admin
+    .from("app_settings").select("value").eq("key", "zinipay_config").maybeSingle();
+  const mode: "test" | "live" =
+    ((cfgRow?.value as any)?.mode === "live") ? "live" : "test";
+  const primaryKeyName = mode === "live" ? "ZINIPAY_API_KEY_LIVE" : "ZINIPAY_API_KEY_TEST";
+  const primaryKey = process.env[primaryKeyName] ?? process.env.ZINIPAY_API_KEY;
+  if (!primaryKey) {
+    return new Response(JSON.stringify({ error: `${primaryKeyName} not configured` }), {
+      status: 500, headers: { "Content-Type": "application/json" },
+    });
+  }
+  console.log("[zinipay:webhook] verifying with", mode, "mode key");
+
+  const verified = await verifyWithZiniPay(invoiceId, primaryKey);
+  if (!verified.ok) {
+    return new Response(JSON.stringify({ error: "not verified", raw: verified.raw }), {
+      status: 400, headers: { "Content-Type": "application/json" },
+    });
+  }
+
 
   const { data: existing } = await admin
     .from("recharge_requests")
