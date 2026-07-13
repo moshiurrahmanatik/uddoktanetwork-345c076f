@@ -482,7 +482,7 @@ function RechargePage() {
             {/* Discreet manual fallback link */}
             <button type="button" onClick={() => setPayTab("manual")}
               className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold text-primary hover:text-primary/80 hover:underline">
-              <WalletIcon className="h-3 w-3" /> অথবা ম্যানুয়াল Send Money করে TrxID দিন
+              <WalletIcon className="h-3 w-3" /> <span className="text-muted-foreground">অথবা</span> ম্যানুয়াল Send Money করে TrxID দিন
             </button>
           </div>
         )}
