@@ -170,8 +170,9 @@ function RechargePage() {
   const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
   // ----- Inline validation -----
+  const effectiveMin = Math.max(1, Number(zinipay?.min_amount) || MIN_RECHARGE);
   const amt = Number(amount);
-  const amtValid = Number.isFinite(amt) && amt >= MIN_RECHARGE;
+  const amtValid = Number.isFinite(amt) && amt >= effectiveMin;
   const rule = REF_RULES[method] ?? REF_RULES.bKash;
   const refValid = rule.pattern.test(reference);
   const phoneValid = /^01[0-9]{9}$/.test(senderPhone);
@@ -230,8 +231,8 @@ function RechargePage() {
 
   const validate = () => {
     const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt < MIN_RECHARGE) {
-      toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} রিচার্জ করতে হবে`); return null;
+    if (!Number.isFinite(amt) || amt < effectiveMin) {
+      toast.error(`কমপক্ষে ৳${toBn(effectiveMin)} রিচার্জ করতে হবে`); return null;
     }
     if (!reference.trim()) { toast.error("ট্রানজেকশন আইডি দিন"); return null; }
     if (!/^01[0-9]{9}$/.test(senderPhone)) { toast.error("সঠিক ১১ ডিজিটের নাম্বার দিন (01XXXXXXXXX)"); return null; }
@@ -379,7 +380,7 @@ function RechargePage() {
 
       {/* STEP 1 — Amount */}
       <section className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
-        <StepHeader n={1} title="কত টাকা রিচার্জ করবেন?" hint={`কমপক্ষে ৳${toBn(MIN_RECHARGE)}`} />
+        <StepHeader n={1} title="কত টাকা রিচার্জ করবেন?" hint={`কমপক্ষে ৳${toBn(effectiveMin)}`} />
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
           {QUICK_AMOUNTS.map((a) => {
             const active = String(a) === amount;
@@ -394,7 +395,7 @@ function RechargePage() {
         <div className="relative mt-2.5">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">৳</span>
           <input
-            type="number" min={MIN_RECHARGE} required
+            type="number" min={effectiveMin} required
             value={amount} onChange={(e) => setAmount(e.target.value)}
             className={`h-11 w-full rounded-lg border bg-background pl-7 pr-3 text-base font-bold ${!amount || amtValid ? "border-border" : "border-destructive"}`}
             placeholder={`কাস্টম পরিমাণ`}
@@ -434,7 +435,7 @@ function RechargePage() {
                   type="button"
                   disabled={zpLoading || !amtValid || !user}
                   onClick={async () => {
-                    if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
+                    if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(effectiveMin)} দিন`); return; }
                     setZpLoading(true);
                     try {
                       const res = await startZinipay({ data: { amount: Number(amount) } });
