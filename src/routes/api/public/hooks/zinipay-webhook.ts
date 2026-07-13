@@ -11,17 +11,17 @@ async function verifyWithZiniPay(invoiceId: string, apiKey: string) {
     const res = await fetch(ZINIPAY_VERIFY_URL, {
       method: "POST",
       headers: { "zini-api-key": apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ invoiceId }),
+      body: JSON.stringify({ invoice_id: invoiceId }),
     });
     const text = await res.text();
     let body: any = null;
     try { body = JSON.parse(text); } catch { /* */ }
     console.log("[zinipay:webhook] verify", invoiceId, res.status, text.slice(0, 400));
     const status: string | undefined =
-      body?.data?.status ?? body?.status ?? body?.data?.payment_status ?? body?.payment_status;
-    const amount = Number(body?.data?.amount ?? body?.amount ?? 0);
+      body?.status ?? body?.data?.status ?? body?.payment_status;
+    const amount = Number(body?.amount ?? body?.data?.amount ?? 0);
     const trxId: string | undefined =
-      body?.data?.transactionId ?? body?.data?.trxId ?? body?.transactionId ?? body?.trxId ?? body?.data?.val_id;
+      body?.transaction_id ?? body?.data?.transaction_id ?? body?.trxId ?? body?.transactionId;
     const ok = res.ok && typeof status === "string" &&
       ["COMPLETED", "SUCCESS", "PAID", "VERIFIED", "APPROVED"].includes(status.toUpperCase());
     return { ok, amount, trxId, raw: body };
