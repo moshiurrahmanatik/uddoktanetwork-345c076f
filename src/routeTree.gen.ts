@@ -73,6 +73,7 @@ import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
+import { Route as ApiPublicHooksZinipayWebhookRouteImport } from './routes/api/public/hooks/zinipay-webhook'
 import { Route as ApiPublicHooksStorageCleanupRouteImport } from './routes/api/public/hooks/storage-cleanup'
 
 const WorkspaceRoute = WorkspaceRouteImport.update({
@@ -395,6 +396,12 @@ const MUploadTokenRoute = MUploadTokenRouteImport.update({
   path: '/m/upload/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksZinipayWebhookRoute =
+  ApiPublicHooksZinipayWebhookRouteImport.update({
+    id: '/api/public/hooks/zinipay-webhook',
+    path: '/api/public/hooks/zinipay-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksStorageCleanupRoute =
   ApiPublicHooksStorageCleanupRouteImport.update({
     id: '/api/public/hooks/storage-cleanup',
@@ -468,6 +475,7 @@ export interface FileRoutesByFullPath {
   '/lists/': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
+  '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -535,6 +543,7 @@ export interface FileRoutesByTo {
   '/lists': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
+  '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -603,6 +612,7 @@ export interface FileRoutesById {
   '/lists/': typeof ListsIndexRoute
   '/m/upload/$token': typeof MUploadTokenRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
+  '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -672,6 +682,7 @@ export interface FileRouteTypes {
     | '/lists/'
     | '/m/upload/$token'
     | '/api/public/hooks/storage-cleanup'
+    | '/api/public/hooks/zinipay-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -739,6 +750,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/m/upload/$token'
     | '/api/public/hooks/storage-cleanup'
+    | '/api/public/hooks/zinipay-webhook'
   id:
     | '__root__'
     | '/'
@@ -806,6 +818,7 @@ export interface FileRouteTypes {
     | '/lists/'
     | '/m/upload/$token'
     | '/api/public/hooks/storage-cleanup'
+    | '/api/public/hooks/zinipay-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -873,6 +886,7 @@ export interface RootRouteChildren {
   ListsIndexRoute: typeof ListsIndexRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
   ApiPublicHooksStorageCleanupRoute: typeof ApiPublicHooksStorageCleanupRoute
+  ApiPublicHooksZinipayWebhookRoute: typeof ApiPublicHooksZinipayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1325,6 +1339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MUploadTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/zinipay-webhook': {
+      id: '/api/public/hooks/zinipay-webhook'
+      path: '/api/public/hooks/zinipay-webhook'
+      fullPath: '/api/public/hooks/zinipay-webhook'
+      preLoaderRoute: typeof ApiPublicHooksZinipayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/storage-cleanup': {
       id: '/api/public/hooks/storage-cleanup'
       path: '/api/public/hooks/storage-cleanup'
@@ -1410,6 +1431,7 @@ const rootRouteChildren: RootRouteChildren = {
   ListsIndexRoute: ListsIndexRoute,
   MUploadTokenRoute: MUploadTokenRoute,
   ApiPublicHooksStorageCleanupRoute: ApiPublicHooksStorageCleanupRoute,
+  ApiPublicHooksZinipayWebhookRoute: ApiPublicHooksZinipayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
