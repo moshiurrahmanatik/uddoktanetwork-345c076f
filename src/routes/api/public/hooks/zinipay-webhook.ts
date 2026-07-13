@@ -35,9 +35,15 @@ export const Route = createFileRoute("/api/public/hooks/zinipay-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.ZINIPAY_API_KEY;
-        if (!apiKey) {
-          return new Response(JSON.stringify({ error: "not configured" }), {
+        // Try live → test → fallback until one verifies (webhook payload
+        // does not tell us which mode created the invoice)
+        const candidates = [
+          process.env.ZINIPAY_API_KEY_LIVE,
+          process.env.ZINIPAY_API_KEY_TEST,
+          process.env.ZINIPAY_API_KEY,
+        ].filter((v): v is string => !!v);
+        if (candidates.length === 0) {
+          return new Response(JSON.stringify({ error: "no zinipay key configured" }), {
             status: 500, headers: { "Content-Type": "application/json" },
           });
         }
