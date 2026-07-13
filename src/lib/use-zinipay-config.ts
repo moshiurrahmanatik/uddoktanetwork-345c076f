@@ -8,6 +8,7 @@ export type ZinipayConfig = {
   mode: ZinipayMode;
   merchant_label: string;
   min_amount: number;
+  site_url: string;
   updated_at: string | null;
 };
 
@@ -16,6 +17,7 @@ export const DEFAULT_ZINIPAY: ZinipayConfig = {
   mode: "test",
   merchant_label: "Uddokta Network",
   min_amount: 60,
+  site_url: "",
   updated_at: null,
 };
 
