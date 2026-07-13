@@ -170,8 +170,9 @@ function RechargePage() {
   const autoEligible = mode === "auto" && (method === "bKash" || method === "Nagad");
 
   // ----- Inline validation -----
+  const effectiveMin = Math.max(1, Number(zinipay?.min_amount) || MIN_RECHARGE);
   const amt = Number(amount);
-  const amtValid = Number.isFinite(amt) && amt >= MIN_RECHARGE;
+  const amtValid = Number.isFinite(amt) && amt >= effectiveMin;
   const rule = REF_RULES[method] ?? REF_RULES.bKash;
   const refValid = rule.pattern.test(reference);
   const phoneValid = /^01[0-9]{9}$/.test(senderPhone);
