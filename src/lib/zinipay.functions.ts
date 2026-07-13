@@ -72,7 +72,13 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     const configuredOrigin = (() => {
       const raw = (cfg.site_url ?? "").trim();
       if (!raw) return null;
-      try { return new URL(raw).origin; } catch { return null; }
+      try {
+        const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+        // ZiniPay brand domain check is strict on host — strip "www." so a
+        // brand registered as "uddoktanetwork.com" matches redirects too.
+        u.hostname = u.hostname.replace(/^www\./i, "");
+        return `${u.protocol}//${u.hostname}`;
+      } catch { return null; }
     })();
     if (!configuredOrigin) {
       return {
