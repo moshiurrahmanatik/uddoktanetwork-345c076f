@@ -125,7 +125,44 @@ function RechargePage() {
   const prevStatusRef = useRef<Map<string, RechargeRequest["status"]>>(new Map());
   const verifyPaymon = useServerFn(verifyPaymonRecharge);
   const startZinipay = useServerFn(createZinipayPayment);
+  const cancelAuto = useServerFn(cancelAutoPayment);
   const [zpLoading, setZpLoading] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+
+  const doCancelAuto = async (id: string, silent = false) => {
+    setCancellingId(id);
+    try {
+      const res = await cancelAuto({ data: { requestId: id } });
+      if (res.ok) {
+        if (!silent) toast.success("অটো পেমেন্ট বাতিল হয়েছে");
+        if (user) listMyRecharges(user.id).then(setHistory as any);
+      } else if (!silent) {
+        toast.error((res as any).error ?? "বাতিল করা যায়নি");
+      }
+    } catch (e: any) {
+      if (!silent) toast.error(e?.message ?? "বাতিল করা যায়নি");
+    } finally { setCancellingId(null); }
+  };
+
+  // Handle return from hosted checkout: ?zp=cancel|success&ref=<id>
+  useEffect(() => {
+    if (typeof window === "undefined" || !user) return;
+    const params = new URLSearchParams(window.location.search);
+    const zp = params.get("zp");
+    const ref = params.get("ref");
+    if (!zp || !ref) return;
+    const clean = () => window.history.replaceState({}, "", window.location.pathname);
+    if (zp === "cancel") {
+      doCancelAuto(ref, true).finally(() => {
+        toast.info("অটো পেমেন্ট বাতিল করা হয়েছে — চাইলে আবার চেষ্টা করুন");
+        clean();
+      });
+    } else if (zp === "success") {
+      toast.success("পেমেন্ট গৃহীত হয়েছে — ভেরিফিকেশন হচ্ছে…");
+      clean();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   const methods = payment?.methods?.length ? payment.methods : ["bKash", "Nagad", "Rocket", "Upay", "ব্যাংক"];
   const payNumber = payment?.payment_number || "01336633277";
