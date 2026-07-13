@@ -84,16 +84,20 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     const cusEmail = context.claims?.email ?? "user@uddoktanetwork.com";
     const cusName = (context.claims as any)?.user_metadata?.full_name ?? "Uddokta User";
 
+    // ZiniPay API field names are snake_case; amount is a number.
+    // Note: ZiniPay does not accept a client-supplied invoice id — it
+    // generates one and returns it. We pass our request_id via metadata
+    // and read the generated invoice_id back from the response so the
+    // webhook can map it to our row.
     const payload = {
       cus_name: cusName,
       cus_email: cusEmail,
-      amount: String(data.amount.toFixed(2)),
-      invoiceId,
-      webhookUrl,
-      redirectUrl,
+      amount: Number(data.amount),
+      redirect_url: redirectUrl,
+      webhook_url: webhookUrl,
       metadata: { user_id: context.userId, request_id: invoiceId },
     };
-    console.log("[zinipay] create request", { invoiceId, amount: payload.amount });
+    console.log("[zinipay] create request", { request_id: invoiceId, amount: payload.amount });
 
     let res: Response;
     try {
@@ -115,7 +119,17 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     console.log("[zinipay] create response", res.status, text.slice(0, 400));
 
     const payUrl: string | undefined =
-      body?.data?.payment_url ?? body?.payment_url ?? body?.data?.paymentUrl ?? body?.paymentUrl;
+      body?.payment_url ?? body?.data?.payment_url ?? body?.paymentUrl ?? body?.data?.paymentUrl;
+    const zpInvoiceId: string | undefined =
+      body?.invoice_id ?? body?.data?.invoice_id ?? body?.invoiceId ?? body?.data?.invoiceId;
+
+    // Persist ZiniPay's invoice_id in reference so the webhook lookup works
+    if (zpInvoiceId) {
+      await context.supabase
+        .from("recharge_requests")
+        .update({ reference: zpInvoiceId })
+        .eq("id", invoiceId);
+    }
 
     if (!res.ok || !payUrl) {
       const reason = body?.message || body?.error || text || `HTTP ${res.status}`;
