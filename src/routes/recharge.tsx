@@ -254,113 +254,57 @@ function RechargePage() {
     } finally { setAutoVerifying(false); }
   };
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
-      </Link>
+  const daysLeft = Math.max(0, Math.floor((Number(balance) || 0) / 2));
+  const zpEnabled = !!zinipay?.enabled;
+  const [payTab, setPayTab] = useState<"instant" | "manual">(zpEnabled ? "instant" : "manual");
+  useEffect(() => { if (!zpEnabled) setPayTab("manual"); }, [zpEnabled]);
 
-      {/* Balance strip */}
-      <div className="flex items-center justify-between rounded-2xl border border-primary/30 bg-gradient-to-r from-primary to-primary/80 p-4 text-primary-foreground shadow-card">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-90">
-            <WalletIcon className="h-3.5 w-3.5" /> ব্যালেন্স
-          </div>
-          <div className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
-          </div>
-          {!isAdmin && (
-            <div className="mt-0.5 text-[11px] opacity-90">
-              দৈনিক ৳{toBn(2)} • ≈ {toBn(Math.max(0, Math.floor((Number(balance) || 0) / 2)))} দিন বাকি
-            </div>
-          )}
-        </div>
-        <Link to="/referral" className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold backdrop-blur hover:bg-white/25 sm:inline-flex">
-          <Gift className="h-3.5 w-3.5" /> রেফার করুন
+  return (
+    <div className="mx-auto max-w-lg space-y-5 pb-8">
+      {/* Top bar */}
+      <div className="flex items-center justify-between">
+        <Link to="/" className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
+          <ArrowLeft className="h-3.5 w-3.5" /> ড্যাশবোর্ড
+        </Link>
+        <Link to="/referral" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
+          <Gift className="h-3 w-3" /> রেফার করুন
         </Link>
       </div>
 
-      {/* Pay-to number */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">এই নাম্বারে Send Money করুন</div>
-        <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider sm:text-3xl">{payNumber}</div>
-            <div className="text-[11px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • অটো ভেরিফাই চালু" : ""}</div>
+      {/* Hero balance — glass card with subtle gradient border */}
+      <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary via-primary to-primary/80 p-5 text-primary-foreground shadow-card">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-white/5 blur-3xl" aria-hidden />
+        <div className="relative">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">
+            <WalletIcon className="h-3 w-3" /> আমার ব্যালেন্স
           </div>
-          <button onClick={copyNumber} type="button"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90">
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            কপি
-          </button>
-        </div>
-      </div>
-
-      {/* ZiniPay hosted checkout — instant auto pay */}
-      {zinipay?.enabled && (
-      <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-card to-card p-4 shadow-card">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              <Zap className="h-3.5 w-3.5" /> ZiniPay দিয়ে অটো পেমেন্ট
+          <div className="mt-3 text-[44px] font-extrabold leading-none tracking-tight sm:text-5xl">
+            {wLoading ? "—" : isAdmin ? "∞" : `৳${bnMoney(Number(balance) || 0)}`}
+          </div>
+          {!isAdmin && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">দৈনিক ফি ৳{toBn(2)}</span>
+              <span className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">≈ {toBn(daysLeft)} দিন বাকি</span>
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              বিকাশ / নগদ / রকেট / কার্ড — পে করার সাথে সাথেই ব্যালেন্স যোগ হবে। কোনো TrxID দিতে হবে না।
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] uppercase text-muted-foreground">পরিমাণ</div>
-            <div className="text-xl font-extrabold">৳{toBn(amount || "0")}</div>
-          </div>
+          )}
         </div>
-        <button
-          type="button"
-          disabled={zpLoading || !amtValid || !user}
-          onClick={async () => {
-            if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
-            setZpLoading(true);
-            try {
-              const res = await startZinipay({ data: { amount: Number(amount) } });
-              if (res.ok && res.payment_url) {
-                toast.success("ZiniPay-এ নিয়ে যাওয়া হচ্ছে…");
-                window.location.href = res.payment_url;
-              } else {
-                toast.error(`ZiniPay: ${(res as any).error ?? "শুরু করা যায়নি"}`);
-              }
-            } catch (e: any) {
-              toast.error(e?.message ?? "ZiniPay কাজ করছে না");
-            } finally { setZpLoading(false); }
-          }}
-          aria-label="ZiniPay দিয়ে অটো পেমেন্ট শুরু করুন"
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {zpLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
-          এখনই ZiniPay-এ পে করুন
-        </button>
-        <p className="mt-1.5 text-center text-[10px] text-muted-foreground">
-          উপরে "পরিমাণ" ফিল্ডে যা লিখেছেন সেটাই ব্যবহৃত হবে (কমপক্ষে ৳{toBn(MIN_RECHARGE)})।
-        </p>
       </div>
-      )}
 
-      {/* Pending recharge banner */}
+      {/* Pending banner */}
       {(() => {
         const pending = history.filter((h) => h.status === "pending");
         if (pending.length === 0) return null;
         return (
           <div className="animate-fade-in rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 shadow-card">
             <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 animate-pulse" /> {toBn(pending.length)}টি রিচার্জ আবেদন পেন্ডিং</span>
-              <span className="inline-flex items-center gap-1 text-[9px] font-medium normal-case text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> স্বয়ংক্রিয় রিফ্রেশ</span>
+              <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 animate-pulse" /> {toBn(pending.length)}টি পেন্ডিং</span>
+              <span className="inline-flex items-center gap-1 text-[9px] font-medium normal-case text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> রিফ্রেশ হচ্ছে</span>
             </div>
             <div className="space-y-1.5">
               {pending.slice(0, 3).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelected(p)}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-left text-xs transition hover:bg-background hover:shadow-sm"
-                >
+                <button key={p.id} type="button" onClick={() => setSelected(p)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-background/60 px-3 py-2 text-left text-xs transition hover:bg-background hover:shadow-sm">
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold">৳ {toBn(p.amount)} • {bnMethod(p.method)}</div>
                     <div className="truncate text-[10px] text-muted-foreground">{formatBnDateTime(p.created_at)} • {p.reference}</div>
@@ -370,115 +314,198 @@ function RechargePage() {
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-[10px] text-muted-foreground">বিস্তারিত দেখতে ট্যাপ করুন — স্ট্যাটাস পরিবর্তন হলে স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
           </div>
         );
       })()}
 
-      {/* Detail modal */}
       {selected && <RechargeDetailModal req={selected} onClose={() => setSelected(null)} />}
 
-      {/* Form */}
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
-        {/* Amount */}
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold">পরিমাণ (৳)</label>
-          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-            {QUICK_AMOUNTS.map((a) => {
-              const selected = String(a) === amount;
-              return (
-                <button key={a} type="button" onClick={() => setAmount(String(a))}
-                  className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary/50"}`}>
-                  ৳{toBn(a)}
-                </button>
-              );
-            })}
-          </div>
+      {/* STEP 1 — Amount */}
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
+        <StepHeader n={1} title="কত টাকা রিচার্জ করবেন?" hint={`কমপক্ষে ৳${toBn(MIN_RECHARGE)}`} />
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+          {QUICK_AMOUNTS.map((a) => {
+            const active = String(a) === amount;
+            return (
+              <button key={a} type="button" onClick={() => setAmount(String(a))}
+                className={`rounded-lg border px-2 py-2 text-sm font-semibold transition ${active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background hover:border-primary/50"}`}>
+                ৳{toBn(a)}
+              </button>
+            );
+          })}
+        </div>
+        <div className="relative mt-2.5">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">৳</span>
           <input
             type="number" min={MIN_RECHARGE} required
             value={amount} onChange={(e) => setAmount(e.target.value)}
-            className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-semibold"
-            placeholder={`কাস্টম (কমপক্ষে ৳${toBn(MIN_RECHARGE)})`}
+            className={`h-11 w-full rounded-lg border bg-background pl-7 pr-3 text-base font-bold ${!amount || amtValid ? "border-border" : "border-destructive"}`}
+            placeholder={`কাস্টম পরিমাণ`}
           />
         </div>
+      </section>
 
-        {/* Method */}
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold">মাধ্যম</label>
-          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
-            {methods.map((m) => {
-              const selected = method === m;
-              const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40", bg: "bg-slate-500", short: "•" };
-              return (
-                <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${selected ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
-                  <MethodLogo meta={meta} />
-                  <span className="truncate">{meta.bn}</span>
-                </button>
-              );
-            })}
-          </div>
+      {/* STEP 2 — Pay method (tabs when ZiniPay is enabled) */}
+      <section className="rounded-2xl border border-border bg-card shadow-card">
+        <div className="px-4 pt-4 sm:px-5 sm:pt-5">
+          <StepHeader n={2} title="কীভাবে পে করবেন?" hint={zpEnabled ? "অটো (তাৎক্ষণিক) অথবা ম্যানুয়াল" : "Send Money করে TrxID দিন"} />
         </div>
 
-        {/* TrxID + sender */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-xs font-semibold">TrxID / রেফারেন্স</label>
-            <input
-              required
-              value={reference}
-              onChange={(e) => setReference(e.target.value.toUpperCase().replace(/\s+/g, ""))}
-              minLength={rule.min}
-              maxLength={rule.max}
-              placeholder={rule.hint}
-              aria-invalid={reference.length > 0 && !refValid}
-              className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm uppercase tracking-wider ${reference.length === 0 ? "border-border" : refValid ? "border-emerald-500/60" : "border-destructive"}`}
-            />
-            <p className={`mt-1 text-[10px] ${reference.length === 0 ? "text-muted-foreground" : refValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
-              {reference.length === 0 ? rule.hint : refValid ? "✓ সঠিক ফরম্যাট" : `✗ ${rule.hint}`}
-            </p>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold">প্রেরকের নাম্বার <span className="text-destructive">*</span></label>
-            <input
-              value={senderPhone}
-              onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
-              placeholder="01XXXXXXXXX" inputMode="numeric" required
-              aria-invalid={senderPhone.length > 0 && !phoneValid}
-              className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm tracking-wider ${senderPhone.length === 0 ? "border-border" : phoneValid ? "border-emerald-500/60" : "border-destructive"}`}
-            />
-            <p className={`mt-1 text-[10px] ${senderPhone.length === 0 ? "text-muted-foreground" : phoneValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
-              {senderPhone.length === 0 ? "১১ ডিজিটের নাম্বার (01…)" : phoneValid ? "✓ সঠিক নাম্বার" : "✗ ১১ ডিজিটের নাম্বার (01…)"}
-            </p>
-          </div>
-        </div>
-
-        {/* Submit */}
-        {autoEligible ? (
-          <div className="space-y-2">
-            <button type="button" onClick={autoVerify} disabled={!formValid || autoVerifying || submitting}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-              {autoVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
-              অটো ভেরিফাই ও তাৎক্ষণিক রিচার্জ
+        {zpEnabled && (
+          <div className="mx-4 mb-3 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:mx-5">
+            <button type="button" onClick={() => setPayTab("instant")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${payTab === "instant" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
+              <Zap className="h-3.5 w-3.5" /> অটো (ZiniPay)
+              <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">তাৎক্ষণিক</span>
             </button>
-            <button type="submit" disabled={!formValid || submitting || autoVerifying}
-              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null} অথবা ম্যানুয়াল রিভিউতে পাঠান
+            <button type="button" onClick={() => setPayTab("manual")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${payTab === "manual" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
+              <WalletIcon className="h-3.5 w-3.5" /> ম্যানুয়াল
             </button>
           </div>
-        ) : (
-          <button type="submit" disabled={!formValid || submitting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-            {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-            {formValid ? "রিচার্জ করুন" : "ফর্ম পূরণ করুন"}
-          </button>
         )}
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-          {autoEligible ? "অটো ভেরিফাইতে সাথে সাথেই ব্যালেন্স যুক্ত হয়" : "সাধারণত ৫–৩০ মিনিটে অনুমোদন"}
-        </div>
-      </form>
+        {/* --- INSTANT (ZiniPay) --- */}
+        {zpEnabled && payTab === "instant" && (
+          <div className="px-4 pb-5 sm:px-5">
+            <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 to-transparent p-4">
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                <Sparkles className="h-3.5 w-3.5" /> বিকাশ / নগদ / রকেট / কার্ড — কোনো TrxID লাগবে না
+              </div>
+              <div className="mt-3 flex items-end justify-between gap-3">
+                <div>
+                  <div className="text-[10px] uppercase text-muted-foreground">পে করবেন</div>
+                  <div className="text-3xl font-extrabold tracking-tight">৳{toBn(amount || "0")}</div>
+                </div>
+                <ShieldCheck className="h-8 w-8 text-emerald-500/60" />
+              </div>
+              <button
+                type="button"
+                disabled={zpLoading || !amtValid || !user}
+                onClick={async () => {
+                  if (!amtValid) { toast.error(`কমপক্ষে ৳${toBn(MIN_RECHARGE)} দিন`); return; }
+                  setZpLoading(true);
+                  try {
+                    const res = await startZinipay({ data: { amount: Number(amount) } });
+                    if (res.ok && res.payment_url) {
+                      toast.success("ZiniPay-এ নিয়ে যাওয়া হচ্ছে…");
+                      window.location.href = res.payment_url;
+                    } else {
+                      toast.error(`ZiniPay: ${(res as any).error ?? "শুরু করা যায়নি"}`);
+                    }
+                  } catch (e: any) {
+                    toast.error(e?.message ?? "ZiniPay কাজ করছে না");
+                  } finally { setZpLoading(false); }
+                }}
+                aria-label="ZiniPay দিয়ে পেমেন্ট"
+                className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {zpLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
+                এখনই পে করুন
+              </button>
+              <p className="mt-2 text-center text-[10px] text-muted-foreground">
+                পেমেন্ট সফল হলে ব্যালেন্স সাথে সাথেই যোগ হয়ে যাবে।
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* --- MANUAL --- */}
+        {(!zpEnabled || payTab === "manual") && (
+          <form onSubmit={submit} className="space-y-4 px-4 pb-5 sm:px-5">
+            {/* Pay-to number */}
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">এই নাম্বারে Send Money করুন</div>
+              <div className="mt-1 flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="select-all break-all font-mono text-2xl font-extrabold tracking-wider">{payNumber}</div>
+                  <div className="text-[10px] text-muted-foreground">{payment?.account_type || "Personal / Send Money"}{mode === "auto" ? " • অটো ভেরিফাই" : ""}</div>
+                </div>
+                <button onClick={copyNumber} type="button"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:opacity-90">
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copied ? "কপি হয়েছে" : "কপি"}
+                </button>
+              </div>
+            </div>
+
+            {/* Method */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold">মাধ্যম</label>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+                {methods.map((m) => {
+                  const active = method === m;
+                  const meta = METHODS[m] ?? { bn: m, logo: "", ring: "ring-slate-500/40", bg: "bg-slate-500", short: "•" };
+                  return (
+                    <button key={m} type="button" onClick={() => setMethod(m)}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${active ? `border-primary bg-primary/10 ring-2 ${meta.ring}` : "border-border bg-background hover:border-primary/50"}`}>
+                      <MethodLogo meta={meta} />
+                      <span className="truncate">{meta.bn}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* TrxID + phone */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold">TrxID / রেফারেন্স</label>
+                <input
+                  required value={reference}
+                  onChange={(e) => setReference(e.target.value.toUpperCase().replace(/\s+/g, ""))}
+                  minLength={rule.min} maxLength={rule.max} placeholder={rule.hint}
+                  aria-invalid={reference.length > 0 && !refValid}
+                  className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm uppercase tracking-wider ${reference.length === 0 ? "border-border" : refValid ? "border-emerald-500/60" : "border-destructive"}`}
+                />
+                <p className={`mt-1 text-[10px] ${reference.length === 0 ? "text-muted-foreground" : refValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+                  {reference.length === 0 ? rule.hint : refValid ? "✓ সঠিক ফরম্যাট" : `✗ ${rule.hint}`}
+                </p>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold">প্রেরকের নাম্বার <span className="text-destructive">*</span></label>
+                <input
+                  value={senderPhone}
+                  onChange={(e) => setSenderPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+                  placeholder="01XXXXXXXXX" inputMode="numeric" required
+                  aria-invalid={senderPhone.length > 0 && !phoneValid}
+                  className={`h-10 w-full rounded-lg border bg-background px-3 font-mono text-sm tracking-wider ${senderPhone.length === 0 ? "border-border" : phoneValid ? "border-emerald-500/60" : "border-destructive"}`}
+                />
+                <p className={`mt-1 text-[10px] ${senderPhone.length === 0 ? "text-muted-foreground" : phoneValid ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+                  {senderPhone.length === 0 ? "১১ ডিজিটের নাম্বার (01…)" : phoneValid ? "✓ সঠিক নাম্বার" : "✗ ১১ ডিজিটের নাম্বার (01…)"}
+                </p>
+              </div>
+            </div>
+
+            {/* Submit */}
+            {autoEligible ? (
+              <div className="space-y-2">
+                <button type="button" onClick={autoVerify} disabled={!formValid || autoVerifying || submitting}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                  {autoVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
+                  অটো ভেরিফাই ও তাৎক্ষণিক রিচার্জ
+                </button>
+                <button type="submit" disabled={!formValid || submitting || autoVerifying}
+                  className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">
+                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null} অথবা ম্যানুয়াল রিভিউতে পাঠান
+                </button>
+              </div>
+            ) : (
+              <button type="submit" disabled={!formValid || submitting}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+                {formValid ? "রিচার্জ করুন" : "ফর্ম পূরণ করুন"}
+              </button>
+            )}
+
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+              {autoEligible ? "অটো ভেরিফাইতে সাথে সাথেই ব্যালেন্স যুক্ত হয়" : "সাধারণত ৫–৩০ মিনিটে অনুমোদন"}
+            </div>
+          </form>
+        )}
+      </section>
+
 
       {/* History (collapsed by default) */}
       <div className="rounded-2xl border border-border bg-card shadow-card">
@@ -643,4 +670,18 @@ function StatusBadge({ status }: { status: RechargeRequest["status"] }) {
   if (status === "approved") return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-3 w-3" /> অনুমোদিত</span>;
   if (status === "rejected") return <span className="inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 text-[10px] font-semibold text-destructive"><XCircle className="h-3 w-3" /> প্রত্যাখ্যাত</span>;
   return <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400"><Clock className="h-3 w-3" /> অপেক্ষমাণ</span>;
+}
+
+function StepHeader({ n, title, hint }: { n: number; title: string; hint?: string }) {
+  return (
+    <div className="mb-3 flex items-center gap-2.5">
+      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-sm">
+        {"০১২৩৪৫৬৭৮৯"[n]}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-sm font-bold leading-tight">{title}</h2>
+        {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      </div>
+    </div>
+  );
 }
