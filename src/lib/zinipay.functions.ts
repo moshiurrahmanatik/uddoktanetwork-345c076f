@@ -148,3 +148,40 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
 
     return { ok: true as const, request_id: requestId, payment_url: payUrl };
   });
+
+// Cancel a pending auto-payment recharge. Owner-only, pending-only, auto-only.
+export const cancelAutoPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { requestId: string }) => {
+    if (!d?.requestId || typeof d.requestId !== "string") throw new Error("invalid request id");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: row, error: selErr } = await context.supabase
+      .from("recharge_requests")
+      .select("id, status, method, user_id")
+      .eq("id", data.requestId)
+      .maybeSingle();
+    if (selErr) return { ok: false as const, error: selErr.message };
+    if (!row) return { ok: false as const, error: "রিকোয়েস্ট পাওয়া যায়নি" };
+    if (row.user_id !== context.userId) return { ok: false as const, error: "অনুমতি নেই" };
+    if (row.status !== "pending") {
+      return { ok: false as const, error: `ইতিমধ্যে ${row.status} — বাতিল করা যাচ্ছে না` };
+    }
+    if (row.method !== "অটো পেমেন্ট") {
+      return { ok: false as const, error: "শুধু অটো পেমেন্ট বাতিল করা যাবে" };
+    }
+    const { error: updErr } = await context.supabase
+      .from("recharge_requests")
+      .update({
+        status: "rejected",
+        admin_notes: "ইউজার কর্তৃক বাতিল",
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", row.id)
+      .eq("user_id", context.userId)
+      .eq("status", "pending");
+    if (updErr) return { ok: false as const, error: updErr.message };
+    return { ok: true as const };
+  });
+
