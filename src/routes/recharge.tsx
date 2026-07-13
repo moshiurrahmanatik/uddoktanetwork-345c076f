@@ -388,16 +388,16 @@ function RechargePage() {
                   try {
                     const res = await startZinipay({ data: { amount: Number(amount) } });
                     if (res.ok && res.payment_url) {
-                      toast.success("ZiniPay-এ নিয়ে যাওয়া হচ্ছে…");
+                      toast.success("পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…");
                       window.location.href = res.payment_url;
                     } else {
-                      toast.error(`ZiniPay: ${(res as any).error ?? "শুরু করা যায়নি"}`);
+                      toast.error((res as any).error ?? "পেমেন্ট শুরু করা যায়নি");
                     }
                   } catch (e: any) {
-                    toast.error(e?.message ?? "ZiniPay কাজ করছে না");
+                    toast.error(e?.message ?? "পেমেন্ট শুরু করা যায়নি");
                   } finally { setZpLoading(false); }
                 }}
-                aria-label="ZiniPay দিয়ে পেমেন্ট"
+                aria-label="অটো পেমেন্ট"
                 className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-base font-bold text-white shadow-card hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {zpLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
