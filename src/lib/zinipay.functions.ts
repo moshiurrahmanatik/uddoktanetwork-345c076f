@@ -15,7 +15,7 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
   .inputValidator((d: CreateInput) => {
     if (!d || typeof d !== "object") throw new Error("invalid input");
     if (!(d.amount > 0)) throw new Error("invalid amount");
-    if (d.amount < 60) throw new Error("কমপক্ষে ৳৬০ রিচার্জ করতে হবে");
+    if (d.amount < 10) throw new Error("কমপক্ষে ৳১০ রিচার্জ করতে হবে");
     return d;
   })
   .handler(async ({ data, context }) => {
