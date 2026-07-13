@@ -312,7 +312,12 @@ function AdminPage() {
           {tab === "overview" && <PanelCard><AdminOverview /></PanelCard>}
           {tab === "content" && <PanelCard><ContentBrowser /></PanelCard>}
           {tab === "recharge" && <PanelCard><RechargeRequests /></PanelCard>}
-          {tab === "payment" && <PanelCard><PaymentSettings /></PanelCard>}
+          {tab === "payment" && (
+            <>
+              <PanelCard><PaymentSettings /></PanelCard>
+              <PanelCard><ZinipaySettings /></PanelCard>
+            </>
+          )}
           {tab === "alerts" && <PanelCard><AdminAlertsSettings /></PanelCard>}
           {tab === "wallet" && <PanelCard><WalletConsole /></PanelCard>}
           {tab === "audit" && <PanelCard><AuditLogFeed /></PanelCard>}
