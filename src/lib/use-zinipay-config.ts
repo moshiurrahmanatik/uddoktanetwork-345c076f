@@ -16,7 +16,7 @@ export const DEFAULT_ZINIPAY: ZinipayConfig = {
   enabled: false,
   mode: "test",
   merchant_label: "Uddokta Network",
-  min_amount: 60,
+  min_amount: 10,
   site_url: "",
   updated_at: null,
 };
