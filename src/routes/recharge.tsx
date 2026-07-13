@@ -403,9 +403,16 @@ function RechargePage() {
             placeholder={`কাস্টম পরিমাণ`}
           />
         </div>
-        {amtValid && !isAdmin && (
+        {amount && !amtValid ? (
+          <p className="mt-2 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5 text-[11px] font-semibold text-destructive">
+            সর্বনিম্ন রিচার্জ ৳{toBn(effectiveMin)} — অনুগ্রহ করে ৳{toBn(effectiveMin)} বা তার বেশি দিন।
+          </p>
+        ) : (
           <p className="mt-2 text-[11px] text-muted-foreground">
-            ৳{toBn(amt)} দিয়ে দৈনিক ৳{toBn(2)} ফিতে ≈ <span className="font-bold text-foreground">{toBn(Math.floor(amt / 2))} দিন</span> চলবে
+            বর্তমানে কার্যকর সর্বনিম্ন: <span className="font-bold text-foreground">৳{toBn(effectiveMin)}</span>
+            {amtValid && !isAdmin && (
+              <> • ৳{toBn(amt)} দিয়ে দৈনিক ৳{toBn(2)} ফিতে ≈ <span className="font-bold text-foreground">{toBn(Math.floor(amt / 2))} দিন</span> চলবে</>
+            )}
           </p>
         )}
       </section>
