@@ -297,6 +297,7 @@ function RechargePage() {
       </div>
 
       {/* ZiniPay hosted checkout — instant auto pay */}
+      {zinipay?.enabled && (
       <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-card to-card p-4 shadow-card">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
