@@ -11,6 +11,7 @@ import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import { usePaymentConfig } from "@/lib/use-payment-config";
+import { useZinipayConfig } from "@/lib/use-zinipay-config";
 import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
