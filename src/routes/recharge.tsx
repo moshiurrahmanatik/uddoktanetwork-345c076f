@@ -11,6 +11,7 @@ import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useWallet } from "@/hooks/use-wallet";
 import { usePaymentConfig } from "@/lib/use-payment-config";
+import { useZinipayConfig } from "@/lib/use-zinipay-config";
 import {
   createRechargeRequest, listMyRecharges, listMyTransactions,
   type RechargeRequest, type WalletTx, MIN_RECHARGE,
@@ -107,6 +108,7 @@ function RechargePage() {
   const { user } = useAuth();
   const { wallet, balance, loading: wLoading, isAdmin, refresh: refreshWallet } = useWallet();
   const payment = usePaymentConfig();
+  const zinipay = useZinipayConfig();
 
   const [amount, setAmount] = useState<string>("100");
   const [method, setMethod] = useState("bKash");
@@ -295,6 +297,7 @@ function RechargePage() {
       </div>
 
       {/* ZiniPay hosted checkout — instant auto pay */}
+      {zinipay?.enabled && (
       <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-card to-card p-4 shadow-card">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -338,6 +341,7 @@ function RechargePage() {
           উপরে "পরিমাণ" ফিল্ডে যা লিখেছেন সেটাই ব্যবহৃত হবে (কমপক্ষে ৳{toBn(MIN_RECHARGE)})।
         </p>
       </div>
+      )}
 
       {/* Pending recharge banner */}
       {(() => {

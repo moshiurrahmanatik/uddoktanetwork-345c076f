@@ -19,9 +19,34 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data, context }) => {
-    const apiKey = process.env.ZINIPAY_API_KEY;
+    // Load config from app_settings (admin-controlled, no code change needed)
+    const { data: cfgRow } = await context.supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", "zinipay_config")
+      .maybeSingle();
+    const cfg = (cfgRow?.value ?? {}) as {
+      enabled?: boolean;
+      mode?: "test" | "live";
+      min_amount?: number;
+    };
+    if (cfg.enabled === false) {
+      return { ok: false as const, error: "ZiniPay বর্তমানে বন্ধ আছে" };
+    }
+    if (typeof cfg.min_amount === "number" && data.amount < cfg.min_amount) {
+      return { ok: false as const, error: `কমপক্ষে ৳${cfg.min_amount} দিন` };
+    }
+
+    // Pick key by mode with graceful fallback to the single ZINIPAY_API_KEY
+    const mode: "test" | "live" = cfg.mode === "live" ? "live" : "test";
+    const keyName = mode === "live" ? "ZINIPAY_API_KEY_LIVE" : "ZINIPAY_API_KEY_TEST";
+    const apiKey =
+      process.env[keyName] ?? process.env.ZINIPAY_API_KEY ?? undefined;
     if (!apiKey) {
-      return { ok: false as const, error: "ZINIPAY_API_KEY not configured" };
+      return {
+        ok: false as const,
+        error: `${keyName} সেট করা নেই — এডমিন সেটিংসে যান`,
+      };
     }
 
     // 1) Create pending recharge_request row (RLS: user inserts own)
