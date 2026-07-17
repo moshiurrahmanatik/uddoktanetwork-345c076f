@@ -2,6 +2,18 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Hide Lovable badge on published site */
+#lovable-badge,
+a[href*="lovable.dev"][href*="badge"],
+a[href*="lovable.app"][class*="badge" i],
+[id*="lovable-badge" i],
+[class*="lovable-badge" i] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
