@@ -160,9 +160,109 @@ export const createZinipayPayment = createServerFn({ method: "POST" })
       return { ok: false as const, request_id: requestId, status: res.status, error: reason };
     }
 
-    return { ok: true as const, request_id: requestId, payment_url: payUrl };
+    // Extract invoice_id from response or payment_url so we can verify later
+    // even if webhook never fires. Store into `reference` immediately.
+    let invoiceId: string | undefined =
+      body?.invoice_id ?? body?.data?.invoice_id ?? body?.invoiceId;
+    if (!invoiceId) {
+      try {
+        const u = new URL(payUrl);
+        // ZiniPay payment_url patterns: /pay/<invoice_id> or ?invoice_id=...
+        invoiceId = u.searchParams.get("invoice_id")
+          ?? u.pathname.split("/").filter(Boolean).pop();
+      } catch { /* */ }
+    }
+    if (invoiceId) {
+      await context.supabase
+        .from("recharge_requests")
+        .update({ reference: `zp:${invoiceId}` })
+        .eq("id", requestId)
+        .eq("status", "pending");
+    }
+
+    return { ok: true as const, request_id: requestId, payment_url: payUrl, invoice_id: invoiceId };
 
   });
+
+// Client-return fallback: after ?zp=success, verify with ZiniPay and approve.
+// Runs even if the webhook never fires. Owner-only, pending-only, auto-only.
+export const verifyAndApproveZinipay = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { requestId: string }) => {
+    if (!d?.requestId || typeof d.requestId !== "string") throw new Error("invalid request id");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: row, error: selErr } = await context.supabase
+      .from("recharge_requests")
+      .select("id, status, method, user_id, amount, reference")
+      .eq("id", data.requestId)
+      .maybeSingle();
+    if (selErr) return { ok: false as const, error: selErr.message };
+    if (!row) return { ok: false as const, error: "রিকোয়েস্ট পাওয়া যায়নি" };
+    if (row.user_id !== context.userId) return { ok: false as const, error: "অনুমতি নেই" };
+    if (row.status === "approved") return { ok: true as const, already: true };
+    if (row.status !== "pending") return { ok: false as const, error: `স্ট্যাটাস: ${row.status}` };
+    if (row.method !== "অটো পেমেন্ট") return { ok: false as const, error: "শুধু অটো পেমেন্টে প্রযোজ্য" };
+
+    // Extract invoice_id from reference (`zp:<invoice_id>` or `zp:<invoice_id>:<trx>`)
+    const ref = String(row.reference ?? "");
+    let invoiceId: string | undefined;
+    if (ref.startsWith("zp:")) invoiceId = ref.slice(3).split(":")[0];
+    if (!invoiceId) return { ok: false as const, error: "invoice_id নেই — webhook-এর অপেক্ষায় থাকুন" };
+
+    // Load mode + correct API key
+    const { data: cfgRow } = await context.supabase
+      .from("app_settings").select("value").eq("key", "zinipay_config").maybeSingle();
+    const mode: "test" | "live" = ((cfgRow?.value as any)?.mode === "live") ? "live" : "test";
+    const keyName = mode === "live" ? "ZINIPAY_API_KEY_LIVE" : "ZINIPAY_API_KEY_TEST";
+    const apiKey = process.env[keyName] ?? process.env.ZINIPAY_API_KEY;
+    if (!apiKey) return { ok: false as const, error: `${keyName} সেট নেই` };
+
+    // Verify with ZiniPay
+    let verifyBody: any = null;
+    let verifyStatus = 0;
+    try {
+      const r = await fetch("https://api.zinipay.com/v1/payment/verify", {
+        method: "POST",
+        headers: { "zini-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ invoice_id: invoiceId }),
+      });
+      verifyStatus = r.status;
+      const t = await r.text();
+      try { verifyBody = JSON.parse(t); } catch { /* */ }
+      console.log("[zinipay:verify-return]", invoiceId, r.status, t.slice(0, 300));
+    } catch (e: any) {
+      return { ok: false as const, error: `network: ${e?.message}` };
+    }
+
+    const status: string | undefined =
+      verifyBody?.status ?? verifyBody?.data?.status ?? verifyBody?.payment_status;
+    const verifiedAmt = Number(verifyBody?.amount ?? verifyBody?.data?.amount ?? 0);
+    const trxId: string | undefined =
+      verifyBody?.transaction_id ?? verifyBody?.data?.transaction_id;
+
+    if (verifyStatus !== 200 || String(status ?? "").toUpperCase() !== "COMPLETED") {
+      return { ok: false as const, error: `verify: ${status ?? verifyStatus}` };
+    }
+    if (verifiedAmt && Math.abs(verifiedAmt - Number(row.amount)) > 0.01) {
+      return { ok: false as const, error: "amount mismatch" };
+    }
+
+    // Approve via admin (RPC bypasses user RLS for wallet credit)
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("recharge_requests")
+      .update({ reference: `zp:${invoiceId}:${trxId ?? ""}` })
+      .eq("id", row.id);
+    const { data: appr, error: apprErr } = await supabaseAdmin.rpc("auto_approve_recharge" as any, {
+      _request_id: row.id,
+      _verification_ref: trxId ?? invoiceId,
+    });
+    if (apprErr) return { ok: false as const, error: apprErr.message };
+    return { ok: true as const, approved: appr };
+  });
+
 
 // Cancel a pending auto-payment recharge. Owner-only, pending-only, auto-only.
 export const cancelAutoPayment = createServerFn({ method: "POST" })
