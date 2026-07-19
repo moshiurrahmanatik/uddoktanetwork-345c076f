@@ -126,6 +126,7 @@ function RechargePage() {
   const verifyPaymon = useServerFn(verifyPaymonRecharge);
   const startZinipay = useServerFn(createZinipayPayment);
   const cancelAuto = useServerFn(cancelAutoPayment);
+  const verifyZp = useServerFn(verifyAndApproveZinipay);
   const [zpLoading, setZpLoading] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
