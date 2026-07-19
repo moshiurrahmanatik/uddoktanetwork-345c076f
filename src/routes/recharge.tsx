@@ -159,8 +159,27 @@ function RechargePage() {
         clean();
       });
     } else if (zp === "success") {
-      toast.success("পেমেন্ট গৃহীত হয়েছে — ভেরিফিকেশন হচ্ছে…");
+      toast.loading("পেমেন্ট ভেরিফাই হচ্ছে…", { id: "zp-verify" });
       clean();
+      // Retry a few times — verify endpoint sometimes lags right after redirect
+      (async () => {
+        for (let i = 0; i < 6; i++) {
+          try {
+            const r = await verifyZp({ data: { requestId: ref } });
+            if ((r as any).ok) {
+              toast.success("রিচার্জ অনুমোদিত ✅ — ব্যালেন্স যোগ হয়েছে", { id: "zp-verify" });
+              if (user) {
+                listMyRecharges(user.id).then(setHistory as any);
+                listMyTransactions(user.id, 50).then(setTxs as any);
+              }
+              refreshWallet();
+              return;
+            }
+          } catch { /* retry */ }
+          await new Promise((res) => setTimeout(res, 2500));
+        }
+        toast.info("ভেরিফিকেশন এখনও সম্পন্ন হয়নি — কিছুক্ষণ পর আপডেট হবে", { id: "zp-verify" });
+      })();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
