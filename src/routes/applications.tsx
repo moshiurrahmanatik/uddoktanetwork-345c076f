@@ -77,7 +77,7 @@ export function AppsPage() {
       setPrefill({ name: search.name, phone: search.phone, nid: search.nid });
       setOpen(true);
       // clear search params after consuming
-      navigate({ search: {}, replace: true });
+      navigate({ to: ".", search: () => ({}), replace: true });
     }
     if (search.alert) {
       setAlertFilter(search.alert);
