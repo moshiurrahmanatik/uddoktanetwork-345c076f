@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
 import {
@@ -53,8 +53,8 @@ export const Route = createFileRoute("/applications")({
 
 export function AppsPage() {
   const { user } = useAuth();
-  const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const search = useSearch({ strict: false }) as AppsSearch;
+  const navigate = useNavigate();
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -77,7 +77,7 @@ export function AppsPage() {
       setPrefill({ name: search.name, phone: search.phone, nid: search.nid });
       setOpen(true);
       // clear search params after consuming
-      navigate({ search: {}, replace: true });
+      navigate({ to: ".", search: () => ({}), replace: true });
     }
     if (search.alert) {
       setAlertFilter(search.alert);
