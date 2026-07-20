@@ -1,7 +1,13 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { usePersistentState } from "@/hooks/use-persistent-state";
-import { Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine, AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink, Save, X, RotateCcw } from "lucide-react";
+import {
+  Search, Phone, User, Plus, Users, ChevronRight, UserPlus, Loader2, ScanLine,
+  AlertTriangle, ArrowRight, Pencil, Printer, Power, PowerOff, IdCard, ExternalLink,
+  Save, X, RotateCcw, MessageCircle, MessageSquare, Crown, Sparkles, TrendingUp,
+  Wallet, CircleDollarSign, LayoutGrid, List as ListIcon, ArrowUpDown, Download,
+  MapPin, Calendar,
+} from "lucide-react";
 import { NidScanner, type NidScanResult } from "@/components/nid/NidScanner";
 import { supabase } from "@/integrations/supabase/client";
 import { AccountGuard } from "@/components/AccountGuard";
@@ -14,7 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { bn, bnTk, type Application } from "@/lib/applications";
 import { normalizeText } from "@/lib/fuzzy-match";
-import { digitsOnly, shortNumId, toBnDigits } from "@/lib/utils";
+import { digitsOnly, shortNumId, toBnDigits, formatBnDate } from "@/lib/utils";
 import { orgStore, NIKOSH_FONT_CSS, PRINT_FONT_FAMILY } from "@/lib/org-store";
 
 export const Route = createFileRoute("/customers")({
@@ -41,6 +47,7 @@ type CustomerRow = {
   father_name: string | null;
   notes: string | null;
   active?: boolean;
+  created_at?: string;
 };
 
 type Aggregate = {
@@ -49,6 +56,39 @@ type Aggregate = {
   totalDue: number;
   lastDate: string;
 };
+
+type Segment = "all" | "vip" | "new" | "due" | "inactive";
+type SortMode = "recent" | "name" | "services" | "due";
+type ViewMode = "grid" | "list";
+
+const AVATAR_PALETTE = [
+  "from-rose-500 to-pink-600",
+  "from-amber-500 to-orange-600",
+  "from-emerald-500 to-teal-600",
+  "from-sky-500 to-blue-600",
+  "from-violet-500 to-fuchsia-600",
+  "from-lime-500 to-green-600",
+  "from-cyan-500 to-blue-500",
+  "from-indigo-500 to-purple-600",
+];
+
+function avatarGradient(seed: string) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  return AVATAR_PALETTE[Math.abs(h) % AVATAR_PALETTE.length];
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 1);
+  return parts[0].slice(0, 1) + parts[parts.length - 1].slice(0, 1);
+}
+
+function daysSince(iso?: string) {
+  if (!iso) return Infinity;
+  return (Date.now() - new Date(iso).getTime()) / 86400000;
+}
 
 export function CustomersPage() {
   const { user } = useAuth();
@@ -59,6 +99,9 @@ export function CustomersPage() {
   const [query, setQuery] = usePersistentState<string>("customers.query", "");
   const [searchMode, setSearchMode] = usePersistentState<"all" | "name" | "phone" | "nid" | "birth">("customers.searchMode", "all");
   const [areaFilter, setAreaFilter] = usePersistentState<string>("customers.areaFilter", "all");
+  const [segment, setSegment] = usePersistentState<Segment>("customers.segment", "all");
+  const [sortMode, setSortMode] = usePersistentState<SortMode>("customers.sort", "recent");
+  const [viewMode, setViewMode] = usePersistentState<ViewMode>("customers.view", "grid");
   const [openNew, setOpenNew] = useState(false);
   const [selected, setSelected] = useState<CustomerRow | null>(null);
 
@@ -77,7 +120,6 @@ export function CustomersPage() {
 
   useEffect(() => { load(); }, [user]);
 
-  // Aggregate apps per customer (by phone or NID match)
   const aggregates = useMemo(() => {
     const map = new Map<string, Aggregate>();
     for (const c of customers) {
@@ -91,16 +133,26 @@ export function CustomersPage() {
         if (!ph && !nd) return normalizeText(a.applicant_name) === normalizeText(c.name);
         return false;
       });
-      let fee = 0, due = 0, last = c.id;
+      let fee = 0, due = 0, last = "";
       for (const a of matched) {
         fee += Number(a.customer_fee || 0);
         if (!a.paid) due += Number(a.customer_fee || 0);
-        if (a.created_at > last) last = a.created_at;
+        if (!last || a.created_at > last) last = a.created_at;
       }
       map.set(c.id, { count: matched.length, totalFee: fee, totalDue: due, lastDate: last });
     }
     return map;
   }, [customers, apps]);
+
+  const kpis = useMemo(() => {
+    let totalDue = 0, totalRevenue = 0, active = 0;
+    for (const c of customers) {
+      const a = aggregates.get(c.id);
+      if (a) { totalDue += a.totalDue; totalRevenue += a.totalFee; }
+      if (c.active !== false) active++;
+    }
+    return { totalDue, totalRevenue, active, total: customers.length };
+  }, [customers, aggregates]);
 
   const areas = useMemo(() => {
     const set = new Set<string>();
@@ -111,97 +163,210 @@ export function CustomersPage() {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "bn"));
   }, [customers]);
 
+  const segmentCounts = useMemo(() => {
+    const c: Record<Segment, number> = { all: customers.length, vip: 0, new: 0, due: 0, inactive: 0 };
+    for (const cust of customers) {
+      const a = aggregates.get(cust.id);
+      if ((a?.count ?? 0) >= 5) c.vip++;
+      if (daysSince(cust.created_at) <= 7) c.new++;
+      if ((a?.totalDue ?? 0) > 0) c.due++;
+      if (cust.active === false) c.inactive++;
+    }
+    return c;
+  }, [customers, aggregates]);
+
   const filtered = useMemo(() => {
     const q = normalizeText(query);
     const qDigits = digitsOnly(query);
-    const areaPick = areaFilter;
-    return customers.filter((c) => {
-      if (areaPick !== "all") {
+    const list = customers.filter((c) => {
+      const agg = aggregates.get(c.id);
+      if (segment === "vip" && (agg?.count ?? 0) < 5) return false;
+      if (segment === "new" && daysSince(c.created_at) > 7) return false;
+      if (segment === "due" && (agg?.totalDue ?? 0) <= 0) return false;
+      if (segment === "inactive" && c.active !== false) return false;
+
+      if (areaFilter !== "all") {
         const ca = (c.area || "").trim();
-        if (areaPick === "__none__") {
-          if (ca) return false;
-        } else if (ca !== areaPick) return false;
+        if (areaFilter === "__none__") { if (ca) return false; }
+        else if (ca !== areaFilter) return false;
       }
+
       if (!q && !qDigits) return true;
       const phone = digitsOnly(c.phone || "");
       const nid = digitsOnly(c.nid || "");
       const birth = digitsOnly(c.birth_reg || "");
       const name = normalizeText(c.name);
       switch (searchMode) {
-        case "name":
-          return q ? name.includes(q) : false;
-        case "phone":
-          return qDigits ? phone.includes(qDigits) : false;
-        case "nid":
-          return qDigits ? nid.includes(qDigits) : false;
-        case "birth":
-          return qDigits ? birth.includes(qDigits) : false;
+        case "name": return q ? name.includes(q) : false;
+        case "phone": return qDigits ? phone.includes(qDigits) : false;
+        case "nid": return qDigits ? nid.includes(qDigits) : false;
+        case "birth": return qDigits ? birth.includes(qDigits) : false;
         default:
           if (qDigits && (phone.includes(qDigits) || nid.includes(qDigits) || birth.includes(qDigits))) return true;
           if (q && name.includes(q)) return true;
           return false;
       }
     });
-  }, [customers, query, searchMode, areaFilter]);
 
-  const noMatch = !loading && (query.trim().length > 0 || areaFilter !== "all") && filtered.length === 0;
+    const sorted = [...list].sort((a, b) => {
+      const aa = aggregates.get(a.id);
+      const bb = aggregates.get(b.id);
+      switch (sortMode) {
+        case "name": return a.name.localeCompare(b.name, "bn");
+        case "services": return (bb?.count ?? 0) - (aa?.count ?? 0);
+        case "due": return (bb?.totalDue ?? 0) - (aa?.totalDue ?? 0);
+        default: return (b.created_at || "").localeCompare(a.created_at || "");
+      }
+    });
+    return sorted;
+  }, [customers, aggregates, query, searchMode, areaFilter, segment, sortMode]);
+
+  const noMatch = !loading && (query.trim().length > 0 || segment !== "all" || areaFilter !== "all") && filtered.length === 0;
+
+  const exportCSV = () => {
+    if (!filtered.length) return toast.error("এক্সপোর্ট করার মতো কিছু নেই");
+    const header = ["নাম", "পিতা/স্বামী", "মোবাইল", "NID", "জন্ম নিবন্ধন", "এলাকা", "সেবা সংখ্যা", "মোট আয়", "বকেয়া"];
+    const rows = filtered.map((c) => {
+      const a = aggregates.get(c.id);
+      return [c.name, c.father_name || "", c.phone || "", c.nid || "", c.birth_reg || "", c.area || "",
+        a?.count ?? 0, a?.totalFee ?? 0, a?.totalDue ?? 0];
+    });
+    const csv = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `customers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`${bn(filtered.length)} জন গ্রাহক এক্সপোর্ট হয়েছে`);
+  };
 
   return (
-    <div className="container max-w-5xl py-6 space-y-6">
-      <header className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Users className="h-6 w-6 text-primary" /> গ্রাহক CRM
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            নাম বা মোবাইল দিয়ে দ্রুত খুঁজুন — পূর্বের সেবা-হিস্ট্রি দেখুন।
-          </p>
+    <div className="container max-w-6xl py-4 sm:py-6 space-y-5">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/15 via-fuchsia-500/10 to-sky-500/10 p-5 sm:p-6">
+        <div aria-hidden className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-fuchsia-500/15 blur-3xl" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background/60 px-3 py-1 text-[11px] font-medium text-primary backdrop-blur">
+              <Sparkles className="h-3 w-3" /> গ্রাহক সম্পর্ক ব্যবস্থাপনা
+            </div>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">গ্রাহকদের সাথে দৃঢ় সম্পর্ক গড়ুন</h1>
+            <p className="mt-1 text-sm text-muted-foreground">সার্চ, সেগমেন্ট, দ্রুত যোগাযোগ — সব এক জায়গায়।</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={exportCSV} className="gap-1.5">
+              <Download className="h-4 w-4" /> এক্সপোর্ট
+            </Button>
+            <Button size="sm" onClick={() => setOpenNew(true)} className="gap-1.5 shadow-lg shadow-primary/25">
+              <UserPlus className="h-4 w-4" /> নতুন গ্রাহক
+            </Button>
+          </div>
         </div>
-        <Button size="sm" onClick={() => setOpenNew(true)} className="gap-1">
-          <UserPlus className="h-4 w-4" /> নতুন গ্রাহক
-        </Button>
-      </header>
 
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <div className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <Kpi icon={<Users className="h-4 w-4" />} tone="primary" label="মোট গ্রাহক" value={bn(kpis.total)} />
+          <Kpi icon={<TrendingUp className="h-4 w-4" />} tone="emerald" label="সক্রিয়" value={bn(kpis.active)} />
+          <Kpi icon={<CircleDollarSign className="h-4 w-4" />} tone="sky" label="মোট আয়" value={bnTk(kpis.totalRevenue)} />
+          <Kpi icon={<Wallet className="h-4 w-4" />} tone="rose" label="বকেয়া" value={bnTk(kpis.totalDue)} highlight={kpis.totalDue > 0} />
+        </div>
+      </section>
+
+      {/* Segments */}
+      <div className="flex flex-wrap gap-2">
+        {([
+          { id: "all", label: "সব", icon: <Users className="h-3.5 w-3.5" /> },
+          { id: "vip", label: "VIP", icon: <Crown className="h-3.5 w-3.5" /> },
+          { id: "new", label: "নতুন", icon: <Sparkles className="h-3.5 w-3.5" /> },
+          { id: "due", label: "বকেয়া", icon: <Wallet className="h-3.5 w-3.5" /> },
+          { id: "inactive", label: "নিষ্ক্রিয়", icon: <PowerOff className="h-3.5 w-3.5" /> },
+        ] as const).map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => setSegment(s.id)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+              segment === s.id
+                ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                : "border-border bg-card hover:border-primary/40 hover:bg-primary/5"
+            }`}
+          >
+            {s.icon} {s.label}
+            <span className={`ml-1 rounded-full px-1.5 text-[10px] ${segment === s.id ? "bg-primary-foreground/20" : "bg-muted"}`}>
+              {bn(segmentCounts[s.id])}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Toolbar */}
+      <div className="space-y-2.5 rounded-2xl border bg-card/50 p-3 backdrop-blur">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 searchMode === "name" ? "নাম দিয়ে খুঁজুন…" :
-                searchMode === "phone" ? "মোবাইল নম্বর দিয়ে খুঁজুন…" :
-                searchMode === "nid" ? "NID নম্বর দিয়ে খুঁজুন…" :
-                searchMode === "birth" ? "জন্ম নিবন্ধন নম্বর দিয়ে খুঁজুন…" :
-                "নাম / মোবাইল / NID / জন্ম নিবন্ধন দিয়ে সার্চ…"
+                searchMode === "phone" ? "মোবাইল দিয়ে খুঁজুন…" :
+                searchMode === "nid" ? "NID দিয়ে খুঁজুন…" :
+                searchMode === "birth" ? "জন্ম নিবন্ধন দিয়ে খুঁজুন…" :
+                "নাম / মোবাইল / NID / জন্ম নিবন্ধন…"
               }
-              className="pl-9 h-11"
+              className="h-11 rounded-xl border-border/60 pl-10"
               inputMode={searchMode === "name" || searchMode === "all" ? "search" : "numeric"}
             />
           </div>
-          {(query || searchMode !== "all" || areaFilter !== "all") && (
+          <div className="relative">
+            <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <select
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value as SortMode)}
+              className="h-11 rounded-xl border border-border/60 bg-background pl-8 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/40"
+            >
+              <option value="recent">সাম্প্রতিক</option>
+              <option value="name">নাম অনুসারে</option>
+              <option value="services">সেবা বেশি</option>
+              <option value="due">বকেয়া বেশি</option>
+            </select>
+          </div>
+          <div className="inline-flex rounded-xl border border-border/60 bg-background p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              className={`inline-flex h-10 items-center gap-1 rounded-lg px-2.5 text-xs ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              aria-label="গ্রিড ভিউ"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`inline-flex h-10 items-center gap-1 rounded-lg px-2.5 text-xs ${viewMode === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              aria-label="লিস্ট ভিউ"
+            >
+              <ListIcon className="h-4 w-4" />
+            </button>
+          </div>
+          {(query || searchMode !== "all" || areaFilter !== "all" || segment !== "all") && (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => {
-                setQuery("");
-                setSearchMode("all");
-                setAreaFilter("all");
-                try {
-                  localStorage.removeItem("lv_state:customers.query");
-                  localStorage.removeItem("lv_state:customers.searchMode");
-                  localStorage.removeItem("lv_state:customers.areaFilter");
-                } catch { /* ignore */ }
-                toast.success("ফিল্টার রিসেট হয়েছে");
+                setQuery(""); setSearchMode("all"); setAreaFilter("all"); setSegment("all");
+                toast.success("ফিল্টার রিসেট");
               }}
-              className="gap-1 h-11 shrink-0"
+              className="h-11 gap-1"
             >
               <RotateCcw className="h-4 w-4" /> রিসেট
             </Button>
           )}
         </div>
+
         <div className="flex flex-wrap gap-1.5">
           {([
             { id: "all", label: "সব" },
@@ -214,124 +379,105 @@ export function CustomersPage() {
               key={m.id}
               type="button"
               onClick={() => setSearchMode(m.id)}
-              className={`rounded-full border px-3 py-1 text-xs transition ${
+              className={`rounded-full border px-3 py-1 text-[11px] transition ${
                 searchMode === m.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-muted/40 hover:border-primary/40"
               }`}
             >
               {m.label}
             </button>
           ))}
         </div>
+
         {(areas.length > 0 || areaFilter !== "all") && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
-              <Users className="h-3 w-3" /> এলাকা:
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+              <MapPin className="h-3 w-3" /> এলাকা:
             </span>
             <button
               type="button"
               onClick={() => setAreaFilter("all")}
-              className={`rounded-full border px-3 py-1 text-xs transition ${
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
                 areaFilter === "all"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-muted/40 hover:border-primary/40"
               }`}
-            >
-              সব
-            </button>
+            >সব</button>
             {areas.map((a) => (
               <button
                 key={a}
                 type="button"
                 onClick={() => setAreaFilter(a)}
-                className={`rounded-full border px-3 py-1 text-xs transition ${
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
                   areaFilter === a
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5"
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-muted/40 hover:border-primary/40"
                 }`}
-              >
-                {a}
-              </button>
+              >{a}</button>
             ))}
             <button
               type="button"
               onClick={() => setAreaFilter("__none__")}
-              className={`rounded-full border px-3 py-1 text-xs transition ${
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
                 areaFilter === "__none__"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-dashed border-border bg-muted/30 hover:border-primary/50"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-dashed border-border bg-muted/30 hover:border-primary/40"
               }`}
-            >
-              এলাকা নেই
-            </button>
+            >এলাকা নেই</button>
           </div>
         )}
       </div>
 
-      <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
-        <Tile label="মোট গ্রাহক" value={bn(customers.length)} />
-        <Tile label="ফলাফল" value={bn(filtered.length)} />
-        <Tile label="মোট সেবা" value={bn(apps.length)} />
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span><b className="text-foreground">{bn(filtered.length)}</b> জন গ্রাহক দেখানো হচ্ছে</span>
+        {loading && <span className="inline-flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" /> লোড হচ্ছে…</span>}
       </div>
 
       {noMatch && (
-        <div className="rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-4 text-center space-y-2">
-          <p className="text-sm">"{query}" নামে কোনো গ্রাহক নেই।</p>
-          <Button size="sm" onClick={() => setOpenNew(true)} className="gap-1">
-            <UserPlus className="h-4 w-4" /> "{query}" নামে নতুন গ্রাহক যোগ করুন
+        <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-5 text-center">
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+            <Search className="h-6 w-6 text-primary" />
+          </div>
+          <p className="text-sm">"{query}" বা এই ফিল্টারে কোনো গ্রাহক পাওয়া যায়নি।</p>
+          <Button size="sm" onClick={() => setOpenNew(true)} className="mt-3 gap-1">
+            <UserPlus className="h-4 w-4" /> {query ? `"${query}" নামে নতুন যোগ করুন` : "নতুন গ্রাহক যোগ করুন"}
           </Button>
         </div>
       )}
 
-      <div className="space-y-2">
-        {loading ? (
-          <p className="text-sm text-muted-foreground py-10 text-center">লোড হচ্ছে…</p>
-        ) : filtered.length === 0 && !noMatch ? (
-          <p className="text-sm text-muted-foreground py-10 text-center">
-            এখনো কোনো গ্রাহক যোগ করা হয়নি। "নতুন গ্রাহক" বাটন থেকে শুরু করুন।
-          </p>
-        ) : (
-          filtered.map((c) => {
+      {!loading && filtered.length === 0 && !noMatch ? (
+        <div className="rounded-2xl border-2 border-dashed p-10 text-center">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+            <Users className="h-7 w-7 text-primary" />
+          </div>
+          <p className="text-sm text-muted-foreground">এখনো কোনো গ্রাহক যোগ করা হয়নি।</p>
+          <Button size="sm" onClick={() => setOpenNew(true)} className="mt-3 gap-1">
+            <UserPlus className="h-4 w-4" /> প্রথম গ্রাহক যোগ করুন
+          </Button>
+        </div>
+      ) : (
+        <div className={viewMode === "grid" ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3" : "space-y-2"}>
+          {filtered.map((c) => {
             const agg = aggregates.get(c.id) ?? { count: 0, totalFee: 0, totalDue: 0, lastDate: "" };
+            const isVip = agg.count >= 5;
+            const isNew = daysSince(c.created_at) <= 7;
             const inactive = c.active === false;
             return (
-              <button
+              <CustomerCard
                 key={c.id}
-                onClick={() => setSelected(c)}
-                className={`w-full text-left rounded-xl border bg-card p-3 hover:bg-accent/50 transition flex items-center gap-3 ${inactive ? "opacity-60" : ""}`}
-              >
-                <div className="h-10 w-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                  <User className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate flex items-center gap-1.5">
-                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">#{toBnDigits(shortNumId(c.id))}</span>
-                    <span className="truncate">{c.name}</span>
-                    {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">নিষ্ক্রিয়</Badge>}
-                  </div>
-                  {c.father_name && (
-                    <div className="text-[11px] text-muted-foreground truncate">
-                      পিতা: {c.father_name}
-                    </div>
-                  )}
-                  <div className="text-xs text-muted-foreground flex items-center gap-2 truncate">
-                    {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{c.phone}</span>}
-                    {c.phone && <span>•</span>}
-                    <span>{bn(agg.count)} টি সেবা</span>
-                    {agg.totalDue > 0 && (
-                      <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
-                        বকেয়া {bnTk(agg.totalDue)}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </button>
+                customer={c}
+                aggregate={agg}
+                isVip={isVip}
+                isNew={isNew}
+                inactive={inactive}
+                viewMode={viewMode}
+                onOpen={() => setSelected(c)}
+              />
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
       <NewCustomerDialog
         open={openNew}
@@ -361,11 +507,126 @@ export function CustomersPage() {
   );
 }
 
-function Tile({ label, value }: { label: string; value: string }) {
+function Kpi({ icon, label, value, tone, highlight }: {
+  icon: React.ReactNode; label: string; value: string;
+  tone: "primary" | "emerald" | "sky" | "rose"; highlight?: boolean;
+}) {
+  const tones: Record<string, string> = {
+    primary: "from-primary/20 to-primary/5 text-primary",
+    emerald: "from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400",
+    sky: "from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-400",
+    rose: "from-rose-500/20 to-rose-500/5 text-rose-600 dark:text-rose-400",
+  };
   return (
-    <div className="rounded-lg border bg-card px-3 py-2">
-      <div className="text-[11px] uppercase tracking-wide">{label}</div>
-      <div className="text-base font-semibold text-foreground">{value}</div>
+    <div className={`rounded-2xl border bg-gradient-to-br ${tones[tone]} p-3 backdrop-blur ${highlight ? "ring-2 ring-rose-500/30" : ""}`}>
+      <div className="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-wide opacity-80">
+        {icon} {label}
+      </div>
+      <div className="mt-1 text-lg font-bold text-foreground sm:text-xl">{value}</div>
+    </div>
+  );
+}
+
+function CustomerCard({ customer, aggregate, isVip, isNew, inactive, viewMode, onOpen }: {
+  customer: CustomerRow;
+  aggregate: Aggregate;
+  isVip: boolean;
+  isNew: boolean;
+  inactive: boolean;
+  viewMode: ViewMode;
+  onOpen: () => void;
+}) {
+  const phone = customer.phone ? digitsOnly(customer.phone) : "";
+  const waPhone = phone ? (phone.startsWith("880") ? phone : phone.startsWith("0") ? `88${phone}` : phone) : "";
+  const gradient = avatarGradient(customer.id);
+  const initials = getInitials(customer.name);
+  const shortId = toBnDigits(shortNumId(customer.id));
+  const stop = (e: React.MouseEvent) => e.stopPropagation();
+  const compact = viewMode === "list";
+
+  return (
+    <div
+      onClick={onOpen}
+      className={`group relative cursor-pointer overflow-hidden rounded-2xl border bg-card p-3.5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 ${inactive ? "opacity-60" : ""}`}
+    >
+      <div className="absolute right-3 top-3 flex flex-wrap gap-1">
+        {isVip && (
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
+            <Crown className="h-2.5 w-2.5" /> VIP
+          </span>
+        )}
+        {isNew && !isVip && (
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+            <Sparkles className="h-2.5 w-2.5" /> নতুন
+          </span>
+        )}
+      </div>
+
+      <div className={compact ? "flex items-center gap-3" : "flex items-start gap-3"}>
+        <div className={`shrink-0 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center font-bold text-white shadow-md ${compact ? "h-11 w-11 text-sm" : "h-14 w-14 text-lg"}`}>
+          {initials.toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[9px] font-mono text-muted-foreground">#{shortId}</span>
+            {inactive && <Badge variant="secondary" className="h-4 px-1.5 text-[9px]">নিষ্ক্রিয়</Badge>}
+          </div>
+          <h3 className="truncate text-sm font-semibold sm:text-[15px]">{customer.name}</h3>
+          {customer.father_name && !compact && (
+            <p className="truncate text-[11px] text-muted-foreground">পিতা: {customer.father_name}</p>
+          )}
+          {customer.area && (
+            <p className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
+              <MapPin className="h-3 w-3" /> {customer.area}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {!compact && (
+        <>
+          <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
+            <div className="rounded-lg bg-muted/50 py-1.5">
+              <div className="text-[9.5px] uppercase text-muted-foreground">সেবা</div>
+              <div className="text-sm font-bold">{bn(aggregate.count)}</div>
+            </div>
+            <div className="rounded-lg bg-emerald-500/10 py-1.5 text-emerald-700 dark:text-emerald-400">
+              <div className="text-[9.5px] uppercase opacity-80">আয়</div>
+              <div className="text-[13px] font-bold">{bnTk(aggregate.totalFee)}</div>
+            </div>
+            <div className={`rounded-lg py-1.5 ${aggregate.totalDue > 0 ? "bg-rose-500/10 text-rose-700 dark:text-rose-400" : "bg-muted/50 text-muted-foreground"}`}>
+              <div className="text-[9.5px] uppercase opacity-80">বকেয়া</div>
+              <div className="text-[13px] font-bold">{aggregate.totalDue > 0 ? bnTk(aggregate.totalDue) : "—"}</div>
+            </div>
+          </div>
+          {aggregate.lastDate && (
+            <p className="mt-2 inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
+              <Calendar className="h-3 w-3" /> শেষ সেবা: {formatBnDate(aggregate.lastDate)}
+            </p>
+          )}
+        </>
+      )}
+
+      <div className="mt-3 flex items-center gap-1.5" onClick={stop}>
+        {phone ? (
+          <>
+            <a href={`tel:${phone}`} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 text-xs font-medium text-primary transition hover:bg-primary hover:text-primary-foreground">
+              <Phone className="h-3.5 w-3.5" /> কল
+            </a>
+            <a href={`https://wa.me/${waPhone}`} target="_blank" rel="noreferrer" className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-500/10 text-xs font-medium text-emerald-600 transition hover:bg-emerald-500 hover:text-white dark:text-emerald-400">
+              <MessageCircle className="h-3.5 w-3.5" /> WA
+            </a>
+            <a href={`sms:${phone}`} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-sky-500/10 text-xs font-medium text-sky-600 transition hover:bg-sky-500 hover:text-white dark:text-sky-400">
+              <MessageSquare className="h-3.5 w-3.5" /> SMS
+            </a>
+          </>
+        ) : (
+          <span className="flex-1 text-center text-[11px] text-muted-foreground">ফোন নম্বর নেই</span>
+        )}
+        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="inline-flex h-8 items-center justify-center gap-0.5 rounded-lg border px-2 text-xs font-medium hover:border-primary hover:text-primary">
+          বিস্তারিত <ChevronRight className="h-3 w-3" />
+        </button>
+      </div>
     </div>
   );
 }
