@@ -172,19 +172,16 @@ function HubPage() {
               <OverviewTab customers={customers} apps={apps} ledger={ledger} customerAgg={customerAgg} onOpenCustomer={openCustomer} />
             </TabsContent>
             <TabsContent value="customers" className="mt-4">
-              <CustomersTab customers={filteredCustomers} agg={customerAgg} onOpen={openCustomer} onRefresh={load} />
+              <CustomersPage />
             </TabsContent>
             <TabsContent value="applications" className="mt-4">
-              <ApplicationsTab apps={apps.filter((a) => {
-                if (!q) return true;
-                return a.applicant_name.toLowerCase().includes(q) || (a.applicant_phone ?? "").includes(q);
-              })} customers={customers} onOpenCustomer={openCustomer} />
+              <AppsPage />
             </TabsContent>
             <TabsContent value="ledger" className="mt-4">
-              <LedgerTab entries={ledger} apps={apps} onOpenCustomer={openCustomer} />
+              <LedgerPage />
             </TabsContent>
             <TabsContent value="reports" className="mt-4">
-              <ReportsTab ledger={ledger} apps={apps} />
+              <ReportsPage />
             </TabsContent>
           </>
         )}
