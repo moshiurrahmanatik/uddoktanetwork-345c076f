@@ -33,6 +33,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as LedgerRouteImport } from './routes/ledger'
+import { Route as HubRouteImport } from './routes/hub'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -194,6 +195,11 @@ const NidScanRoute = NidScanRouteImport.update({
 const LedgerRoute = LedgerRouteImport.update({
   id: '/ledger',
   path: '/ledger',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HubRoute = HubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -425,6 +431,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
+  '/hub': typeof HubRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
@@ -493,6 +500,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
+  '/hub': typeof HubRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
@@ -562,6 +570,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/events': typeof EventsRoute
   '/help': typeof HelpRoute
+  '/hub': typeof HubRoute
   '/ledger': typeof LedgerRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
@@ -632,6 +641,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/events'
     | '/help'
+    | '/hub'
     | '/ledger'
     | '/nid-scan'
     | '/notes'
@@ -700,6 +710,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/events'
     | '/help'
+    | '/hub'
     | '/ledger'
     | '/nid-scan'
     | '/notes'
@@ -768,6 +779,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/events'
     | '/help'
+    | '/hub'
     | '/ledger'
     | '/nid-scan'
     | '/notes'
@@ -837,6 +849,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   EventsRoute: typeof EventsRoute
   HelpRoute: typeof HelpRoute
+  HubRoute: typeof HubRoute
   LedgerRoute: typeof LedgerRoute
   NidScanRoute: typeof NidScanRoute
   NotesRoute: typeof NotesRoute
@@ -1057,6 +1070,13 @@ declare module '@tanstack/react-router' {
       path: '/ledger'
       fullPath: '/ledger'
       preLoaderRoute: typeof LedgerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hub': {
+      id: '/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof HubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -1382,6 +1402,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   EventsRoute: EventsRoute,
   HelpRoute: HelpRoute,
+  HubRoute: HubRoute,
   LedgerRoute: LedgerRoute,
   NidScanRoute: NidScanRoute,
   NotesRoute: NotesRoute,
