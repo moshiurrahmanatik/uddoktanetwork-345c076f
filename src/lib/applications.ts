@@ -77,6 +77,7 @@ export type Application = {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  customer_id?: string | null;
 };
 
 export type LedgerEntry = {
