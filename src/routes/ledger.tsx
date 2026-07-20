@@ -61,7 +61,7 @@ function shiftDate(iso: string, days: number) {
   const d = new Date(iso); d.setDate(d.getDate() + days); return todayISO(d);
 }
 
-function LedgerPage() {
+export function LedgerPage() {
   const { user } = useAuth();
   const [date, setDate] = useState(todayISO());
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
