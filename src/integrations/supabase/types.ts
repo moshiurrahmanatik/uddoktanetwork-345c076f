@@ -44,6 +44,7 @@ export type Database = {
           created_at: string
           custom_type: string | null
           customer_fee: number
+          customer_id: string | null
           expected_date: string | null
           govt_fee: number
           id: string
@@ -62,6 +63,7 @@ export type Database = {
           created_at?: string
           custom_type?: string | null
           customer_fee?: number
+          customer_id?: string | null
           expected_date?: string | null
           govt_fee?: number
           id?: string
@@ -80,6 +82,7 @@ export type Database = {
           created_at?: string
           custom_type?: string | null
           customer_fee?: number
+          customer_id?: string | null
           expected_date?: string | null
           govt_fee?: number
           id?: string
@@ -90,7 +93,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "applications_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       audit_logs: {
         Row: {
