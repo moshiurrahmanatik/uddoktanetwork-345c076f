@@ -16,6 +16,10 @@ import {
 import { bn, bnTk, APP_TYPE_LABEL, STATUS_LABEL, STATUS_TONE, type Application, type LedgerEntry } from "@/lib/applications";
 import { formatBnDate } from "@/lib/utils";
 import { toast } from "sonner";
+import { AppsPage } from "@/routes/applications";
+import { LedgerPage } from "@/routes/ledger";
+import { ReportsPage } from "@/routes/reports";
+import { CustomersPage } from "@/routes/customers";
 
 type HubTab = "overview" | "customers" | "applications" | "ledger" | "reports";
 
