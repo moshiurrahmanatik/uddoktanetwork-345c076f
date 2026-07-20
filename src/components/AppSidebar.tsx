@@ -53,12 +53,9 @@ export function AppSidebar() {
 
   const udyoktaItems = [
     { to: "/udyokta", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb", exact: true },
+    { to: "/hub", label: "কেন্দ্রীয় হাব", icon: Layers, color: "#7c3aed" },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
-    { to: "/ledger", label: "দৈনিক হিসাব", icon: Wallet, color: "#16a34a" },
-    { to: "/reports", label: "আয়ের রিপোর্ট", icon: BarChart3, color: "#10b981" },
-    { to: "/applications", label: "আবেদন ট্র্যাকিং", icon: ClipboardList, color: "#f59e0b" },
-    { to: "/customers", label: "গ্রাহক CRM", icon: UserSquare2, color: "#8b5cf6" },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon, color: "#ec4899" },
     { to: "/voters", label: "ভোটার তালিকা", icon: Users, color: "#6366f1" },
     { to: "/tax", label: "ট্যাক্স / কর", icon: Receipt, color: "#dc2626" },
