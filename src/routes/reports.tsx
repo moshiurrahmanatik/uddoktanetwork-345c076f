@@ -49,7 +49,7 @@ function startOfRange(r: Range): Date {
 
 const PIE_COLORS = ["var(--primary)", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4", "#84cc16", "#ef4444"];
 
-function ReportsPage() {
+export function ReportsPage() {
   const { user } = useAuth();
   const [range, setRange] = usePersistentState<Range>("reports.range", "week");
   const [entries, setEntries] = useState<LedgerEntry[]>([]);

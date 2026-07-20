@@ -50,7 +50,7 @@ type Aggregate = {
   lastDate: string;
 };
 
-function CustomersPage() {
+export function CustomersPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [customers, setCustomers] = useState<CustomerRow[]>([]);

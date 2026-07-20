@@ -51,7 +51,7 @@ export const Route = createFileRoute("/applications")({
   component: () => <AccountGuard allow="udyokta"><AppsPage /></AccountGuard>,
 });
 
-function AppsPage() {
+export function AppsPage() {
   const { user } = useAuth();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
