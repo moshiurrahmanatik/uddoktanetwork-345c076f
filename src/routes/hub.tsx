@@ -70,9 +70,9 @@ function HubPage() {
 
   useEffect(() => { load(); }, [user]);
 
-  const setTab = (tab: HubTab) => navigate({ to: "/hub", search: (p) => ({ ...p, tab }) });
-  const openCustomer = (id: string) => navigate({ to: "/hub", search: (p) => ({ ...p, customer: id }) });
-  const closeCustomer = () => navigate({ to: "/hub", search: (p) => ({ ...p, customer: undefined }) });
+  const setTab = (tab: HubTab) => navigate({ to: "/hub", search: (p: Record<string, unknown>) => ({ ...p, tab }) });
+  const openCustomer = (id: string) => navigate({ to: "/hub", search: (p: Record<string, unknown>) => ({ ...p, customer: id }) });
+  const closeCustomer = () => navigate({ to: "/hub", search: (p: Record<string, unknown>) => ({ ...p, customer: undefined }) });
 
   // Aggregate per customer
   const customerAgg = useMemo(() => {
