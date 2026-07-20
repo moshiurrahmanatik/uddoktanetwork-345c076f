@@ -53,8 +53,8 @@ export const Route = createFileRoute("/applications")({
 
 export function AppsPage() {
   const { user } = useAuth();
-  const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const search = useSearch({ strict: false }) as AppsSearch;
+  const navigate = useNavigate();
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
