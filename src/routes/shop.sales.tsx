@@ -6,8 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen, Download, Search, Receipt, TrendingUp, Wallet, AlertCircle, Sparkles, Calendar, Phone as PhoneIcon, MoreHorizontal } from "lucide-react";
-import { formatBnDate } from "@/lib/utils";
+import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen, Download, Search } from "lucide-react";
 import { formatReceiptNo } from "@/lib/utils";
 import { toast } from "sonner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
@@ -206,110 +205,103 @@ function SalesPage() {
   };
 
   return (
-    <div className="space-y-4 pb-8">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/10 p-4 sm:p-6">
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
-        <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="relative flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-background/60 px-2.5 py-1 text-[10px] font-medium text-emerald-700 backdrop-blur dark:text-emerald-300">
-              <Sparkles className="h-3 w-3" /> বেচাকেনা ড্যাশবোর্ড
-            </div>
-            <h1 className="mt-2 text-xl font-bold leading-tight sm:text-2xl">আজকের ক্যাশ কাউন্টার</h1>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              মোট <b className="text-foreground">{filtered.length.toLocaleString("bn-BD")}</b>টি রসিদ ফিল্টারে দেখা যাচ্ছে
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Button type="button" size="sm" variant="outline" onClick={exportCsv}
-              className="h-9 rounded-full border-border/60 bg-background/60 px-3 text-xs backdrop-blur" title="CSV এক্সপোর্ট">
-              <Download className="h-3.5 w-3.5 sm:mr-1.5" />
-              <span className="hidden sm:inline">CSV</span>
-            </Button>
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="h-9 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-xs font-semibold text-white shadow-lg shadow-emerald-500/25 hover:from-emerald-700 hover:to-teal-700">
-                  <Plus className="h-3.5 w-3.5 mr-1" /> নতুন বিক্রয়
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-                <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
-                <NewSaleForm
-                  userId={user?.id ?? ""}
-                  products={products}
-                  onSaved={(receipt) => {
-                    setOpen(false);
-                    load();
-                    if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
-                  }}
-                />
-              </DialogContent>
-            </Dialog>
-          </div>
+    <div className="space-y-3">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold leading-tight sm:text-xl">বেচাকেনা</h1>
+          <p className="text-[11px] text-muted-foreground">{filtered.length}টি বিক্রয়</p>
         </div>
+        <div className="flex items-center gap-1.5">
+          <Button type="button" size="sm" variant="outline" onClick={exportCsv}
+            className="h-8 rounded-full px-3 text-xs" title="CSV এক্সপোর্ট">
+            <Download className="h-3.5 w-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">CSV</span>
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="h-8 rounded-full px-3 text-xs"><Plus className="h-3.5 w-3.5 mr-1" /> নতুন</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
+              <NewSaleForm
+                userId={user?.id ?? ""}
+                products={products}
+                onSaved={(receipt) => {
+                  setOpen(false);
+                  load();
+                  if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
 
-        {/* KPI cards */}
-        <div className="relative mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-          <KpiTile icon={TrendingUp} label="মোট বিক্রি" value={`৳${totals.total.toLocaleString("bn-BD")}`}
-            tone="from-emerald-500/20 to-emerald-500/5" fg="text-emerald-600 dark:text-emerald-400" />
-          <KpiTile icon={Wallet} label="পরিশোধিত" value={`৳${totals.paid.toLocaleString("bn-BD")}`}
-            tone="from-sky-500/20 to-sky-500/5" fg="text-sky-600 dark:text-sky-400" />
-          <KpiTile icon={AlertCircle} label="বাকি" value={`৳${totals.due.toLocaleString("bn-BD")}`}
-            tone={totals.due > 0 ? "from-rose-500/20 to-rose-500/5" : "from-muted/40 to-muted/10"}
-            fg={totals.due > 0 ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"} />
+      {/* Stats strip */}
+      <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/60 bg-card/40 p-2 text-center">
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">মোট</div>
+          <div className="text-xs font-bold sm:text-sm">৳{totals.total.toLocaleString("bn-BD")}</div>
+        </div>
+        <div className="border-x border-border/60">
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">পরিশোধিত</div>
+          <div className="text-xs font-bold text-emerald-600 sm:text-sm">৳{totals.paid.toLocaleString("bn-BD")}</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">বাকি</div>
+          <div className={`text-xs font-bold sm:text-sm ${totals.due > 0 ? "text-rose-600" : "text-muted-foreground"}`}>৳{totals.due.toLocaleString("bn-BD")}</div>
         </div>
       </div>
 
       {/* Search + filter toggle */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="রসিদ নং / নাম / এন আই ডি / ফোন খুঁজুন"
-            className="h-10 rounded-2xl border-border/60 bg-card/60 pl-10 text-sm shadow-sm"
+            placeholder="রসিদ নং / নাম / এন আই ডি / ফোন"
+            className="h-9 rounded-full bg-card/40 pl-9 text-sm"
           />
           {query && (
             <button onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3 w-3" />
             </button>
           )}
         </div>
         <Button type="button" size="sm" variant="outline"
           onClick={() => setShowFilters((v) => !v)}
-          className="h-10 shrink-0 rounded-2xl border-border/60 bg-card/60 px-3.5 text-xs shadow-sm">
-          <SlidersHorizontal className="h-4 w-4 sm:mr-1.5" />
+          className="h-9 shrink-0 rounded-full px-3 text-xs">
+          <SlidersHorizontal className="h-3.5 w-3.5 sm:mr-1" />
           <span className="hidden sm:inline">ফিল্টার</span>
-          {activeFilterCount > 0 && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">{activeFilterCount}</span>}
+          {activeFilterCount > 0 && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{activeFilterCount}</span>}
         </Button>
       </div>
 
       {showFilters && (
-        <div className="space-y-3 rounded-2xl border border-border/60 bg-card/60 p-3 shadow-sm animate-fade-in">
+        <div className="space-y-2.5 rounded-xl border border-border/60 bg-card/40 p-2.5">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">থেকে</label>
-              <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="h-9 rounded-xl text-xs" />
+              <label className="text-[10px] text-muted-foreground">থেকে</label>
+              <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="h-8 text-xs" />
             </div>
             <div>
-              <label className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">পর্যন্ত</label>
-              <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="h-9 rounded-xl text-xs" />
+              <label className="text-[10px] text-muted-foreground">পর্যন্ত</label>
+              <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="h-8 text-xs" />
             </div>
           </div>
           <div>
-            <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">পেমেন্ট মাধ্যম</div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="text-[10px] text-muted-foreground mb-1">পেমেন্ট</div>
+            <div className="flex flex-wrap gap-1">
               {(["all", "cash", "bkash", "nagad", "card"] as const).map((m) => {
                 const n = methodCounts[m] ?? 0;
                 const active = method === m;
-                const label = m === "all" ? "সব" : m === "cash" ? "ক্যাশ" : m === "bkash" ? "বিকাশ" : m === "nagad" ? "নগদ" : "কার্ড";
                 return (
                   <button key={m} type="button" onClick={() => setMethod(m)} disabled={!active && n === 0}
-                    className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition disabled:opacity-40 ${active ? "border-emerald-500 bg-emerald-500 text-white shadow-sm shadow-emerald-500/30" : "border-border/60 bg-background hover:bg-muted"}`}>
-                    {label}
-                    <span className={`ml-1.5 rounded-full px-1.5 py-0 text-[9px] ${active ? "bg-white/25" : "bg-muted-foreground/15"}`}>{n}</span>
+                    className={`rounded-full border px-2.5 py-1 text-[11px] capitalize transition disabled:opacity-40 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                    {m === "all" ? "সব" : m}
+                    <span className={`ml-1 rounded-full px-1.5 py-0 text-[9px] ${active ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{n}</span>
                   </button>
                 );
               })}
@@ -317,18 +309,18 @@ function SalesPage() {
           </div>
           {areaChips.length > 0 && (
             <div>
-              <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">এলাকা</div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="text-[10px] text-muted-foreground mb-1">এলাকা</div>
+              <div className="flex flex-wrap gap-1">
                 <button type="button" onClick={() => setArea("all")}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${area === "all" ? "border-emerald-500 bg-emerald-500 text-white" : "border-border/60 bg-background hover:bg-muted"}`}>
-                  সব <span className={`ml-1.5 rounded-full px-1.5 text-[9px] ${area === "all" ? "bg-white/25" : "bg-muted-foreground/15"}`}>{areaCounts.all}</span>
+                  className={`rounded-full border px-2.5 py-1 text-[11px] transition ${area === "all" ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                  সব <span className={`ml-1 rounded-full px-1.5 text-[9px] ${area === "all" ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{areaCounts.all}</span>
                 </button>
                 {areaChips.map(([a, n]) => {
                   const active = area === a;
                   return (
                     <button key={a} type="button" onClick={() => setArea(a)}
-                      className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${active ? "border-emerald-500 bg-emerald-500 text-white" : "border-border/60 bg-background hover:bg-muted"}`}>
-                      {a} <span className={`ml-1.5 rounded-full px-1.5 text-[9px] ${active ? "bg-white/25" : "bg-muted-foreground/15"}`}>{n}</span>
+                      className={`rounded-full border px-2.5 py-1 text-[11px] transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                      {a} <span className={`ml-1 rounded-full px-1.5 text-[9px] ${active ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{n}</span>
                     </button>
                   );
                 })}
@@ -336,31 +328,31 @@ function SalesPage() {
             </div>
           )}
           <div>
-            <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">সাজান</div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="text-[10px] text-muted-foreground mb-1">সাজান</div>
+            <div className="flex flex-wrap gap-1">
               {([
                 { k: "new", l: "সর্বশেষ" }, { k: "old", l: "পুরনো" },
                 { k: "high", l: "দাম ↑" }, { k: "low", l: "দাম ↓" },
               ] as const).map(({ k, l }) => (
                 <button key={k} type="button" onClick={() => setSortBy(k)}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${sortBy === k ? "border-emerald-500 bg-emerald-500 text-white" : "border-border/60 bg-background hover:bg-muted"}`}>
+                  className={`rounded-full border px-2.5 py-1 text-[11px] transition ${sortBy === k ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
                   {l}
                 </button>
               ))}
             </div>
           </div>
           {activeFilterCount > 0 && (
-            <button onClick={clearFilters} className="text-[11px] font-medium text-emerald-600 underline-offset-2 hover:underline">ফিল্টার রিসেট</button>
+            <button onClick={clearFilters} className="text-[11px] text-primary underline-offset-2 hover:underline">ফিল্টার রিসেট</button>
           )}
         </div>
       )}
 
       {loading ? (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card/40 p-3">
-              <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-muted/60" />
-              <div className="flex-1 space-y-2">
+            <div key={i} className="flex items-center gap-2 rounded-lg border border-border/40 bg-card/30 p-2">
+              <div className="h-8 w-8 shrink-0 animate-pulse rounded-lg bg-muted/60" />
+              <div className="flex-1 space-y-1.5">
                 <div className="h-3 w-1/2 animate-pulse rounded bg-muted/60" />
                 <div className="h-2.5 w-1/3 animate-pulse rounded bg-muted/40" />
               </div>
@@ -369,89 +361,74 @@ function SalesPage() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border/60 bg-card/30 px-4 py-16 text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 text-emerald-600 dark:text-emerald-400">
-            <PackageOpen className="h-8 w-8" />
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/30 px-4 py-12 text-center">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+            <PackageOpen className="h-7 w-7" />
           </div>
           <div>
-            <p className="text-base font-semibold">{sales.length === 0 ? "এখনো কোনো বিক্রয় নেই" : "ফিল্টারে কিছু মেলেনি"}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="text-sm font-semibold">{sales.length === 0 ? "এখনো কোনো বিক্রয় নেই" : "ফিল্টারে কিছু মেলেনি"}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {sales.length === 0 ? "নতুন বিক্রয় যোগ করে শুরু করুন।" : "অন্য তারিখ/পেমেন্ট দিয়ে আবার চেষ্টা করুন।"}
             </p>
           </div>
           {sales.length === 0 ? (
-            <Button size="sm" onClick={() => setOpen(true)} className="h-9 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-5 text-xs font-semibold text-white shadow-lg shadow-emerald-500/25">
-              <Plus className="h-3.5 w-3.5 mr-1" /> প্রথম বিক্রয় যোগ করুন
+            <Button size="sm" onClick={() => setOpen(true)} className="h-8 rounded-full px-4 text-xs">
+              <Plus className="h-3.5 w-3.5 mr-1" /> নতুন বিক্রি
             </Button>
           ) : (
-            <Button size="sm" variant="outline" onClick={clearFilters} className="h-9 rounded-full px-5 text-xs">ফিল্টার রিসেট</Button>
+            <Button size="sm" variant="outline" onClick={clearFilters} className="h-8 rounded-full px-4 text-xs">ফিল্টার রিসেট</Button>
           )}
         </div>
       ) : (
         <>
-          <div className="space-y-2">
+          <div className="overflow-hidden rounded-xl border border-border/60 bg-card/30 divide-y divide-border/50">
             {visible.map((s) => {
               const due = Number(s.due);
-              const paidFully = due <= 0;
-              const methodLabel = s.payment_method === "cash" ? "ক্যাশ" : s.payment_method === "bkash" ? "বিকাশ" : s.payment_method === "nagad" ? "নগদ" : s.payment_method === "card" ? "কার্ড" : s.payment_method ?? "";
               return (
-                <div key={s.id} className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-3 shadow-sm transition-all hover:border-emerald-500/40 hover:shadow-md">
-                  <div className={`absolute left-0 top-0 h-full w-1 ${paidFully ? "bg-emerald-500" : "bg-rose-500"}`} />
-                  <div className="flex items-start gap-3 pl-2">
-                    <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${paidFully ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/10 text-rose-600 dark:text-rose-400"}`}>
-                      <Receipt className="h-5 w-5" />
+                <div key={s.id} className="group flex items-center gap-2 px-2 py-2 transition-colors hover:bg-muted/40 sm:px-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1 gap-y-0.5">
+                      <p className="truncate text-sm font-medium leading-tight">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
+                      {due > 0 && <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-600">বাকি ৳{due.toLocaleString("bn-BD")}</span>}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="truncate text-sm font-semibold leading-tight">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
-                        {methodLabel && (
-                          <span className="rounded-md bg-muted px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground">{methodLabel}</span>
-                        )}
-                        {!paidFully && (
-                          <span className="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-600 dark:text-rose-400">
-                            বাকি ৳{due.toLocaleString("bn-BD")}
-                          </span>
-                        )}
+                    <p className="truncate text-[10px] text-muted-foreground">
+                      {s.sale_date}{s.payment_method ? ` • ${s.payment_method}` : ""}{s.customer_phone ? ` • ${s.customer_phone}` : ""}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="text-sm font-bold leading-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
+                    <div className="text-[10px] text-emerald-600">৳{Number(s.paid).toLocaleString("bn-BD")}</div>
+                  </div>
+                  <div className="flex shrink-0 items-center sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100">
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
+                      <Printer className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="hidden h-7 w-7 sm:inline-flex" onClick={() => setEditing(s)} title="এডিট">
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="hidden h-7 w-7 sm:inline-flex" onClick={() => remove(s.id)} title="মুছুন">
+                      <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                    </Button>
+                    <details className="relative sm:hidden">
+                      <summary className="grid h-7 w-7 cursor-pointer list-none place-items-center rounded-md hover:bg-muted/60">
+                        <span className="text-base leading-none">⋯</span>
+                      </summary>
+                      <div className="absolute right-0 z-10 mt-1 flex flex-col rounded-md border border-border bg-popover p-1 shadow-md">
+                        <button onClick={() => setEditing(s)} className="flex items-center gap-2 rounded px-2 py-1 text-xs hover:bg-muted"><Pencil className="h-3.5 w-3.5" /> এডিট</button>
+                        <button onClick={() => remove(s.id)} className="flex items-center gap-2 rounded px-2 py-1 text-xs text-rose-600 hover:bg-muted"><Trash2 className="h-3.5 w-3.5" /> মুছুন</button>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-muted-foreground">
-                        <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{formatBnDate(s.sale_date)}</span>
-                        {s.customer_phone && (
-                          <span className="inline-flex items-center gap-1"><PhoneIcon className="h-3 w-3" />{s.customer_phone}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="text-base font-bold leading-tight tracking-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
-                      <div className="text-[10px] text-emerald-600 dark:text-emerald-400">পরি. ৳{Number(s.paid).toLocaleString("bn-BD")}</div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-0.5 opacity-70 transition-opacity group-hover:opacity-100">
-                      <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
-                        <Printer className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button size="icon" variant="ghost" className="hidden h-8 w-8 rounded-lg sm:inline-flex" onClick={() => setEditing(s)} title="এডিট">
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button size="icon" variant="ghost" className="hidden h-8 w-8 rounded-lg text-rose-500 hover:text-rose-600 sm:inline-flex" onClick={() => remove(s.id)} title="মুছুন">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                      <details className="relative sm:hidden">
-                        <summary className="grid h-8 w-8 cursor-pointer list-none place-items-center rounded-lg hover:bg-muted/60">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </summary>
-                        <div className="absolute right-0 z-10 mt-1 flex w-32 flex-col rounded-lg border border-border bg-popover p-1 shadow-lg">
-                          <button onClick={() => setEditing(s)} className="flex items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-muted"><Pencil className="h-3.5 w-3.5" /> এডিট</button>
-                          <button onClick={() => remove(s.id)} className="flex items-center gap-2 rounded px-2 py-1.5 text-xs text-rose-600 hover:bg-muted"><Trash2 className="h-3.5 w-3.5" /> মুছুন</button>
-                        </div>
-                      </details>
-                    </div>
+                    </details>
                   </div>
                 </div>
               );
             })}
           </div>
           {visible.length < filtered.length && (
-            <div ref={sentinelRef} className="py-4 text-center text-[11px] text-muted-foreground">
-              আরও লোড হচ্ছে… ({visible.length.toLocaleString("bn-BD")}/{filtered.length.toLocaleString("bn-BD")})
+            <div ref={sentinelRef} className="py-3 text-center text-[11px] text-muted-foreground">
+              আরও লোড হচ্ছে… ({visible.length}/{filtered.length})
             </div>
           )}
         </>
@@ -466,19 +443,6 @@ function SalesPage() {
     </div>
   );
 }
-
-function KpiTile({ icon: Icon, label, value, tone, fg }: { icon: typeof TrendingUp; label: string; value: string; tone: string; fg: string }) {
-  return (
-    <div className={`rounded-2xl border border-border/50 bg-gradient-to-br ${tone} p-2.5 backdrop-blur-sm sm:p-3`}>
-      <div className="flex items-center gap-1.5">
-        <Icon className={`h-3.5 w-3.5 ${fg}`} />
-        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
-      </div>
-      <div className={`mt-1 text-sm font-bold leading-tight sm:text-base ${fg}`}>{value}</div>
-    </div>
-  );
-}
-
 
 
 function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | null; products: Product[]; onClose: () => void; onSaved: () => void }) {
