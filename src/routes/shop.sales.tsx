@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen, Download, Search } from "lucide-react";
+import { Plus, Trash2, X, ShoppingCart, Printer, Pencil, SlidersHorizontal, PackageOpen, Download, Search, ChevronDown, TrendingUp, Wallet, CircleDollarSign, Receipt, Phone, MapPin, Calendar, Package } from "lucide-react";
 import { formatReceiptNo } from "@/lib/utils";
 import { toast } from "sonner";
 import { SaleReceiptDialog, type ReceiptData } from "@/components/SaleReceipt";
@@ -30,6 +30,8 @@ type CartItem = { product_id: string | null; product_name: string; quantity: num
 
 type CustomerInfo = { area: string | null; nid: string | null; name: string | null };
 
+type SaleItem = { product_name: string; quantity: number; unit_price: number };
+
 function SalesPage() {
   const { user } = useAuth();
   const [sales, setSales] = useState<Sale[]>([]);
@@ -40,6 +42,9 @@ function SalesPage() {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [editing, setEditing] = useState<Sale | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [itemsCache, setItemsCache] = useState<Record<string, SaleItem[]>>({});
+  const [itemsLoading, setItemsLoading] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -66,13 +71,26 @@ function SalesPage() {
     toast.success("মুছে ফেলা হয়েছে"); load();
   };
 
+  const toggleExpand = async (id: string) => {
+    if (expanded === id) { setExpanded(null); return; }
+    setExpanded(id);
+    if (itemsCache[id]) return;
+    setItemsLoading(id);
+    const { data } = await supabase
+      .from("shop_sale_items")
+      .select("product_name,quantity,unit_price")
+      .eq("sale_id", id);
+    setItemsCache((c) => ({ ...c, [id]: (data as SaleItem[]) ?? [] }));
+    setItemsLoading(null);
+  };
+
   const printExisting = async (s: Sale) => {
     const { data, error } = await supabase
       .from("shop_sale_items")
       .select("product_name,quantity,unit_price")
       .eq("sale_id", s.id);
     if (error) return toast.error(error.message);
-    const items = (data ?? []) as { product_name: string; quantity: number; unit_price: number }[];
+    const items = (data ?? []) as SaleItem[];
     const subtotal = items.reduce((a, b) => a + Number(b.quantity) * Number(b.unit_price), 0);
     setReceiptData({
       saleId: s.id,
@@ -99,13 +117,11 @@ function SalesPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [pageSize, setPageSize] = useState(20);
 
-  // Enrich sales with customer area/NID by phone
   const enriched = useMemo(() => sales.map((s) => {
     const info = s.customer_phone ? custByPhone[s.customer_phone.trim()] : undefined;
     return { ...s, _area: info?.area ?? null, _nid: info?.nid ?? null };
   }), [sales, custByPhone]);
 
-  // Base list: search + date filter (used for chip counts so chips reflect current search)
   const baseList = useMemo(() => {
     const q = query.trim().toLowerCase();
     return enriched.filter((s) => {
@@ -139,7 +155,6 @@ function SalesPage() {
     return list;
   }, [baseList, method, area, sortBy]);
 
-  // Live chip counts (computed against baseList so each chip shows what selecting it would yield)
   const methodCounts = useMemo(() => {
     const c: Record<string, number> = { all: baseList.length, cash: 0, bkash: 0, nagad: 0, card: 0 };
     baseList.forEach((s) => {
@@ -169,7 +184,6 @@ function SalesPage() {
   const visible = filtered.slice(0, pageSize);
   useEffect(() => { setPageSize(20); }, [query, fromDate, toDate, method, area, sortBy]);
 
-  // Infinite scroll sentinel
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = sentinelRef.current;
@@ -204,53 +218,80 @@ function SalesPage() {
     toast.success(`${filtered.length}টি রেকর্ড এক্সপোর্ট হয়েছে`);
   };
 
-  return (
-    <div className="space-y-3">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="text-lg font-bold leading-tight sm:text-xl">বেচাকেনা</h1>
-          <p className="text-[11px] text-muted-foreground">{filtered.length}টি বিক্রয়</p>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Button type="button" size="sm" variant="outline" onClick={exportCsv}
-            className="h-8 rounded-full px-3 text-xs" title="CSV এক্সপোর্ট">
-            <Download className="h-3.5 w-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">CSV</span>
-          </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="h-8 rounded-full px-3 text-xs"><Plus className="h-3.5 w-3.5 mr-1" /> নতুন</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-              <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
-              <NewSaleForm
-                userId={user?.id ?? ""}
-                products={products}
-                onSaved={(receipt) => {
-                  setOpen(false);
-                  load();
-                  if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
-                }}
-              />
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
+  const methodLabel = (m: string | null) => {
+    if (!m) return "—";
+    return ({ cash: "নগদ", bkash: "বিকাশ", nagad: "নগদ (মোবাইল)", card: "কার্ড" } as Record<string, string>)[m] ?? m;
+  };
+  const methodStyle = (m: string | null) => {
+    switch (m) {
+      case "bkash": return "bg-pink-500/10 text-pink-600 border-pink-500/20";
+      case "nagad": return "bg-orange-500/10 text-orange-600 border-orange-500/20";
+      case "card": return "bg-blue-500/10 text-blue-600 border-blue-500/20";
+      case "cash": return "bg-emerald-500/10 text-emerald-600 border-emerald-500/20";
+      default: return "bg-muted text-muted-foreground border-border";
+    }
+  };
+  const avatarColor = (name: string) => {
+    const colors = [
+      "from-emerald-500 to-teal-500", "from-blue-500 to-indigo-500",
+      "from-purple-500 to-pink-500", "from-orange-500 to-red-500",
+      "from-cyan-500 to-blue-500", "from-amber-500 to-orange-500",
+    ];
+    let h = 0;
+    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+    return colors[Math.abs(h) % colors.length];
+  };
 
-      {/* Stats strip */}
-      <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/60 bg-card/40 p-2 text-center">
-        <div>
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">মোট</div>
-          <div className="text-xs font-bold sm:text-sm">৳{totals.total.toLocaleString("bn-BD")}</div>
+  return (
+    <div className="space-y-4 pb-6">
+      {/* Hero */}
+      <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/10 p-4 sm:p-5">
+        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-cyan-500/20 blur-3xl" />
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md">
+                <ShoppingCart className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold sm:text-xl">বেচাকেনা</h1>
+                <p className="text-[11px] text-muted-foreground">{filtered.length.toLocaleString("bn-BD")}টি রসিদ · {sales.length.toLocaleString("bn-BD")} মোট</p>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Button type="button" size="sm" variant="outline" onClick={exportCsv} className="h-8 rounded-full px-3 text-xs backdrop-blur">
+              <Download className="h-3.5 w-3.5 sm:mr-1" />
+              <span className="hidden sm:inline">CSV</span>
+            </Button>
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="h-8 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-3 text-xs text-white shadow-md hover:opacity-90">
+                  <Plus className="h-3.5 w-3.5 mr-1" /> নতুন বিক্রি
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>নতুন বিক্রয় রসিদ</DialogTitle></DialogHeader>
+                <NewSaleForm
+                  userId={user?.id ?? ""}
+                  products={products}
+                  onSaved={(receipt) => {
+                    setOpen(false);
+                    load();
+                    if (receipt) { setReceiptData(receipt); setReceiptOpen(true); }
+                  }}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
-        <div className="border-x border-border/60">
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">পরিশোধিত</div>
-          <div className="text-xs font-bold text-emerald-600 sm:text-sm">৳{totals.paid.toLocaleString("bn-BD")}</div>
-        </div>
-        <div>
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">বাকি</div>
-          <div className={`text-xs font-bold sm:text-sm ${totals.due > 0 ? "text-rose-600" : "text-muted-foreground"}`}>৳{totals.due.toLocaleString("bn-BD")}</div>
+
+        {/* KPI cards */}
+        <div className="relative mt-4 grid grid-cols-3 gap-2">
+          <KpiCard icon={<TrendingUp className="h-3.5 w-3.5" />} label="মোট বিক্রয়" value={`৳${totals.total.toLocaleString("bn-BD")}`} tone="emerald" />
+          <KpiCard icon={<Wallet className="h-3.5 w-3.5" />} label="পরিশোধিত" value={`৳${totals.paid.toLocaleString("bn-BD")}`} tone="teal" />
+          <KpiCard icon={<CircleDollarSign className="h-3.5 w-3.5" />} label="বাকি" value={`৳${totals.due.toLocaleString("bn-BD")}`} tone={totals.due > 0 ? "rose" : "muted"} />
         </div>
       </div>
 
@@ -262,7 +303,7 @@ function SalesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="রসিদ নং / নাম / এন আই ডি / ফোন"
-            className="h-9 rounded-full bg-card/40 pl-9 text-sm"
+            className="h-10 rounded-full border-border/60 bg-card/60 pl-9 text-sm shadow-sm"
           />
           {query && (
             <button onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
@@ -272,7 +313,7 @@ function SalesPage() {
         </div>
         <Button type="button" size="sm" variant="outline"
           onClick={() => setShowFilters((v) => !v)}
-          className="h-9 shrink-0 rounded-full px-3 text-xs">
+          className="h-10 shrink-0 rounded-full px-3 text-xs">
           <SlidersHorizontal className="h-3.5 w-3.5 sm:mr-1" />
           <span className="hidden sm:inline">ফিল্টার</span>
           {activeFilterCount > 0 && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{activeFilterCount}</span>}
@@ -280,7 +321,7 @@ function SalesPage() {
       </div>
 
       {showFilters && (
-        <div className="space-y-2.5 rounded-xl border border-border/60 bg-card/40 p-2.5">
+        <div className="space-y-3 rounded-2xl border border-border/60 bg-card/40 p-3 animate-in fade-in slide-in-from-top-2">
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="text-[10px] text-muted-foreground">থেকে</label>
@@ -299,8 +340,8 @@ function SalesPage() {
                 const active = method === m;
                 return (
                   <button key={m} type="button" onClick={() => setMethod(m)} disabled={!active && n === 0}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] capitalize transition disabled:opacity-40 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
-                    {m === "all" ? "সব" : m}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] transition disabled:opacity-40 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 hover:bg-muted"}`}>
+                    {m === "all" ? "সব" : methodLabel(m)}
                     <span className={`ml-1 rounded-full px-1.5 py-0 text-[9px] ${active ? "bg-primary-foreground/20" : "bg-muted-foreground/15"}`}>{n}</span>
                   </button>
                 );
@@ -348,22 +389,22 @@ function SalesPage() {
       )}
 
       {loading ? (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-2 rounded-lg border border-border/40 bg-card/30 p-2">
-              <div className="h-8 w-8 shrink-0 animate-pulse rounded-lg bg-muted/60" />
-              <div className="flex-1 space-y-1.5">
+            <div key={i} className="flex items-center gap-3 rounded-2xl border border-border/40 bg-card/30 p-3">
+              <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-muted/60" />
+              <div className="flex-1 space-y-2">
                 <div className="h-3 w-1/2 animate-pulse rounded bg-muted/60" />
                 <div className="h-2.5 w-1/3 animate-pulse rounded bg-muted/40" />
               </div>
-              <div className="h-4 w-16 animate-pulse rounded bg-muted/60" />
+              <div className="h-5 w-20 animate-pulse rounded bg-muted/60" />
             </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/30 px-4 py-12 text-center">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-600">
-            <PackageOpen className="h-7 w-7" />
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/30 px-4 py-14 text-center">
+          <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 text-emerald-600">
+            <PackageOpen className="h-8 w-8" />
           </div>
           <div>
             <p className="text-sm font-semibold">{sales.length === 0 ? "এখনো কোনো বিক্রয় নেই" : "ফিল্টারে কিছু মেলেনি"}</p>
@@ -372,7 +413,7 @@ function SalesPage() {
             </p>
           </div>
           {sales.length === 0 ? (
-            <Button size="sm" onClick={() => setOpen(true)} className="h-8 rounded-full px-4 text-xs">
+            <Button size="sm" onClick={() => setOpen(true)} className="h-8 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-4 text-xs text-white">
               <Plus className="h-3.5 w-3.5 mr-1" /> নতুন বিক্রি
             </Button>
           ) : (
@@ -381,47 +422,104 @@ function SalesPage() {
         </div>
       ) : (
         <>
-          <div className="overflow-hidden rounded-xl border border-border/60 bg-card/30 divide-y divide-border/50">
+          <div className="space-y-2">
             {visible.map((s) => {
               const due = Number(s.due);
+              const name = s.customer_name || "ক্যাশ গ্রাহক";
+              const initial = name.trim().charAt(0) || "গ";
+              const isOpen = expanded === s.id;
+              const items = itemsCache[s.id];
               return (
-                <div key={s.id} className="group flex items-center gap-2 px-2 py-2 transition-colors hover:bg-muted/40 sm:px-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
-                    <ShoppingCart className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1 gap-y-0.5">
-                      <p className="truncate text-sm font-medium leading-tight">{s.customer_name || "ক্যাশ গ্রাহক"}</p>
-                      {due > 0 && <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-rose-600">বাকি ৳{due.toLocaleString("bn-BD")}</span>}
+                <div key={s.id} className={`overflow-hidden rounded-2xl border bg-card/40 shadow-sm transition-all ${isOpen ? "border-primary/40 ring-1 ring-primary/20" : "border-border/60 hover:border-border hover:shadow-md"}`}>
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(s.id)}
+                    className="flex w-full items-center gap-3 p-3 text-left"
+                  >
+                    <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${avatarColor(name)} text-white font-bold text-sm shadow-sm`}>
+                      {initial}
                     </div>
-                    <p className="truncate text-[10px] text-muted-foreground">
-                      {s.sale_date}{s.payment_method ? ` • ${s.payment_method}` : ""}{s.customer_phone ? ` • ${s.customer_phone}` : ""}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-sm font-bold leading-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
-                    <div className="text-[10px] text-emerald-600">৳{Number(s.paid).toLocaleString("bn-BD")}</div>
-                  </div>
-                  <div className="flex shrink-0 items-center sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100">
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => printExisting(s)} title="রসিদ প্রিন্ট">
-                      <Printer className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button size="icon" variant="ghost" className="hidden h-7 w-7 sm:inline-flex" onClick={() => setEditing(s)} title="এডিট">
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button size="icon" variant="ghost" className="hidden h-7 w-7 sm:inline-flex" onClick={() => remove(s.id)} title="মুছুন">
-                      <Trash2 className="h-3.5 w-3.5 text-rose-500" />
-                    </Button>
-                    <details className="relative sm:hidden">
-                      <summary className="grid h-7 w-7 cursor-pointer list-none place-items-center rounded-md hover:bg-muted/60">
-                        <span className="text-base leading-none">⋯</span>
-                      </summary>
-                      <div className="absolute right-0 z-10 mt-1 flex flex-col rounded-md border border-border bg-popover p-1 shadow-md">
-                        <button onClick={() => setEditing(s)} className="flex items-center gap-2 rounded px-2 py-1 text-xs hover:bg-muted"><Pencil className="h-3.5 w-3.5" /> এডিট</button>
-                        <button onClick={() => remove(s.id)} className="flex items-center gap-2 rounded px-2 py-1 text-xs text-rose-600 hover:bg-muted"><Trash2 className="h-3.5 w-3.5" /> মুছুন</button>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="truncate text-sm font-semibold leading-tight">{name}</p>
+                        {due > 0 && <span className="rounded-full bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 border border-rose-500/20">বাকি ৳{due.toLocaleString("bn-BD")}</span>}
                       </div>
-                    </details>
-                  </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-muted-foreground">
+                        <span className="flex items-center gap-0.5"><Calendar className="h-2.5 w-2.5" />{s.sale_date}</span>
+                        {s.customer_phone && <span className="flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" />{s.customer_phone}</span>}
+                        {s._area && <span className="flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{s._area}</span>}
+                      </div>
+                      {s.payment_method && (
+                        <span className={`mt-1 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-medium ${methodStyle(s.payment_method)}`}>
+                          {methodLabel(s.payment_method)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="text-base font-bold leading-tight">৳{Number(s.total).toLocaleString("bn-BD")}</div>
+                      <div className="text-[10px] text-emerald-600">পরিশোধিত ৳{Number(s.paid).toLocaleString("bn-BD")}</div>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {isOpen && (
+                    <div className="border-t border-border/50 bg-muted/20 p-3 animate-in fade-in slide-in-from-top-1">
+                      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+                        <Package className="h-3 w-3" /> ক্রয়কৃত আইটেম
+                      </div>
+                      {itemsLoading === s.id ? (
+                        <p className="py-2 text-center text-xs text-muted-foreground">লোড হচ্ছে…</p>
+                      ) : !items || items.length === 0 ? (
+                        <p className="py-2 text-center text-xs text-muted-foreground">কোনো আইটেম নেই</p>
+                      ) : (
+                        <div className="space-y-1">
+                          {items.map((it, idx) => (
+                            <div key={idx} className="flex items-center gap-2 rounded-lg bg-card/60 p-2 text-xs">
+                              <div className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-primary/10 text-[10px] font-bold text-primary">
+                                {(idx + 1).toLocaleString("bn-BD")}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate font-medium">{it.product_name}</p>
+                                <p className="text-[10px] text-muted-foreground">
+                                  {Number(it.quantity).toLocaleString("bn-BD")} × ৳{Number(it.unit_price).toLocaleString("bn-BD")}
+                                </p>
+                              </div>
+                              <div className="shrink-0 text-sm font-bold">
+                                ৳{(Number(it.quantity) * Number(it.unit_price)).toLocaleString("bn-BD")}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/50 pt-2 text-center text-[10px]">
+                        <div>
+                          <div className="text-muted-foreground">সাবটোটাল</div>
+                          <div className="font-semibold">৳{Number(s.subtotal).toLocaleString("bn-BD")}</div>
+                        </div>
+                        <div>
+                          <div className="text-muted-foreground">ছাড়</div>
+                          <div className="font-semibold">৳{Number(s.discount).toLocaleString("bn-BD")}</div>
+                        </div>
+                        <div>
+                          <div className="text-muted-foreground">রসিদ</div>
+                          <div className="font-semibold"><Receipt className="mr-0.5 inline h-2.5 w-2.5" />{formatReceiptNo(s.id)}</div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); printExisting(s); }} className="h-8 rounded-full px-3 text-xs">
+                          <Printer className="h-3 w-3 mr-1" /> প্রিন্ট
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setEditing(s); }} className="h-8 rounded-full px-3 text-xs">
+                          <Pencil className="h-3 w-3 mr-1" /> এডিট
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); remove(s.id); }} className="h-8 rounded-full px-3 text-xs text-rose-600 hover:text-rose-700">
+                          <Trash2 className="h-3 w-3 mr-1" /> মুছুন
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -438,11 +536,29 @@ function SalesPage() {
         sale={editing}
         products={products}
         onClose={() => setEditing(null)}
-        onSaved={() => { setEditing(null); load(); }}
+        onSaved={() => { setEditing(null); load(); setItemsCache((c) => { const n = { ...c }; if (editing) delete n[editing.id]; return n; }); }}
       />
     </div>
   );
 }
+
+function KpiCard({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: "emerald" | "teal" | "rose" | "muted" }) {
+  const toneMap: Record<string, string> = {
+    emerald: "from-emerald-500/20 to-emerald-500/5 text-emerald-700 dark:text-emerald-300",
+    teal: "from-teal-500/20 to-teal-500/5 text-teal-700 dark:text-teal-300",
+    rose: "from-rose-500/20 to-rose-500/5 text-rose-700 dark:text-rose-300",
+    muted: "from-muted to-transparent text-muted-foreground",
+  };
+  return (
+    <div className={`rounded-xl border border-border/50 bg-gradient-to-br ${toneMap[tone]} p-2.5 backdrop-blur-sm`}>
+      <div className="flex items-center gap-1 text-[10px] font-medium opacity-80">
+        {icon}<span>{label}</span>
+      </div>
+      <div className="mt-1 text-sm font-bold sm:text-base">{value}</div>
+    </div>
+  );
+}
+
 
 
 function EditSaleDialog({ sale, products, onClose, onSaved }: { sale: Sale | null; products: Product[]; onClose: () => void; onSaved: () => void }) {
