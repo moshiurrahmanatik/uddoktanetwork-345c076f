@@ -128,6 +128,17 @@ function PhotoEditorPage() {
   const [paper, setPaper] = useState(PAPERS[0]);
   const [copies, setCopies] = useState(8);
   const [origSrc, setOrigSrc] = useState<string | null>(null);
+  const [file2, setFile2] = useState<File | null>(null);
+  const [src2, setSrc2] = useState<string | null>(null);
+  const [origSrc2, setOrigSrc2] = useState<string | null>(null);
+  const [zoom2, setZoom2] = useState(1);
+  const [ox2, setOx2] = useState(0);
+  const [oy2, setOy2] = useState(0);
+  const [activeSlot, setActiveSlot] = useState<1 | 2>(1);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropZ, setCropZ] = useState(1);
+  const [cropX, setCropX] = useState(0);
+  const [cropY, setCropY] = useState(0);
   const [history, setHistory] = useState<{ id: string; url: string; label: string }[]>([]);
   const [useCustom, setUseCustom] = useState(false);
   const [cw, setCw] = useState("");
@@ -135,7 +146,10 @@ function PhotoEditorPage() {
   const [customPrompt, setCustomPrompt] = useState("");
   const [extras, setExtras] = useState<string[]>([]);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const imgRef2 = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
+  const previewRef2 = useRef<HTMLCanvasElement>(null);
+  const isDual = size.id === "dual";
 
   const cwN = parseFloat(bnToEn(cw)) || 0;
   const chN = parseFloat(bnToEn(ch)) || 0;
@@ -172,34 +186,64 @@ function PhotoEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeSize, zoom, ox, oy]);
+  useEffect(() => {
+    if (!src2) { imgRef2.current = null; return; }
+    const img = new Image();
+    img.onload = () => { imgRef2.current = img; draw(); };
+    img.src = src2;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src2]);
 
-  function renderCrop(canvas: HTMLCanvasElement, wPx: number, hPx: number) {
-    const img = imgRef.current;
+  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeSize, zoom, ox, oy, zoom2, ox2, oy2]);
+
+  function renderCrop(canvas: HTMLCanvasElement, wPx: number, hPx: number, img = imgRef.current, z = zoom, px = ox, py = oy) {
     canvas.width = wPx; canvas.height = hPx;
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, wPx, hPx);
     if (!img) return;
-    const scale = Math.max(wPx / img.width, hPx / img.height) * zoom;
+    const scale = Math.max(wPx / img.width, hPx / img.height) * z;
     const dw = img.width * scale, dh = img.height * scale;
-    const x = (wPx - dw) / 2 + (ox / 100) * dw;
-    const y = (hPx - dh) / 2 + (oy / 100) * dh;
+    const x = (wPx - dw) / 2 + (px / 100) * dw;
+    const y = (hPx - dh) / 2 + (py / 100) * dh;
     ctx.drawImage(img, x, y, dw, dh);
   }
 
   function draw() {
-    if (!previewRef.current) return;
-    renderCrop(previewRef.current, activeSize.w * 6, activeSize.h * 6);
+    if (previewRef.current) renderCrop(previewRef.current, activeSize.w * 6, activeSize.h * 6);
+    if (previewRef2.current) renderCrop(previewRef2.current, activeSize.w * 6, activeSize.h * 6, imgRef2.current, zoom2, ox2, oy2);
   }
 
-  function onPick(f: File | undefined) {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) return toast.error("শুধু ছবি ফাইল দিন");
-    if (f.size > 8 * 1024 * 1024) return toast.error("ছবি ৮MB-এর কম হতে হবে");
+  // আসল ছবি ক্রপ (সাইজের অনুপাতে, পূর্ণ রেজোলিউশনে)
+  async function applyCrop() {
+    const img = imgRef.current;
+    if (!img) return;
+    const ar = activeSize.w / activeSize.h;
+    let W = img.width, H = Math.round(img.width / ar);
+    if (H > img.height) { H = img.height; W = Math.round(img.height * ar); }
+    const c = document.createElement("canvas");
+    renderCrop(c, W, H, img, cropZ, cropX, cropY);
+    const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.95));
+    const f = new File([blob], "cropped.jpg", { type: "image/jpeg" });
     setFile(f);
     const u = URL.createObjectURL(f);
     setSrc(u); setOrigSrc(u);
     setZoom(1); setOx(0); setOy(0);
+    setCropOpen(false);
+    toast.success("ছবি ক্রপ হয়েছে");
+  }
+
+  function onPick(f: File | undefined, slot: 1 | 2 = 1) {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return toast.error("শুধু ছবি ফাইল দিন");
+    if (f.size > 8 * 1024 * 1024) return toast.error("ছবি ৮MB-এর কম হতে হবে");
+    const u = URL.createObjectURL(f);
+    if (slot === 2) {
+      setFile2(f); setSrc2(u); setOrigSrc2(u);
+      setZoom2(1); setOx2(0); setOy2(0);
+    } else {
+      setFile(f); setSrc(u); setOrigSrc(u);
+      setZoom(1); setOx(0); setOy(0);
+    }
   }
 
   async function runAi() {
