@@ -79,6 +79,7 @@ export function AppSidebar() {
     { to: "/photo-editor", label: "AI ফটো এডিটর", icon: Camera, color: "#db2777" },
     { to: "/manual-editor", label: "ম্যানুয়াল ফটো এডিটর", icon: Camera, color: "#0891b2" },
     { to: "/ai-document", label: "এআই ডকুমেন্ট", icon: FileText, color: "#7c3aed" },
+    { to: "/manual-documents", label: "ম্যানুয়াল ডকুমেন্ট", icon: StickyNote, color: "#b45309" },
     { to: "/print-media", label: "প্রিন্ট মিডিয়া", icon: LayoutTemplate, color: "#d946ef" },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package, color: "#f59e0b" },
