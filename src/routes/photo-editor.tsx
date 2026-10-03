@@ -55,27 +55,37 @@ const SIZES: { id: string; label: string; short: string; w: number; h: number; i
   { id: "id", label: "আইডি কার্ড", short: "আইডি", w: 35, h: 45, icon: Contact },
 ];
 
-const BGS = [
-  { id: "white", label: "সাদা", color: "#ffffff", prompt: "plain pure white (#FFFFFF)" },
-  { id: "blue", label: "হালকা নীল", color: "#cfe3f7", prompt: "plain light blue (#CFE3F7)" },
-  { id: "sky", label: "নীল", color: "#3b82f6", prompt: "plain solid blue (#3B82F6)" },
-  { id: "grey", label: "ধূসর", color: "#d1d5db", prompt: "plain light grey (#D1D5DB)" },
+const BGS: { label: string; color: string }[] = [
+  { label: "সাদা", color: "#ffffff" }, { label: "অফ-হোয়াইট", color: "#f8f5ee" }, { label: "হালকা নীল", color: "#cfe3f7" },
+  { label: "আকাশি", color: "#87ceeb" }, { label: "নীল", color: "#3b82f6" }, { label: "গাঢ় নীল", color: "#1e3a8a" },
+  { label: "হালকা ধূসর", color: "#e5e7eb" }, { label: "ধূসর", color: "#9ca3af" }, { label: "গাঢ় ধূসর", color: "#4b5563" },
+  { label: "কালো", color: "#111111" }, { label: "লাল", color: "#dc2626" }, { label: "মেরুন", color: "#7f1d1d" },
+  { label: "গোলাপি", color: "#f9a8d4" }, { label: "কমলা", color: "#f97316" }, { label: "হলুদ", color: "#fde047" },
+  { label: "ক্রিম", color: "#fef3c7" }, { label: "হালকা সবুজ", color: "#bbf7d0" }, { label: "সবুজ", color: "#16a34a" },
+  { label: "গাঢ় সবুজ", color: "#14532d" }, { label: "ফিরোজা", color: "#14b8a6" }, { label: "বেগুনি", color: "#7c3aed" },
+  { label: "ল্যাভেন্ডার", color: "#ddd6fe" }, { label: "বাদামি", color: "#92400e" }, { label: "বেইজ", color: "#e7d3b0" },
 ];
 
-const DRESSES: { id: string; label: string; img: string; prompt: string }[] = [
-  { id: "suit", label: "কালো স্যুট ও টাই", img: imgSuitBlack, prompt: "a formal black suit jacket with a white shirt and dark tie" },
-  { id: "suit-grey", label: "ধূসর স্যুট", img: imgSuitGrey, prompt: "a formal grey suit jacket with a white shirt and grey tie" },
-  { id: "blazer", label: "নেভি ব্লেজার", img: imgBlazerNavy, prompt: "a navy blue blazer over a white collared shirt" },
-  { id: "blazer-brown", label: "বাদামি ব্লেজার", img: imgBlazerBrown, prompt: "a dark brown blazer over a cream collared shirt" },
-  { id: "shirt", label: "সাদা শার্ট", img: imgShirtWhite, prompt: "a neat white formal collared shirt" },
-  { id: "shirt-blue", label: "আকাশি শার্ট", img: imgShirtBlue, prompt: "a neat light blue formal collared shirt" },
-  { id: "panjabi", label: "সাদা পাঞ্জাবি", img: imgPanjabiWhite, prompt: "a plain white traditional Bangladeshi panjabi" },
-  { id: "panjabi-black", label: "কালো পাঞ্জাবি", img: imgPanjabiBlack, prompt: "a plain black traditional Bangladeshi panjabi" },
-  { id: "saree-red", label: "লাল শাড়ি", img: imgSareeRed, prompt: "an elegant red traditional saree with matching blouse, keeping any existing headscarf exactly as is" },
-  { id: "saree-blue", label: "নীল শাড়ি", img: imgSareeBlue, prompt: "an elegant blue traditional saree with matching blouse, keeping any existing headscarf exactly as is" },
-  { id: "threepiece", label: "থ্রি-পিস", img: imgThreepiece, prompt: "a modest women's three-piece salwar kameez with dupatta, keeping any existing headscarf exactly as is" },
-  { id: "hijab", label: "হিজাব ও আবায়া", img: imgHijab, prompt: "a modest black hijab with a dark formal abaya" },
+type DressColor = { label: string; hex: string; en: string };
+const C = (label: string, hex: string, en: string): DressColor => ({ label, hex, en });
+const DRESS_TYPES: { id: string; label: string; img: string; prompt: (c: string) => string; colors: DressColor[] }[] = [
+  { id: "suit", label: "স্যুট ও টাই", img: imgSuitBlack, prompt: (c) => `a formal ${c} suit jacket with a white shirt and matching tie`,
+    colors: [C("কালো", "#111111", "black"), C("ধূসর", "#6b7280", "grey"), C("নেভি", "#1e3a8a", "navy blue"), C("বাদামি", "#78350f", "brown"), C("মেরুন", "#7f1d1d", "maroon")] },
+  { id: "blazer", label: "ব্লেজার", img: imgBlazerNavy, prompt: (c) => `a ${c} blazer over a white collared shirt`,
+    colors: [C("নেভি", "#1e3a8a", "navy blue"), C("বাদামি", "#78350f", "dark brown"), C("কালো", "#111111", "black"), C("ধূসর", "#6b7280", "grey"), C("বেইজ", "#d6c4a0", "beige")] },
+  { id: "shirt", label: "শার্ট", img: imgShirtWhite, prompt: (c) => `a neat ${c} formal collared shirt`,
+    colors: [C("সাদা", "#ffffff", "white"), C("আকাশি", "#93c5fd", "light blue"), C("কালো", "#111111", "black"), C("লাল", "#dc2626", "red"), C("গোলাপি", "#f9a8d4", "pink"), C("সবুজ", "#16a34a", "green"), C("ধূসর", "#9ca3af", "grey")] },
+  { id: "panjabi", label: "পাঞ্জাবি", img: imgPanjabiWhite, prompt: (c) => `a plain ${c} traditional Bangladeshi panjabi`,
+    colors: [C("সাদা", "#ffffff", "white"), C("কালো", "#111111", "black"), C("ক্রিম", "#fef3c7", "cream"), C("আকাশি", "#93c5fd", "sky blue"), C("মেরুন", "#7f1d1d", "maroon"), C("সবুজ", "#166534", "dark green")] },
+  { id: "saree", label: "শাড়ি", img: imgSareeRed, prompt: (c) => `an elegant ${c} traditional saree with matching blouse, keeping any existing headscarf exactly as is`,
+    colors: [C("লাল", "#dc2626", "red"), C("নীল", "#2563eb", "blue"), C("সবুজ", "#16a34a", "green"), C("গোলাপি", "#ec4899", "pink"), C("হলুদ", "#eab308", "yellow"), C("বেগুনি", "#7c3aed", "purple")] },
+  { id: "threepiece", label: "থ্রি-পিস", img: imgThreepiece, prompt: (c) => `a modest ${c} women's three-piece salwar kameez with dupatta, keeping any existing headscarf exactly as is`,
+    colors: [C("গোলাপি", "#f472b6", "pink"), C("নীল", "#3b82f6", "blue"), C("সবুজ", "#22c55e", "green"), C("মেরুন", "#7f1d1d", "maroon"), C("কালো", "#111111", "black"), C("সাদা", "#ffffff", "white")] },
+  { id: "hijab", label: "হিজাব ও আবায়া", img: imgHijab, prompt: (c) => `a modest ${c} hijab with a matching formal abaya`,
+    colors: [C("কালো", "#111111", "black"), C("নেভি", "#1e3a8a", "navy blue"), C("বাদামি", "#78350f", "brown"), C("ধূসর", "#6b7280", "grey"), C("মেরুন", "#7f1d1d", "maroon")] },
 ];
+// unused color-variant images kept for future
+void [imgSuitGrey, imgBlazerBrown, imgShirtBlue, imgPanjabiBlack, imgSareeBlue];
 
 const EXTRAS: { id: string; label: string; icon: LucideIcon; prompt: string }[] = [
   { id: "beauty", label: "সৌন্দর্য বৃদ্ধি", icon: Wand2, prompt: "subtly enhance the person's natural beauty while keeping their identity fully recognizable" },
