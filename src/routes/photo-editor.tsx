@@ -77,7 +77,7 @@ function PhotoEditorPage() {
   const [paper, setPaper] = useState(PAPERS[0]);
   const [copies, setCopies] = useState(8);
   const [origSrc, setOrigSrc] = useState<string | null>(null);
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<{ id: string; url: string; label: string }[]>([]);
   const [useCustom, setUseCustom] = useState(false);
   const [cw, setCw] = useState("");
   const [ch, setCh] = useState("");
@@ -92,6 +92,25 @@ function PhotoEditorPage() {
     () => (useCustom && customOk ? { id: "custom", label: "নিজের সাইজ", w: Math.round(cwN), h: Math.round(chN) } : size),
     [useCustom, customOk, cwN, chN, size]
   );
+
+  // ডাটাবেস থেকে সাম্প্রতিক এডিট লোড (পেজ রিফ্রেশেও থাকে)
+  async function loadHistory() {
+    const { data: rows } = await supabase
+      .from("photo_edits" as any)
+      .select("id, storage_path, label")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (!rows?.length) { setHistory([]); return; }
+    const paths = (rows as any[]).map((r) => r.storage_path);
+    const { data: signed } = await supabase.storage.from("photo-edits").createSignedUrls(paths, 60 * 60);
+    const urlMap = new Map((signed || []).map((s: any) => [s.path, s.signedUrl]));
+    setHistory(
+      (rows as any[])
+        .map((r) => ({ id: r.id, url: urlMap.get(r.storage_path) || "", label: r.label || "AI এডিট" }))
+        .filter((r) => r.url)
+    );
+  }
+  useEffect(() => { loadHistory(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   useEffect(() => {
     if (!src) return;
