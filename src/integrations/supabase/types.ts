@@ -353,6 +353,109 @@ export type Database = {
         }
         Relationships: []
       }
+      doc_favorites: {
+        Row: {
+          created_at: string
+          id: string
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_favorites_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "doc_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doc_filled: {
+        Row: {
+          created_at: string
+          id: string
+          template_id: string | null
+          title: string
+          user_id: string
+          values: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          template_id?: string | null
+          title: string
+          user_id: string
+          values?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          template_id?: string | null
+          title?: string
+          user_id?: string
+          values?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_filled_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "doc_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doc_templates: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          description: string | null
+          fields: Json
+          id: string
+          is_free: boolean
+          language: string
+          name: string
+          tags: string[]
+        }
+        Insert: {
+          category?: string
+          content: string
+          created_at?: string
+          description?: string | null
+          fields?: Json
+          id?: string
+          is_free?: boolean
+          language?: string
+          name: string
+          tags?: string[]
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          description?: string | null
+          fields?: Json
+          id?: string
+          is_free?: boolean
+          language?: string
+          name?: string
+          tags?: string[]
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           admin_notes: string | null
