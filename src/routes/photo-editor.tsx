@@ -248,7 +248,23 @@ function PhotoEditorPage() {
                   <span className="line-clamp-1">{s.short}</span>
                 </button>
               ))}
+              <button className={tile(useCustom)} onClick={() => setUseCustom(true)}>
+                <SlidersHorizontal className="h-4 w-4" />
+                <span className="font-bold">{useCustom && customOk ? `${toBnDigits(activeSize.w)}×${toBnDigits(activeSize.h)}` : "নিজের"}</span>
+                <span>সাইজ</span>
+              </button>
             </div>
+            {useCustom && (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <Input inputMode="decimal" placeholder="প্রস্থ" value={cw} onChange={(e) => setCw(e.target.value)} className="h-8 text-xs" />
+                  <span className="text-xs text-muted-foreground">×</span>
+                  <Input inputMode="decimal" placeholder="উচ্চতা" value={ch} onChange={(e) => setCh(e.target.value)} className="h-8 text-xs" />
+                  <span className="text-xs text-muted-foreground">মিমি</span>
+                </div>
+                {!customOk && <p className="text-[10px] text-destructive">প্রস্থ ও উচ্চতা ১০–১২০ মিমি-এর মধ্যে দিন</p>}
+              </>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -273,7 +289,20 @@ function PhotoEditorPage() {
             </div>
           </div>
 
-          <Button className="w-full" disabled={!src || busy || (!bg && !dress)} onClick={runAi}>
+          <div className="space-y-2">
+            {head("নিজের প্রম্পট (বাংলায়)")}
+            <Textarea
+              placeholder="যেমন: চশমা সরিয়ে দিন, চুল গোছান, ছবি আরও পরিষ্কার করুন…"
+              value={customPrompt}
+              onChange={(e) => setCustomPrompt(e.target.value)}
+              rows={3}
+              maxLength={300}
+              className="text-sm"
+            />
+            <p className="text-[10px] text-muted-foreground">ঐচ্ছিক — ব্যাকগ্রাউন্ড বা পোশাক ছাড়াও শুধু নিজের কথা লিখেই এডিট করাতে পারেন।</p>
+          </div>
+
+          <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim())} onClick={runAi}>
             {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} ছবি জেনারেট করুন (৳{toBnDigits(PRICE)})
           </Button>
           <Link to="/recharge" className="flex items-center justify-center gap-1 text-xs text-primary"><Wallet className="h-3 w-3" /> ব্যালেন্স রিচার্জ</Link>
@@ -291,7 +320,7 @@ function PhotoEditorPage() {
               ) : uploadBox}
             </div>
             <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
-              <span className="text-xs text-background/70">ফলাফল ({toBnDigits(size.w)}×{toBnDigits(size.h)} মিমি)</span>
+              <span className="text-xs text-background/70">ফলাফল ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি)</span>
               {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
                 : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
               {busy && (
