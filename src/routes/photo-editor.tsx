@@ -226,6 +226,7 @@ function PhotoEditorPage() {
             <div className="grid grid-cols-4 gap-1.5">
               {SIZES.map((s) => (
                 <button key={s.id} className={tile(size.id === s.id)} onClick={() => setSize(s)}>
+                  <s.icon className="h-4 w-4" />
                   <span className="font-bold">{toBnDigits(s.w)}×{toBnDigits(s.h)}</span>
                   <span className="line-clamp-1">{s.short}</span>
                 </button>
