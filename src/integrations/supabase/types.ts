@@ -722,6 +722,7 @@ export type Database = {
           downloads: number
           id: string
           image_url: string
+          layers: Json
           price: number
           storage_path: string | null
           title: string
@@ -733,6 +734,7 @@ export type Database = {
           downloads?: number
           id?: string
           image_url: string
+          layers?: Json
           price?: number
           storage_path?: string | null
           title: string
@@ -744,6 +746,7 @@ export type Database = {
           downloads?: number
           id?: string
           image_url?: string
+          layers?: Json
           price?: number
           storage_path?: string | null
           title?: string
