@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video, BarChart3 } from "lucide-react";
+import { FileSpreadsheet, FileText, ArrowRight, Database, Users, BabyIcon, BookOpen, Sparkles, HandHeart, ScanLine, Wallet, ClipboardList, Receipt, Globe, IdCard, Plane, Landmark, ShieldCheck, Zap, HeartPulse, Store, LogIn, CheckCircle2, ShoppingCart, MessageCircle, LifeBuoy, Mail, PlayCircle, Video, BarChart3, Image, Crop, FileSignature, Printer, ScrollText, LayoutGrid } from "lucide-react";
 import { TutorialVideos, useTutorials } from "@/components/TutorialVideos";
 import { useBranding } from "@/lib/branding";
 import { useBirthStore } from "@/lib/birth-store";
@@ -425,6 +425,12 @@ function GuestLanding() {
     { icon: LifeBuoy, title: "ফিডব্যাক ও সাপোর্ট", desc: "সমস্যা রিপোর্ট ও সরাসরি সাহায্য।", grad: "from-sky-500 to-blue-600" },
     { icon: MessageCircle, title: "AI চ্যাট সহায়ক", desc: "যেকোনো প্রশ্নে তাৎক্ষণিক উত্তর ও কাজের গাইড।", grad: "from-indigo-500 to-purple-600" },
     { icon: Zap, title: "কুইক কমান্ড প্যালেট", desc: "Ctrl + K চেপে যেকোনো ফিচার/পেজে দ্রুত যান।", grad: "from-amber-500 to-yellow-600" },
+    { icon: Image, title: "AI ফটো এডিটর", desc: "পাসপোর্ট/ভিসা সাইজ ক্রপ, ব্যাকগ্রাউন্ড ও পোশাক বদল — প্রিন্ট শিট সহ।", grad: "from-violet-500 to-purple-600" },
+    { icon: Crop, title: "ম্যানুয়াল ফটো এডিটর", desc: "ক্রপ, ঘোরানো, উজ্জ্বলতা, বর্ডার — ফ্রি প্রিন্ট শিট।", grad: "from-cyan-500 to-teal-600" },
+    { icon: FileSignature, title: "এআই ডকুমেন্ট", desc: "ডকুমেন্ট তৈরি, পুরনো ডকুমেন্ট রিস্টোর, হাতে লেখা প্রশ্নপত্র টাইপ।", grad: "from-blue-500 to-cyan-600" },
+    { icon: Printer, title: "প্রিন্ট মিডিয়া", desc: "প্রতিদিন নতুন পোস্টার/সনদ টেমপ্লেট — লেখা এডিট করে প্রিন্ট।", grad: "from-rose-500 to-red-600" },
+    { icon: ScrollText, title: "ম্যানুয়াল ডকুমেন্ট", desc: "দলিল, কাবিননামা, হলফনামা সহ ১২+ রেডিমেড টেমপ্লেট।", grad: "from-amber-500 to-orange-600" },
+    { icon: LayoutGrid, title: "৪৩+ ফ্রি টুলস", desc: "PDF, ইমেজ, ভিডিও, ক্যালকুলেটর, QR/বারকোড — সব এক জায়গায়।", grad: "from-green-500 to-emerald-600" },
   ];
 
   const steps: {
