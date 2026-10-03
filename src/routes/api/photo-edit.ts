@@ -73,7 +73,33 @@ export const Route = createFileRoute("/api/photo-edit")({
         if (chErr || !(charge as any)?.ok) {
           return json({ error: "ব্যালেন্স থেকে টাকা কাটা যায়নি — রিচার্জ করুন" }, 402);
         }
-        return json({ image: `data:image/jpeg;base64,${b64}`, balance: (charge as any).balance, charged: PRICE });
+
+        // এডিট করা ছবিটি স্টোরেজে সংরক্ষণ + হিস্টরি টেবিলে এনট্রি
+        let savedUrl: string | null = null;
+        try {
+          const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          const path = `${userData.user.id}/${Date.now()}.jpg`;
+          const { error: upErr } = await supabase.storage
+            .from("photo-edits")
+            .upload(path, bytes, { contentType: "image/jpeg" });
+          if (!upErr) {
+            await supabase.from("photo_edits" as any).insert({
+              user_id: userData.user.id,
+              image_url: path,
+              storage_path: path,
+              label,
+              size_label: String(form.get("size_label") || ""),
+            } as any);
+            const { data: signed } = await supabase.storage
+              .from("photo-edits")
+              .createSignedUrl(path, 60 * 60 * 24 * 7);
+            savedUrl = signed?.signedUrl ?? null;
+          }
+        } catch (e) {
+          console.error("photo-edit save failed", e);
+        }
+
+        return json({ image: `data:image/jpeg;base64,${b64}`, savedUrl, balance: (charge as any).balance, charged: PRICE });
       },
     },
   },
