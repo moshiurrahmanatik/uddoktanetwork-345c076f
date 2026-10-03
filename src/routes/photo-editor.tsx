@@ -128,6 +128,17 @@ function PhotoEditorPage() {
   const [paper, setPaper] = useState(PAPERS[0]);
   const [copies, setCopies] = useState(8);
   const [origSrc, setOrigSrc] = useState<string | null>(null);
+  const [file2, setFile2] = useState<File | null>(null);
+  const [src2, setSrc2] = useState<string | null>(null);
+  const [origSrc2, setOrigSrc2] = useState<string | null>(null);
+  const [zoom2, setZoom2] = useState(1);
+  const [ox2, setOx2] = useState(0);
+  const [oy2, setOy2] = useState(0);
+  const [activeSlot, setActiveSlot] = useState<1 | 2>(1);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropZ, setCropZ] = useState(1);
+  const [cropX, setCropX] = useState(0);
+  const [cropY, setCropY] = useState(0);
   const [history, setHistory] = useState<{ id: string; url: string; label: string }[]>([]);
   const [useCustom, setUseCustom] = useState(false);
   const [cw, setCw] = useState("");
@@ -135,7 +146,10 @@ function PhotoEditorPage() {
   const [customPrompt, setCustomPrompt] = useState("");
   const [extras, setExtras] = useState<string[]>([]);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const imgRef2 = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
+  const previewRef2 = useRef<HTMLCanvasElement>(null);
+  const isDual = size.id === "dual";
 
   const cwN = parseFloat(bnToEn(cw)) || 0;
   const chN = parseFloat(bnToEn(ch)) || 0;
@@ -172,34 +186,64 @@ function PhotoEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeSize, zoom, ox, oy]);
+  useEffect(() => {
+    if (!src2) { imgRef2.current = null; return; }
+    const img = new Image();
+    img.onload = () => { imgRef2.current = img; draw(); };
+    img.src = src2;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src2]);
 
-  function renderCrop(canvas: HTMLCanvasElement, wPx: number, hPx: number) {
-    const img = imgRef.current;
+  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeSize, zoom, ox, oy, zoom2, ox2, oy2]);
+
+  function renderCrop(canvas: HTMLCanvasElement, wPx: number, hPx: number, img = imgRef.current, z = zoom, px = ox, py = oy) {
     canvas.width = wPx; canvas.height = hPx;
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, wPx, hPx);
     if (!img) return;
-    const scale = Math.max(wPx / img.width, hPx / img.height) * zoom;
+    const scale = Math.max(wPx / img.width, hPx / img.height) * z;
     const dw = img.width * scale, dh = img.height * scale;
-    const x = (wPx - dw) / 2 + (ox / 100) * dw;
-    const y = (hPx - dh) / 2 + (oy / 100) * dh;
+    const x = (wPx - dw) / 2 + (px / 100) * dw;
+    const y = (hPx - dh) / 2 + (py / 100) * dh;
     ctx.drawImage(img, x, y, dw, dh);
   }
 
   function draw() {
-    if (!previewRef.current) return;
-    renderCrop(previewRef.current, activeSize.w * 6, activeSize.h * 6);
+    if (previewRef.current) renderCrop(previewRef.current, activeSize.w * 6, activeSize.h * 6);
+    if (previewRef2.current) renderCrop(previewRef2.current, activeSize.w * 6, activeSize.h * 6, imgRef2.current, zoom2, ox2, oy2);
   }
 
-  function onPick(f: File | undefined) {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) return toast.error("শুধু ছবি ফাইল দিন");
-    if (f.size > 8 * 1024 * 1024) return toast.error("ছবি ৮MB-এর কম হতে হবে");
+  // আসল ছবি ক্রপ (সাইজের অনুপাতে, পূর্ণ রেজোলিউশনে)
+  async function applyCrop() {
+    const img = imgRef.current;
+    if (!img) return;
+    const ar = activeSize.w / activeSize.h;
+    let W = img.width, H = Math.round(img.width / ar);
+    if (H > img.height) { H = img.height; W = Math.round(img.height * ar); }
+    const c = document.createElement("canvas");
+    renderCrop(c, W, H, img, cropZ, cropX, cropY);
+    const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.95));
+    const f = new File([blob], "cropped.jpg", { type: "image/jpeg" });
     setFile(f);
     const u = URL.createObjectURL(f);
     setSrc(u); setOrigSrc(u);
     setZoom(1); setOx(0); setOy(0);
+    setCropOpen(false);
+    toast.success("ছবি ক্রপ হয়েছে");
+  }
+
+  function onPick(f: File | undefined, slot: 1 | 2 = 1) {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return toast.error("শুধু ছবি ফাইল দিন");
+    if (f.size > 8 * 1024 * 1024) return toast.error("ছবি ৮MB-এর কম হতে হবে");
+    const u = URL.createObjectURL(f);
+    if (slot === 2) {
+      setFile2(f); setSrc2(u); setOrigSrc2(u);
+      setZoom2(1); setOx2(0); setOy2(0);
+    } else {
+      setFile(f); setSrc(u); setOrigSrc(u);
+      setZoom(1); setOx(0); setOy(0);
+    }
   }
 
   async function runAi() {
@@ -220,20 +264,27 @@ function PhotoEditorPage() {
       const { data: s } = await supabase.auth.getSession();
       const token = s.session?.access_token;
       if (!token) { toast.error("আগে লগইন করুন"); return; }
-      const fd = new FormData();
-      fd.append("image", file);
-      fd.append("prompt", prompt);
-      fd.append("label", label);
-      fd.append("size_label", activeSize.label);
-      const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); return; }
-      const blob = await (await fetch(out.image)).blob();
-      setFile(new File([blob], "edited.jpg", { type: "image/jpeg" }));
-      setSrc(out.image);
-      loadHistory();
-      toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE)} কাটা হয়েছে`);
-      qc.invalidateQueries();
+      const targets: [File, (u: string, f: File) => void][] = [[file, (u, f) => { setFile(f); setSrc(u); }]];
+      if (isDual && file2) targets.push([file2, (u, f) => { setFile2(f); setSrc2(u); }]);
+      let done = 0;
+      for (const [f, apply] of targets) {
+        const fd = new FormData();
+        fd.append("image", f);
+        fd.append("prompt", prompt);
+        fd.append("label", label);
+        fd.append("size_label", activeSize.label);
+        const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); break; }
+        const blob = await (await fetch(out.image)).blob();
+        apply(out.image, new File([blob], "edited.jpg", { type: "image/jpeg" }));
+        done++;
+      }
+      if (done) {
+        loadHistory();
+        toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE * done)} কাটা হয়েছে`);
+        qc.invalidateQueries();
+      }
     } catch {
       toast.error("নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন");
     } finally {
@@ -242,17 +293,30 @@ function PhotoEditorPage() {
   }
 
   function download() {
+    const save = (c: HTMLCanvasElement, suffix: string) => {
+      const a = document.createElement("a");
+      a.href = c.toDataURL("image/jpeg", 0.95);
+      a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm${suffix}.jpg`;
+      a.click();
+    };
     const c = document.createElement("canvas");
     renderCrop(c, mm(activeSize.w), mm(activeSize.h));
-    const a = document.createElement("a");
-    a.href = c.toDataURL("image/jpeg", 0.95);
-    a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm.jpg`;
-    a.click();
+    save(c, isDual ? "-1" : "");
+    if (isDual && imgRef2.current) {
+      const c2 = document.createElement("canvas");
+      renderCrop(c2, mm(activeSize.w), mm(activeSize.h), imgRef2.current, zoom2, ox2, oy2);
+      save(c2, "-2");
+    }
   }
 
   function buildSheet() {
     const one = document.createElement("canvas");
     renderCrop(one, mm(activeSize.w), mm(activeSize.h));
+    let two: HTMLCanvasElement | null = null;
+    if (isDual && imgRef2.current) {
+      two = document.createElement("canvas");
+      renderCrop(two, mm(activeSize.w), mm(activeSize.h), imgRef2.current, zoom2, ox2, oy2);
+    }
     const sheet = document.createElement("canvas");
     sheet.width = mm(paper.w); sheet.height = mm(paper.h);
     const ctx = sheet.getContext("2d")!;
@@ -264,7 +328,7 @@ function PhotoEditorPage() {
     for (let i = 0; i < n; i++) {
       const x = margin + (i % cols) * (one.width + gap);
       const y = margin + Math.floor(i / cols) * (one.height + gap);
-      ctx.drawImage(one, x, y);
+      ctx.drawImage(two && i % 2 === 1 ? two : one, x, y);
       ctx.strokeStyle = "#cccccc"; ctx.lineWidth = 2; ctx.strokeRect(x, y, one.width, one.height);
     }
     if (copies > cols * rows) toast.message(`এই কাগজে সর্বোচ্চ ${toBnDigits(cols * rows)}টি ছবি ধরে`);
@@ -294,18 +358,40 @@ function PhotoEditorPage() {
     </div>
   );
 
-  const uploadBox = (
+  const uploadBox = (slot: 1 | 2 = 1, title = "আপনার ছবি আপলোড করুন") => (
     <label className="flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-background/30 p-6 text-center text-background">
       <Upload className="h-8 w-8 opacity-70" />
-      <div className="text-sm font-semibold">আপনার ছবি আপলোড করুন</div>
+      <div className="text-sm font-semibold">{title}</div>
       <div className="text-xs opacity-70">সামনে থেকে তোলা পরিষ্কার ছবি (৮MB পর্যন্ত)</div>
       <span className="mt-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">ছবি আপলোড করুন</span>
-      <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
-      <button type="button" onClick={(e) => { e.preventDefault(); setQrOpen(true); }}
-        className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-background/40 px-3 py-1.5 text-xs font-semibold">
-        <QrCode className="h-4 w-4" />মোবাইল থেকে আপলোড (QR স্ক্যান)
-      </button>
+      <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0], slot)} />
+      {slot === 1 && (
+        <button type="button" onClick={(e) => { e.preventDefault(); setQrOpen(true); }}
+          className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-background/40 px-3 py-1.5 text-xs font-semibold">
+          <QrCode className="h-4 w-4" />মোবাইল থেকে আপলোড (QR স্ক্যান)
+        </button>
+      )}
     </label>
+  );
+
+  const clearSlot = (slot: 1 | 2) => {
+    if (slot === 2) { setSrc2(null); setFile2(null); setOrigSrc2(null); }
+    else { setSrc(null); setFile(null); setOrigSrc(null); }
+  };
+
+  const slotPanel = (slot: 1 | 2, oSrc: string | null, title: string) => (
+    <div className="relative min-h-[260px] rounded-xl">
+      {oSrc ? (
+        <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+          <span className="text-xs text-background/70">{title}</span>
+          <img src={oSrc} alt={title} className="max-h-[340px] rounded object-contain" />
+          <button aria-label="মুছুন" onClick={() => clearSlot(slot)}
+            className="absolute right-2 top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ) : uploadBox(slot, title)}
+    </div>
   );
 
   return (
@@ -428,18 +514,19 @@ function PhotoEditorPage() {
         {/* Center: dark canvas */}
         <div className="flex min-h-[480px] flex-col rounded-2xl bg-foreground p-4">
           <div className="grid flex-1 gap-4 sm:grid-cols-2">
-            <div className="relative min-h-[260px] rounded-xl">
-              {origSrc ? (
-                <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
-                  <span className="text-xs text-background/70">আসল ছবি</span>
-                  <img src={origSrc} alt="আসল ছবি" className="max-h-[340px] rounded object-contain" />
-                </div>
-              ) : uploadBox}
-            </div>
-            <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+            {isDual ? (
+              <>
+                {slotPanel(1, origSrc, "বাম দিকের ছবি আপলোড করুন")}
+                {slotPanel(2, origSrc2, "ডান দিকের ছবি আপলোড করুন")}
+              </>
+            ) : slotPanel(1, origSrc, "আসল ছবি")}
+            <div className={`relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3 ${isDual ? "sm:col-span-2" : ""}`}>
               <span className="text-xs text-background/70">ফলাফল ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি)</span>
-              {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
-                : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
+              <div className={`flex items-center justify-center gap-3 ${isDual ? "flex-row flex-wrap" : ""}`}>
+                {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
+                  : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
+                {isDual && src2 && <canvas ref={previewRef2} className="max-h-[340px] w-auto max-w-full rounded shadow" />}
+              </div>
               {busy && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-foreground/85 text-background">
                   <Loader2 className="h-8 w-8 animate-spin" />
@@ -448,9 +535,14 @@ function PhotoEditorPage() {
               )}
             </div>
           </div>
-          {src && (
-            <div className="mt-3 flex justify-center">
-              <Button variant="destructive" size="sm" onClick={() => { setSrc(null); setFile(null); setOrigSrc(null); }}>
+          {(src || src2) && (
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {src && (
+                <Button variant="outline" size="sm" onClick={() => { setCropZ(1); setCropX(0); setCropY(0); setCropOpen(true); }}>
+                  <Crop className="mr-1 h-4 w-4" /> ছবি ক্রপ করুন
+                </Button>
+              )}
+              <Button variant="destructive" size="sm" onClick={() => { clearSlot(1); clearSlot(2); }}>
                 <X className="mr-1 h-4 w-4" /> ছবি মুছে নতুন করুন
               </Button>
             </div>
@@ -461,9 +553,15 @@ function PhotoEditorPage() {
         <Card className="space-y-4 p-4">
           <div className="space-y-3">
             {head("ক্রপ ঠিক করুন")}
-            <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[zoom]} onValueChange={(v) => setZoom(v[0])} /></div>
-            <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-30} max={30} step={0.5} value={[ox]} onValueChange={(v) => setOx(v[0])} /></div>
-            <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-30} max={30} step={0.5} value={[oy]} onValueChange={(v) => setOy(v[0])} /></div>
+            {isDual && src2 && (
+              <div className="grid grid-cols-2 gap-1.5">
+                <button className={tile(activeSlot === 1)} onClick={() => setActiveSlot(1)}>বামের ছবি</button>
+                <button className={tile(activeSlot === 2)} onClick={() => setActiveSlot(2)}>ডানের ছবি</button>
+              </div>
+            )}
+            <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[activeSlot === 2 ? zoom2 : zoom]} onValueChange={(v) => (activeSlot === 2 ? setZoom2 : setZoom)(v[0])} /></div>
+            <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-30} max={30} step={0.5} value={[activeSlot === 2 ? ox2 : ox]} onValueChange={(v) => (activeSlot === 2 ? setOx2 : setOx)(v[0])} /></div>
+            <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-30} max={30} step={0.5} value={[activeSlot === 2 ? oy2 : oy]} onValueChange={(v) => (activeSlot === 2 ? setOy2 : setOy)(v[0])} /></div>
             <Button className="w-full" size="sm" disabled={!src} onClick={download}><Download className="mr-1 h-4 w-4" /> JPG ডাউনলোড</Button>
           </div>
           <div className="space-y-3">
@@ -481,6 +579,31 @@ function PhotoEditorPage() {
           </div>
         </Card>
       </div>
+
+      {/* ক্রপ মডাল */}
+      {cropOpen && origSrc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4" onClick={() => setCropOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl bg-card p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="font-bold">ছবি ক্রপ করুন ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি অনুপাতে)</h3>
+              <button aria-label="বন্ধ" onClick={() => setCropOpen(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="relative mx-auto overflow-hidden rounded-lg bg-muted" style={{ aspectRatio: `${activeSize.w}/${activeSize.h}`, maxHeight: 360 }}>
+              <img src={origSrc} alt="ক্রপ" className="absolute left-1/2 top-1/2 max-w-none"
+                style={{ width: "100%", transform: `translate(calc(-50% + ${cropX}%), calc(-50% + ${cropY}%)) scale(${cropZ})`, transformOrigin: "center" }} />
+            </div>
+            <div className="mt-3 space-y-2">
+              <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[cropZ]} onValueChange={(v) => setCropZ(v[0])} /></div>
+              <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-50} max={50} step={0.5} value={[cropX]} onValueChange={(v) => setCropX(v[0])} /></div>
+              <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-50} max={50} step={0.5} value={[cropY]} onValueChange={(v) => setCropY(v[0])} /></div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setCropOpen(false)}>বাতিল</Button>
+              <Button className="flex-1" onClick={applyCrop}><Crop className="mr-1 h-4 w-4" /> ক্রপ করুন</Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Recent edits */}
       <Card className="p-4">
