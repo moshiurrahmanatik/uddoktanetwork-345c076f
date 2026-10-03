@@ -118,7 +118,7 @@ function PhotoEditorPage() {
 
   function draw() {
     if (!previewRef.current) return;
-    renderCrop(previewRef.current, size.w * 6, size.h * 6);
+    renderCrop(previewRef.current, activeSize.w * 6, activeSize.h * 6);
   }
 
   function onPick(f: File | undefined) {
@@ -132,14 +132,16 @@ function PhotoEditorPage() {
   }
 
   async function runAi() {
-    if (!file || (!bg && !dress)) return toast.error("ব্যাকগ্রাউন্ড বা পোশাক বেছে নিন");
+    const userPrompt = customPrompt.trim();
+    if (!file || (!bg && !dress && !userPrompt)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক বা নিজের প্রম্পট বেছে নিন");
     const parts: string[] = [];
     const b = BGS.find((x) => x.id === bg);
     const d = DRESSES.find((x) => x.id === dress);
     if (b) parts.push(`Replace the background with a ${b.prompt} studio background`);
     if (d) parts.push(`dress the person in ${d.prompt}`);
+    if (userPrompt) parts.push(`follow this additional user instruction (written in Bengali): "${userPrompt}"`);
     const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged. Even, soft frontal lighting. Photorealistic, no text.`;
-    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label].filter(Boolean).join(", ")}`;
+    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
     setBusy(true);
     try {
@@ -168,16 +170,16 @@ function PhotoEditorPage() {
 
   function download() {
     const c = document.createElement("canvas");
-    renderCrop(c, mm(size.w), mm(size.h));
+    renderCrop(c, mm(activeSize.w), mm(activeSize.h));
     const a = document.createElement("a");
     a.href = c.toDataURL("image/jpeg", 0.95);
-    a.download = `photo-${size.id}-${size.w}x${size.h}mm.jpg`;
+    a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm.jpg`;
     a.click();
   }
 
   function buildSheet() {
     const one = document.createElement("canvas");
-    renderCrop(one, mm(size.w), mm(size.h));
+    renderCrop(one, mm(activeSize.w), mm(activeSize.h));
     const sheet = document.createElement("canvas");
     sheet.width = mm(paper.w); sheet.height = mm(paper.h);
     const ctx = sheet.getContext("2d")!;
