@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toBnDigits } from "@/lib/utils";
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/photo-editor")({
 const PRICE = 1;
 const DPI = 300;
 const mm = (v: number) => Math.round((v / 25.4) * DPI);
+const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[^0-9.]/g, "");
 
 const SIZES: { id: string; label: string; short: string; w: number; h: number; icon: LucideIcon }[] = [
   { id: "passport", label: "পাসপোর্ট", short: "পাসপোর্ট", w: 45, h: 55, icon: BookUser },
@@ -75,8 +78,20 @@ function PhotoEditorPage() {
   const [copies, setCopies] = useState(8);
   const [origSrc, setOrigSrc] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
+  const [useCustom, setUseCustom] = useState(false);
+  const [cw, setCw] = useState("");
+  const [ch, setCh] = useState("");
+  const [customPrompt, setCustomPrompt] = useState("");
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
+
+  const cwN = parseFloat(bnToEn(cw)) || 0;
+  const chN = parseFloat(bnToEn(ch)) || 0;
+  const customOk = cwN >= 10 && cwN <= 120 && chN >= 10 && chN <= 120;
+  const activeSize = useMemo(
+    () => (useCustom && customOk ? { id: "custom", label: "নিজের সাইজ", w: Math.round(cwN), h: Math.round(chN) } : size),
+    [useCustom, customOk, cwN, chN, size]
+  );
 
   useEffect(() => {
     if (!src) return;
@@ -86,7 +101,7 @@ function PhotoEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [size, zoom, ox, oy]);
+  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeSize, zoom, ox, oy]);
 
   function renderCrop(canvas: HTMLCanvasElement, wPx: number, hPx: number) {
     const img = imgRef.current;
