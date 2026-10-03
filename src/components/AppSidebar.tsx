@@ -76,6 +76,7 @@ export function AppSidebar() {
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
     { to: "/photo-editor", label: "AI ফটো এডিটর", icon: Camera, color: "#db2777" },
+    { to: "/manual-editor", label: "ম্যানুয়াল ফটো এডিটর", icon: Camera, color: "#0891b2" },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package, color: "#f59e0b" },
     { to: "/shop/assets", label: "মূলধন ও সম্পদ", icon: Boxes, color: "#7c3aed" },
