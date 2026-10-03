@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine } from "lucide-react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine, QrCode } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import imgSuitBlack from "@/assets/dresses/suit-black.png";
 import imgSuitGrey from "@/assets/dresses/suit-grey.png";
@@ -14,6 +14,7 @@ import imgSareeRed from "@/assets/dresses/saree-red.png";
 import imgSareeBlue from "@/assets/dresses/saree-blue.png";
 import imgThreepiece from "@/assets/dresses/threepiece.png";
 import imgHijab from "@/assets/dresses/hijab.png";
+import { MobileUploadQR } from "@/components/MobileUploadQR";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -55,27 +56,37 @@ const SIZES: { id: string; label: string; short: string; w: number; h: number; i
   { id: "id", label: "আইডি কার্ড", short: "আইডি", w: 35, h: 45, icon: Contact },
 ];
 
-const BGS = [
-  { id: "white", label: "সাদা", color: "#ffffff", prompt: "plain pure white (#FFFFFF)" },
-  { id: "blue", label: "হালকা নীল", color: "#cfe3f7", prompt: "plain light blue (#CFE3F7)" },
-  { id: "sky", label: "নীল", color: "#3b82f6", prompt: "plain solid blue (#3B82F6)" },
-  { id: "grey", label: "ধূসর", color: "#d1d5db", prompt: "plain light grey (#D1D5DB)" },
+const BGS: { label: string; color: string }[] = [
+  { label: "সাদা", color: "#ffffff" }, { label: "অফ-হোয়াইট", color: "#f8f5ee" }, { label: "হালকা নীল", color: "#cfe3f7" },
+  { label: "আকাশি", color: "#87ceeb" }, { label: "নীল", color: "#3b82f6" }, { label: "গাঢ় নীল", color: "#1e3a8a" },
+  { label: "হালকা ধূসর", color: "#e5e7eb" }, { label: "ধূসর", color: "#9ca3af" }, { label: "গাঢ় ধূসর", color: "#4b5563" },
+  { label: "কালো", color: "#111111" }, { label: "লাল", color: "#dc2626" }, { label: "মেরুন", color: "#7f1d1d" },
+  { label: "গোলাপি", color: "#f9a8d4" }, { label: "কমলা", color: "#f97316" }, { label: "হলুদ", color: "#fde047" },
+  { label: "ক্রিম", color: "#fef3c7" }, { label: "হালকা সবুজ", color: "#bbf7d0" }, { label: "সবুজ", color: "#16a34a" },
+  { label: "গাঢ় সবুজ", color: "#14532d" }, { label: "ফিরোজা", color: "#14b8a6" }, { label: "বেগুনি", color: "#7c3aed" },
+  { label: "ল্যাভেন্ডার", color: "#ddd6fe" }, { label: "বাদামি", color: "#92400e" }, { label: "বেইজ", color: "#e7d3b0" },
 ];
 
-const DRESSES: { id: string; label: string; img: string; prompt: string }[] = [
-  { id: "suit", label: "কালো স্যুট ও টাই", img: imgSuitBlack, prompt: "a formal black suit jacket with a white shirt and dark tie" },
-  { id: "suit-grey", label: "ধূসর স্যুট", img: imgSuitGrey, prompt: "a formal grey suit jacket with a white shirt and grey tie" },
-  { id: "blazer", label: "নেভি ব্লেজার", img: imgBlazerNavy, prompt: "a navy blue blazer over a white collared shirt" },
-  { id: "blazer-brown", label: "বাদামি ব্লেজার", img: imgBlazerBrown, prompt: "a dark brown blazer over a cream collared shirt" },
-  { id: "shirt", label: "সাদা শার্ট", img: imgShirtWhite, prompt: "a neat white formal collared shirt" },
-  { id: "shirt-blue", label: "আকাশি শার্ট", img: imgShirtBlue, prompt: "a neat light blue formal collared shirt" },
-  { id: "panjabi", label: "সাদা পাঞ্জাবি", img: imgPanjabiWhite, prompt: "a plain white traditional Bangladeshi panjabi" },
-  { id: "panjabi-black", label: "কালো পাঞ্জাবি", img: imgPanjabiBlack, prompt: "a plain black traditional Bangladeshi panjabi" },
-  { id: "saree-red", label: "লাল শাড়ি", img: imgSareeRed, prompt: "an elegant red traditional saree with matching blouse, keeping any existing headscarf exactly as is" },
-  { id: "saree-blue", label: "নীল শাড়ি", img: imgSareeBlue, prompt: "an elegant blue traditional saree with matching blouse, keeping any existing headscarf exactly as is" },
-  { id: "threepiece", label: "থ্রি-পিস", img: imgThreepiece, prompt: "a modest women's three-piece salwar kameez with dupatta, keeping any existing headscarf exactly as is" },
-  { id: "hijab", label: "হিজাব ও আবায়া", img: imgHijab, prompt: "a modest black hijab with a dark formal abaya" },
+type DressColor = { label: string; hex: string; en: string };
+const C = (label: string, hex: string, en: string): DressColor => ({ label, hex, en });
+const DRESS_TYPES: { id: string; label: string; img: string; prompt: (c: string) => string; colors: DressColor[] }[] = [
+  { id: "suit", label: "স্যুট ও টাই", img: imgSuitBlack, prompt: (c) => `a formal ${c} suit jacket with a white shirt and matching tie`,
+    colors: [C("কালো", "#111111", "black"), C("ধূসর", "#6b7280", "grey"), C("নেভি", "#1e3a8a", "navy blue"), C("বাদামি", "#78350f", "brown"), C("মেরুন", "#7f1d1d", "maroon")] },
+  { id: "blazer", label: "ব্লেজার", img: imgBlazerNavy, prompt: (c) => `a ${c} blazer over a white collared shirt`,
+    colors: [C("নেভি", "#1e3a8a", "navy blue"), C("বাদামি", "#78350f", "dark brown"), C("কালো", "#111111", "black"), C("ধূসর", "#6b7280", "grey"), C("বেইজ", "#d6c4a0", "beige")] },
+  { id: "shirt", label: "শার্ট", img: imgShirtWhite, prompt: (c) => `a neat ${c} formal collared shirt`,
+    colors: [C("সাদা", "#ffffff", "white"), C("আকাশি", "#93c5fd", "light blue"), C("কালো", "#111111", "black"), C("লাল", "#dc2626", "red"), C("গোলাপি", "#f9a8d4", "pink"), C("সবুজ", "#16a34a", "green"), C("ধূসর", "#9ca3af", "grey")] },
+  { id: "panjabi", label: "পাঞ্জাবি", img: imgPanjabiWhite, prompt: (c) => `a plain ${c} traditional Bangladeshi panjabi`,
+    colors: [C("সাদা", "#ffffff", "white"), C("কালো", "#111111", "black"), C("ক্রিম", "#fef3c7", "cream"), C("আকাশি", "#93c5fd", "sky blue"), C("মেরুন", "#7f1d1d", "maroon"), C("সবুজ", "#166534", "dark green")] },
+  { id: "saree", label: "শাড়ি", img: imgSareeRed, prompt: (c) => `an elegant ${c} traditional saree with matching blouse, keeping any existing headscarf exactly as is`,
+    colors: [C("লাল", "#dc2626", "red"), C("নীল", "#2563eb", "blue"), C("সবুজ", "#16a34a", "green"), C("গোলাপি", "#ec4899", "pink"), C("হলুদ", "#eab308", "yellow"), C("বেগুনি", "#7c3aed", "purple")] },
+  { id: "threepiece", label: "থ্রি-পিস", img: imgThreepiece, prompt: (c) => `a modest ${c} women's three-piece salwar kameez with dupatta, keeping any existing headscarf exactly as is`,
+    colors: [C("গোলাপি", "#f472b6", "pink"), C("নীল", "#3b82f6", "blue"), C("সবুজ", "#22c55e", "green"), C("মেরুন", "#7f1d1d", "maroon"), C("কালো", "#111111", "black"), C("সাদা", "#ffffff", "white")] },
+  { id: "hijab", label: "হিজাব ও আবায়া", img: imgHijab, prompt: (c) => `a modest ${c} hijab with a matching formal abaya`,
+    colors: [C("কালো", "#111111", "black"), C("নেভি", "#1e3a8a", "navy blue"), C("বাদামি", "#78350f", "brown"), C("ধূসর", "#6b7280", "grey"), C("মেরুন", "#7f1d1d", "maroon")] },
 ];
+// unused color-variant images kept for future
+void [imgSuitGrey, imgBlazerBrown, imgShirtBlue, imgPanjabiBlack, imgSareeBlue];
 
 const EXTRAS: { id: string; label: string; icon: LucideIcon; prompt: string }[] = [
   { id: "beauty", label: "সৌন্দর্য বৃদ্ধি", icon: Wand2, prompt: "subtly enhance the person's natural beauty while keeping their identity fully recognizable" },
@@ -101,8 +112,15 @@ function PhotoEditorPage() {
   const [src, setSrc] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const [bg, setBg] = useState<string | null>("white");
-  const [dress, setDress] = useState<string | null>(null);
+  const [bg, setBg] = useState<string | null>("#ffffff");
+  const [dressType, setDressType] = useState<string | null>(null);
+  const [dressColor, setDressColor] = useState(0);
+  const [qrOpen, setQrOpen] = useState(false);
+  const activeDress = DRESS_TYPES.find((x) => x.id === dressType) ?? null;
+  const dress = activeDress
+    ? (() => { const c = activeDress.colors[dressColor] ?? activeDress.colors[0]; return { label: `${c.label} ${activeDress.label}`, prompt: activeDress.prompt(c.en) }; })()
+    : null;
+  const bgLabel = (hex: string) => BGS.find((b) => b.color === hex)?.label ?? "কাস্টম রং";
   const [size, setSize] = useState(SIZES[0]);
   const [zoom, setZoom] = useState(1);
   const [ox, setOx] = useState(0);
@@ -188,15 +206,14 @@ function PhotoEditorPage() {
     const userPrompt = customPrompt.trim();
     if (!file || (!bg && !dress && !userPrompt && extras.length === 0)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক, নির্দেশনা বা নিজের প্রম্পট বেছে নিন");
     const parts: string[] = [];
-    const b = BGS.find((x) => x.id === bg);
-    const d = DRESSES.find((x) => x.id === dress);
+    const d = dress;
     const ex = EXTRAS.filter((x) => extras.includes(x.id));
-    if (b) parts.push(`Replace the background with a ${b.prompt} studio background`);
+    if (bg) parts.push(`Replace the background with a plain solid color (${bg.toUpperCase()}) studio background`);
     if (d) parts.push(`dress the person in ${d.prompt}`);
     ex.forEach((x) => parts.push(x.prompt));
     if (userPrompt) parts.push(`follow this additional user instruction (written in Bengali): "${userPrompt}"`);
     const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged except where the instructions above say otherwise. Even, soft frontal lighting. Photorealistic, no text.`;
-    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
+    const label = `AI ফটো: ${[bg && `ব্যাকগ্রাউন্ড ${bgLabel(bg)}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
     setBusy(true);
     try {
@@ -284,11 +301,16 @@ function PhotoEditorPage() {
       <div className="text-xs opacity-70">সামনে থেকে তোলা পরিষ্কার ছবি (৮MB পর্যন্ত)</div>
       <span className="mt-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">ছবি আপলোড করুন</span>
       <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
+      <button type="button" onClick={(e) => { e.preventDefault(); setQrOpen(true); }}
+        className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-background/40 px-3 py-1.5 text-xs font-semibold">
+        <QrCode className="h-4 w-4" />মোবাইল থেকে আপলোড (QR স্ক্যান)
+      </button>
     </label>
   );
 
   return (
     <div className="mx-auto max-w-7xl space-y-4 p-3">
+      {qrOpen && <MobileUploadQR onClose={() => setQrOpen(false)} onFile={(f) => { setQrOpen(false); onPick(f); }} />}
       <div className="grid gap-4 lg:grid-cols-[280px_1fr_260px]">
         {/* Left: settings */}
         <Card className="space-y-4 p-4">
@@ -325,27 +347,46 @@ function PhotoEditorPage() {
 
           <div className="space-y-2">
             {head("ব্যাকগ্রাউন্ড")}
-            <div className="flex flex-wrap gap-2">
-              <button title="বদলাবো না" onClick={() => setBg(null)} className={`flex h-9 w-9 items-center justify-center rounded-lg border text-[10px] ${bg === null ? "ring-2 ring-primary" : ""}`}>✕</button>
+            <div className="flex flex-wrap gap-1.5">
+              <button title="বদলাবো না" onClick={() => setBg(null)} className={`flex h-8 w-8 items-center justify-center rounded-lg border text-[10px] ${bg === null ? "ring-2 ring-primary" : ""}`}>✕</button>
               {BGS.map((b) => (
-                <button key={b.id} title={b.label} onClick={() => setBg(b.id)}
-                  className={`h-9 w-9 rounded-lg border ${bg === b.id ? "ring-2 ring-primary ring-offset-2" : ""}`}
+                <button key={b.color} title={b.label} aria-label={b.label} onClick={() => setBg(b.color)}
+                  className={`h-8 w-8 rounded-lg border ${bg === b.color ? "ring-2 ring-primary ring-offset-2" : ""}`}
                   style={{ background: b.color }} />
               ))}
+              <label title="কাস্টম রং" className={`relative flex h-8 w-8 cursor-pointer items-center justify-center overflow-hidden rounded-lg border ${bg && !BGS.some((b) => b.color === bg) ? "ring-2 ring-primary ring-offset-2" : ""}`}
+                style={{ background: bg && !BGS.some((b) => b.color === bg) ? bg : undefined }}>
+                <Palette className="h-4 w-4" />
+                <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={bg ?? "#ffffff"} onChange={(e) => setBg(e.target.value)} />
+              </label>
             </div>
+            {bg && <div className="text-[11px] text-muted-foreground">বাছাই: {bgLabel(bg)} ({bg})</div>}
           </div>
 
           <div className="space-y-2">
             {head("পোশাক স্টাইল")}
             <div className="grid grid-cols-3 gap-1.5">
-              <button className={tile(dress === null)} onClick={() => setDress(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
-              {DRESSES.map((d) => (
-                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}>
+              <button className={tile(dressType === null)} onClick={() => setDressType(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
+              {DRESS_TYPES.map((d) => (
+                <button key={d.id} className={tile(dressType === d.id)} onClick={() => { setDressType(d.id); setDressColor(0); }}>
                   <img src={d.img} alt={d.label} loading="lazy" className="h-10 w-10 rounded object-contain" />
                   <span className="line-clamp-2">{d.label}</span>
                 </button>
               ))}
             </div>
+            {activeDress && (
+              <div className="rounded-lg border bg-muted/40 p-2">
+                <div className="mb-1.5 text-[11px] font-semibold">{activeDress.label}-এর রং বাছুন</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeDress.colors.map((c, i) => (
+                    <button key={c.en} onClick={() => setDressColor(i)}
+                      className={`flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] ${dressColor === i ? "border-primary bg-primary/10 font-semibold text-primary" : "bg-card"}`}>
+                      <span className="h-3.5 w-3.5 rounded-full border" style={{ background: c.hex }} />{c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
