@@ -34,6 +34,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
 import { Route as MobileUploadRouteImport } from './routes/mobile-upload'
+import { Route as ManualEditorRouteImport } from './routes/manual-editor'
 import { Route as LedgerRouteImport } from './routes/ledger'
 import { Route as HubRouteImport } from './routes/hub'
 import { Route as HelpRouteImport } from './routes/help'
@@ -203,6 +204,11 @@ const NidScanRoute = NidScanRouteImport.update({
 const MobileUploadRoute = MobileUploadRouteImport.update({
   id: '/mobile-upload',
   path: '/mobile-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManualEditorRoute = ManualEditorRouteImport.update({
+  id: '/manual-editor',
+  path: '/manual-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LedgerRoute = LedgerRouteImport.update({
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/hub': typeof HubRoute
   '/ledger': typeof LedgerRoute
+  '/manual-editor': typeof ManualEditorRoute
   '/mobile-upload': typeof MobileUploadRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
@@ -523,6 +530,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/hub': typeof HubRoute
   '/ledger': typeof LedgerRoute
+  '/manual-editor': typeof ManualEditorRoute
   '/mobile-upload': typeof MobileUploadRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
@@ -596,6 +604,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/hub': typeof HubRoute
   '/ledger': typeof LedgerRoute
+  '/manual-editor': typeof ManualEditorRoute
   '/mobile-upload': typeof MobileUploadRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
@@ -670,6 +679,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hub'
     | '/ledger'
+    | '/manual-editor'
     | '/mobile-upload'
     | '/nid-scan'
     | '/notes'
@@ -742,6 +752,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hub'
     | '/ledger'
+    | '/manual-editor'
     | '/mobile-upload'
     | '/nid-scan'
     | '/notes'
@@ -814,6 +825,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hub'
     | '/ledger'
+    | '/manual-editor'
     | '/mobile-upload'
     | '/nid-scan'
     | '/notes'
@@ -887,6 +899,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   HubRoute: typeof HubRoute
   LedgerRoute: typeof LedgerRoute
+  ManualEditorRoute: typeof ManualEditorRoute
   MobileUploadRoute: typeof MobileUploadRoute
   NidScanRoute: typeof NidScanRoute
   NotesRoute: typeof NotesRoute
@@ -1116,6 +1129,13 @@ declare module '@tanstack/react-router' {
       path: '/mobile-upload'
       fullPath: '/mobile-upload'
       preLoaderRoute: typeof MobileUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manual-editor': {
+      id: '/manual-editor'
+      path: '/manual-editor'
+      fullPath: '/manual-editor'
+      preLoaderRoute: typeof ManualEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ledger': {
@@ -1464,6 +1484,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   HubRoute: HubRoute,
   LedgerRoute: LedgerRoute,
+  ManualEditorRoute: ManualEditorRoute,
   MobileUploadRoute: MobileUploadRoute,
   NidScanRoute: NidScanRoute,
   NotesRoute: NotesRoute,
