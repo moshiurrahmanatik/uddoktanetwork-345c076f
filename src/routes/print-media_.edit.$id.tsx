@@ -30,6 +30,7 @@ type Tpl = {
   storage_path: string | null;
   price: number;
   downloads: number;
+  layers?: Layer[] | null;
 };
 
 type Layer = {
@@ -71,6 +72,12 @@ function PosterEditor() {
       if (error || !data) { toast.error("টেমপ্লেট পাওয়া যায়নি"); setLoading(false); return; }
       const t = data as Tpl;
       setTpl(t);
+      // টেমপ্লেটের আগে থেকে থাকা লেখাগুলো এডিটযোগ্য লেয়ার হিসেবে বসানো
+      if (Array.isArray(t.layers) && t.layers.length > 0) {
+        const ls = t.layers.map((l, i) => ({ ...l, id: i + 1 }));
+        lid = ls.length + 1;
+        setLayers(ls);
+      }
       const path = t.storage_path || t.image_url;
       const { data: s } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
       if (s?.signedUrl) setImgUrl(s.signedUrl);
