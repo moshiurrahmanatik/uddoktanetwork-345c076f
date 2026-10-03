@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { toBnDigits } from "@/lib/utils";
 
-export const Route = createFileRoute("/print-media/edit/$id")({
+export const Route = createFileRoute("/print-media_/edit/$id")({
   head: () => ({
     meta: [
       { title: "পোস্টার এডিটর — প্রিন্ট মিডিয়া | উদ্যোক্তা নেটওয়ার্ক" },

@@ -80,7 +80,7 @@ import { Route as ApiPhotoEditRouteImport } from './routes/api/photo-edit'
 import { Route as ApiAiDocumentRouteImport } from './routes/api/ai-document'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
-import { Route as PrintMediaEditIdRouteImport } from './routes/print-media.edit.$id'
+import { Route as PrintMediaEditIdRouteImport } from './routes/print-media_.edit.$id'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
 import { Route as ApiPublicDailyTemplatesRouteImport } from './routes/api/public/daily-templates'
 import { Route as ApiPublicHooksZinipayWebhookRouteImport } from './routes/api/public/hooks/zinipay-webhook'
@@ -442,9 +442,9 @@ const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   getParentRoute: () => AdminRoute,
 } as any)
 const PrintMediaEditIdRoute = PrintMediaEditIdRouteImport.update({
-  id: '/edit/$id',
-  path: '/edit/$id',
-  getParentRoute: () => PrintMediaRoute,
+  id: '/print-media_/edit/$id',
+  path: '/print-media/edit/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MUploadTokenRoute = MUploadTokenRouteImport.update({
   id: '/m/upload/$token',
@@ -495,7 +495,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/photo-editor': typeof PhotoEditorRoute
-  '/print-media': typeof PrintMediaRouteWithChildren
+  '/print-media': typeof PrintMediaRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -573,7 +573,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/photo-editor': typeof PhotoEditorRoute
-  '/print-media': typeof PrintMediaRouteWithChildren
+  '/print-media': typeof PrintMediaRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -652,7 +652,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/photo-editor': typeof PhotoEditorRoute
-  '/print-media': typeof PrintMediaRouteWithChildren
+  '/print-media': typeof PrintMediaRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -700,7 +700,7 @@ export interface FileRoutesById {
   '/lists/': typeof ListsIndexRoute
   '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
-  '/print-media/edit/$id': typeof PrintMediaEditIdRoute
+  '/print-media_/edit/$id': typeof PrintMediaEditIdRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
@@ -936,7 +936,7 @@ export interface FileRouteTypes {
     | '/lists/'
     | '/api/public/daily-templates'
     | '/m/upload/$token'
-    | '/print-media/edit/$id'
+    | '/print-media_/edit/$id'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
   fileRoutesById: FileRoutesById
@@ -967,7 +967,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   PaymentsRoute: typeof PaymentsRoute
   PhotoEditorRoute: typeof PhotoEditorRoute
-  PrintMediaRoute: typeof PrintMediaRouteWithChildren
+  PrintMediaRoute: typeof PrintMediaRoute
   ProfileRoute: typeof ProfileRoute
   RechargeRoute: typeof RechargeRoute
   ReferralRoute: typeof ReferralRoute
@@ -1014,6 +1014,7 @@ export interface RootRouteChildren {
   ListsIndexRoute: typeof ListsIndexRoute
   ApiPublicDailyTemplatesRoute: typeof ApiPublicDailyTemplatesRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
+  PrintMediaEditIdRoute: typeof PrintMediaEditIdRoute
   ApiPublicHooksStorageCleanupRoute: typeof ApiPublicHooksStorageCleanupRoute
   ApiPublicHooksZinipayWebhookRoute: typeof ApiPublicHooksZinipayWebhookRoute
 }
@@ -1517,12 +1518,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/print-media/edit/$id': {
-      id: '/print-media/edit/$id'
-      path: '/edit/$id'
+    '/print-media_/edit/$id': {
+      id: '/print-media_/edit/$id'
+      path: '/print-media/edit/$id'
       fullPath: '/print-media/edit/$id'
       preLoaderRoute: typeof PrintMediaEditIdRouteImport
-      parentRoute: typeof PrintMediaRoute
+      parentRoute: typeof rootRouteImport
     }
     '/m/upload/$token': {
       id: '/m/upload/$token'
@@ -1565,18 +1566,6 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
-interface PrintMediaRouteChildren {
-  PrintMediaEditIdRoute: typeof PrintMediaEditIdRoute
-}
-
-const PrintMediaRouteChildren: PrintMediaRouteChildren = {
-  PrintMediaEditIdRoute: PrintMediaEditIdRoute,
-}
-
-const PrintMediaRouteWithChildren = PrintMediaRoute._addFileChildren(
-  PrintMediaRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutDeveloperRoute: AboutDeveloperRoute,
@@ -1603,7 +1592,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   PaymentsRoute: PaymentsRoute,
   PhotoEditorRoute: PhotoEditorRoute,
-  PrintMediaRoute: PrintMediaRouteWithChildren,
+  PrintMediaRoute: PrintMediaRoute,
   ProfileRoute: ProfileRoute,
   RechargeRoute: RechargeRoute,
   ReferralRoute: ReferralRoute,
@@ -1650,6 +1639,7 @@ const rootRouteChildren: RootRouteChildren = {
   ListsIndexRoute: ListsIndexRoute,
   ApiPublicDailyTemplatesRoute: ApiPublicDailyTemplatesRoute,
   MUploadTokenRoute: MUploadTokenRoute,
+  PrintMediaEditIdRoute: PrintMediaEditIdRoute,
   ApiPublicHooksStorageCleanupRoute: ApiPublicHooksStorageCleanupRoute,
   ApiPublicHooksZinipayWebhookRoute: ApiPublicHooksZinipayWebhookRoute,
 }
