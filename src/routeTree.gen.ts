@@ -49,6 +49,7 @@ import { Route as BirthRouteImport } from './routes/birth'
 import { Route as BackupRouteImport } from './routes/backup'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApplicationsRouteImport } from './routes/applications'
+import { Route as AiDocumentRouteImport } from './routes/ai-document'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
@@ -75,6 +76,7 @@ import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clien
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
 import { Route as ApiPhotoEditRouteImport } from './routes/api/photo-edit'
+import { Route as ApiAiDocumentRouteImport } from './routes/api/ai-document'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
@@ -281,6 +283,11 @@ const ApplicationsRoute = ApplicationsRouteImport.update({
   path: '/applications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiDocumentRoute = AiDocumentRouteImport.update({
+  id: '/ai-document',
+  path: '/ai-document',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -411,6 +418,11 @@ const ApiPhotoEditRoute = ApiPhotoEditRouteImport.update({
   path: '/api/photo-edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiDocumentRoute = ApiAiDocumentRouteImport.update({
+  id: '/api/ai-document',
+  path: '/api/ai-document',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUserIdRoute = AdminUserIdRouteImport.update({
   id: '/admin_/$userId',
   path: '/admin/$userId',
@@ -443,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about-developer': typeof AboutDeveloperRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ai-document': typeof AiDocumentRoute
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/backup': typeof BackupRoute
@@ -485,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
+  '/api/ai-document': typeof ApiAiDocumentRoute
   '/api/photo-edit': typeof ApiPhotoEditRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
@@ -516,6 +530,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-developer': typeof AboutDeveloperRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ai-document': typeof AiDocumentRoute
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/backup': typeof BackupRoute
@@ -558,6 +573,7 @@ export interface FileRoutesByTo {
   '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
+  '/api/ai-document': typeof ApiAiDocumentRoute
   '/api/photo-edit': typeof ApiPhotoEditRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
@@ -590,6 +606,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about-developer': typeof AboutDeveloperRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ai-document': typeof AiDocumentRoute
   '/applications': typeof ApplicationsRoute
   '/auth': typeof AuthRoute
   '/backup': typeof BackupRoute
@@ -632,6 +649,7 @@ export interface FileRoutesById {
   '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin_/$userId': typeof AdminUserIdRoute
+  '/api/ai-document': typeof ApiAiDocumentRoute
   '/api/photo-edit': typeof ApiPhotoEditRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
@@ -665,6 +683,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-developer'
     | '/admin'
+    | '/ai-document'
     | '/applications'
     | '/auth'
     | '/backup'
@@ -707,6 +726,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
+    | '/api/ai-document'
     | '/api/photo-edit'
     | '/citizen/$nid'
     | '/customer/$customerId'
@@ -738,6 +758,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-developer'
     | '/admin'
+    | '/ai-document'
     | '/applications'
     | '/auth'
     | '/backup'
@@ -780,6 +801,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
+    | '/api/ai-document'
     | '/api/photo-edit'
     | '/citizen/$nid'
     | '/customer/$customerId'
@@ -811,6 +833,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about-developer'
     | '/admin'
+    | '/ai-document'
     | '/applications'
     | '/auth'
     | '/backup'
@@ -853,6 +876,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/admin/feedback'
     | '/admin_/$userId'
+    | '/api/ai-document'
     | '/api/photo-edit'
     | '/citizen/$nid'
     | '/customer/$customerId'
@@ -885,6 +909,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutDeveloperRoute: typeof AboutDeveloperRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AiDocumentRoute: typeof AiDocumentRoute
   ApplicationsRoute: typeof ApplicationsRoute
   AuthRoute: typeof AuthRoute
   BackupRoute: typeof BackupRoute
@@ -926,6 +951,7 @@ export interface RootRouteChildren {
   VotersRoute: typeof VotersRoute
   WorkspaceRoute: typeof WorkspaceRoute
   AdminUserIdRoute: typeof AdminUserIdRoute
+  ApiAiDocumentRoute: typeof ApiAiDocumentRoute
   ApiPhotoEditRoute: typeof ApiPhotoEditRoute
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
@@ -1236,6 +1262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-document': {
+      id: '/ai-document'
+      path: '/ai-document'
+      fullPath: '/ai-document'
+      preLoaderRoute: typeof AiDocumentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -1418,6 +1451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPhotoEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai-document': {
+      id: '/api/ai-document'
+      path: '/api/ai-document'
+      fullPath: '/api/ai-document'
+      preLoaderRoute: typeof ApiAiDocumentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/$userId': {
       id: '/admin_/$userId'
       path: '/admin/$userId'
@@ -1470,6 +1510,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutDeveloperRoute: AboutDeveloperRoute,
   AdminRoute: AdminRouteWithChildren,
+  AiDocumentRoute: AiDocumentRoute,
   ApplicationsRoute: ApplicationsRoute,
   AuthRoute: AuthRoute,
   BackupRoute: BackupRoute,
@@ -1511,6 +1552,7 @@ const rootRouteChildren: RootRouteChildren = {
   VotersRoute: VotersRoute,
   WorkspaceRoute: WorkspaceRoute,
   AdminUserIdRoute: AdminUserIdRoute,
+  ApiAiDocumentRoute: ApiAiDocumentRoute,
   ApiPhotoEditRoute: ApiPhotoEditRoute,
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
