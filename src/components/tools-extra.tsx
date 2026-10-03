@@ -193,7 +193,7 @@ export function PdfToImgTool() {
         const vp = page.getViewport({ scale: 2 });
         const cv = document.createElement("canvas");
         cv.width = vp.width; cv.height = vp.height;
-        await page.render({ canvasContext: cv.getContext("2d")!, viewport: vp }).promise;
+        await page.render({ canvas: cv, canvasContext: cv.getContext("2d")!, viewport: vp } as any).promise;
         out.push(cv.toDataURL("image/jpeg", 0.9));
       }
       setImgs(out);
@@ -548,7 +548,8 @@ export function VideoTool({ mode }: { mode: VMode }) {
       await ff.exec(args);
       const data = await ff.readFile(outName);
       const mime = outName.endsWith(".mp3") ? "audio/mpeg" : outName.endsWith(".gif") ? "image/gif" : "video/mp4";
-      downloadBlob(new Blob([data as any], { type: mime }), outName);
+      const buf = new Uint8Array(data as Uint8Array);
+      downloadBlob(new Blob([buf.buffer as ArrayBuffer], { type: mime }), outName);
       toast.success("ভিডিও প্রসেস সম্পন্ন");
     } catch (e) {
       console.error(e);
