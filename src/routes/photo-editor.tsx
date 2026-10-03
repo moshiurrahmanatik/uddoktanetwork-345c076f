@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toBnDigits } from "@/lib/utils";
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/photo-editor")({
 const PRICE = 1;
 const DPI = 300;
 const mm = (v: number) => Math.round((v / 25.4) * DPI);
+const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[^0-9.]/g, "");
 
 const SIZES: { id: string; label: string; short: string; w: number; h: number; icon: LucideIcon }[] = [
   { id: "passport", label: "পাসপোর্ট", short: "পাসপোর্ট", w: 45, h: 55, icon: BookUser },
@@ -75,8 +78,20 @@ function PhotoEditorPage() {
   const [copies, setCopies] = useState(8);
   const [origSrc, setOrigSrc] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
+  const [useCustom, setUseCustom] = useState(false);
+  const [cw, setCw] = useState("");
+  const [ch, setCh] = useState("");
+  const [customPrompt, setCustomPrompt] = useState("");
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
+
+  const cwN = parseFloat(bnToEn(cw)) || 0;
+  const chN = parseFloat(bnToEn(ch)) || 0;
+  const customOk = cwN >= 10 && cwN <= 120 && chN >= 10 && chN <= 120;
+  const activeSize = useMemo(
+    () => (useCustom && customOk ? { id: "custom", label: "নিজের সাইজ", w: Math.round(cwN), h: Math.round(chN) } : size),
+    [useCustom, customOk, cwN, chN, size]
+  );
 
   useEffect(() => {
     if (!src) return;
@@ -86,7 +101,7 @@ function PhotoEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [size, zoom, ox, oy]);
+  useEffect(() => { draw(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [activeSize, zoom, ox, oy]);
 
   function renderCrop(canvas: HTMLCanvasElement, wPx: number, hPx: number) {
     const img = imgRef.current;
@@ -103,7 +118,7 @@ function PhotoEditorPage() {
 
   function draw() {
     if (!previewRef.current) return;
-    renderCrop(previewRef.current, size.w * 6, size.h * 6);
+    renderCrop(previewRef.current, activeSize.w * 6, activeSize.h * 6);
   }
 
   function onPick(f: File | undefined) {
@@ -117,14 +132,16 @@ function PhotoEditorPage() {
   }
 
   async function runAi() {
-    if (!file || (!bg && !dress)) return toast.error("ব্যাকগ্রাউন্ড বা পোশাক বেছে নিন");
+    const userPrompt = customPrompt.trim();
+    if (!file || (!bg && !dress && !userPrompt)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক বা নিজের প্রম্পট বেছে নিন");
     const parts: string[] = [];
     const b = BGS.find((x) => x.id === bg);
     const d = DRESSES.find((x) => x.id === dress);
     if (b) parts.push(`Replace the background with a ${b.prompt} studio background`);
     if (d) parts.push(`dress the person in ${d.prompt}`);
+    if (userPrompt) parts.push(`follow this additional user instruction (written in Bengali): "${userPrompt}"`);
     const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged. Even, soft frontal lighting. Photorealistic, no text.`;
-    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label].filter(Boolean).join(", ")}`;
+    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
     setBusy(true);
     try {
@@ -153,16 +170,16 @@ function PhotoEditorPage() {
 
   function download() {
     const c = document.createElement("canvas");
-    renderCrop(c, mm(size.w), mm(size.h));
+    renderCrop(c, mm(activeSize.w), mm(activeSize.h));
     const a = document.createElement("a");
     a.href = c.toDataURL("image/jpeg", 0.95);
-    a.download = `photo-${size.id}-${size.w}x${size.h}mm.jpg`;
+    a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm.jpg`;
     a.click();
   }
 
   function buildSheet() {
     const one = document.createElement("canvas");
-    renderCrop(one, mm(size.w), mm(size.h));
+    renderCrop(one, mm(activeSize.w), mm(activeSize.h));
     const sheet = document.createElement("canvas");
     sheet.width = mm(paper.w); sheet.height = mm(paper.h);
     const ctx = sheet.getContext("2d")!;
@@ -231,7 +248,23 @@ function PhotoEditorPage() {
                   <span className="line-clamp-1">{s.short}</span>
                 </button>
               ))}
+              <button className={tile(useCustom)} onClick={() => setUseCustom(true)}>
+                <SlidersHorizontal className="h-4 w-4" />
+                <span className="font-bold">{useCustom && customOk ? `${toBnDigits(activeSize.w)}×${toBnDigits(activeSize.h)}` : "নিজের"}</span>
+                <span>সাইজ</span>
+              </button>
             </div>
+            {useCustom && (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <Input inputMode="decimal" placeholder="প্রস্থ" value={cw} onChange={(e) => setCw(e.target.value)} className="h-8 text-xs" />
+                  <span className="text-xs text-muted-foreground">×</span>
+                  <Input inputMode="decimal" placeholder="উচ্চতা" value={ch} onChange={(e) => setCh(e.target.value)} className="h-8 text-xs" />
+                  <span className="text-xs text-muted-foreground">মিমি</span>
+                </div>
+                {!customOk && <p className="text-[10px] text-destructive">প্রস্থ ও উচ্চতা ১০–১২০ মিমি-এর মধ্যে দিন</p>}
+              </>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -256,7 +289,20 @@ function PhotoEditorPage() {
             </div>
           </div>
 
-          <Button className="w-full" disabled={!src || busy || (!bg && !dress)} onClick={runAi}>
+          <div className="space-y-2">
+            {head("নিজের প্রম্পট (বাংলায়)")}
+            <Textarea
+              placeholder="যেমন: চশমা সরিয়ে দিন, চুল গোছান, ছবি আরও পরিষ্কার করুন…"
+              value={customPrompt}
+              onChange={(e) => setCustomPrompt(e.target.value)}
+              rows={3}
+              maxLength={300}
+              className="text-sm"
+            />
+            <p className="text-[10px] text-muted-foreground">ঐচ্ছিক — ব্যাকগ্রাউন্ড বা পোশাক ছাড়াও শুধু নিজের কথা লিখেই এডিট করাতে পারেন।</p>
+          </div>
+
+          <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim())} onClick={runAi}>
             {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} ছবি জেনারেট করুন (৳{toBnDigits(PRICE)})
           </Button>
           <Link to="/recharge" className="flex items-center justify-center gap-1 text-xs text-primary"><Wallet className="h-3 w-3" /> ব্যালেন্স রিচার্জ</Link>
@@ -274,7 +320,7 @@ function PhotoEditorPage() {
               ) : uploadBox}
             </div>
             <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
-              <span className="text-xs text-background/70">ফলাফল ({toBnDigits(size.w)}×{toBnDigits(size.h)} মিমি)</span>
+              <span className="text-xs text-background/70">ফলাফল ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি)</span>
               {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
                 : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
               {busy && (
