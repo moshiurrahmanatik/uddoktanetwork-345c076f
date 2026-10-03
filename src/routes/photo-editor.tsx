@@ -171,13 +171,14 @@ function PhotoEditorPage() {
       fd.append("image", file);
       fd.append("prompt", prompt);
       fd.append("label", label);
+      fd.append("size_label", activeSize.label);
       const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); return; }
       const blob = await (await fetch(out.image)).blob();
       setFile(new File([blob], "edited.jpg", { type: "image/jpeg" }));
       setSrc(out.image);
-      setHistory((h) => [out.image, ...h].slice(0, 20));
+      loadHistory();
       toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE)} কাটা হয়েছে`);
       qc.invalidateQueries();
     } catch {
@@ -392,8 +393,8 @@ function PhotoEditorPage() {
         ) : (
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {history.map((h, i) => (
-              <button key={i} onClick={() => setSrc(h)} className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
-                <img src={h} alt={`এডিট ${i + 1}`} className="h-36 w-28 object-cover" />
+              <button key={h.id} onClick={() => setSrc(h.url)} title={h.label} className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
+                <img src={h.url} alt={`এডিট ${i + 1}`} className="h-36 w-28 object-cover" />
               </button>
             ))}
           </div>
