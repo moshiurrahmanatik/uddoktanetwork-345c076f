@@ -1002,3 +1002,240 @@ function JsonTool() {
     </div>
   );
 }
+
+/* ---------------- সংখ্যা থেকে কথায় ---------------- */
+const BN_ONES = ["", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ", "এগারো", "বারো", "তেরো", "চৌদ্দ", "পনেরো", "ষোলো", "সতেরো", "আঠারো", "উনিশ"];
+const BN_TENS = ["", "দশ", "বিশ", "ত্রিশ", "চল্লিশ", "পঞ্চাশ", "ষাট", "সত্তর", "আশি", "নব্বই"];
+function twoBn(n: number): string {
+  if (n < 20) return BN_ONES[n];
+  return BN_TENS[Math.floor(n / 10)] + (n % 10 ? " " + BN_ONES[n % 10] : "");
+}
+function threeBn(n: number): string {
+  const h = Math.floor(n / 100), r = n % 100;
+  return (h ? BN_ONES[h] + " শত" + (r ? " " : "") : "") + (r ? twoBn(r) : "");
+}
+function bnWords(n: number): string {
+  if (n === 0) return "শূন্য";
+  let out = "";
+  const koti = Math.floor(n / 1e7); n %= 1e7;
+  const lakh = Math.floor(n / 1e5); n %= 1e5;
+  const hajar = Math.floor(n / 1e3); n %= 1e3;
+  if (koti) out += bnWords(koti) + " কোটি ";
+  if (lakh) out += twoBn(lakh) + " লক্ষ ";
+  if (hajar) out += twoBn(hajar) + " হাজার ";
+  if (n) out += threeBn(n);
+  return out.trim();
+}
+function Num2WordsTool() {
+  const [v, setV] = useState("12345");
+  const n = Math.floor(Math.abs(Number(v) || 0));
+  const words = v.trim() ? bnWords(Math.min(n, 99999999999)) : "";
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>সংখ্যা লিখুন</Label>
+      <Input value={v} onChange={(e) => setV(e.target.value)} inputMode="numeric" placeholder="যেমন: 12345" />
+      {words && (
+        <div className="rounded-lg border bg-muted/40 p-4">
+          <div className="text-xs text-muted-foreground">কথায়</div>
+          <div className="text-xl font-bold">{words}</div>
+          <div className="text-xs text-muted-foreground mt-1">টাকায়: {words} টাকা মাত্র</div>
+          <Button size="sm" variant="outline" className="mt-2 gap-1" onClick={() => { navigator.clipboard.writeText(words); toast.success("কপি হয়েছে"); }}>
+            <Copy className="h-3.5 w-3.5" /> কপি করুন
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- তারিখ ফরম্যাট ---------------- */
+const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+const BN_DAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+function DateFmtTool() {
+  const [d, setD] = useState(new Date().toISOString().slice(0, 10));
+  const date = useMemo(() => { const x = new Date(d); return isNaN(x.getTime()) ? null : x; }, [d]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>তারিখ বাছাই করুন</Label>
+      <Input type="date" value={d} onChange={(e) => setD(e.target.value)} />
+      {date && (
+        <div className="grid grid-cols-1 gap-2">
+          <Stat label="বাংলায়" value={`${toBnDigits(date.getDate())} ${BN_MONTHS[date.getMonth()]} ${toBnDigits(date.getFullYear())}`} />
+          <Stat label="বার" value={BN_DAYS[date.getDay()]} />
+          <Stat label="ইংরেজি (DD/MM/YYYY)" value={`${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`} />
+          <Stat label="ইংরেজি (YYYY-MM-DD)" value={d} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- ইমেজ টুলস (রিসাইজ/ক্রপ/রোটেট) ---------------- */
+function useImageFile() {
+  const [src, setSrc] = useState("");
+  const [name, setName] = useState("image");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const handle = (file: File) => {
+    setName(file.name.replace(/\.[^.]+$/, ""));
+    const reader = new FileReader();
+    reader.onload = () => setSrc(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+  const picker = (
+    <>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && handle(e.target.files[0])} />
+      <Button variant="outline" onClick={() => fileRef.current?.click()}>ছবি বাছাই করুন</Button>
+    </>
+  );
+  return { src, name, picker };
+}
+
+function downloadCanvas(canvas: HTMLCanvasElement, filename: string) {
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }, "image/jpeg", 0.92);
+}
+
+function ImgResizeTool() {
+  const { src, name, picker } = useImageFile();
+  const [w, setW] = useState("800");
+  const [h, setH] = useState("600");
+  const [keepRatio, setKeepRatio] = useState(true);
+  const [out, setOut] = useState("");
+  const run = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      let W = Number(w) || img.width, H = Number(h) || img.height;
+      if (keepRatio) H = Math.round((img.height / img.width) * W);
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      c.getContext("2d")?.drawImage(img, 0, 0, W, H);
+      setOut(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = src;
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      {picker}
+      {src && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label>প্রস্থ (px)</Label><Input value={w} onChange={(e) => setW(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>উচ্চতা (px)</Label><Input value={h} onChange={(e) => setH(e.target.value)} inputMode="numeric" disabled={keepRatio} /></div>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={keepRatio} onChange={(e) => setKeepRatio(e.target.checked)} /> অনুপাত ঠিক রাখুন
+          </label>
+          <Button onClick={run} className="gap-1"><Expand className="h-4 w-4" /> রিসাইজ করুন</Button>
+          {out && (
+            <div className="space-y-2">
+              <img src={out} alt="রিসাইজড" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={out} download={`${name}-resized.jpg`}><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ImgCropTool() {
+  const { src, name, picker } = useImageFile();
+  const [x, setX] = useState("10");
+  const [y, setY] = useState("10");
+  const [w, setW] = useState("80");
+  const [h, setH] = useState("80");
+  const [out, setOut] = useState("");
+  const run = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      const sx = (Number(x) / 100) * img.width, sy = (Number(y) / 100) * img.height;
+      const sw = (Number(w) / 100) * img.width, sh = (Number(h) / 100) * img.height;
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(sw)); c.height = Math.max(1, Math.round(sh));
+      c.getContext("2d")?.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      setOut(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = src;
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      {picker}
+      {src && (
+        <>
+          <img src={src} alt="মূল" className="rounded-lg border max-h-48 mx-auto" />
+          <p className="text-[11px] text-muted-foreground">শতাংশে দিন — বাম থেকে X%, উপর থেকে Y%, প্রস্থ W%, উচ্চতা H%</p>
+          <div className="grid grid-cols-4 gap-2">
+            <div><Label>X%</Label><Input value={x} onChange={(e) => setX(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>Y%</Label><Input value={y} onChange={(e) => setY(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>W%</Label><Input value={w} onChange={(e) => setW(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>H%</Label><Input value={h} onChange={(e) => setH(e.target.value)} inputMode="numeric" /></div>
+          </div>
+          <Button onClick={run} className="gap-1"><Crop className="h-4 w-4" /> ক্রপ করুন</Button>
+          {out && (
+            <div className="space-y-2">
+              <img src={out} alt="ক্রপড" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={out} download={`${name}-cropped.jpg`}><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ImgRotateTool() {
+  const { src, name, picker } = useImageFile();
+  const [rot, setRot] = useState(0);
+  const [flipH, setFlipH] = useState(false);
+  const [flipV, setFlipV] = useState(false);
+  const [out, setOut] = useState("");
+  const run = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      const swap = rot % 180 !== 0;
+      const c = document.createElement("canvas");
+      c.width = swap ? img.height : img.width;
+      c.height = swap ? img.width : img.height;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      setOut(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = src;
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      {picker}
+      {src && (
+        <>
+          <img src={src} alt="মূল" className="rounded-lg border max-h-48 mx-auto" />
+          <div className="flex flex-wrap gap-2">
+            {[90, 180, 270].map((r) => (
+              <Button key={r} size="sm" variant={rot === r ? "default" : "outline"} onClick={() => setRot(r)}>{toBnDigits(r)}°</Button>
+            ))}
+            <Button size="sm" variant={flipH ? "default" : "outline"} onClick={() => setFlipH(!flipH)}>উল্টানো ↔</Button>
+            <Button size="sm" variant={flipV ? "default" : "outline"} onClick={() => setFlipV(!flipV)}>উল্টানো ↕</Button>
+          </div>
+          <Button onClick={run} className="gap-1"><RotateCcw className="h-4 w-4" /> প্রয়োগ করুন</Button>
+          {out && (
+            <div className="space-y-2">
+              <img src={out} alt="ঘোরানো" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={out} download={`${name}-rotated.jpg`}><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
