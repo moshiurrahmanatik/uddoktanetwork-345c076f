@@ -25,7 +25,7 @@ export const Route = createFileRoute("/photo-editor")({
   component: PhotoEditorPage,
 });
 
-const PRICE = 5;
+const PRICE = 1;
 const DPI = 300;
 const mm = (v: number) => Math.round((v / 25.4) * DPI);
 
