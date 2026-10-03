@@ -1,11 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Wrench, Calculator, Calendar, Coins, Ruler, QrCode, ImageDown,
   Percent, Receipt, Search, Copy, Check, Download, Type, Link as LinkIcon,
   CalendarDays, HeartPulse, TrendingUp, Code2, Braces, DollarSign,
   Globe, ExternalLink, Building2, GraduationCap, Plane, ShoppingBag,
-  Newspaper, Banknote, Briefcase, Stethoscope,
+  Newspaper, Banknote, Briefcase, Stethoscope, Hash, Crop, RotateCcw,
+  Expand, Star, Camera, FileText, LayoutTemplate, Images, CalendarClock,
 } from "lucide-react";
 // qrcode is loaded dynamically inside QrTool below.
 import { Card } from "@/components/ui/card";
@@ -30,26 +31,51 @@ export const Route = createFileRoute("/tools")({
 type ToolKey =
   | "calculator" | "age" | "emi" | "tax" | "percent" | "convert"
   | "qr" | "image" | "text" | "url"
-  | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount";
+  | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount"
+  | "num2words" | "datefmt" | "imgresize" | "imgcrop" | "imgrotate";
 
-const TOOLS: { key: ToolKey; title: string; desc: string; icon: any; color: string }[] = [
-  { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600" },
-  { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600" },
-  { key: "datediff", title: "তারিখের পার্থক্য", desc: "দুই তারিখের মাঝে দিন/মাস/বছর", icon: CalendarDays, color: "from-sky-500 to-sky-600" },
-  { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600" },
-  { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600" },
-  { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600" },
-  { key: "discount", title: "ছাড়/মার্কআপ", desc: "MRP থেকে ছাড় হিসাব", icon: Percent, color: "from-pink-500 to-pink-600" },
-  { key: "profit", title: "প্রফিট মার্জিন", desc: "ক্রয়/বিক্রয় থেকে লাভ %", icon: TrendingUp, color: "from-lime-500 to-lime-600" },
-  { key: "currency", title: "কারেন্সি কনভার্টার", desc: "BDT ↔ USD/INR/SAR/AED ইত্যাদি", icon: DollarSign, color: "from-green-600 to-green-700" },
-  { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600" },
-  { key: "bmi", title: "BMI ক্যালকুলেটর", desc: "শরীরের ওজন/উচ্চতা থেকে BMI", icon: HeartPulse, color: "from-red-500 to-red-600" },
-  { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600" },
-  { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600" },
-  { key: "text", title: "শব্দ গণনা", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600" },
-  { key: "url", title: "URL এনকোডার", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
-  { key: "base64", title: "Base64 এনকোডার", desc: "টেক্সট ↔ Base64", icon: Code2, color: "from-slate-500 to-slate-600" },
-  { key: "json", title: "JSON ফরম্যাটার", desc: "JSON সুন্দর করে দেখান/চেক করুন", icon: Braces, color: "from-zinc-500 to-zinc-600" },
+type ToolCat = "calc" | "image" | "text" | "general";
+const CATS: { key: ToolCat | "all" | "fav"; label: string }[] = [
+  { key: "all", label: "সব" },
+  { key: "fav", label: "প্রিয়" },
+  { key: "calc", label: "ক্যালকুলেটর" },
+  { key: "image", label: "ইমেজ টুলস" },
+  { key: "text", label: "টেক্সট টুলস" },
+  { key: "general", label: "সাধারণ" },
+];
+
+type ToolDef = { key: ToolKey; title: string; desc: string; icon: any; color: string; cat: ToolCat; badge?: "নতুন" | "হট" };
+
+const TOOLS: ToolDef[] = [
+  { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600", cat: "calc" },
+  { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600", cat: "calc" },
+  { key: "datediff", title: "তারিখের পার্থক্য", desc: "দুই তারিখের মাঝে দিন/মাস/বছর", icon: CalendarDays, color: "from-sky-500 to-sky-600", cat: "calc" },
+  { key: "datefmt", title: "তারিখ ফরম্যাট", desc: "বাংলা/ইংরেজি তারিখ ও বার", icon: CalendarClock, color: "from-cyan-500 to-sky-600", cat: "calc", badge: "নতুন" },
+  { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600", cat: "calc", badge: "হট" },
+  { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600", cat: "calc" },
+  { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600", cat: "calc" },
+  { key: "discount", title: "ছাড়/মার্কআপ", desc: "MRP থেকে ছাড় হিসাব", icon: Percent, color: "from-pink-500 to-pink-600", cat: "calc" },
+  { key: "profit", title: "প্রফিট মার্জিন", desc: "ক্রয়/বিক্রয় থেকে লাভ %", icon: TrendingUp, color: "from-lime-500 to-lime-600", cat: "calc" },
+  { key: "currency", title: "কারেন্সি কনভার্টার", desc: "BDT ↔ USD/INR/SAR/AED ইত্যাদি", icon: DollarSign, color: "from-green-600 to-green-700", cat: "calc" },
+  { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600", cat: "calc" },
+  { key: "bmi", title: "BMI ক্যালকুলেটর", desc: "শরীরের ওজন/উচ্চতা থেকে BMI", icon: HeartPulse, color: "from-red-500 to-red-600", cat: "calc" },
+  { key: "num2words", title: "সংখ্যা থেকে কথায়", desc: "১২৩৪৫ → বারো হাজার…", icon: Hash, color: "from-emerald-500 to-green-600", cat: "text", badge: "নতুন" },
+  { key: "text", title: "টেক্সট অ্যানালাইজার", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600", cat: "text" },
+  { key: "url", title: "URL এনকোডার", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600", cat: "text" },
+  { key: "base64", title: "Base64 এনকোডার", desc: "টেক্সট ↔ Base64", icon: Code2, color: "from-slate-500 to-slate-600", cat: "text" },
+  { key: "json", title: "JSON ফরম্যাটার", desc: "JSON সুন্দর করে দেখান/চেক করুন", icon: Braces, color: "from-zinc-500 to-zinc-600", cat: "text" },
+  { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600", cat: "image", badge: "হট" },
+  { key: "imgresize", title: "ইমেজ রিসাইজ", desc: "ছবির প্রস্থ/উচ্চতা বদলান", icon: Expand, color: "from-teal-500 to-teal-600", cat: "image", badge: "নতুন" },
+  { key: "imgcrop", title: "ইমেজ ক্রপ", desc: "ছবির অংশ কেটে নিন", icon: Crop, color: "from-green-500 to-emerald-600", cat: "image", badge: "নতুন" },
+  { key: "imgrotate", title: "ইমেজ রোটেট/ফ্লিপ", desc: "ঘোরান বা উল্টান", icon: RotateCcw, color: "from-blue-500 to-indigo-600", cat: "image", badge: "নতুন" },
+  { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600", cat: "general", badge: "হট" },
+];
+
+const APP_TOOLS = [
+  { to: "/photo-editor", title: "AI ফটো এডিটর", desc: "পাসপোর্ট ছবি, পোশাক, ব্যাকগ্রাউন্ড", icon: Camera, color: "from-pink-500 to-rose-600", badge: "হট" as const },
+  { to: "/manual-editor", title: "ম্যানুয়াল ফটো এডিটর", desc: "ক্রপ, জুম, প্রিন্ট শিট — ফ্রি", icon: Images, color: "from-cyan-500 to-cyan-600" },
+  { to: "/ai-document", title: "এআই ডকুমেন্ট", desc: "আবেদন, চিঠি, প্রশ্নপত্র তৈরি", icon: FileText, color: "from-violet-500 to-purple-600", badge: "নতুন" as const },
+  { to: "/print-media", title: "প্রিন্ট মিডিয়া", desc: "পোস্টার/কার্ড টেমপ্লেট এডিট ও ডাউনলোড", icon: LayoutTemplate, color: "from-fuchsia-500 to-pink-600", badge: "নতুন" as const },
 ];
 
 type LinkGroup = { title: string; icon: any; color: string; links: { name: string; url: string }[] };
@@ -176,12 +202,27 @@ const USEFUL_LINKS: LinkGroup[] = [
 function ToolsPage() {
   const [active, setActive] = useState<ToolKey | null>(null);
   const [query, setQuery] = useState("");
+  const [cat, setCat] = useState<ToolCat | "all" | "fav">("all");
+  const [favs, setFavs] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("tools_favs") || "[]"); } catch { return []; }
+  });
+
+  const toggleFav = (k: string) => {
+    setFavs((prev) => {
+      const next = prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k];
+      try { localStorage.setItem("tools_favs", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
 
   const filtered = useMemo(() => {
+    let list = TOOLS;
+    if (cat === "fav") list = list.filter((t) => favs.includes(t.key));
+    else if (cat !== "all") list = list.filter((t) => t.cat === cat);
     const q = query.trim().toLowerCase();
-    if (!q) return TOOLS;
-    return TOOLS.filter((t) => (t.title + " " + t.desc).toLowerCase().includes(q));
-  }, [query]);
+    if (q) list = list.filter((t) => (t.title + " " + t.desc).toLowerCase().includes(q));
+    return list;
+  }, [query, cat, favs]);
 
   const Active = active ? TOOLS.find((t) => t.key === active) : null;
 
@@ -201,29 +242,86 @@ function ToolsPage() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="টুল খুঁজুন…"
+          placeholder="টুল খুঁজুন… যেমন: ইমেজ, EMI, QR"
           className="pl-9 h-11"
         />
       </div>
 
       {!active && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setActive(t.key)}
-              className="text-left"
-            >
-              <Card className="p-4 hover:shadow-md hover:border-primary/40 transition h-full">
-                <div className={`mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br ${t.color} text-white`}>
-                  <t.icon className="h-5 w-5" />
-                </div>
-                <p className="font-semibold leading-tight">{t.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{t.desc}</p>
-              </Card>
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2">
+          {CATS.map((c) => {
+            const count = c.key === "all" ? TOOLS.length
+              : c.key === "fav" ? favs.length
+              : TOOLS.filter((t) => t.cat === c.key).length;
+            const on = cat === c.key;
+            return (
+              <button
+                key={c.key}
+                onClick={() => setCat(c.key)}
+                className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  on ? "bg-foreground text-background border-foreground" : "bg-card hover:border-primary/40"
+                }`}
+              >
+                {c.key === "fav" && <Star className={`h-3 w-3 ${on ? "" : "text-amber-500"}`} />}
+                {c.label}
+                <span className={`rounded-full px-1.5 text-[10px] ${on ? "bg-background/20" : "bg-muted"}`}>{toBnDigits(count)}</span>
+              </button>
+            );
+          })}
         </div>
+      )}
+
+      {!active && (
+        <div className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+          {filtered.map((t) => (
+            <div key={t.key} className="relative flex flex-col items-center text-center">
+              {t.badge && (
+                <span className={`absolute -top-1 left-1/2 -translate-x-[130%] z-10 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white shadow ${t.badge === "নতুন" ? "bg-emerald-500" : "bg-rose-500"}`}>
+                  {t.badge}
+                </span>
+              )}
+              <button
+                onClick={() => toggleFav(t.key)}
+                className="absolute -top-1 right-[8%] z-10 rounded-full p-1 text-muted-foreground/50 hover:text-amber-500"
+                aria-label="প্রিয়"
+              >
+                <Star className={`h-3.5 w-3.5 ${favs.includes(t.key) ? "fill-amber-400 text-amber-400" : ""}`} />
+              </button>
+              <button onClick={() => setActive(t.key)} className="group flex flex-col items-center gap-2">
+                <span className={`flex h-16 w-16 items-center justify-center rounded-[28%] bg-gradient-to-br ${t.color} text-white shadow-md transition-transform group-hover:scale-105 group-active:scale-95 sm:h-[4.5rem] sm:w-[4.5rem]`}>
+                  <t.icon className="h-7 w-7" />
+                </span>
+                <span className="text-xs font-medium leading-tight">{t.title}</span>
+              </button>
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <p className="col-span-full py-8 text-center text-sm text-muted-foreground">কোনো টুল পাওয়া যায়নি</p>
+          )}
+        </div>
+      )}
+
+      {!active && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">অ্যাপের বিশেষ টুল</h2>
+          <div className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+            {APP_TOOLS.map((t) => (
+              <div key={t.to} className="relative flex flex-col items-center text-center">
+                {t.badge && (
+                  <span className={`absolute -top-1 left-1/2 -translate-x-[130%] z-10 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white shadow ${t.badge === "নতুন" ? "bg-emerald-500" : "bg-rose-500"}`}>
+                    {t.badge}
+                  </span>
+                )}
+                <Link to={t.to} className="group flex flex-col items-center gap-2">
+                  <span className={`flex h-16 w-16 items-center justify-center rounded-[28%] bg-gradient-to-br ${t.color} text-white shadow-md transition-transform group-hover:scale-105 group-active:scale-95 sm:h-[4.5rem] sm:w-[4.5rem]`}>
+                    <t.icon className="h-7 w-7" />
+                  </span>
+                  <span className="text-xs font-medium leading-tight">{t.title}</span>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {!active && (
@@ -309,6 +407,11 @@ function ToolPanel({ which }: { which: ToolKey }) {
     case "url": return <UrlTool />;
     case "base64": return <Base64Tool />;
     case "json": return <JsonTool />;
+    case "num2words": return <Num2WordsTool />;
+    case "datefmt": return <DateFmtTool />;
+    case "imgresize": return <ImgResizeTool />;
+    case "imgcrop": return <ImgCropTool />;
+    case "imgrotate": return <ImgRotateTool />;
   }
 }
 
@@ -896,6 +999,233 @@ function JsonTool() {
       </div>
       {err && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">{err}</div>}
       {out && <pre className="rounded-md border bg-muted/40 p-3 text-xs font-mono whitespace-pre overflow-auto max-h-64">{out}</pre>}
+    </div>
+  );
+}
+
+/* ---------------- সংখ্যা থেকে কথায় ---------------- */
+const BN_ONES = ["", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ", "এগারো", "বারো", "তেরো", "চৌদ্দ", "পনেরো", "ষোলো", "সতেরো", "আঠারো", "উনিশ"];
+const BN_TENS = ["", "দশ", "বিশ", "ত্রিশ", "চল্লিশ", "পঞ্চাশ", "ষাট", "সত্তর", "আশি", "নব্বই"];
+function twoBn(n: number): string {
+  if (n < 20) return BN_ONES[n];
+  return BN_TENS[Math.floor(n / 10)] + (n % 10 ? " " + BN_ONES[n % 10] : "");
+}
+function threeBn(n: number): string {
+  const h = Math.floor(n / 100), r = n % 100;
+  return (h ? BN_ONES[h] + " শত" + (r ? " " : "") : "") + (r ? twoBn(r) : "");
+}
+function bnWords(n: number): string {
+  if (n === 0) return "শূন্য";
+  let out = "";
+  const koti = Math.floor(n / 1e7); n %= 1e7;
+  const lakh = Math.floor(n / 1e5); n %= 1e5;
+  const hajar = Math.floor(n / 1e3); n %= 1e3;
+  if (koti) out += bnWords(koti) + " কোটি ";
+  if (lakh) out += twoBn(lakh) + " লক্ষ ";
+  if (hajar) out += twoBn(hajar) + " হাজার ";
+  if (n) out += threeBn(n);
+  return out.trim();
+}
+function Num2WordsTool() {
+  const [v, setV] = useState("12345");
+  const n = Math.floor(Math.abs(Number(v) || 0));
+  const words = v.trim() ? bnWords(Math.min(n, 99999999999)) : "";
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>সংখ্যা লিখুন</Label>
+      <Input value={v} onChange={(e) => setV(e.target.value)} inputMode="numeric" placeholder="যেমন: 12345" />
+      {words && (
+        <div className="rounded-lg border bg-muted/40 p-4">
+          <div className="text-xs text-muted-foreground">কথায়</div>
+          <div className="text-xl font-bold">{words}</div>
+          <div className="text-xs text-muted-foreground mt-1">টাকায়: {words} টাকা মাত্র</div>
+          <Button size="sm" variant="outline" className="mt-2 gap-1" onClick={() => { navigator.clipboard.writeText(words); toast.success("কপি হয়েছে"); }}>
+            <Copy className="h-3.5 w-3.5" /> কপি করুন
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- তারিখ ফরম্যাট ---------------- */
+const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+const BN_DAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+function DateFmtTool() {
+  const [d, setD] = useState(new Date().toISOString().slice(0, 10));
+  const date = useMemo(() => { const x = new Date(d); return isNaN(x.getTime()) ? null : x; }, [d]);
+  return (
+    <div className="space-y-3 max-w-md">
+      <Label>তারিখ বাছাই করুন</Label>
+      <Input type="date" value={d} onChange={(e) => setD(e.target.value)} />
+      {date && (
+        <div className="grid grid-cols-1 gap-2">
+          <Stat label="বাংলায়" value={`${toBnDigits(date.getDate())} ${BN_MONTHS[date.getMonth()]} ${toBnDigits(date.getFullYear())}`} />
+          <Stat label="বার" value={BN_DAYS[date.getDay()]} />
+          <Stat label="ইংরেজি (DD/MM/YYYY)" value={`${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`} />
+          <Stat label="ইংরেজি (YYYY-MM-DD)" value={d} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- ইমেজ টুলস (রিসাইজ/ক্রপ/রোটেট) ---------------- */
+function useImageFile() {
+  const [src, setSrc] = useState("");
+  const [name, setName] = useState("image");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const handle = (file: File) => {
+    setName(file.name.replace(/\.[^.]+$/, ""));
+    const reader = new FileReader();
+    reader.onload = () => setSrc(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+  const picker = (
+    <>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && handle(e.target.files[0])} />
+      <Button variant="outline" onClick={() => fileRef.current?.click()}>ছবি বাছাই করুন</Button>
+    </>
+  );
+  return { src, name, picker };
+}
+
+function ImgResizeTool() {
+  const { src, name, picker } = useImageFile();
+  const [w, setW] = useState("800");
+  const [h, setH] = useState("600");
+  const [keepRatio, setKeepRatio] = useState(true);
+  const [out, setOut] = useState("");
+  const run = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      let W = Number(w) || img.width, H = Number(h) || img.height;
+      if (keepRatio) H = Math.round((img.height / img.width) * W);
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      c.getContext("2d")?.drawImage(img, 0, 0, W, H);
+      setOut(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = src;
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      {picker}
+      {src && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label>প্রস্থ (px)</Label><Input value={w} onChange={(e) => setW(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>উচ্চতা (px)</Label><Input value={h} onChange={(e) => setH(e.target.value)} inputMode="numeric" disabled={keepRatio} /></div>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={keepRatio} onChange={(e) => setKeepRatio(e.target.checked)} /> অনুপাত ঠিক রাখুন
+          </label>
+          <Button onClick={run} className="gap-1"><Expand className="h-4 w-4" /> রিসাইজ করুন</Button>
+          {out && (
+            <div className="space-y-2">
+              <img src={out} alt="রিসাইজড" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={out} download={`${name}-resized.jpg`}><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ImgCropTool() {
+  const { src, name, picker } = useImageFile();
+  const [x, setX] = useState("10");
+  const [y, setY] = useState("10");
+  const [w, setW] = useState("80");
+  const [h, setH] = useState("80");
+  const [out, setOut] = useState("");
+  const run = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      const sx = (Number(x) / 100) * img.width, sy = (Number(y) / 100) * img.height;
+      const sw = (Number(w) / 100) * img.width, sh = (Number(h) / 100) * img.height;
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(sw)); c.height = Math.max(1, Math.round(sh));
+      c.getContext("2d")?.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      setOut(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = src;
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      {picker}
+      {src && (
+        <>
+          <img src={src} alt="মূল" className="rounded-lg border max-h-48 mx-auto" />
+          <p className="text-[11px] text-muted-foreground">শতাংশে দিন — বাম থেকে X%, উপর থেকে Y%, প্রস্থ W%, উচ্চতা H%</p>
+          <div className="grid grid-cols-4 gap-2">
+            <div><Label>X%</Label><Input value={x} onChange={(e) => setX(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>Y%</Label><Input value={y} onChange={(e) => setY(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>W%</Label><Input value={w} onChange={(e) => setW(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>H%</Label><Input value={h} onChange={(e) => setH(e.target.value)} inputMode="numeric" /></div>
+          </div>
+          <Button onClick={run} className="gap-1"><Crop className="h-4 w-4" /> ক্রপ করুন</Button>
+          {out && (
+            <div className="space-y-2">
+              <img src={out} alt="ক্রপড" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={out} download={`${name}-cropped.jpg`}><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ImgRotateTool() {
+  const { src, name, picker } = useImageFile();
+  const [rot, setRot] = useState(0);
+  const [flipH, setFlipH] = useState(false);
+  const [flipV, setFlipV] = useState(false);
+  const [out, setOut] = useState("");
+  const run = () => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => {
+      const swap = rot % 180 !== 0;
+      const c = document.createElement("canvas");
+      c.width = swap ? img.height : img.width;
+      c.height = swap ? img.width : img.height;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      setOut(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = src;
+  };
+  return (
+    <div className="space-y-3 max-w-md">
+      {picker}
+      {src && (
+        <>
+          <img src={src} alt="মূল" className="rounded-lg border max-h-48 mx-auto" />
+          <div className="flex flex-wrap gap-2">
+            {[90, 180, 270].map((r) => (
+              <Button key={r} size="sm" variant={rot === r ? "default" : "outline"} onClick={() => setRot(r)}>{toBnDigits(r)}°</Button>
+            ))}
+            <Button size="sm" variant={flipH ? "default" : "outline"} onClick={() => setFlipH(!flipH)}>উল্টানো ↔</Button>
+            <Button size="sm" variant={flipV ? "default" : "outline"} onClick={() => setFlipV(!flipV)}>উল্টানো ↕</Button>
+          </div>
+          <Button onClick={run} className="gap-1"><RotateCcw className="h-4 w-4" /> প্রয়োগ করুন</Button>
+          {out && (
+            <div className="space-y-2">
+              <img src={out} alt="ঘোরানো" className="rounded-lg border max-h-60 mx-auto" />
+              <a href={out} download={`${name}-rotated.jpg`}><Button size="sm" variant="outline" className="gap-1"><Download className="h-4 w-4" /> ডাউনলোড</Button></a>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
