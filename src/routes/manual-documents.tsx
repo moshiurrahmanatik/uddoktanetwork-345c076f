@@ -63,7 +63,7 @@ function ManualDocumentsPage() {
       supabase.from("doc_favorites").select("template_id"),
       supabase.from("doc_filled").select("*").order("created_at", { ascending: false }),
     ]);
-    setTemplates((t as Template[]) ?? []);
+    setTemplates((t as unknown as Template[]) ?? []);
     setFavs(new Set((f ?? []).map((r: any) => r.template_id)));
     setFilled((mine as Filled[]) ?? []);
     const counts: Record<string, number> = {};
@@ -101,7 +101,7 @@ function ManualDocumentsPage() {
       await supabase.from("doc_favorites").delete().eq("template_id", id);
       setFavs((p) => { const n = new Set(p); n.delete(id); return n; });
     } else {
-      const { error } = await supabase.from("doc_favorites").insert({ template_id: id });
+      const { error } = await supabase.from("doc_favorites").insert({ template_id: id } as any);
       if (error) return toast.error("পছন্দে যোগ করা যায়নি");
       setFavs((p) => new Set(p).add(id));
     }
@@ -116,7 +116,7 @@ function ManualDocumentsPage() {
   async function saveFilled() {
     if (!editTpl) return;
     setSaving(true);
-    const { error } = await supabase.from("doc_filled").insert({ template_id: editTpl.id, title: editTpl.name, values });
+    const { error } = await supabase.from("doc_filled").insert({ template_id: editTpl.id, title: editTpl.name, values } as any);
     setSaving(false);
     if (error) return toast.error("সংরক্ষণ করা যায়নি");
     toast.success("আমার ডকুমেন্টে সংরক্ষিত হয়েছে");
