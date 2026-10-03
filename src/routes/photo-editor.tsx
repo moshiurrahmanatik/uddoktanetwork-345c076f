@@ -360,18 +360,40 @@ function PhotoEditorPage() {
     </div>
   );
 
-  const uploadBox = (
+  const uploadBox = (slot: 1 | 2 = 1, title = "আপনার ছবি আপলোড করুন") => (
     <label className="flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-background/30 p-6 text-center text-background">
       <Upload className="h-8 w-8 opacity-70" />
-      <div className="text-sm font-semibold">আপনার ছবি আপলোড করুন</div>
+      <div className="text-sm font-semibold">{title}</div>
       <div className="text-xs opacity-70">সামনে থেকে তোলা পরিষ্কার ছবি (৮MB পর্যন্ত)</div>
       <span className="mt-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">ছবি আপলোড করুন</span>
-      <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
-      <button type="button" onClick={(e) => { e.preventDefault(); setQrOpen(true); }}
-        className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-background/40 px-3 py-1.5 text-xs font-semibold">
-        <QrCode className="h-4 w-4" />মোবাইল থেকে আপলোড (QR স্ক্যান)
-      </button>
+      <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0], slot)} />
+      {slot === 1 && (
+        <button type="button" onClick={(e) => { e.preventDefault(); setQrOpen(true); }}
+          className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-background/40 px-3 py-1.5 text-xs font-semibold">
+          <QrCode className="h-4 w-4" />মোবাইল থেকে আপলোড (QR স্ক্যান)
+        </button>
+      )}
     </label>
+  );
+
+  const clearSlot = (slot: 1 | 2) => {
+    if (slot === 2) { setSrc2(null); setFile2(null); setOrigSrc2(null); }
+    else { setSrc(null); setFile(null); setOrigSrc(null); }
+  };
+
+  const slotPanel = (slot: 1 | 2, oSrc: string | null, title: string) => (
+    <div className="relative min-h-[260px] rounded-xl">
+      {oSrc ? (
+        <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+          <span className="text-xs text-background/70">{title}</span>
+          <img src={oSrc} alt={title} className="max-h-[340px] rounded object-contain" />
+          <button aria-label="মুছুন" onClick={() => clearSlot(slot)}
+            className="absolute right-2 top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ) : uploadBox(slot, title)}
+    </div>
   );
 
   return (
@@ -494,18 +516,19 @@ function PhotoEditorPage() {
         {/* Center: dark canvas */}
         <div className="flex min-h-[480px] flex-col rounded-2xl bg-foreground p-4">
           <div className="grid flex-1 gap-4 sm:grid-cols-2">
-            <div className="relative min-h-[260px] rounded-xl">
-              {origSrc ? (
-                <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
-                  <span className="text-xs text-background/70">আসল ছবি</span>
-                  <img src={origSrc} alt="আসল ছবি" className="max-h-[340px] rounded object-contain" />
-                </div>
-              ) : uploadBox}
-            </div>
-            <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+            {isDual ? (
+              <>
+                {slotPanel(1, origSrc, "বাম দিকের ছবি আপলোড করুন")}
+                {slotPanel(2, origSrc2, "ডান দিকের ছবি আপলোড করুন")}
+              </>
+            ) : slotPanel(1, origSrc, "আসল ছবি")}
+            <div className={`relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3 ${isDual ? "sm:col-span-2" : ""}`}>
               <span className="text-xs text-background/70">ফলাফল ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি)</span>
-              {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
-                : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
+              <div className={`flex items-center justify-center gap-3 ${isDual ? "flex-row flex-wrap" : ""}`}>
+                {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
+                  : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
+                {isDual && src2 && <canvas ref={previewRef2} className="max-h-[340px] w-auto max-w-full rounded shadow" />}
+              </div>
               {busy && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-foreground/85 text-background">
                   <Loader2 className="h-8 w-8 animate-spin" />
@@ -514,9 +537,14 @@ function PhotoEditorPage() {
               )}
             </div>
           </div>
-          {src && (
-            <div className="mt-3 flex justify-center">
-              <Button variant="destructive" size="sm" onClick={() => { setSrc(null); setFile(null); setOrigSrc(null); }}>
+          {(src || src2) && (
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {src && (
+                <Button variant="outline" size="sm" onClick={() => { setCropZ(1); setCropX(0); setCropY(0); setCropOpen(true); }}>
+                  <Crop className="mr-1 h-4 w-4" /> ছবি ক্রপ করুন
+                </Button>
+              )}
+              <Button variant="destructive" size="sm" onClick={() => { clearSlot(1); clearSlot(2); }}>
                 <X className="mr-1 h-4 w-4" /> ছবি মুছে নতুন করুন
               </Button>
             </div>
