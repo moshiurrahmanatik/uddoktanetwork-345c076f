@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes, Camera } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes, Camera, LayoutTemplate } from "lucide-react";
 
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
@@ -63,6 +63,7 @@ export function AppSidebar() {
     { to: "/nid-scan", label: "NID OCR স্ক্যানার", icon: ScanLine, color: "#0891b2" },
     { to: "/birth-ocr", label: "জন্ম নিবন্ধন OCR", icon: BabyIcon, color: "#db2777" },
     { to: "/birth-ocr-batch", label: "ব্যাচ OCR স্ক্যান", icon: Layers, color: "#7c3aed" },
+    { to: "/print-media", label: "প্রিন্ট মিডিয়া", icon: LayoutTemplate, color: "#d946ef" },
     { to: "/lists", label: "কাস্টম তালিকা", icon: ClipboardList, color: "#ca8a04" },
     { to: "/payments", label: "পেমেন্ট ট্র্যাকিং", icon: Wallet, color: "#059669" },
     { to: "/events", label: "ক্যালেন্ডার ও ইভেন্ট", icon: Calendar, color: "#f97316" },
