@@ -42,11 +42,14 @@ export const Route = createFileRoute("/api/public/daily-templates")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env["CRON_SECRET"];
-        if (!secret || request.headers.get("x-cron-secret") !== secret) {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // সুরক্ষা: app_settings-এ সংরক্ষিত cron টোকেন হেডারের সাথে মেলাতে হবে
+        const { data: tokRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "cron_token").maybeSingle();
+        const expected = (tokRow?.value as { token?: string } | null)?.token;
+        if (!expected || request.headers.get("x-cron-secret") !== expected) {
           return Response.json({ error: "unauthorized" }, { status: 401 });
         }
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         // পজ-গার্ড + সিঙ্গেল-ফ্লাইট লক
         const { data: lockRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", LOCK_KEY).maybeSingle();
@@ -107,14 +110,7 @@ export const Route = createFileRoute("/api/public/daily-templates")({
 
         return Response.json({ ok: true, made });
       },
-      GET: async ({ request }) => {
-        // হেলথ চেক: সিক্রেট ছাড়া শুধু স্ট্যাটাস
-        const secret = process.env["CRON_SECRET"];
-        if (secret && request.headers.get("x-cron-secret") === secret) {
-          return Response.json({ status: "ready" });
-        }
-        return Response.json({ status: "ok" });
-      },
+      GET: async () => Response.json({ status: "ok" }),
     },
   },
 });
