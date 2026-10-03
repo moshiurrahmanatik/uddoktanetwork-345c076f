@@ -80,6 +80,7 @@ import { Route as ApiPhotoEditRouteImport } from './routes/api/photo-edit'
 import { Route as ApiAiDocumentRouteImport } from './routes/api/ai-document'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
+import { Route as PrintMediaEditIdRouteImport } from './routes/print-media_.edit.$id'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
 import { Route as ApiPublicDailyTemplatesRouteImport } from './routes/api/public/daily-templates'
 import { Route as ApiPublicHooksZinipayWebhookRouteImport } from './routes/api/public/hooks/zinipay-webhook'
@@ -440,6 +441,11 @@ const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => AdminRoute,
 } as any)
+const PrintMediaEditIdRoute = PrintMediaEditIdRouteImport.update({
+  id: '/print-media_/edit/$id',
+  path: '/print-media/edit/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MUploadTokenRoute = MUploadTokenRouteImport.update({
   id: '/m/upload/$token',
   path: '/m/upload/$token',
@@ -537,6 +543,7 @@ export interface FileRoutesByFullPath {
   '/lists/': typeof ListsIndexRoute
   '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
+  '/print-media/edit/$id': typeof PrintMediaEditIdRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
@@ -614,6 +621,7 @@ export interface FileRoutesByTo {
   '/lists': typeof ListsIndexRoute
   '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
+  '/print-media/edit/$id': typeof PrintMediaEditIdRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
@@ -692,6 +700,7 @@ export interface FileRoutesById {
   '/lists/': typeof ListsIndexRoute
   '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
+  '/print-media_/edit/$id': typeof PrintMediaEditIdRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
 }
@@ -771,6 +780,7 @@ export interface FileRouteTypes {
     | '/lists/'
     | '/api/public/daily-templates'
     | '/m/upload/$token'
+    | '/print-media/edit/$id'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -848,6 +858,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/api/public/daily-templates'
     | '/m/upload/$token'
+    | '/print-media/edit/$id'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
   id:
@@ -925,6 +936,7 @@ export interface FileRouteTypes {
     | '/lists/'
     | '/api/public/daily-templates'
     | '/m/upload/$token'
+    | '/print-media_/edit/$id'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
   fileRoutesById: FileRoutesById
@@ -1002,6 +1014,7 @@ export interface RootRouteChildren {
   ListsIndexRoute: typeof ListsIndexRoute
   ApiPublicDailyTemplatesRoute: typeof ApiPublicDailyTemplatesRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
+  PrintMediaEditIdRoute: typeof PrintMediaEditIdRoute
   ApiPublicHooksStorageCleanupRoute: typeof ApiPublicHooksStorageCleanupRoute
   ApiPublicHooksZinipayWebhookRoute: typeof ApiPublicHooksZinipayWebhookRoute
 }
@@ -1505,6 +1518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/print-media_/edit/$id': {
+      id: '/print-media_/edit/$id'
+      path: '/print-media/edit/$id'
+      fullPath: '/print-media/edit/$id'
+      preLoaderRoute: typeof PrintMediaEditIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/m/upload/$token': {
       id: '/m/upload/$token'
       path: '/m/upload/$token'
@@ -1619,6 +1639,7 @@ const rootRouteChildren: RootRouteChildren = {
   ListsIndexRoute: ListsIndexRoute,
   ApiPublicDailyTemplatesRoute: ApiPublicDailyTemplatesRoute,
   MUploadTokenRoute: MUploadTokenRoute,
+  PrintMediaEditIdRoute: PrintMediaEditIdRoute,
   ApiPublicHooksStorageCleanupRoute: ApiPublicHooksStorageCleanupRoute,
   ApiPublicHooksZinipayWebhookRoute: ApiPublicHooksZinipayWebhookRoute,
 }
