@@ -1,7 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal } from "lucide-react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import imgSuitBlack from "@/assets/dresses/suit-black.png";
+import imgSuitGrey from "@/assets/dresses/suit-grey.png";
+import imgBlazerNavy from "@/assets/dresses/blazer-navy.png";
+import imgBlazerBrown from "@/assets/dresses/blazer-brown.png";
+import imgShirtWhite from "@/assets/dresses/shirt-white.png";
+import imgShirtBlue from "@/assets/dresses/shirt-blue.png";
+import imgPanjabiWhite from "@/assets/dresses/panjabi-white.png";
+import imgPanjabiBlack from "@/assets/dresses/panjabi-black.png";
+import imgSareeRed from "@/assets/dresses/saree-red.png";
+import imgSareeBlue from "@/assets/dresses/saree-blue.png";
+import imgThreepiece from "@/assets/dresses/threepiece.png";
+import imgHijab from "@/assets/dresses/hijab.png";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -50,12 +62,33 @@ const BGS = [
   { id: "grey", label: "ধূসর", color: "#d1d5db", prompt: "plain light grey (#D1D5DB)" },
 ];
 
-const DRESSES = [
-  { id: "suit", label: "কালো স্যুট ও টাই", prompt: "a formal black suit jacket with a white shirt and dark tie" },
-  { id: "blazer", label: "নেভি ব্লেজার", prompt: "a navy blue blazer over a white collared shirt" },
-  { id: "shirt", label: "সাদা শার্ট", prompt: "a neat white formal collared shirt" },
-  { id: "panjabi", label: "পাঞ্জাবি", prompt: "a plain white traditional Bangladeshi panjabi" },
-  { id: "women", label: "মেয়েদের ফরমাল", prompt: "modest formal women's attire with a plain dark blazer, keeping any existing headscarf exactly as is" },
+const DRESSES: { id: string; label: string; img: string; prompt: string }[] = [
+  { id: "suit", label: "কালো স্যুট ও টাই", img: imgSuitBlack, prompt: "a formal black suit jacket with a white shirt and dark tie" },
+  { id: "suit-grey", label: "ধূসর স্যুট", img: imgSuitGrey, prompt: "a formal grey suit jacket with a white shirt and grey tie" },
+  { id: "blazer", label: "নেভি ব্লেজার", img: imgBlazerNavy, prompt: "a navy blue blazer over a white collared shirt" },
+  { id: "blazer-brown", label: "বাদামি ব্লেজার", img: imgBlazerBrown, prompt: "a dark brown blazer over a cream collared shirt" },
+  { id: "shirt", label: "সাদা শার্ট", img: imgShirtWhite, prompt: "a neat white formal collared shirt" },
+  { id: "shirt-blue", label: "আকাশি শার্ট", img: imgShirtBlue, prompt: "a neat light blue formal collared shirt" },
+  { id: "panjabi", label: "সাদা পাঞ্জাবি", img: imgPanjabiWhite, prompt: "a plain white traditional Bangladeshi panjabi" },
+  { id: "panjabi-black", label: "কালো পাঞ্জাবি", img: imgPanjabiBlack, prompt: "a plain black traditional Bangladeshi panjabi" },
+  { id: "saree-red", label: "লাল শাড়ি", img: imgSareeRed, prompt: "an elegant red traditional saree with matching blouse, keeping any existing headscarf exactly as is" },
+  { id: "saree-blue", label: "নীল শাড়ি", img: imgSareeBlue, prompt: "an elegant blue traditional saree with matching blouse, keeping any existing headscarf exactly as is" },
+  { id: "threepiece", label: "থ্রি-পিস", img: imgThreepiece, prompt: "a modest women's three-piece salwar kameez with dupatta, keeping any existing headscarf exactly as is" },
+  { id: "hijab", label: "হিজাব ও আবায়া", img: imgHijab, prompt: "a modest black hijab with a dark formal abaya" },
+];
+
+const EXTRAS: { id: string; label: string; icon: LucideIcon; prompt: string }[] = [
+  { id: "beauty", label: "সৌন্দর্য বৃদ্ধি", icon: Wand2, prompt: "subtly enhance the person's natural beauty while keeping their identity fully recognizable" },
+  { id: "smooth", label: "ত্বক মসৃণ", icon: Droplets, prompt: "smooth the skin gently, removing temporary blemishes but keeping natural texture" },
+  { id: "oil", label: "তৈলাক্ত ত্বক ঠিক", icon: Sun, prompt: "remove oily shine from the skin with a matte, even finish" },
+  { id: "bright", label: "ছবি উজ্জ্বল", icon: Lightbulb, prompt: "brighten the photo with balanced exposure and vivid but natural colors" },
+  { id: "studio", label: "স্টুডিও লাইটিং", icon: ScanFace, prompt: "apply professional studio lighting on the face, soft and even" },
+  { id: "head", label: "মাথা সোজা", icon: Crop, prompt: "straighten the head so it faces the camera directly, level and centered" },
+  { id: "hair", label: "চুল ঠিক", icon: Scissors, prompt: "tidy up stray hairs and make the hairstyle neat, keeping the same style" },
+  { id: "halfbody", label: "হাফ বডি", icon: Crop, prompt: "frame as a half-body portrait showing head, shoulders and upper chest" },
+  { id: "mole", label: "তিল/দাগ রাখা", icon: CircleDot, prompt: "keep all permanent moles and marks on the face exactly as they are" },
+  { id: "nose", label: "নাক ফুল রাখুন", icon: Search, prompt: "keep the nose piercing/nose pin exactly as it is, do not remove it" },
+  { id: "lipstick", label: "লিপস্টিক", icon: Palette, prompt: "apply a natural, subtle lipstick shade on the lips" },
 ];
 
 const PAPERS = [
@@ -82,6 +115,7 @@ function PhotoEditorPage() {
   const [cw, setCw] = useState("");
   const [ch, setCh] = useState("");
   const [customPrompt, setCustomPrompt] = useState("");
+  const [extras, setExtras] = useState<string[]>([]);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
 
@@ -152,15 +186,17 @@ function PhotoEditorPage() {
 
   async function runAi() {
     const userPrompt = customPrompt.trim();
-    if (!file || (!bg && !dress && !userPrompt)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক বা নিজের প্রম্পট বেছে নিন");
+    if (!file || (!bg && !dress && !userPrompt && extras.length === 0)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক, নির্দেশনা বা নিজের প্রম্পট বেছে নিন");
     const parts: string[] = [];
     const b = BGS.find((x) => x.id === bg);
     const d = DRESSES.find((x) => x.id === dress);
+    const ex = EXTRAS.filter((x) => extras.includes(x.id));
     if (b) parts.push(`Replace the background with a ${b.prompt} studio background`);
     if (d) parts.push(`dress the person in ${d.prompt}`);
+    ex.forEach((x) => parts.push(x.prompt));
     if (userPrompt) parts.push(`follow this additional user instruction (written in Bengali): "${userPrompt}"`);
-    const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged. Even, soft frontal lighting. Photorealistic, no text.`;
-    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
+    const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged except where the instructions above say otherwise. Even, soft frontal lighting. Photorealistic, no text.`;
+    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
     setBusy(true);
     try {
@@ -304,9 +340,29 @@ function PhotoEditorPage() {
             <div className="grid grid-cols-3 gap-1.5">
               <button className={tile(dress === null)} onClick={() => setDress(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
               {DRESSES.map((d) => (
-                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}><Shirt className="h-4 w-4" />{d.label}</button>
+                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}>
+                  <img src={d.img} alt={d.label} loading="lazy" className="h-10 w-10 rounded object-contain" />
+                  <span className="line-clamp-2">{d.label}</span>
+                </button>
               ))}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            {head("অতিরিক্ত নির্দেশনা")}
+            <div className="grid grid-cols-3 gap-1.5">
+              {EXTRAS.map((x) => (
+                <button
+                  key={x.id}
+                  className={tile(extras.includes(x.id))}
+                  onClick={() => setExtras((p) => (p.includes(x.id) ? p.filter((i) => i !== x.id) : [...p, x.id]))}
+                >
+                  <x.icon className="h-4 w-4" />
+                  <span className="line-clamp-2">{x.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground">একাধিক বেছে নিতে পারেন — আবার চাপ দিলে বাদ যাবে।</p>
           </div>
 
           <div className="space-y-2">
@@ -322,7 +378,7 @@ function PhotoEditorPage() {
             <p className="text-[10px] text-muted-foreground">ঐচ্ছিক — ব্যাকগ্রাউন্ড বা পোশাক ছাড়াও শুধু নিজের কথা লিখেই এডিট করাতে পারেন।</p>
           </div>
 
-          <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim())} onClick={runAi}>
+          <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim() && extras.length === 0)} onClick={runAi}>
             {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} ছবি জেনারেট করুন (৳{toBnDigits(PRICE)})
           </Button>
           <Link to="/recharge" className="flex items-center justify-center gap-1 text-xs text-primary"><Wallet className="h-3 w-3" /> ব্যালেন্স রিচার্জ</Link>
