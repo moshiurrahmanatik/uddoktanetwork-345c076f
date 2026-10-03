@@ -99,6 +99,44 @@ export const Route = createFileRoute("/api/photo-edit")({
           console.error("photo-edit save failed", e);
         }
 
+        // বেচাকেনা পেজে বিল যোগ — আয়ের হিসাব সঠিক রাখতে
+        try {
+          const { data: prof } = await supabase
+            .from("profiles" as any)
+            .select("full_name")
+            .eq("user_id", userData.user.id)
+            .maybeSingle();
+          const { data: sale } = await supabase
+            .from("shop_sales" as any)
+            .insert({
+              user_id: userData.user.id,
+              sale_date: new Date().toISOString().slice(0, 10),
+              customer_name: (prof as any)?.full_name || null,
+              subtotal: PRICE,
+              discount: 0,
+              total: PRICE,
+              paid: PRICE,
+              due: 0,
+              payment_method: "wallet",
+              notes: label,
+            } as any)
+            .select("id")
+            .single();
+          if (sale?.id) {
+            await supabase.from("shop_sale_items" as any).insert({
+              sale_id: (sale as any).id,
+              user_id: userData.user.id,
+              product_id: null,
+              product_name: "AI ফটো এডিট",
+              quantity: 1,
+              unit_price: PRICE,
+              line_total: PRICE,
+            } as any);
+          }
+        } catch (e) {
+          console.error("photo-edit sale log failed", e);
+        }
+
         return json({ image: `data:image/jpeg;base64,${b64}`, savedUrl, balance: (charge as any).balance, charged: PRICE });
       },
     },
