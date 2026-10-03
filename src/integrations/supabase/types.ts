@@ -1842,6 +1842,7 @@ export type Database = {
           processed_items: number
         }[]
       }
+      charge_ai_photo: { Args: { _note?: string }; Returns: Json }
       charge_daily_fee: { Args: never; Returns: Json }
       check_storage_quota: { Args: { _size_bytes: number }; Returns: Json }
       delete_year_data: {

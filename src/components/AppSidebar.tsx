@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes, Camera } from "lucide-react";
 
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
@@ -75,6 +75,7 @@ export function AppSidebar() {
     { to: "/dashboard", label: "দোকান ড্যাশবোর্ড", icon: Store, color: "#9333ea", exact: true },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
+    { to: "/photo-editor", label: "AI ফটো এডিটর", icon: Camera, color: "#db2777" },
     { to: "/shop/sales", label: "বেচাকেনা", icon: ShoppingCart, color: "#16a34a" },
     { to: "/shop/products", label: "পণ্য ও সেবা", icon: Package, color: "#f59e0b" },
     { to: "/shop/assets", label: "মূলধন ও সম্পদ", icon: Boxes, color: "#7c3aed" },

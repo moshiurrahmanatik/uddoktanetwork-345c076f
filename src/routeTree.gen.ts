@@ -28,6 +28,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as RechargeRouteImport } from './routes/recharge'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as PhotoEditorRouteImport } from './routes/photo-editor'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NotesRouteImport } from './routes/notes'
@@ -71,6 +72,7 @@ import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invo
 import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clients'
 import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
 import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
+import { Route as ApiPhotoEditRouteImport } from './routes/api/photo-edit'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
@@ -170,6 +172,11 @@ const RechargeRoute = RechargeRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoEditorRoute = PhotoEditorRouteImport.update({
+  id: '/photo-editor',
+  path: '/photo-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaymentsRoute = PaymentsRouteImport.update({
@@ -387,6 +394,11 @@ const CitizenNidRoute = CitizenNidRouteImport.update({
   path: '/citizen/$nid',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPhotoEditRoute = ApiPhotoEditRouteImport.update({
+  id: '/api/photo-edit',
+  path: '/api/photo-edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUserIdRoute = AdminUserIdRouteImport.update({
   id: '/admin_/$userId',
   path: '/admin/$userId',
@@ -437,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
+  '/photo-editor': typeof PhotoEditorRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -458,6 +471,7 @@ export interface FileRoutesByFullPath {
   '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
+  '/api/photo-edit': typeof ApiPhotoEditRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/freelancer/clients': typeof FreelancerClientsRoute
@@ -506,6 +520,7 @@ export interface FileRoutesByTo {
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
+  '/photo-editor': typeof PhotoEditorRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -527,6 +542,7 @@ export interface FileRoutesByTo {
   '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/$userId': typeof AdminUserIdRoute
+  '/api/photo-edit': typeof ApiPhotoEditRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/freelancer/clients': typeof FreelancerClientsRoute
@@ -576,6 +592,7 @@ export interface FileRoutesById {
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
+  '/photo-editor': typeof PhotoEditorRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -597,6 +614,7 @@ export interface FileRoutesById {
   '/workspace': typeof WorkspaceRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin_/$userId': typeof AdminUserIdRoute
+  '/api/photo-edit': typeof ApiPhotoEditRoute
   '/citizen/$nid': typeof CitizenNidRoute
   '/customer/$customerId': typeof CustomerCustomerIdRoute
   '/freelancer/clients': typeof FreelancerClientsRoute
@@ -647,6 +665,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/notifications'
     | '/payments'
+    | '/photo-editor'
     | '/profile'
     | '/recharge'
     | '/referral'
@@ -668,6 +687,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
+    | '/api/photo-edit'
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/freelancer/clients'
@@ -716,6 +736,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/notifications'
     | '/payments'
+    | '/photo-editor'
     | '/profile'
     | '/recharge'
     | '/referral'
@@ -737,6 +758,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/admin/feedback'
     | '/admin/$userId'
+    | '/api/photo-edit'
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/freelancer/clients'
@@ -785,6 +807,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/notifications'
     | '/payments'
+    | '/photo-editor'
     | '/profile'
     | '/recharge'
     | '/referral'
@@ -806,6 +829,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/admin/feedback'
     | '/admin_/$userId'
+    | '/api/photo-edit'
     | '/citizen/$nid'
     | '/customer/$customerId'
     | '/freelancer/clients'
@@ -855,6 +879,7 @@ export interface RootRouteChildren {
   NotesRoute: typeof NotesRoute
   NotificationsRoute: typeof NotificationsRoute
   PaymentsRoute: typeof PaymentsRoute
+  PhotoEditorRoute: typeof PhotoEditorRoute
   ProfileRoute: typeof ProfileRoute
   RechargeRoute: typeof RechargeRoute
   ReferralRoute: typeof ReferralRoute
@@ -875,6 +900,7 @@ export interface RootRouteChildren {
   VotersRoute: typeof VotersRoute
   WorkspaceRoute: typeof WorkspaceRoute
   AdminUserIdRoute: typeof AdminUserIdRoute
+  ApiPhotoEditRoute: typeof ApiPhotoEditRoute
   CitizenNidRoute: typeof CitizenNidRoute
   CustomerCustomerIdRoute: typeof CustomerCustomerIdRoute
   FreelancerClientsRoute: typeof FreelancerClientsRoute
@@ -1035,6 +1061,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-editor': {
+      id: '/photo-editor'
+      path: '/photo-editor'
+      fullPath: '/photo-editor'
+      preLoaderRoute: typeof PhotoEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/payments': {
@@ -1338,6 +1371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CitizenNidRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/photo-edit': {
+      id: '/api/photo-edit'
+      path: '/api/photo-edit'
+      fullPath: '/api/photo-edit'
+      preLoaderRoute: typeof ApiPhotoEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/$userId': {
       id: '/admin_/$userId'
       path: '/admin/$userId'
@@ -1408,6 +1448,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotesRoute: NotesRoute,
   NotificationsRoute: NotificationsRoute,
   PaymentsRoute: PaymentsRoute,
+  PhotoEditorRoute: PhotoEditorRoute,
   ProfileRoute: ProfileRoute,
   RechargeRoute: RechargeRoute,
   ReferralRoute: ReferralRoute,
@@ -1428,6 +1469,7 @@ const rootRouteChildren: RootRouteChildren = {
   VotersRoute: VotersRoute,
   WorkspaceRoute: WorkspaceRoute,
   AdminUserIdRoute: AdminUserIdRoute,
+  ApiPhotoEditRoute: ApiPhotoEditRoute,
   CitizenNidRoute: CitizenNidRoute,
   CustomerCustomerIdRoute: CustomerCustomerIdRoute,
   FreelancerClientsRoute: FreelancerClientsRoute,
