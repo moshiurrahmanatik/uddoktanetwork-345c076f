@@ -202,12 +202,27 @@ const USEFUL_LINKS: LinkGroup[] = [
 function ToolsPage() {
   const [active, setActive] = useState<ToolKey | null>(null);
   const [query, setQuery] = useState("");
+  const [cat, setCat] = useState<ToolCat | "all" | "fav">("all");
+  const [favs, setFavs] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("tools_favs") || "[]"); } catch { return []; }
+  });
+
+  const toggleFav = (k: string) => {
+    setFavs((prev) => {
+      const next = prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k];
+      try { localStorage.setItem("tools_favs", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
 
   const filtered = useMemo(() => {
+    let list = TOOLS;
+    if (cat === "fav") list = list.filter((t) => favs.includes(t.key));
+    else if (cat !== "all") list = list.filter((t) => t.cat === cat);
     const q = query.trim().toLowerCase();
-    if (!q) return TOOLS;
-    return TOOLS.filter((t) => (t.title + " " + t.desc).toLowerCase().includes(q));
-  }, [query]);
+    if (q) list = list.filter((t) => (t.title + " " + t.desc).toLowerCase().includes(q));
+    return list;
+  }, [query, cat, favs]);
 
   const Active = active ? TOOLS.find((t) => t.key === active) : null;
 
@@ -227,29 +242,86 @@ function ToolsPage() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="টুল খুঁজুন…"
+          placeholder="টুল খুঁজুন… যেমন: ইমেজ, EMI, QR"
           className="pl-9 h-11"
         />
       </div>
 
       {!active && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setActive(t.key)}
-              className="text-left"
-            >
-              <Card className="p-4 hover:shadow-md hover:border-primary/40 transition h-full">
-                <div className={`mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br ${t.color} text-white`}>
-                  <t.icon className="h-5 w-5" />
-                </div>
-                <p className="font-semibold leading-tight">{t.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{t.desc}</p>
-              </Card>
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2">
+          {CATS.map((c) => {
+            const count = c.key === "all" ? TOOLS.length
+              : c.key === "fav" ? favs.length
+              : TOOLS.filter((t) => t.cat === c.key).length;
+            const on = cat === c.key;
+            return (
+              <button
+                key={c.key}
+                onClick={() => setCat(c.key)}
+                className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  on ? "bg-foreground text-background border-foreground" : "bg-card hover:border-primary/40"
+                }`}
+              >
+                {c.key === "fav" && <Star className={`h-3 w-3 ${on ? "" : "text-amber-500"}`} />}
+                {c.label}
+                <span className={`rounded-full px-1.5 text-[10px] ${on ? "bg-background/20" : "bg-muted"}`}>{toBnDigits(count)}</span>
+              </button>
+            );
+          })}
         </div>
+      )}
+
+      {!active && (
+        <div className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+          {filtered.map((t) => (
+            <div key={t.key} className="relative flex flex-col items-center text-center">
+              {t.badge && (
+                <span className={`absolute -top-1 left-1/2 -translate-x-[130%] z-10 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white shadow ${t.badge === "নতুন" ? "bg-emerald-500" : "bg-rose-500"}`}>
+                  {t.badge}
+                </span>
+              )}
+              <button
+                onClick={() => toggleFav(t.key)}
+                className="absolute -top-1 right-[8%] z-10 rounded-full p-1 text-muted-foreground/50 hover:text-amber-500"
+                aria-label="প্রিয়"
+              >
+                <Star className={`h-3.5 w-3.5 ${favs.includes(t.key) ? "fill-amber-400 text-amber-400" : ""}`} />
+              </button>
+              <button onClick={() => setActive(t.key)} className="group flex flex-col items-center gap-2">
+                <span className={`flex h-16 w-16 items-center justify-center rounded-[28%] bg-gradient-to-br ${t.color} text-white shadow-md transition-transform group-hover:scale-105 group-active:scale-95 sm:h-[4.5rem] sm:w-[4.5rem]`}>
+                  <t.icon className="h-7 w-7" />
+                </span>
+                <span className="text-xs font-medium leading-tight">{t.title}</span>
+              </button>
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <p className="col-span-full py-8 text-center text-sm text-muted-foreground">কোনো টুল পাওয়া যায়নি</p>
+          )}
+        </div>
+      )}
+
+      {!active && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">অ্যাপের বিশেষ টুল</h2>
+          <div className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+            {APP_TOOLS.map((t) => (
+              <div key={t.to} className="relative flex flex-col items-center text-center">
+                {t.badge && (
+                  <span className={`absolute -top-1 left-1/2 -translate-x-[130%] z-10 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white shadow ${t.badge === "নতুন" ? "bg-emerald-500" : "bg-rose-500"}`}>
+                    {t.badge}
+                  </span>
+                )}
+                <Link to={t.to} className="group flex flex-col items-center gap-2">
+                  <span className={`flex h-16 w-16 items-center justify-center rounded-[28%] bg-gradient-to-br ${t.color} text-white shadow-md transition-transform group-hover:scale-105 group-active:scale-95 sm:h-[4.5rem] sm:w-[4.5rem]`}>
+                    <t.icon className="h-7 w-7" />
+                  </span>
+                  <span className="text-xs font-medium leading-tight">{t.title}</span>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {!active && (
@@ -335,6 +407,11 @@ function ToolPanel({ which }: { which: ToolKey }) {
     case "url": return <UrlTool />;
     case "base64": return <Base64Tool />;
     case "json": return <JsonTool />;
+    case "num2words": return <Num2WordsTool />;
+    case "datefmt": return <DateFmtTool />;
+    case "imgresize": return <ImgResizeTool />;
+    case "imgcrop": return <ImgCropTool />;
+    case "imgrotate": return <ImgRotateTool />;
   }
 }
 
