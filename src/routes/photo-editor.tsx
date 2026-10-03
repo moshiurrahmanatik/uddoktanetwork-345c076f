@@ -264,20 +264,29 @@ function PhotoEditorPage() {
       const { data: s } = await supabase.auth.getSession();
       const token = s.session?.access_token;
       if (!token) { toast.error("আগে লগইন করুন"); return; }
-      const fd = new FormData();
-      fd.append("image", file);
-      fd.append("prompt", prompt);
-      fd.append("label", label);
-      fd.append("size_label", activeSize.label);
-      const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); return; }
-      const blob = await (await fetch(out.image)).blob();
-      setFile(new File([blob], "edited.jpg", { type: "image/jpeg" }));
-      setSrc(out.image);
-      loadHistory();
-      toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE)} কাটা হয়েছে`);
-      qc.invalidateQueries();
+      const targets: [File, (u: string, f: File) => void][] = [
+        [file, (u, f) => { setFile(f); setSrc(u); }],
+        ...(isDual && file2 ? [[file2, (u: string, f: File) => { setFile2(f); setSrc2(u); }] as [File, (u: string, f: File) => void][]] : []),
+      ];
+      let done = 0;
+      for (const [f, apply] of targets) {
+        const fd = new FormData();
+        fd.append("image", f);
+        fd.append("prompt", prompt);
+        fd.append("label", label);
+        fd.append("size_label", activeSize.label);
+        const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); break; }
+        const blob = await (await fetch(out.image)).blob();
+        apply(out.image, new File([blob], "edited.jpg", { type: "image/jpeg" }));
+        done++;
+      }
+      if (done) {
+        loadHistory();
+        toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE * done)} কাটা হয়েছে`);
+        qc.invalidateQueries();
+      }
     } catch {
       toast.error("নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন");
     } finally {
@@ -286,17 +295,30 @@ function PhotoEditorPage() {
   }
 
   function download() {
+    const save = (c: HTMLCanvasElement, suffix: string) => {
+      const a = document.createElement("a");
+      a.href = c.toDataURL("image/jpeg", 0.95);
+      a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm${suffix}.jpg`;
+      a.click();
+    };
     const c = document.createElement("canvas");
     renderCrop(c, mm(activeSize.w), mm(activeSize.h));
-    const a = document.createElement("a");
-    a.href = c.toDataURL("image/jpeg", 0.95);
-    a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm.jpg`;
-    a.click();
+    save(c, isDual ? "-1" : "");
+    if (isDual && imgRef2.current) {
+      const c2 = document.createElement("canvas");
+      renderCrop(c2, mm(activeSize.w), mm(activeSize.h), imgRef2.current, zoom2, ox2, oy2);
+      save(c2, "-2");
+    }
   }
 
   function buildSheet() {
     const one = document.createElement("canvas");
     renderCrop(one, mm(activeSize.w), mm(activeSize.h));
+    let two: HTMLCanvasElement | null = null;
+    if (isDual && imgRef2.current) {
+      two = document.createElement("canvas");
+      renderCrop(two, mm(activeSize.w), mm(activeSize.h), imgRef2.current, zoom2, ox2, oy2);
+    }
     const sheet = document.createElement("canvas");
     sheet.width = mm(paper.w); sheet.height = mm(paper.h);
     const ctx = sheet.getContext("2d")!;
@@ -308,7 +330,7 @@ function PhotoEditorPage() {
     for (let i = 0; i < n; i++) {
       const x = margin + (i % cols) * (one.width + gap);
       const y = margin + Math.floor(i / cols) * (one.height + gap);
-      ctx.drawImage(one, x, y);
+      ctx.drawImage(two && i % 2 === 1 ? two : one, x, y);
       ctx.strokeStyle = "#cccccc"; ctx.lineWidth = 2; ctx.strokeRect(x, y, one.width, one.height);
     }
     if (copies > cols * rows) toast.message(`এই কাগজে সর্বোচ্চ ${toBnDigits(cols * rows)}টি ছবি ধরে`);
