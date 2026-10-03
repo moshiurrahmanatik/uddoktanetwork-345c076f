@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X } from "lucide-react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -28,15 +29,15 @@ const PRICE = 5;
 const DPI = 300;
 const mm = (v: number) => Math.round((v / 25.4) * DPI);
 
-const SIZES = [
-  { id: "passport", label: "পাসপোর্ট", short: "পাসপোর্ট", w: 45, h: 55 },
-  { id: "dual", label: "ডুয়াল", short: "ডুয়াল", w: 40, h: 50 },
-  { id: "stamp", label: "স্ট্যাম্প", short: "স্ট্যাম্প", w: 20, h: 25 },
-  { id: "epass", label: "ই-পাস", short: "ই-পাস", w: 25, h: 30 },
-  { id: "visa-us", label: "ভিসা (US)", short: "ভিসা US", w: 51, h: 51 },
-  { id: "visa-bd", label: "ভিসা (বাংলাদেশ)", short: "ভিসা BD", w: 35, h: 45 },
-  { id: "birth", label: "জন্ম নিবন্ধন", short: "জন্ম", w: 30, h: 40 },
-  { id: "id", label: "আইডি কার্ড", short: "আইডি", w: 35, h: 45 },
+const SIZES: { id: string; label: string; short: string; w: number; h: number; icon: LucideIcon }[] = [
+  { id: "passport", label: "পাসপোর্ট", short: "পাসপোর্ট", w: 45, h: 55, icon: BookUser },
+  { id: "dual", label: "ডুয়াল", short: "ডুয়াল", w: 40, h: 50, icon: Images },
+  { id: "stamp", label: "স্ট্যাম্প", short: "স্ট্যাম্প", w: 20, h: 25, icon: Stamp },
+  { id: "epass", label: "ই-পাস", short: "ই-পাস", w: 25, h: 30, icon: Plane },
+  { id: "visa-us", label: "ভিসা (US)", short: "ভিসা US", w: 51, h: 51, icon: Flag },
+  { id: "visa-bd", label: "ভিসা (বাংলাদেশ)", short: "ভিসা BD", w: 35, h: 45, icon: Globe },
+  { id: "birth", label: "জন্ম নিবন্ধন", short: "জন্ম", w: 30, h: 40, icon: Baby },
+  { id: "id", label: "আইডি কার্ড", short: "আইডি", w: 35, h: 45, icon: Contact },
 ];
 
 const BGS = [
