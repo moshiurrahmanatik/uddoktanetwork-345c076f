@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine } from "lucide-react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine, QrCode } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import imgSuitBlack from "@/assets/dresses/suit-black.png";
 import imgSuitGrey from "@/assets/dresses/suit-grey.png";
@@ -14,6 +14,7 @@ import imgSareeRed from "@/assets/dresses/saree-red.png";
 import imgSareeBlue from "@/assets/dresses/saree-blue.png";
 import imgThreepiece from "@/assets/dresses/threepiece.png";
 import imgHijab from "@/assets/dresses/hijab.png";
+import { MobileUploadQR } from "@/components/MobileUploadQR";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -300,11 +301,16 @@ function PhotoEditorPage() {
       <div className="text-xs opacity-70">সামনে থেকে তোলা পরিষ্কার ছবি (৮MB পর্যন্ত)</div>
       <span className="mt-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">ছবি আপলোড করুন</span>
       <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
+      <button type="button" onClick={(e) => { e.preventDefault(); setQrOpen(true); }}
+        className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-background/40 px-3 py-1.5 text-xs font-semibold">
+        <QrCode className="h-4 w-4" />মোবাইল থেকে আপলোড (QR স্ক্যান)
+      </button>
     </label>
   );
 
   return (
     <div className="mx-auto max-w-7xl space-y-4 p-3">
+      {qrOpen && <MobileUploadQR onClose={() => setQrOpen(false)} onFile={(f) => { setQrOpen(false); onPick(f); }} />}
       <div className="grid gap-4 lg:grid-cols-[280px_1fr_260px]">
         {/* Left: settings */}
         <Card className="space-y-4 p-4">
