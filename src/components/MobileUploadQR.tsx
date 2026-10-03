@@ -8,7 +8,7 @@ export function MobileUploadQR({ onClose, onFile }: { onClose: () => void; onFil
   const sid = useMemo(() => Math.random().toString(36).slice(2, 10) + Date.now().toString(36), []);
   const cb = useRef(onFile); cb.current = onFile;
   const [uid, setUid] = useState<string | null>(null);
-  const url = typeof window !== "undefined" ? `${window.location.origin}/mobile-upload?s=${sid}` : "";
+  const url = `https://uddoktanetwork.com/mobile-upload?s=${sid}`;
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null));

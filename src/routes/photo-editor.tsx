@@ -555,9 +555,15 @@ function PhotoEditorPage() {
         <Card className="space-y-4 p-4">
           <div className="space-y-3">
             {head("ক্রপ ঠিক করুন")}
-            <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[zoom]} onValueChange={(v) => setZoom(v[0])} /></div>
-            <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-30} max={30} step={0.5} value={[ox]} onValueChange={(v) => setOx(v[0])} /></div>
-            <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-30} max={30} step={0.5} value={[oy]} onValueChange={(v) => setOy(v[0])} /></div>
+            {isDual && src2 && (
+              <div className="grid grid-cols-2 gap-1.5">
+                <button className={tile(activeSlot === 1)} onClick={() => setActiveSlot(1)}>বামের ছবি</button>
+                <button className={tile(activeSlot === 2)} onClick={() => setActiveSlot(2)}>ডানের ছবি</button>
+              </div>
+            )}
+            <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[activeSlot === 2 ? zoom2 : zoom]} onValueChange={(v) => (activeSlot === 2 ? setZoom2 : setZoom)(v[0])} /></div>
+            <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-30} max={30} step={0.5} value={[activeSlot === 2 ? ox2 : ox]} onValueChange={(v) => (activeSlot === 2 ? setOx2 : setOx)(v[0])} /></div>
+            <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-30} max={30} step={0.5} value={[activeSlot === 2 ? oy2 : oy]} onValueChange={(v) => (activeSlot === 2 ? setOy2 : setOy)(v[0])} /></div>
             <Button className="w-full" size="sm" disabled={!src} onClick={download}><Download className="mr-1 h-4 w-4" /> JPG ডাউনলোড</Button>
           </div>
           <div className="space-y-3">
@@ -575,6 +581,31 @@ function PhotoEditorPage() {
           </div>
         </Card>
       </div>
+
+      {/* ক্রপ মডাল */}
+      {cropOpen && origSrc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4" onClick={() => setCropOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl bg-card p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="font-bold">ছবি ক্রপ করুন ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি অনুপাতে)</h3>
+              <button aria-label="বন্ধ" onClick={() => setCropOpen(false)} className="rounded p-1 hover:bg-muted"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="relative mx-auto overflow-hidden rounded-lg bg-muted" style={{ aspectRatio: `${activeSize.w}/${activeSize.h}`, maxHeight: 360 }}>
+              <img src={origSrc} alt="ক্রপ" className="absolute left-1/2 top-1/2 max-w-none"
+                style={{ width: "100%", transform: `translate(calc(-50% + ${cropX}%), calc(-50% + ${cropY}%)) scale(${cropZ})`, transformOrigin: "center" }} />
+            </div>
+            <div className="mt-3 space-y-2">
+              <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[cropZ]} onValueChange={(v) => setCropZ(v[0])} /></div>
+              <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-50} max={50} step={0.5} value={[cropX]} onValueChange={(v) => setCropX(v[0])} /></div>
+              <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-50} max={50} step={0.5} value={[cropY]} onValueChange={(v) => setCropY(v[0])} /></div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setCropOpen(false)}>বাতিল</Button>
+              <Button className="flex-1" onClick={applyCrop}><Crop className="mr-1 h-4 w-4" /> ক্রপ করুন</Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Recent edits */}
       <Card className="p-4">
