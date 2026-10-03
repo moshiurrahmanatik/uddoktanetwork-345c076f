@@ -111,8 +111,15 @@ function PhotoEditorPage() {
   const [src, setSrc] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const [bg, setBg] = useState<string | null>("white");
-  const [dress, setDress] = useState<string | null>(null);
+  const [bg, setBg] = useState<string | null>("#ffffff");
+  const [dressType, setDressType] = useState<string | null>(null);
+  const [dressColor, setDressColor] = useState(0);
+  const [qrOpen, setQrOpen] = useState(false);
+  const activeDress = DRESS_TYPES.find((x) => x.id === dressType) ?? null;
+  const dress = activeDress
+    ? (() => { const c = activeDress.colors[dressColor] ?? activeDress.colors[0]; return { label: `${c.label} ${activeDress.label}`, prompt: activeDress.prompt(c.en) }; })()
+    : null;
+  const bgLabel = (hex: string) => BGS.find((b) => b.color === hex)?.label ?? "কাস্টম রং";
   const [size, setSize] = useState(SIZES[0]);
   const [zoom, setZoom] = useState(1);
   const [ox, setOx] = useState(0);
@@ -198,15 +205,14 @@ function PhotoEditorPage() {
     const userPrompt = customPrompt.trim();
     if (!file || (!bg && !dress && !userPrompt && extras.length === 0)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক, নির্দেশনা বা নিজের প্রম্পট বেছে নিন");
     const parts: string[] = [];
-    const b = BGS.find((x) => x.id === bg);
-    const d = DRESSES.find((x) => x.id === dress);
+    const d = dress;
     const ex = EXTRAS.filter((x) => extras.includes(x.id));
-    if (b) parts.push(`Replace the background with a ${b.prompt} studio background`);
+    if (bg) parts.push(`Replace the background with a plain solid color (${bg.toUpperCase()}) studio background`);
     if (d) parts.push(`dress the person in ${d.prompt}`);
     ex.forEach((x) => parts.push(x.prompt));
     if (userPrompt) parts.push(`follow this additional user instruction (written in Bengali): "${userPrompt}"`);
     const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged except where the instructions above say otherwise. Even, soft frontal lighting. Photorealistic, no text.`;
-    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
+    const label = `AI ফটো: ${[bg && `ব্যাকগ্রাউন্ড ${bgLabel(bg)}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
     setBusy(true);
     try {
@@ -335,27 +341,46 @@ function PhotoEditorPage() {
 
           <div className="space-y-2">
             {head("ব্যাকগ্রাউন্ড")}
-            <div className="flex flex-wrap gap-2">
-              <button title="বদলাবো না" onClick={() => setBg(null)} className={`flex h-9 w-9 items-center justify-center rounded-lg border text-[10px] ${bg === null ? "ring-2 ring-primary" : ""}`}>✕</button>
+            <div className="flex flex-wrap gap-1.5">
+              <button title="বদলাবো না" onClick={() => setBg(null)} className={`flex h-8 w-8 items-center justify-center rounded-lg border text-[10px] ${bg === null ? "ring-2 ring-primary" : ""}`}>✕</button>
               {BGS.map((b) => (
-                <button key={b.id} title={b.label} onClick={() => setBg(b.id)}
-                  className={`h-9 w-9 rounded-lg border ${bg === b.id ? "ring-2 ring-primary ring-offset-2" : ""}`}
+                <button key={b.color} title={b.label} aria-label={b.label} onClick={() => setBg(b.color)}
+                  className={`h-8 w-8 rounded-lg border ${bg === b.color ? "ring-2 ring-primary ring-offset-2" : ""}`}
                   style={{ background: b.color }} />
               ))}
+              <label title="কাস্টম রং" className={`relative flex h-8 w-8 cursor-pointer items-center justify-center overflow-hidden rounded-lg border ${bg && !BGS.some((b) => b.color === bg) ? "ring-2 ring-primary ring-offset-2" : ""}`}
+                style={{ background: bg && !BGS.some((b) => b.color === bg) ? bg : undefined }}>
+                <Palette className="h-4 w-4" />
+                <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={bg ?? "#ffffff"} onChange={(e) => setBg(e.target.value)} />
+              </label>
             </div>
+            {bg && <div className="text-[11px] text-muted-foreground">বাছাই: {bgLabel(bg)} ({bg})</div>}
           </div>
 
           <div className="space-y-2">
             {head("পোশাক স্টাইল")}
             <div className="grid grid-cols-3 gap-1.5">
-              <button className={tile(dress === null)} onClick={() => setDress(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
-              {DRESSES.map((d) => (
-                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}>
+              <button className={tile(dressType === null)} onClick={() => setDressType(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
+              {DRESS_TYPES.map((d) => (
+                <button key={d.id} className={tile(dressType === d.id)} onClick={() => { setDressType(d.id); setDressColor(0); }}>
                   <img src={d.img} alt={d.label} loading="lazy" className="h-10 w-10 rounded object-contain" />
                   <span className="line-clamp-2">{d.label}</span>
                 </button>
               ))}
             </div>
+            {activeDress && (
+              <div className="rounded-lg border bg-muted/40 p-2">
+                <div className="mb-1.5 text-[11px] font-semibold">{activeDress.label}-এর রং বাছুন</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeDress.colors.map((c, i) => (
+                    <button key={c.en} onClick={() => setDressColor(i)}
+                      className={`flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] ${dressColor === i ? "border-primary bg-primary/10 font-semibold text-primary" : "bg-card"}`}>
+                      <span className="h-3.5 w-3.5 rounded-full border" style={{ background: c.hex }} />{c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
