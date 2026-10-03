@@ -115,6 +115,7 @@ function PhotoEditorPage() {
   const [cw, setCw] = useState("");
   const [ch, setCh] = useState("");
   const [customPrompt, setCustomPrompt] = useState("");
+  const [extras, setExtras] = useState<string[]>([]);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
 
@@ -185,15 +186,17 @@ function PhotoEditorPage() {
 
   async function runAi() {
     const userPrompt = customPrompt.trim();
-    if (!file || (!bg && !dress && !userPrompt)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক বা নিজের প্রম্পট বেছে নিন");
+    if (!file || (!bg && !dress && !userPrompt && extras.length === 0)) return toast.error("ব্যাকগ্রাউন্ড, পোশাক, নির্দেশনা বা নিজের প্রম্পট বেছে নিন");
     const parts: string[] = [];
     const b = BGS.find((x) => x.id === bg);
     const d = DRESSES.find((x) => x.id === dress);
+    const ex = EXTRAS.filter((x) => extras.includes(x.id));
     if (b) parts.push(`Replace the background with a ${b.prompt} studio background`);
     if (d) parts.push(`dress the person in ${d.prompt}`);
+    ex.forEach((x) => parts.push(x.prompt));
     if (userPrompt) parts.push(`follow this additional user instruction (written in Bengali): "${userPrompt}"`);
-    const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged. Even, soft frontal lighting. Photorealistic, no text.`;
-    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
+    const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged except where the instructions above say otherwise. Even, soft frontal lighting. Photorealistic, no text.`;
+    const label = `AI ফটো: ${[b?.label && `ব্যাকগ্রাউন্ড ${b.label}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
     setBusy(true);
     try {
@@ -337,9 +340,29 @@ function PhotoEditorPage() {
             <div className="grid grid-cols-3 gap-1.5">
               <button className={tile(dress === null)} onClick={() => setDress(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
               {DRESSES.map((d) => (
-                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}><Shirt className="h-4 w-4" />{d.label}</button>
+                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}>
+                  <img src={d.img} alt={d.label} loading="lazy" className="h-10 w-10 rounded object-contain" />
+                  <span className="line-clamp-2">{d.label}</span>
+                </button>
               ))}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            {head("অতিরিক্ত নির্দেশনা")}
+            <div className="grid grid-cols-3 gap-1.5">
+              {EXTRAS.map((x) => (
+                <button
+                  key={x.id}
+                  className={tile(extras.includes(x.id))}
+                  onClick={() => setExtras((p) => (p.includes(x.id) ? p.filter((i) => i !== x.id) : [...p, x.id]))}
+                >
+                  <x.icon className="h-4 w-4" />
+                  <span className="line-clamp-2">{x.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground">একাধিক বেছে নিতে পারেন — আবার চাপ দিলে বাদ যাবে।</p>
           </div>
 
           <div className="space-y-2">
@@ -355,7 +378,7 @@ function PhotoEditorPage() {
             <p className="text-[10px] text-muted-foreground">ঐচ্ছিক — ব্যাকগ্রাউন্ড বা পোশাক ছাড়াও শুধু নিজের কথা লিখেই এডিট করাতে পারেন।</p>
           </div>
 
-          <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim())} onClick={runAi}>
+          <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim() && extras.length === 0)} onClick={runAi}>
             {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} ছবি জেনারেট করুন (৳{toBnDigits(PRICE)})
           </Button>
           <Link to="/recharge" className="flex items-center justify-center gap-1 text-xs text-primary"><Wallet className="h-3 w-3" /> ব্যালেন্স রিচার্জ</Link>
