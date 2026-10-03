@@ -28,6 +28,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as RechargeRouteImport } from './routes/recharge'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as PhotoEditorRouteImport } from './routes/photo-editor'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NotesRouteImport } from './routes/notes'
@@ -171,6 +172,11 @@ const RechargeRoute = RechargeRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoEditorRoute = PhotoEditorRouteImport.update({
+  id: '/photo-editor',
+  path: '/photo-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaymentsRoute = PaymentsRouteImport.update({
@@ -443,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
+  '/photo-editor': typeof PhotoEditorRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -513,6 +520,7 @@ export interface FileRoutesByTo {
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
+  '/photo-editor': typeof PhotoEditorRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -584,6 +592,7 @@ export interface FileRoutesById {
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
+  '/photo-editor': typeof PhotoEditorRoute
   '/profile': typeof ProfileRoute
   '/recharge': typeof RechargeRoute
   '/referral': typeof ReferralRoute
@@ -656,6 +665,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/notifications'
     | '/payments'
+    | '/photo-editor'
     | '/profile'
     | '/recharge'
     | '/referral'
@@ -726,6 +736,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/notifications'
     | '/payments'
+    | '/photo-editor'
     | '/profile'
     | '/recharge'
     | '/referral'
@@ -796,6 +807,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/notifications'
     | '/payments'
+    | '/photo-editor'
     | '/profile'
     | '/recharge'
     | '/referral'
@@ -867,6 +879,7 @@ export interface RootRouteChildren {
   NotesRoute: typeof NotesRoute
   NotificationsRoute: typeof NotificationsRoute
   PaymentsRoute: typeof PaymentsRoute
+  PhotoEditorRoute: typeof PhotoEditorRoute
   ProfileRoute: typeof ProfileRoute
   RechargeRoute: typeof RechargeRoute
   ReferralRoute: typeof ReferralRoute
@@ -1048,6 +1061,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-editor': {
+      id: '/photo-editor'
+      path: '/photo-editor'
+      fullPath: '/photo-editor'
+      preLoaderRoute: typeof PhotoEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/payments': {
@@ -1428,6 +1448,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotesRoute: NotesRoute,
   NotificationsRoute: NotificationsRoute,
   PaymentsRoute: PaymentsRoute,
+  PhotoEditorRoute: PhotoEditorRoute,
   ProfileRoute: ProfileRoute,
   RechargeRoute: RechargeRoute,
   ReferralRoute: ReferralRoute,
