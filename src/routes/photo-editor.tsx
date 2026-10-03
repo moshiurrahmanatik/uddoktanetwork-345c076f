@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine } from "lucide-react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, X, BookUser, Images, Stamp, Plane, Flag, Globe, Baby, Contact, SlidersHorizontal, Wand2, Droplets, Sun, Lightbulb, ScanFace, Scissors, Crop, CircleDot, Search, Palette, PenLine } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import imgSuitBlack from "@/assets/dresses/suit-black.png";
 import imgSuitGrey from "@/assets/dresses/suit-grey.png";
