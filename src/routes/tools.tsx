@@ -1090,16 +1090,6 @@ function useImageFile() {
   return { src, name, picker };
 }
 
-function downloadCanvas(canvas: HTMLCanvasElement, filename: string) {
-  canvas.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = filename; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }, "image/jpeg", 0.92);
-}
-
 function ImgResizeTool() {
   const { src, name, picker } = useImageFile();
   const [w, setW] = useState("800");
