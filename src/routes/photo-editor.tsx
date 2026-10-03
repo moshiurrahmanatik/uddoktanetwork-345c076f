@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet } from "lucide-react";
+import { Camera, Download, Printer, Sparkles, Upload, Loader2, RotateCcw, Wallet, Shirt, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -68,6 +68,8 @@ function PhotoEditorPage() {
   const [oy, setOy] = useState(0);
   const [paper, setPaper] = useState(PAPERS[0]);
   const [copies, setCopies] = useState(8);
+  const [origSrc, setOrigSrc] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
 
@@ -104,7 +106,8 @@ function PhotoEditorPage() {
     if (!f.type.startsWith("image/")) return toast.error("শুধু ছবি ফাইল দিন");
     if (f.size > 8 * 1024 * 1024) return toast.error("ছবি ৮MB-এর কম হতে হবে");
     setFile(f);
-    setSrc(URL.createObjectURL(f));
+    const u = URL.createObjectURL(f);
+    setSrc(u); setOrigSrc(u);
     setZoom(1); setOx(0); setOy(0);
   }
 
@@ -133,6 +136,7 @@ function PhotoEditorPage() {
       const blob = await (await fetch(out.image)).blob();
       setFile(new File([blob], "edited.jpg", { type: "image/jpeg" }));
       setSrc(out.image);
+      setHistory((h) => [out.image, ...h].slice(0, 20));
       toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE)} কাটা হয়েছে`);
       qc.invalidateQueries();
     } catch {
@@ -187,101 +191,143 @@ function PhotoEditorPage() {
     w.document.close();
   }
 
-  const chip = (active: boolean) =>
-    `px-3 py-2 rounded-lg border text-sm transition ${active ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border bg-card hover:bg-muted"}`;
+  const tile = (active: boolean) =>
+    `relative flex flex-col items-center justify-center gap-1 rounded-lg border p-1.5 text-[10px] leading-tight transition ${active ? "border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary/30" : "border-border bg-card hover:bg-muted"}`;
+  const head = (t: string, extra?: React.ReactNode) => (
+    <div className="flex items-center justify-between border-l-4 border-primary pl-2 text-sm font-semibold">
+      <span>{t}</span>{extra}
+    </div>
+  );
+
+  const uploadBox = (
+    <label className="flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-background/30 p-6 text-center text-background">
+      <Upload className="h-8 w-8 opacity-70" />
+      <div className="text-sm font-semibold">আপনার ছবি আপলোড করুন</div>
+      <div className="text-xs opacity-70">সামনে থেকে তোলা পরিষ্কার ছবি (৮MB পর্যন্ত)</div>
+      <span className="mt-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">ছবি আপলোড করুন</span>
+      <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
+    </label>
+  );
 
   return (
-    <div className="mx-auto max-w-5xl p-4 space-y-4">
-      <div className="rounded-2xl bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground">
-        <div className="flex items-center gap-2 text-xl font-bold"><Camera className="h-6 w-6" /> AI ফটো এডিটর</div>
-        <p className="mt-1 text-sm opacity-90">ব্যাকগ্রাউন্ড ও পোশাক বদল (প্রতি এডিটে ৳{toBnDigits(PRICE)}) • সাইজে ক্রপ ও প্রিন্ট শিট ফ্রি</p>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-4 p-3">
+      <div className="grid gap-4 lg:grid-cols-[280px_1fr_260px]">
+        {/* Left: settings */}
+        <Card className="space-y-4 p-4">
+          <div className="flex items-center gap-2 font-bold"><Camera className="h-5 w-5 text-primary" /> ছবির সেটিংস</div>
 
-      {!src ? (
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card p-10 text-center hover:bg-muted">
-          <Upload className="h-10 w-10 text-muted-foreground" />
-          <div className="font-semibold">ছবি আপলোড করুন</div>
-          <div className="text-xs text-muted-foreground">সামনে থেকে তোলা পরিষ্কার ছবি দিন (৮MB পর্যন্ত)</div>
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
-        </label>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
-          <Card className="p-4 space-y-3">
-            <div className="relative flex justify-center rounded-xl bg-muted p-4">
-              <canvas ref={previewRef} className="max-h-[360px] w-auto max-w-full rounded shadow" />
+          <div className="space-y-2">
+            {head("ছবির সাইজ")}
+            <div className="grid grid-cols-4 gap-1.5">
+              {SIZES.map((s) => (
+                <button key={s.id} className={tile(size.id === s.id)} onClick={() => setSize(s)}>
+                  <span className="font-bold">{toBnDigits(s.w)}×{toBnDigits(s.h)}</span>
+                  <span className="line-clamp-1">{s.label.split(" ")[0]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {head("ব্যাকগ্রাউন্ড")}
+            <div className="flex flex-wrap gap-2">
+              <button title="বদলাবো না" onClick={() => setBg(null)} className={`flex h-9 w-9 items-center justify-center rounded-lg border text-[10px] ${bg === null ? "ring-2 ring-primary" : ""}`}>✕</button>
+              {BGS.map((b) => (
+                <button key={b.id} title={b.label} onClick={() => setBg(b.id)}
+                  className={`h-9 w-9 rounded-lg border ${bg === b.id ? "ring-2 ring-primary ring-offset-2" : ""}`}
+                  style={{ background: b.color }} />
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {head("পোশাক স্টাইল")}
+            <div className="grid grid-cols-3 gap-1.5">
+              <button className={tile(dress === null)} onClick={() => setDress(null)}><RotateCcw className="h-4 w-4" />বদলাবো না</button>
+              {DRESSES.map((d) => (
+                <button key={d.id} className={tile(dress === d.id)} onClick={() => setDress(d.id)}><Shirt className="h-4 w-4" />{d.label}</button>
+              ))}
+            </div>
+          </div>
+
+          <Button className="w-full" disabled={!src || busy || (!bg && !dress)} onClick={runAi}>
+            {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} ছবি জেনারেট করুন (৳{toBnDigits(PRICE)})
+          </Button>
+          <Link to="/recharge" className="flex items-center justify-center gap-1 text-xs text-primary"><Wallet className="h-3 w-3" /> ব্যালেন্স রিচার্জ</Link>
+        </Card>
+
+        {/* Center: dark canvas */}
+        <div className="flex min-h-[480px] flex-col rounded-2xl bg-foreground p-4">
+          <div className="grid flex-1 gap-4 sm:grid-cols-2">
+            <div className="relative min-h-[260px] rounded-xl">
+              {origSrc ? (
+                <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+                  <span className="text-xs text-background/70">আসল ছবি</span>
+                  <img src={origSrc} alt="আসল ছবি" className="max-h-[340px] rounded object-contain" />
+                </div>
+              ) : uploadBox}
+            </div>
+            <div className="relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+              <span className="text-xs text-background/70">ফলাফল ({toBnDigits(size.w)}×{toBnDigits(size.h)} মিমি)</span>
+              {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
+                : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
               {busy && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-background/80">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-foreground/85 text-background">
+                  <Loader2 className="h-8 w-8 animate-spin" />
                   <span className="text-sm">AI এডিট হচ্ছে… ২০–৬০ সেকেন্ড</span>
                 </div>
               )}
             </div>
-            <div className="space-y-3">
-              <div><Label>জুম</Label><Slider min={1} max={3} step={0.01} value={[zoom]} onValueChange={(v) => setZoom(v[0])} /></div>
-              <div><Label>ডানে-বামে</Label><Slider min={-30} max={30} step={0.5} value={[ox]} onValueChange={(v) => setOx(v[0])} /></div>
-              <div><Label>উপরে-নিচে</Label><Slider min={-30} max={30} step={0.5} value={[oy]} onValueChange={(v) => setOy(v[0])} /></div>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => { setSrc(null); setFile(null); }}><RotateCcw className="mr-1 h-4 w-4" /> নতুন ছবি</Button>
-              <Button className="flex-1" onClick={download}><Download className="mr-1 h-4 w-4" /> JPG ডাউনলোড</Button>
-            </div>
-          </Card>
-
-          <div className="space-y-4">
-            <Card className="p-4 space-y-3">
-              <div className="font-semibold">১. সাইজ</div>
-              <div className="flex flex-wrap gap-2">
-                {SIZES.map((s) => (
-                  <button key={s.id} className={chip(size.id === s.id)} onClick={() => setSize(s)}>
-                    {s.label} <span className="text-xs opacity-70">({toBnDigits(s.w)}×{toBnDigits(s.h)} মিমি)</span>
-                  </button>
-                ))}
-              </div>
-            </Card>
-
-            <Card className="p-4 space-y-3">
-              <div className="flex items-center justify-between font-semibold"><span>২. AI এডিট</span><span className="text-xs text-muted-foreground">৳{toBnDigits(PRICE)} / এডিট</span></div>
-              <div className="text-sm text-muted-foreground">ব্যাকগ্রাউন্ড</div>
-              <div className="flex flex-wrap gap-2">
-                <button className={chip(bg === null)} onClick={() => setBg(null)}>বদলাবো না</button>
-                {BGS.map((b) => (
-                  <button key={b.id} className={chip(bg === b.id)} onClick={() => setBg(b.id)}>
-                    <span className="mr-1 inline-block h-3 w-3 rounded-full border align-middle" style={{ background: b.color }} />{b.label}
-                  </button>
-                ))}
-              </div>
-              <div className="text-sm text-muted-foreground">পোশাক</div>
-              <div className="flex flex-wrap gap-2">
-                <button className={chip(dress === null)} onClick={() => setDress(null)}>বদলাবো না</button>
-                {DRESSES.map((d) => (
-                  <button key={d.id} className={chip(dress === d.id)} onClick={() => setDress(d.id)}>{d.label}</button>
-                ))}
-              </div>
-              <Button className="w-full" disabled={busy || (!bg && !dress)} onClick={runAi}>
-                {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} AI দিয়ে এডিট করুন (৳{toBnDigits(PRICE)})
-              </Button>
-              <Link to="/recharge" className="flex items-center justify-center gap-1 text-xs text-primary"><Wallet className="h-3 w-3" /> ব্যালেন্স রিচার্জ</Link>
-            </Card>
-
-            <Card className="p-4 space-y-3">
-              <div className="font-semibold">৩. প্রিন্ট শিট</div>
-              <div className="flex flex-wrap gap-2">
-                {PAPERS.map((p) => (
-                  <button key={p.id} className={chip(paper.id === p.id)} onClick={() => setPaper(p)}>{p.label}</button>
-                ))}
-              </div>
-              <div className="flex items-center gap-3">
-                <Label className="shrink-0">কপি: {toBnDigits(copies)}</Label>
-                <Slider min={1} max={40} step={1} value={[copies]} onValueChange={(v) => setCopies(v[0])} />
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={downloadSheet}><Download className="mr-1 h-4 w-4" /> শিট ডাউনলোড</Button>
-                <Button className="flex-1" onClick={printSheet}><Printer className="mr-1 h-4 w-4" /> প্রিন্ট</Button>
-              </div>
-            </Card>
           </div>
+          {src && (
+            <div className="mt-3 flex justify-center">
+              <Button variant="destructive" size="sm" onClick={() => { setSrc(null); setFile(null); setOrigSrc(null); }}>
+                <X className="mr-1 h-4 w-4" /> ছবি মুছে নতুন করুন
+              </Button>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Right: adjust + print */}
+        <Card className="space-y-4 p-4">
+          <div className="space-y-3">
+            {head("ক্রপ ঠিক করুন")}
+            <div><Label className="text-xs">জুম</Label><Slider min={1} max={3} step={0.01} value={[zoom]} onValueChange={(v) => setZoom(v[0])} /></div>
+            <div><Label className="text-xs">ডানে-বামে</Label><Slider min={-30} max={30} step={0.5} value={[ox]} onValueChange={(v) => setOx(v[0])} /></div>
+            <div><Label className="text-xs">উপরে-নিচে</Label><Slider min={-30} max={30} step={0.5} value={[oy]} onValueChange={(v) => setOy(v[0])} /></div>
+            <Button className="w-full" size="sm" disabled={!src} onClick={download}><Download className="mr-1 h-4 w-4" /> JPG ডাউনলোড</Button>
+          </div>
+          <div className="space-y-3">
+            {head("প্রিন্ট শিট")}
+            <div className="grid grid-cols-2 gap-1.5">
+              {PAPERS.map((p) => (
+                <button key={p.id} className={tile(paper.id === p.id)} onClick={() => setPaper(p)}>{p.label}</button>
+              ))}
+            </div>
+            <div><Label className="text-xs">কপি: {toBnDigits(copies)}</Label><Slider min={1} max={40} step={1} value={[copies]} onValueChange={(v) => setCopies(v[0])} /></div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" className="flex-1" disabled={!src} onClick={downloadSheet}><Download className="h-4 w-4" /></Button>
+              <Button size="sm" className="flex-1" disabled={!src} onClick={printSheet}><Printer className="mr-1 h-4 w-4" /> প্রিন্ট</Button>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Recent edits */}
+      <Card className="p-4">
+        {head("সাম্প্রতিক এডিট করা ছবি", <span className="text-xs font-normal text-muted-foreground">{toBnDigits(history.length)}টি</span>)}
+        {history.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">এখনো কোনো ছবি এডিট করা হয়নি।</p>
+        ) : (
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+            {history.map((h, i) => (
+              <button key={i} onClick={() => setSrc(h)} className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
+                <img src={h} alt={`এডিট ${i + 1}`} className="h-36 w-28 object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }
