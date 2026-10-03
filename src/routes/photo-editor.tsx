@@ -30,8 +30,12 @@ const mm = (v: number) => Math.round((v / 25.4) * DPI);
 
 const SIZES = [
   { id: "passport", label: "পাসপোর্ট", w: 45, h: 55 },
-  { id: "visa", label: "ভিসা (US)", w: 51, h: 51 },
-  { id: "stamp", label: "স্ট্যাম্প / NID / জন্মনিবন্ধন", w: 30, h: 40 },
+  { id: "dual", label: "ডুয়াল", w: 40, h: 50 },
+  { id: "stamp", label: "স্ট্যাম্প", w: 20, h: 25 },
+  { id: "epass", label: "ই-পাস", w: 25, h: 30 },
+  { id: "visa-us", label: "ভিসা (US)", w: 51, h: 51 },
+  { id: "visa-bd", label: "ভিসা (বাংলাদেশ)", w: 35, h: 45 },
+  { id: "birth", label: "জন্ম নিবন্ধন", w: 30, h: 40 },
   { id: "id", label: "আইডি কার্ড", w: 35, h: 45 },
 ];
 
