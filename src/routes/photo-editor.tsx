@@ -77,7 +77,7 @@ function PhotoEditorPage() {
   const [paper, setPaper] = useState(PAPERS[0]);
   const [copies, setCopies] = useState(8);
   const [origSrc, setOrigSrc] = useState<string | null>(null);
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<{ id: string; url: string; label: string }[]>([]);
   const [useCustom, setUseCustom] = useState(false);
   const [cw, setCw] = useState("");
   const [ch, setCh] = useState("");
@@ -92,6 +92,25 @@ function PhotoEditorPage() {
     () => (useCustom && customOk ? { id: "custom", label: "নিজের সাইজ", w: Math.round(cwN), h: Math.round(chN) } : size),
     [useCustom, customOk, cwN, chN, size]
   );
+
+  // ডাটাবেস থেকে সাম্প্রতিক এডিট লোড (পেজ রিফ্রেশেও থাকে)
+  async function loadHistory() {
+    const { data: rows } = await supabase
+      .from("photo_edits" as any)
+      .select("id, storage_path, label")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (!rows?.length) { setHistory([]); return; }
+    const paths = (rows as any[]).map((r) => r.storage_path);
+    const { data: signed } = await supabase.storage.from("photo-edits").createSignedUrls(paths, 60 * 60);
+    const urlMap = new Map((signed || []).map((s: any) => [s.path, s.signedUrl]));
+    setHistory(
+      (rows as any[])
+        .map((r) => ({ id: r.id, url: urlMap.get(r.storage_path) || "", label: r.label || "AI এডিট" }))
+        .filter((r) => r.url)
+    );
+  }
+  useEffect(() => { loadHistory(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   useEffect(() => {
     if (!src) return;
@@ -152,13 +171,14 @@ function PhotoEditorPage() {
       fd.append("image", file);
       fd.append("prompt", prompt);
       fd.append("label", label);
+      fd.append("size_label", activeSize.label);
       const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); return; }
       const blob = await (await fetch(out.image)).blob();
       setFile(new File([blob], "edited.jpg", { type: "image/jpeg" }));
       setSrc(out.image);
-      setHistory((h) => [out.image, ...h].slice(0, 20));
+      loadHistory();
       toast.success(`এডিট সম্পন্ন — ৳${toBnDigits(PRICE)} কাটা হয়েছে`);
       qc.invalidateQueries();
     } catch {
@@ -373,8 +393,8 @@ function PhotoEditorPage() {
         ) : (
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {history.map((h, i) => (
-              <button key={i} onClick={() => setSrc(h)} className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
-                <img src={h} alt={`এডিট ${i + 1}`} className="h-36 w-28 object-cover" />
+              <button key={h.id} onClick={() => setSrc(h.url)} title={h.label} className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
+                <img src={h.url} alt={`এডিট ${i + 1}`} className="h-36 w-28 object-cover" />
               </button>
             ))}
           </div>

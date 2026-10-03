@@ -581,6 +581,36 @@ export type Database = {
         }
         Relationships: []
       }
+      photo_edits: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          label: string | null
+          size_label: string | null
+          storage_path: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          label?: string | null
+          size_label?: string | null
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          label?: string | null
+          size_label?: string | null
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string
