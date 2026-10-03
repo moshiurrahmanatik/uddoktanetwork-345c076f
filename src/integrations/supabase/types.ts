@@ -611,6 +611,42 @@ export type Database = {
         }
         Relationships: []
       }
+      print_templates: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          downloads: number
+          id: string
+          image_url: string
+          price: number
+          storage_path: string | null
+          title: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          downloads?: number
+          id?: string
+          image_url: string
+          price?: number
+          storage_path?: string | null
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          downloads?: number
+          id?: string
+          image_url?: string
+          price?: number
+          storage_path?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string
