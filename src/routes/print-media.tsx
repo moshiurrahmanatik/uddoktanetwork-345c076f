@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Search, Download, Printer, Heart, Upload, Trash2, X, LayoutTemplate, Loader2, ImageIcon, ArrowUpDown } from "lucide-react";
+import { Search, Download, Printer, Heart, Upload, Trash2, X, LayoutTemplate, Loader2, ImageIcon, ArrowUpDown, Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -237,6 +237,9 @@ function PrintMediaPage() {
                   <span className="flex items-center gap-1"><Download className="h-3 w-3" />{toBnDigits(t.downloads)}</span>
                 </div>
                 <div className="flex gap-1.5 pt-1">
+                  <Link to="/print-media/edit/$id" params={{ id: t.id }} className="flex-1">
+                    <Button size="sm" className="h-7 w-full bg-purple-600 text-xs text-white hover:bg-purple-700"><Pencil className="mr-1 h-3 w-3" />এডিট</Button>
+                  </Link>
                   <Button size="sm" variant="outline" className="h-7 flex-1 text-xs" onClick={() => download(t)}><Download className="mr-1 h-3 w-3" />ডাউনলোড</Button>
                   <Button size="sm" variant="outline" className="h-7 flex-1 text-xs" onClick={() => print(t)}><Printer className="mr-1 h-3 w-3" />প্রিন্ট</Button>
                 </div>
@@ -261,6 +264,9 @@ function PrintMediaPage() {
                 <span className="rounded-full bg-accent px-3 py-1 text-xs">ডাউনলোড {toBnDigits(preview.downloads)}</span>
                 <div className="ml-auto flex gap-2">
                   {isAdmin && <Button size="sm" variant="destructive" onClick={() => remove(preview)}><Trash2 className="mr-1 h-4 w-4" />মুছুন</Button>}
+                  <Link to="/print-media/edit/$id" params={{ id: preview.id }}>
+                    <Button size="sm" className="bg-purple-600 text-white hover:bg-purple-700"><Pencil className="mr-1 h-4 w-4" />এডিট করুন</Button>
+                  </Link>
                   <Button size="sm" variant="outline" onClick={() => print(preview)}><Printer className="mr-1 h-4 w-4" />প্রিন্ট</Button>
                   <Button size="sm" onClick={() => download(preview)}><Download className="mr-1 h-4 w-4" />ডাউনলোড</Button>
                 </div>
