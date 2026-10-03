@@ -81,6 +81,7 @@ import { Route as ApiAiDocumentRouteImport } from './routes/api/ai-document'
 import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
+import { Route as ApiPublicDailyTemplatesRouteImport } from './routes/api/public/daily-templates'
 import { Route as ApiPublicHooksZinipayWebhookRouteImport } from './routes/api/public/hooks/zinipay-webhook'
 import { Route as ApiPublicHooksStorageCleanupRouteImport } from './routes/api/public/hooks/storage-cleanup'
 
@@ -444,6 +445,11 @@ const MUploadTokenRoute = MUploadTokenRouteImport.update({
   path: '/m/upload/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDailyTemplatesRoute = ApiPublicDailyTemplatesRouteImport.update({
+  id: '/api/public/daily-templates',
+  path: '/api/public/daily-templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksZinipayWebhookRoute =
   ApiPublicHooksZinipayWebhookRouteImport.update({
     id: '/api/public/hooks/zinipay-webhook',
@@ -529,6 +535,7 @@ export interface FileRoutesByFullPath {
   '/vgf/new': typeof VgfNewRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
+  '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
@@ -605,6 +612,7 @@ export interface FileRoutesByTo {
   '/vgf/new': typeof VgfNewRoute
   '/freelancer': typeof FreelancerIndexRoute
   '/lists': typeof ListsIndexRoute
+  '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
@@ -682,6 +690,7 @@ export interface FileRoutesById {
   '/vgf_/new': typeof VgfNewRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/lists/': typeof ListsIndexRoute
+  '/api/public/daily-templates': typeof ApiPublicDailyTemplatesRoute
   '/m/upload/$token': typeof MUploadTokenRoute
   '/api/public/hooks/storage-cleanup': typeof ApiPublicHooksStorageCleanupRoute
   '/api/public/hooks/zinipay-webhook': typeof ApiPublicHooksZinipayWebhookRoute
@@ -760,6 +769,7 @@ export interface FileRouteTypes {
     | '/vgf/new'
     | '/freelancer/'
     | '/lists/'
+    | '/api/public/daily-templates'
     | '/m/upload/$token'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
@@ -836,6 +846,7 @@ export interface FileRouteTypes {
     | '/vgf/new'
     | '/freelancer'
     | '/lists'
+    | '/api/public/daily-templates'
     | '/m/upload/$token'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
@@ -912,6 +923,7 @@ export interface FileRouteTypes {
     | '/vgf_/new'
     | '/freelancer/'
     | '/lists/'
+    | '/api/public/daily-templates'
     | '/m/upload/$token'
     | '/api/public/hooks/storage-cleanup'
     | '/api/public/hooks/zinipay-webhook'
@@ -988,6 +1000,7 @@ export interface RootRouteChildren {
   VgfNewRoute: typeof VgfNewRoute
   FreelancerIndexRoute: typeof FreelancerIndexRoute
   ListsIndexRoute: typeof ListsIndexRoute
+  ApiPublicDailyTemplatesRoute: typeof ApiPublicDailyTemplatesRoute
   MUploadTokenRoute: typeof MUploadTokenRoute
   ApiPublicHooksStorageCleanupRoute: typeof ApiPublicHooksStorageCleanupRoute
   ApiPublicHooksZinipayWebhookRoute: typeof ApiPublicHooksZinipayWebhookRoute
@@ -1499,6 +1512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MUploadTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/daily-templates': {
+      id: '/api/public/daily-templates'
+      path: '/api/public/daily-templates'
+      fullPath: '/api/public/daily-templates'
+      preLoaderRoute: typeof ApiPublicDailyTemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/zinipay-webhook': {
       id: '/api/public/hooks/zinipay-webhook'
       path: '/api/public/hooks/zinipay-webhook'
@@ -1597,6 +1617,7 @@ const rootRouteChildren: RootRouteChildren = {
   VgfNewRoute: VgfNewRoute,
   FreelancerIndexRoute: FreelancerIndexRoute,
   ListsIndexRoute: ListsIndexRoute,
+  ApiPublicDailyTemplatesRoute: ApiPublicDailyTemplatesRoute,
   MUploadTokenRoute: MUploadTokenRoute,
   ApiPublicHooksStorageCleanupRoute: ApiPublicHooksStorageCleanupRoute,
   ApiPublicHooksZinipayWebhookRoute: ApiPublicHooksZinipayWebhookRoute,
