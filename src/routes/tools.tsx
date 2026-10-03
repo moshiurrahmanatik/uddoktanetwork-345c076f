@@ -17,6 +17,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { toBnDigits } from "@/lib/utils";
+import {
+  PdfMergeTool, PdfPagesTool, PdfWatermarkTool, PdfToImgTool, Img2PdfTool, Id2PdfTool,
+  ImgWatermarkTool, ImgConvertTool, JobPhotoTool, SignatureTool, BarcodeTool, NoticeTool,
+  OcrTool, VideoTool,
+} from "@/components/tools-extra";
 
 export const Route = createFileRoute("/tools")({
   head: () => ({
@@ -32,14 +37,20 @@ type ToolKey =
   | "calculator" | "age" | "emi" | "tax" | "percent" | "convert"
   | "qr" | "image" | "text" | "url"
   | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount"
-  | "num2words" | "datefmt" | "imgresize" | "imgcrop" | "imgrotate";
+  | "num2words" | "datefmt" | "imgresize" | "imgcrop" | "imgrotate"
+  | "pdfmerge" | "pdfsplit" | "pdfremove" | "pdfrotate" | "pdfwatermark" | "pdftoimg"
+  | "img2pdf" | "id2pdf" | "imgwatermark" | "imgconvert" | "signature" | "barcode"
+  | "jobphoto" | "notice" | "ocr"
+  | "videocompress" | "videotrim" | "videoaudio" | "videospeed" | "videogif" | "videorotate";
 
-type ToolCat = "calc" | "image" | "text" | "general";
+type ToolCat = "calc" | "image" | "text" | "general" | "pdf" | "video";
 const CATS: { key: ToolCat | "all" | "fav"; label: string }[] = [
   { key: "all", label: "সব" },
   { key: "fav", label: "প্রিয়" },
   { key: "calc", label: "ক্যালকুলেটর" },
+  { key: "pdf", label: "পিডিএফ টুলস" },
   { key: "image", label: "ইমেজ টুলস" },
+  { key: "video", label: "ভিডিও টুলস" },
   { key: "text", label: "টেক্সট টুলস" },
   { key: "general", label: "সাধারণ" },
 ];
@@ -69,6 +80,31 @@ const TOOLS: ToolDef[] = [
   { key: "imgcrop", title: "ইমেজ ক্রপ", desc: "ছবির অংশ কেটে নিন", icon: Crop, color: "from-green-500 to-emerald-600", cat: "image", badge: "নতুন" },
   { key: "imgrotate", title: "ইমেজ রোটেট/ফ্লিপ", desc: "ঘোরান বা উল্টান", icon: RotateCcw, color: "from-blue-500 to-indigo-600", cat: "image", badge: "নতুন" },
   { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600", cat: "general", badge: "হট" },
+  // PDF টুলস
+  { key: "pdfmerge", title: "পিডিএফ মার্জ", desc: "একাধিক PDF একত্র করুন", icon: FileText, color: "from-cyan-500 to-cyan-600", cat: "pdf", badge: "নতুন" },
+  { key: "pdfsplit", title: "পিডিএফ স্প্লিট", desc: "নির্দিষ্ট পেজ আলাদা করুন", icon: FileText, color: "from-sky-500 to-sky-600", cat: "pdf", badge: "নতুন" },
+  { key: "pdfremove", title: "পেজ রিমুভ", desc: "PDF থেকে পেজ বাদ দিন", icon: FileText, color: "from-blue-500 to-blue-600", cat: "pdf" },
+  { key: "pdfrotate", title: "পিডিএফ রোটেট", desc: "পেজ ঘুরিয়ে নিন", icon: RotateCcw, color: "from-indigo-500 to-indigo-600", cat: "pdf" },
+  { key: "pdfwatermark", title: "পিডিএফ ওয়াটারমার্ক", desc: "PDF-এ ওয়াটারমার্ক বসান", icon: FileText, color: "from-violet-500 to-violet-600", cat: "pdf" },
+  { key: "pdftoimg", title: "পিডিএফ টু ইমেজ", desc: "PDF পেজ ছবিতে রূপান্তর", icon: Images, color: "from-purple-500 to-purple-600", cat: "pdf" },
+  { key: "img2pdf", title: "ইমেজ টু পিডিএফ", desc: "ছবি থেকে PDF বানান", icon: FileText, color: "from-fuchsia-500 to-fuchsia-600", cat: "pdf", badge: "হট" },
+  { key: "id2pdf", title: "পাসপোর্ট/NID টু পিডিএফ", desc: "পরিচয়পত্রের ছবি থেকে PDF", icon: FileText, color: "from-pink-500 to-pink-600", cat: "pdf" },
+  // ইমেজ টুলস (অতিরিক্ত)
+  { key: "imgwatermark", title: "ইমেজ ওয়াটারমার্ক", desc: "ছবিতে নাম/লোগো লেখা বসান", icon: Type, color: "from-amber-500 to-orange-600", cat: "image", badge: "নতুন" },
+  { key: "imgconvert", title: "ইমেজ কনভার্টার", desc: "JPG ↔ PNG ↔ WebP", icon: ImageDown, color: "from-lime-500 to-green-600", cat: "image", badge: "নতুন" },
+  { key: "jobphoto", title: "জব ফটো ও সিগনেচার রিসাইজ", desc: "৩০০×৩০০ ছবি, ৩০০×৮০ স্বাক্ষর", icon: Crop, color: "from-emerald-500 to-teal-600", cat: "image", badge: "হট" },
+  { key: "signature", title: "ডিজিটাল স্বাক্ষর", desc: "আঁকুন ও PNG ডাউনলোড", icon: Type, color: "from-blue-600 to-indigo-700", cat: "image" },
+  // ভিডিও টুলস
+  { key: "videocompress", title: "ভিডিও কম্প্রেস", desc: "ভিডিওর সাইজ ছোট করুন", icon: Images, color: "from-rose-500 to-rose-600", cat: "video", badge: "নতুন" },
+  { key: "videotrim", title: "ভিডিও ট্রিম", desc: "অংশ কেটে নিন", icon: Crop, color: "from-red-500 to-red-600", cat: "video" },
+  { key: "videoaudio", title: "ভিডিও থেকে অডিও", desc: "MP3 বের করুন", icon: Newspaper, color: "from-orange-500 to-amber-600", cat: "video" },
+  { key: "videospeed", title: "ভিডিও স্পিড", desc: "দ্রুত/ধীর করুন", icon: TrendingUp, color: "from-yellow-500 to-amber-600", cat: "video" },
+  { key: "videogif", title: "ভিডিও থেকে GIF", desc: "ছোট GIF বানান", icon: Images, color: "from-green-500 to-emerald-600", cat: "video" },
+  { key: "videorotate", title: "ভিডিও রোটেট", desc: "ভিডিও ঘুরিয়ে নিন", icon: RotateCcw, color: "from-teal-500 to-cyan-600", cat: "video" },
+  // টেক্সট/সাধারণ (অতিরিক্ত)
+  { key: "ocr", title: "ছবি থেকে লেখা", desc: "ছবির লেখা টেক্সটে আনুন (OCR)", icon: Type, color: "from-sky-500 to-blue-600", cat: "text", badge: "নতুন" },
+  { key: "barcode", title: "বারকোড জেনারেটর", desc: "পণ্যের কোডের বারকোড", icon: Hash, color: "from-slate-600 to-slate-700", cat: "general", badge: "নতুন" },
+  { key: "notice", title: "নোটিশ জেনারেটর", desc: "অফিসিয়াল নোটিশ বানান", icon: Newspaper, color: "from-purple-500 to-violet-600", cat: "general", badge: "নতুন" },
 ];
 
 const APP_TOOLS = [
@@ -412,6 +448,27 @@ function ToolPanel({ which }: { which: ToolKey }) {
     case "imgresize": return <ImgResizeTool />;
     case "imgcrop": return <ImgCropTool />;
     case "imgrotate": return <ImgRotateTool />;
+    case "pdfmerge": return <PdfMergeTool />;
+    case "pdfsplit": return <PdfPagesTool mode="split" />;
+    case "pdfremove": return <PdfPagesTool mode="remove" />;
+    case "pdfrotate": return <PdfPagesTool mode="rotate" />;
+    case "pdfwatermark": return <PdfWatermarkTool />;
+    case "pdftoimg": return <PdfToImgTool />;
+    case "img2pdf": return <Img2PdfTool />;
+    case "id2pdf": return <Id2PdfTool />;
+    case "imgwatermark": return <ImgWatermarkTool />;
+    case "imgconvert": return <ImgConvertTool />;
+    case "jobphoto": return <JobPhotoTool />;
+    case "signature": return <SignatureTool />;
+    case "barcode": return <BarcodeTool />;
+    case "notice": return <NoticeTool />;
+    case "ocr": return <OcrTool />;
+    case "videocompress": return <VideoTool mode="compress" />;
+    case "videotrim": return <VideoTool mode="trim" />;
+    case "videoaudio": return <VideoTool mode="audio" />;
+    case "videospeed": return <VideoTool mode="speed" />;
+    case "videogif": return <VideoTool mode="gif" />;
+    case "videorotate": return <VideoTool mode="rotate" />;
   }
 }
 
