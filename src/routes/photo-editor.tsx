@@ -264,10 +264,8 @@ function PhotoEditorPage() {
       const { data: s } = await supabase.auth.getSession();
       const token = s.session?.access_token;
       if (!token) { toast.error("আগে লগইন করুন"); return; }
-      const targets: [File, (u: string, f: File) => void][] = [
-        [file, (u, f) => { setFile(f); setSrc(u); }],
-        ...(isDual && file2 ? [[file2, (u: string, f: File) => { setFile2(f); setSrc2(u); }] as [File, (u: string, f: File) => void][]] : []),
-      ];
+      const targets: [File, (u: string, f: File) => void][] = [[file, (u, f) => { setFile(f); setSrc(u); }]];
+      if (isDual && file2) targets.push([file2, (u, f) => { setFile2(f); setSrc2(u); }]);
       let done = 0;
       for (const [f, apply] of targets) {
         const fd = new FormData();
