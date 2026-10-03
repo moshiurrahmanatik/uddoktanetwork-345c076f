@@ -52,7 +52,7 @@ export function PdfMergeTool() {
         const pages = await out.copyPages(src, src.getPageIndices());
         pages.forEach((p) => out.addPage(p));
       }
-      downloadBlob(new Blob([await out.save()], { type: "application/pdf" }), "merged.pdf");
+      downloadBlob(new Blob([new Uint8Array(await out.save()).buffer as ArrayBuffer], { type: "application/pdf" }), "merged.pdf");
       toast.success("PDF মার্জ হয়েছে");
     } catch { toast.error("PDF মার্জ করা যায়নি — ফাইল ঠিক আছে কি না দেখুন"); }
     setBusy(false);
@@ -88,7 +88,7 @@ export function PdfPagesTool({ mode }: { mode: "split" | "remove" | "rotate" }) 
       const total = src.getPageCount();
       if (mode === "rotate") {
         src.getPages().forEach((p) => p.setRotation(degrees((p.getRotation().angle + parseInt(angle)) % 360)));
-        downloadBlob(new Blob([await src.save()], { type: "application/pdf" }), "rotated.pdf");
+        downloadBlob(new Blob([new Uint8Array(await src.save()).buffer as ArrayBuffer], { type: "application/pdf" }), "rotated.pdf");
       } else {
         const wanted = new Set<number>();
         pages.split(/[,\s]+/).forEach((part) => {
@@ -104,7 +104,7 @@ export function PdfPagesTool({ mode }: { mode: "split" | "remove" | "rotate" }) 
           : src.getPageIndices().filter((i) => !wanted.has(i));
         if (!idx.length) { toast.error("সব পেজ বাদ গেছে!"); setBusy(false); return; }
         (await out.copyPages(src, idx)).forEach((p) => out.addPage(p));
-        downloadBlob(new Blob([await out.save()], { type: "application/pdf" }), mode === "split" ? "split.pdf" : "pages-removed.pdf");
+        downloadBlob(new Blob([new Uint8Array(await out.save()).buffer as ArrayBuffer], { type: "application/pdf" }), mode === "split" ? "split.pdf" : "pages-removed.pdf");
       }
       toast.success("হয়ে গেছে");
     } catch { toast.error("PDF প্রসেস করা যায়নি"); }
@@ -158,7 +158,7 @@ export function PdfWatermarkTool() {
           color: rgb(0.6, 0.6, 0.6), opacity: 0.25, rotate: degrees(45),
         });
       }
-      downloadBlob(new Blob([await src.save()], { type: "application/pdf" }), "watermarked.pdf");
+      downloadBlob(new Blob([new Uint8Array(await src.save()).buffer as ArrayBuffer], { type: "application/pdf" }), "watermarked.pdf");
       toast.success("ওয়াটারমার্ক বসেছে");
     } catch { toast.error("PDF প্রসেস করা যায়নি"); }
     setBusy(false);
@@ -238,7 +238,7 @@ export function Img2PdfTool() {
         const page = doc.addPage([img.width * scale, img.height * scale]);
         page.drawImage(img, { x: 0, y: 0, width: img.width * scale, height: img.height * scale });
       }
-      downloadBlob(new Blob([await doc.save()], { type: "application/pdf" }), "images.pdf");
+      downloadBlob(new Blob([new Uint8Array(await doc.save()).buffer as ArrayBuffer], { type: "application/pdf" }), "images.pdf");
       toast.success("PDF তৈরি হয়েছে");
     } catch { toast.error("ছবি থেকে PDF বানানো যায়নি (JPG/PNG দিন)"); }
     setBusy(false);
