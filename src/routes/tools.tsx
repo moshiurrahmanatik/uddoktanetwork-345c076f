@@ -1,11 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Wrench, Calculator, Calendar, Coins, Ruler, QrCode, ImageDown,
   Percent, Receipt, Search, Copy, Check, Download, Type, Link as LinkIcon,
   CalendarDays, HeartPulse, TrendingUp, Code2, Braces, DollarSign,
   Globe, ExternalLink, Building2, GraduationCap, Plane, ShoppingBag,
-  Newspaper, Banknote, Briefcase, Stethoscope,
+  Newspaper, Banknote, Briefcase, Stethoscope, Hash, Crop, RotateCcw,
+  Expand, Star, Camera, FileText, LayoutTemplate, Images, CalendarClock,
 } from "lucide-react";
 // qrcode is loaded dynamically inside QrTool below.
 import { Card } from "@/components/ui/card";
@@ -30,26 +31,51 @@ export const Route = createFileRoute("/tools")({
 type ToolKey =
   | "calculator" | "age" | "emi" | "tax" | "percent" | "convert"
   | "qr" | "image" | "text" | "url"
-  | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount";
+  | "datediff" | "bmi" | "profit" | "base64" | "json" | "currency" | "discount"
+  | "num2words" | "datefmt" | "imgresize" | "imgcrop" | "imgrotate";
 
-const TOOLS: { key: ToolKey; title: string; desc: string; icon: any; color: string }[] = [
-  { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600" },
-  { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600" },
-  { key: "datediff", title: "তারিখের পার্থক্য", desc: "দুই তারিখের মাঝে দিন/মাস/বছর", icon: CalendarDays, color: "from-sky-500 to-sky-600" },
-  { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600" },
-  { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600" },
-  { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600" },
-  { key: "discount", title: "ছাড়/মার্কআপ", desc: "MRP থেকে ছাড় হিসাব", icon: Percent, color: "from-pink-500 to-pink-600" },
-  { key: "profit", title: "প্রফিট মার্জিন", desc: "ক্রয়/বিক্রয় থেকে লাভ %", icon: TrendingUp, color: "from-lime-500 to-lime-600" },
-  { key: "currency", title: "কারেন্সি কনভার্টার", desc: "BDT ↔ USD/INR/SAR/AED ইত্যাদি", icon: DollarSign, color: "from-green-600 to-green-700" },
-  { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600" },
-  { key: "bmi", title: "BMI ক্যালকুলেটর", desc: "শরীরের ওজন/উচ্চতা থেকে BMI", icon: HeartPulse, color: "from-red-500 to-red-600" },
-  { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600" },
-  { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600" },
-  { key: "text", title: "শব্দ গণনা", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600" },
-  { key: "url", title: "URL এনকোডার", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600" },
-  { key: "base64", title: "Base64 এনকোডার", desc: "টেক্সট ↔ Base64", icon: Code2, color: "from-slate-500 to-slate-600" },
-  { key: "json", title: "JSON ফরম্যাটার", desc: "JSON সুন্দর করে দেখান/চেক করুন", icon: Braces, color: "from-zinc-500 to-zinc-600" },
+type ToolCat = "calc" | "image" | "text" | "general";
+const CATS: { key: ToolCat | "all" | "fav"; label: string }[] = [
+  { key: "all", label: "সব" },
+  { key: "fav", label: "প্রিয়" },
+  { key: "calc", label: "ক্যালকুলেটর" },
+  { key: "image", label: "ইমেজ টুলস" },
+  { key: "text", label: "টেক্সট টুলস" },
+  { key: "general", label: "সাধারণ" },
+];
+
+type ToolDef = { key: ToolKey; title: string; desc: string; icon: any; color: string; cat: ToolCat; badge?: "নতুন" | "হট" };
+
+const TOOLS: ToolDef[] = [
+  { key: "calculator", title: "ক্যালকুলেটর", desc: "সাধারণ গণনা", icon: Calculator, color: "from-blue-500 to-blue-600", cat: "calc" },
+  { key: "age", title: "বয়স ক্যালকুলেটর", desc: "জন্ম তারিখ থেকে সঠিক বয়স", icon: Calendar, color: "from-emerald-500 to-emerald-600", cat: "calc" },
+  { key: "datediff", title: "তারিখের পার্থক্য", desc: "দুই তারিখের মাঝে দিন/মাস/বছর", icon: CalendarDays, color: "from-sky-500 to-sky-600", cat: "calc" },
+  { key: "datefmt", title: "তারিখ ফরম্যাট", desc: "বাংলা/ইংরেজি তারিখ ও বার", icon: CalendarClock, color: "from-cyan-500 to-sky-600", cat: "calc", badge: "নতুন" },
+  { key: "emi", title: "EMI ক্যালকুলেটর", desc: "মাসিক কিস্তি ও সুদ", icon: Coins, color: "from-amber-500 to-amber-600", cat: "calc", badge: "হট" },
+  { key: "tax", title: "আয়কর ক্যালকুলেটর", desc: "ব্যক্তিগত আয়কর (বাংলাদেশ)", icon: Receipt, color: "from-rose-500 to-rose-600", cat: "calc" },
+  { key: "percent", title: "শতাংশ ক্যালকুলেটর", desc: "%, ছাড়, বৃদ্ধি/হ্রাস", icon: Percent, color: "from-violet-500 to-violet-600", cat: "calc" },
+  { key: "discount", title: "ছাড়/মার্কআপ", desc: "MRP থেকে ছাড় হিসাব", icon: Percent, color: "from-pink-500 to-pink-600", cat: "calc" },
+  { key: "profit", title: "প্রফিট মার্জিন", desc: "ক্রয়/বিক্রয় থেকে লাভ %", icon: TrendingUp, color: "from-lime-500 to-lime-600", cat: "calc" },
+  { key: "currency", title: "কারেন্সি কনভার্টার", desc: "BDT ↔ USD/INR/SAR/AED ইত্যাদি", icon: DollarSign, color: "from-green-600 to-green-700", cat: "calc" },
+  { key: "convert", title: "ইউনিট কনভার্টার", desc: "দৈর্ঘ্য, ওজন, তাপমাত্রা, আয়তন", icon: Ruler, color: "from-indigo-500 to-indigo-600", cat: "calc" },
+  { key: "bmi", title: "BMI ক্যালকুলেটর", desc: "শরীরের ওজন/উচ্চতা থেকে BMI", icon: HeartPulse, color: "from-red-500 to-red-600", cat: "calc" },
+  { key: "num2words", title: "সংখ্যা থেকে কথায়", desc: "১২৩৪৫ → বারো হাজার…", icon: Hash, color: "from-emerald-500 to-green-600", cat: "text", badge: "নতুন" },
+  { key: "text", title: "টেক্সট অ্যানালাইজার", desc: "অক্ষর/শব্দ/লাইন কাউন্ট", icon: Type, color: "from-fuchsia-500 to-fuchsia-600", cat: "text" },
+  { key: "url", title: "URL এনকোডার", desc: "লিংক encode/decode", icon: LinkIcon, color: "from-cyan-500 to-cyan-600", cat: "text" },
+  { key: "base64", title: "Base64 এনকোডার", desc: "টেক্সট ↔ Base64", icon: Code2, color: "from-slate-500 to-slate-600", cat: "text" },
+  { key: "json", title: "JSON ফরম্যাটার", desc: "JSON সুন্দর করে দেখান/চেক করুন", icon: Braces, color: "from-zinc-500 to-zinc-600", cat: "text" },
+  { key: "image", title: "ইমেজ কম্প্রেস", desc: "ছবির সাইজ ছোট করুন", icon: ImageDown, color: "from-orange-500 to-orange-600", cat: "image", badge: "হট" },
+  { key: "imgresize", title: "ইমেজ রিসাইজ", desc: "ছবির প্রস্থ/উচ্চতা বদলান", icon: Expand, color: "from-teal-500 to-teal-600", cat: "image", badge: "নতুন" },
+  { key: "imgcrop", title: "ইমেজ ক্রপ", desc: "ছবির অংশ কেটে নিন", icon: Crop, color: "from-green-500 to-emerald-600", cat: "image", badge: "নতুন" },
+  { key: "imgrotate", title: "ইমেজ রোটেট/ফ্লিপ", desc: "ঘোরান বা উল্টান", icon: RotateCcw, color: "from-blue-500 to-indigo-600", cat: "image", badge: "নতুন" },
+  { key: "qr", title: "QR জেনারেটর", desc: "যেকোনো লেখা/লিংকের QR কোড", icon: QrCode, color: "from-teal-500 to-teal-600", cat: "general", badge: "হট" },
+];
+
+const APP_TOOLS = [
+  { to: "/photo-editor", title: "AI ফটো এডিটর", desc: "পাসপোর্ট ছবি, পোশাক, ব্যাকগ্রাউন্ড", icon: Camera, color: "from-pink-500 to-rose-600", badge: "হট" as const },
+  { to: "/manual-editor", title: "ম্যানুয়াল ফটো এডিটর", desc: "ক্রপ, জুম, প্রিন্ট শিট — ফ্রি", icon: Images, color: "from-cyan-500 to-cyan-600" },
+  { to: "/ai-document", title: "এআই ডকুমেন্ট", desc: "আবেদন, চিঠি, প্রশ্নপত্র তৈরি", icon: FileText, color: "from-violet-500 to-purple-600", badge: "নতুন" as const },
+  { to: "/print-media", title: "প্রিন্ট মিডিয়া", desc: "পোস্টার/কার্ড টেমপ্লেট এডিট ও ডাউনলোড", icon: LayoutTemplate, color: "from-fuchsia-500 to-pink-600", badge: "নতুন" as const },
 ];
 
 type LinkGroup = { title: string; icon: any; color: string; links: { name: string; url: string }[] };
