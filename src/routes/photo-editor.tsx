@@ -380,11 +380,11 @@ function PhotoEditorPage() {
   };
 
   const slotPanel = (slot: 1 | 2, oSrc: string | null, title: string) => (
-    <div className="relative min-h-[260px] rounded-xl">
+    <div className="relative h-full min-h-[240px] rounded-lg lg:min-h-0">
       {oSrc ? (
-        <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3">
+        <div className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-background/20 p-3">
           <span className="text-xs text-background/70">{title}</span>
-          <img src={oSrc} alt={title} className="max-h-[340px] rounded object-contain" />
+          <img src={oSrc} alt={title} className="min-h-0 max-h-[280px] max-w-full rounded object-contain" />
           <button aria-label="মুছুন" onClick={() => clearSlot(slot)}
             className="absolute right-2 top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow">
             <X className="h-3.5 w-3.5" />
@@ -512,20 +512,21 @@ function PhotoEditorPage() {
         </Card>
 
         {/* Center: dark canvas */}
-        <div className="flex min-h-[480px] flex-col rounded-2xl bg-foreground p-4">
-          <div className="grid flex-1 gap-4 sm:grid-cols-2">
+        <div className="flex min-h-[440px] self-start overflow-hidden rounded-xl bg-foreground p-3 shadow-lg lg:h-[clamp(420px,62dvh,520px)] lg:min-h-0">
+          <div className="flex min-h-0 w-full flex-col">
+          <div className="grid min-h-0 flex-1 gap-3 sm:grid-cols-2">
             {isDual ? (
               <>
                 {slotPanel(1, origSrc, "বাম দিকের ছবি আপলোড করুন")}
                 {slotPanel(2, origSrc2, "ডান দিকের ছবি আপলোড করুন")}
               </>
             ) : slotPanel(1, origSrc, "আসল ছবি")}
-            <div className={`relative flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-background/20 p-3 ${isDual ? "sm:col-span-2" : ""}`}>
+            <div className={`relative flex min-h-[240px] flex-col items-center justify-center gap-2 rounded-lg border border-background/20 p-3 lg:min-h-0 ${isDual ? "sm:col-span-2" : ""}`}>
               <span className="text-xs text-background/70">ফলাফল ({toBnDigits(activeSize.w)}×{toBnDigits(activeSize.h)} মিমি)</span>
               <div className={`flex items-center justify-center gap-3 ${isDual ? "flex-row flex-wrap" : ""}`}>
-                {src ? <canvas ref={previewRef} className="max-h-[340px] w-auto max-w-full rounded shadow" />
+                {src ? <canvas ref={previewRef} className="max-h-[280px] w-auto max-w-full rounded shadow" />
                   : <div className="text-sm text-background/60">এখানে এডিট করা ছবি দেখাবে</div>}
-                {isDual && src2 && <canvas ref={previewRef2} className="max-h-[340px] w-auto max-w-full rounded shadow" />}
+                {isDual && src2 && <canvas ref={previewRef2} className="max-h-[280px] w-auto max-w-full rounded shadow" />}
               </div>
               {busy && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-foreground/85 text-background">
@@ -536,7 +537,7 @@ function PhotoEditorPage() {
             </div>
           </div>
           {(src || src2) && (
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <div className="mt-2 flex shrink-0 flex-wrap justify-center gap-2 border-t border-background/15 pt-2">
               {src && (
                 <Button variant="outline" size="sm" onClick={() => { setCropZ(1); setCropX(0); setCropY(0); setCropOpen(true); }}>
                   <Crop className="mr-1 h-4 w-4" /> ছবি ক্রপ করুন
@@ -547,6 +548,7 @@ function PhotoEditorPage() {
               </Button>
             </div>
           )}
+          </div>
         </div>
 
         {/* Right: adjust + print */}
