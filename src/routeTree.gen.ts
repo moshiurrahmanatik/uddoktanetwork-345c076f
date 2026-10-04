@@ -34,6 +34,7 @@ import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NidScanRouteImport } from './routes/nid-scan'
+import { Route as MyFilesRouteImport } from './routes/my-files'
 import { Route as MobileUploadRouteImport } from './routes/mobile-upload'
 import { Route as ManualEditorRouteImport } from './routes/manual-editor'
 import { Route as ManualDocumentsRouteImport } from './routes/manual-documents'
@@ -210,6 +211,11 @@ const NotesRoute = NotesRouteImport.update({
 const NidScanRoute = NidScanRouteImport.update({
   id: '/nid-scan',
   path: '/nid-scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyFilesRoute = MyFilesRouteImport.update({
+  id: '/my-files',
+  path: '/my-files',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MobileUploadRoute = MobileUploadRouteImport.update({
@@ -497,6 +503,7 @@ export interface FileRoutesByFullPath {
   '/manual-documents': typeof ManualDocumentsRoute
   '/manual-editor': typeof ManualEditorRoute
   '/mobile-upload': typeof MobileUploadRoute
+  '/my-files': typeof MyFilesRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
@@ -576,6 +583,7 @@ export interface FileRoutesByTo {
   '/manual-documents': typeof ManualDocumentsRoute
   '/manual-editor': typeof ManualEditorRoute
   '/mobile-upload': typeof MobileUploadRoute
+  '/my-files': typeof MyFilesRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
@@ -656,6 +664,7 @@ export interface FileRoutesById {
   '/manual-documents': typeof ManualDocumentsRoute
   '/manual-editor': typeof ManualEditorRoute
   '/mobile-upload': typeof MobileUploadRoute
+  '/my-files': typeof MyFilesRoute
   '/nid-scan': typeof NidScanRoute
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
@@ -737,6 +746,7 @@ export interface FileRouteTypes {
     | '/manual-documents'
     | '/manual-editor'
     | '/mobile-upload'
+    | '/my-files'
     | '/nid-scan'
     | '/notes'
     | '/notifications'
@@ -816,6 +826,7 @@ export interface FileRouteTypes {
     | '/manual-documents'
     | '/manual-editor'
     | '/mobile-upload'
+    | '/my-files'
     | '/nid-scan'
     | '/notes'
     | '/notifications'
@@ -895,6 +906,7 @@ export interface FileRouteTypes {
     | '/manual-documents'
     | '/manual-editor'
     | '/mobile-upload'
+    | '/my-files'
     | '/nid-scan'
     | '/notes'
     | '/notifications'
@@ -975,6 +987,7 @@ export interface RootRouteChildren {
   ManualDocumentsRoute: typeof ManualDocumentsRoute
   ManualEditorRoute: typeof ManualEditorRoute
   MobileUploadRoute: typeof MobileUploadRoute
+  MyFilesRoute: typeof MyFilesRoute
   NidScanRoute: typeof NidScanRoute
   NotesRoute: typeof NotesRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -1207,6 +1220,13 @@ declare module '@tanstack/react-router' {
       path: '/nid-scan'
       fullPath: '/nid-scan'
       preLoaderRoute: typeof NidScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-files': {
+      id: '/my-files'
+      path: '/my-files'
+      fullPath: '/my-files'
+      preLoaderRoute: typeof MyFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mobile-upload': {
@@ -1608,6 +1628,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManualDocumentsRoute: ManualDocumentsRoute,
   ManualEditorRoute: ManualEditorRoute,
   MobileUploadRoute: MobileUploadRoute,
+  MyFilesRoute: MyFilesRoute,
   NidScanRoute: NidScanRoute,
   NotesRoute: NotesRoute,
   NotificationsRoute: NotificationsRoute,
