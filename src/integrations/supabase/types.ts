@@ -612,6 +612,39 @@ export type Database = {
         }
         Relationships: []
       }
+      my_files: {
+        Row: {
+          bucket: string
+          category: string
+          created_at: string
+          html: string | null
+          id: string
+          storage_path: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          bucket?: string
+          category: string
+          created_at?: string
+          html?: string | null
+          id?: string
+          storage_path?: string | null
+          title: string
+          user_id?: string
+        }
+        Update: {
+          bucket?: string
+          category?: string
+          created_at?: string
+          html?: string | null
+          id?: string
+          storage_path?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       nid_scans: {
         Row: {
           address: string | null
