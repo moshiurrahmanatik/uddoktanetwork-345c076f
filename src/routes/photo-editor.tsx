@@ -182,6 +182,7 @@ function PhotoEditorPage() {
     if (!src) return;
     const img = new Image();
     img.onload = () => { imgRef.current = img; draw(); };
+    if (!src.startsWith("blob:") && !src.startsWith("data:")) img.crossOrigin = "anonymous";
     img.src = src;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
@@ -190,6 +191,7 @@ function PhotoEditorPage() {
     if (!src2) { imgRef2.current = null; return; }
     const img = new Image();
     img.onload = () => { imgRef2.current = img; draw(); };
+    if (!src2.startsWith("blob:") && !src2.startsWith("data:")) img.crossOrigin = "anonymous";
     img.src = src2;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src2]);
@@ -277,7 +279,7 @@ function PhotoEditorPage() {
         const out = await res.json().catch(() => ({}));
         if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); break; }
         const blob = await (await fetch(out.image)).blob();
-        apply(out.image, new File([blob], "edited.jpg", { type: "image/jpeg" }));
+        apply(URL.createObjectURL(blob), new File([blob], "edited.jpg", { type: "image/jpeg" }));
         done++;
       }
       if (done) {
@@ -292,24 +294,41 @@ function PhotoEditorPage() {
     }
   }
 
-  function download() {
-    const save = (c: HTMLCanvasElement, suffix: string) => {
-      const a = document.createElement("a");
-      a.href = c.toDataURL("image/jpeg", 0.95);
-      a.download = `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm${suffix}.jpg`;
-      a.click();
-    };
+  const canvasBlob = (canvas: HTMLCanvasElement) =>
+    new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("ছবি তৈরি করা যায়নি")), "image/jpeg", 0.95);
+    });
+
+  function saveBlob(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  async function download() {
+    if (!imgRef.current) return toast.error("আগে একটি ছবি আপলোড করুন");
+    const filename = (suffix: string) => `photo-${activeSize.id}-${activeSize.w}x${activeSize.h}mm${suffix}.jpg`;
     const c = document.createElement("canvas");
     renderCrop(c, mm(activeSize.w), mm(activeSize.h));
-    save(c, isDual ? "-1" : "");
-    if (isDual && imgRef2.current) {
-      const c2 = document.createElement("canvas");
-      renderCrop(c2, mm(activeSize.w), mm(activeSize.h), imgRef2.current, zoom2, ox2, oy2);
-      save(c2, "-2");
+    try {
+      saveBlob(await canvasBlob(c), filename(isDual ? "-1" : ""));
+      if (isDual && imgRef2.current) {
+        const c2 = document.createElement("canvas");
+        renderCrop(c2, mm(activeSize.w), mm(activeSize.h), imgRef2.current, zoom2, ox2, oy2);
+        saveBlob(await canvasBlob(c2), filename("-2"));
+      }
+      toast.success("JPG ডাউনলোড হয়েছে");
+    } catch {
+      toast.error("JPG তৈরি করা যায়নি — ছবিটি আবার আপলোড করুন");
     }
   }
 
-  function buildSheet() {
+  function buildSheetCanvas() {
     const one = document.createElement("canvas");
     renderCrop(one, mm(activeSize.w), mm(activeSize.h));
     let two: HTMLCanvasElement | null = null;
@@ -332,22 +351,34 @@ function PhotoEditorPage() {
       ctx.strokeStyle = "#cccccc"; ctx.lineWidth = 2; ctx.strokeRect(x, y, one.width, one.height);
     }
     if (copies > cols * rows) toast.message(`এই কাগজে সর্বোচ্চ ${toBnDigits(cols * rows)}টি ছবি ধরে`);
-    return sheet.toDataURL("image/jpeg", 0.95);
+    return sheet;
   }
 
-  function downloadSheet() {
-    const a = document.createElement("a");
-    a.href = buildSheet();
-    a.download = `print-sheet-${paper.id}.jpg`;
-    a.click();
+  async function downloadSheet() {
+    if (!imgRef.current) return toast.error("আগে একটি ছবি আপলোড করুন");
+    try {
+      saveBlob(await canvasBlob(buildSheetCanvas()), `print-sheet-${paper.id}.jpg`);
+      toast.success("প্রিন্ট শিট ডাউনলোড হয়েছে");
+    } catch {
+      toast.error("প্রিন্ট শিট তৈরি করা যায়নি — ছবিটি আবার আপলোড করুন");
+    }
   }
 
-  function printSheet() {
-    const url = buildSheet();
+  async function printSheet() {
+    if (!imgRef.current) return toast.error("আগে একটি ছবি আপলোড করুন");
     const w = window.open("", "_blank");
     if (!w) return toast.error("পপআপ ব্লক — অনুমতি দিন");
-    w.document.write(`<html><head><title>Print</title><style>@page{size:${paper.w}mm ${paper.h}mm;margin:0}body{margin:0}img{width:${paper.w}mm;height:${paper.h}mm;display:block}</style></head><body><img src="${url}" onload="setTimeout(()=>{window.print()},200)"/></body></html>`);
-    w.document.close();
+    w.document.write(`<html lang="bn"><head><title>প্রিন্ট প্রস্তুত হচ্ছে…</title></head><body style="font-family:sans-serif;text-align:center;padding:40px">প্রিন্ট প্রস্তুত হচ্ছে…</body></html>`);
+    try {
+      const url = URL.createObjectURL(await canvasBlob(buildSheetCanvas()));
+      w.document.open();
+      w.document.write(`<html lang="bn"><head><title>প্রিন্ট শিট</title><style>@page{size:${paper.w}mm ${paper.h}mm;margin:0}html,body{margin:0;padding:0}img{width:${paper.w}mm;height:${paper.h}mm;display:block}</style></head><body><img src="${url}" onload="setTimeout(()=>window.print(),300)"/></body></html>`);
+      w.document.close();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      w.close();
+      toast.error("প্রিন্ট শিট তৈরি করা যায়নি — ছবিটি আবার আপলোড করুন");
+    }
   }
 
   const tile = (active: boolean) =>
