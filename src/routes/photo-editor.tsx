@@ -203,7 +203,15 @@ function PhotoEditorPage() {
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, wPx, hPx);
     if (!img) return;
-    const scale = Math.max(wPx / img.width, hPx / img.height) * z;
+    // পুরো ছবি ফ্রেমে রাখা (কাটবে না); ফাঁকা অংশ ছবির ব্যাকগ্রাউন্ড রঙে ভরাট
+    try {
+      const t = document.createElement("canvas"); t.width = 1; t.height = 1;
+      const tc = t.getContext("2d")!;
+      tc.drawImage(img, 0, 0, Math.max(1, img.width * 0.05), Math.max(1, img.height * 0.05), 0, 0, 1, 1);
+      const [r, g, b] = tc.getImageData(0, 0, 1, 1).data;
+      ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect(0, 0, wPx, hPx);
+    } catch { /* cross-origin — সাদা থাকবে */ }
+    const scale = Math.min(wPx / img.width, hPx / img.height) * z;
     const dw = img.width * scale, dh = img.height * scale;
     const x = (wPx - dw) / 2 + (px / 100) * dw;
     const y = (hPx - dh) / 2 + (py / 100) * dh;
