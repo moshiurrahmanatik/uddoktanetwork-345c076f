@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toBnDigits } from "@/lib/utils";
+import { REEDIT_KEY } from "@/lib/my-files";
 
 export const Route = createFileRoute("/photo-editor")({
   head: () => ({
@@ -177,6 +178,11 @@ function PhotoEditorPage() {
     );
   }
   useEffect(() => { loadHistory(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => {
+    const u = sessionStorage.getItem(REEDIT_KEY);
+    if (u) { sessionStorage.removeItem(REEDIT_KEY); loadForEdit(u); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!src) return;
@@ -240,6 +246,20 @@ function PhotoEditorPage() {
     setZoom(1); setOx(0); setOy(0);
     setCropOpen(false);
     toast.success("ছবি ক্রপ হয়েছে");
+  }
+
+  async function loadForEdit(url: string) {
+    try {
+      const blob = await (await fetch(url)).blob();
+      const f = new File([blob], "reedit.jpg", { type: blob.type || "image/jpeg" });
+      const u = URL.createObjectURL(f);
+      setFile(f); setSrc(u); setOrigSrc(u);
+      setZoom(1); setOx(0); setOy(0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast.success("ছবিটি আবার এডিটের জন্য লোড হয়েছে");
+    } catch {
+      toast.error("ছবি লোড করা যায়নি");
+    }
   }
 
   function onPick(f: File | undefined, slot: 1 | 2 = 1) {
@@ -531,6 +551,7 @@ function PhotoEditorPage() {
             <p className="text-[10px] text-muted-foreground">একাধিক বেছে নিতে পারেন — আবার চাপ দিলে বাদ যাবে।</p>
           </div>
 
+          {useCustom && (
           <div className="space-y-2">
             {head("নিজের প্রম্পট (বাংলায়)")}
             <Textarea
@@ -543,6 +564,7 @@ function PhotoEditorPage() {
             />
             <p className="text-[10px] text-muted-foreground">ঐচ্ছিক — ব্যাকগ্রাউন্ড বা পোশাক ছাড়াও শুধু নিজের কথা লিখেই এডিট করাতে পারেন।</p>
           </div>
+          )}
 
           <Button className="w-full" disabled={!src || busy || (!bg && !dress && !customPrompt.trim() && extras.length === 0)} onClick={runAi}>
             {busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} ছবি জেনারেট করুন (৳{toBnDigits(PRICE)})
@@ -654,7 +676,7 @@ function PhotoEditorPage() {
         ) : (
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {history.map((h, i) => (
-              <button key={h.id} onClick={() => setSrc(h.url)} title={h.label} className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
+              <button key={h.id} onClick={() => loadForEdit(h.url)} title="আবার এডিট করুন" className="shrink-0 overflow-hidden rounded-lg border hover:ring-2 hover:ring-primary">
                 <img src={h.url} alt={`এডিট ${i + 1}`} className="h-36 w-28 object-cover" />
               </button>
             ))}

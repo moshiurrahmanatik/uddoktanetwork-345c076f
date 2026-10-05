@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { saveMyFile } from "@/lib/my-files";
 
 export const Route = createFileRoute("/ai-document")({
   head: () => ({
@@ -66,6 +67,7 @@ function AiDocumentPage() {
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.error || "তৈরি ব্যর্থ হয়েছে");
       setHtml(out.html ?? null); setImg(out.image ?? null);
+      saveMyFile(mode.id === "question" ? "question" : "document", (prompt.trim() || mode.label || "এআই ডকুমেন্ট").slice(0, 80), out.image ?? null, out.html ?? null);
       toast.success(`তৈরি হয়েছে — ৳${PRICE} কাটা হয়েছে`);
       qc.invalidateQueries();
     } catch (e: any) {
