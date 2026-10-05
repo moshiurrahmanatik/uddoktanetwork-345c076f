@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes, Camera, LayoutTemplate } from "lucide-react";
+import { Home, BabyIcon, Users, Settings, LogIn, LogOut, ShieldCheck, LayoutDashboard, FileText, MapPin, HelpCircle, HandHeart, ScanLine, Wallet, ClipboardList, BarChart3, UserSquare2, Code2, Receipt, Calendar, Database, MessageSquare, Layers, Globe, StickyNote, Package, ShoppingCart, TrendingDown, Truck, Store, HardDrive, Wrench, BellRing, Briefcase, Clock, Boxes, Camera, LayoutTemplate, FolderOpen } from "lucide-react";
 
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-profile";
@@ -108,6 +108,7 @@ export function AppSidebar() {
 
   const accountItems = [
     ...(user && !isAdmin ? [{ to: "/workspace", label: "আমার ওয়ার্কস্পেস", icon: LayoutDashboard, color: "#2563eb" }] : []),
+    ...(user ? [{ to: "/my-files", label: "আমার ফাইল", icon: FolderOpen, color: "#0d9488" }] : []),
     ...(user && !isAdmin ? [
       { to: "/recharge", label: "রিচার্জ ও ব্যালেন্স", icon: Wallet, color: "#16a34a" },
       { to: "/referral", label: "রেফারেল প্রোগ্রাম", icon: HandHeart, color: "#ec4899" },

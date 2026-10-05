@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { toBnDigits } from "@/lib/utils";
+import { saveMyFile } from "@/lib/my-files";
 
 export const Route = createFileRoute("/print-media_/edit/$id")({
   head: () => ({
@@ -223,6 +224,7 @@ function PosterEditor() {
     a.download = `${tpl?.title || "poster"}-edited.jpg`;
     a.click();
     if (tpl) supabase.from("print_templates").update({ downloads: tpl.downloads + 1 }).eq("id", tpl.id).then(() => {});
+    saveMyFile("print_media", tpl?.title || "পোস্টার", url);
     toast.success("ডাউনলোড শুরু হয়েছে");
   };
 

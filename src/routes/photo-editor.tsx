@@ -178,6 +178,11 @@ function PhotoEditorPage() {
     );
   }
   useEffect(() => { loadHistory(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => {
+    const u = sessionStorage.getItem(REEDIT_KEY);
+    if (u) { sessionStorage.removeItem(REEDIT_KEY); loadForEdit(u); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!src) return;

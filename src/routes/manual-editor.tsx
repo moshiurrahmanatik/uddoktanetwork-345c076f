@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import { toBnDigits } from "@/lib/utils";
+import { saveMyFile } from "@/lib/my-files";
 
 export const Route = createFileRoute("/manual-editor")({
   head: () => ({
@@ -113,6 +114,7 @@ function ManualEditorPage() {
       const l = document.createElement("a");
       l.href = full(i as 0 | 1).toDataURL("image/jpeg", 0.95);
       l.download = `photo-${size.id}${isDual ? `-${i + 1}` : ""}.jpg`; l.click();
+      saveMyFile("manual_photo", `ম্যানুয়াল এডিট — ${size.label}`, l.href);
     });
   }
 
