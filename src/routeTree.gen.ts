@@ -46,6 +46,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ComplaintsRouteImport } from './routes/complaints'
+import { Route as BulkPhotoRouteImport } from './routes/bulk-photo'
 import { Route as BirthOcrBatchRouteImport } from './routes/birth-ocr-batch'
 import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
 import { Route as BirthRouteImport } from './routes/birth'
@@ -273,6 +274,11 @@ const ComplaintsRoute = ComplaintsRouteImport.update({
   path: '/complaints',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BulkPhotoRoute = BulkPhotoRouteImport.update({
+  id: '/bulk-photo',
+  path: '/bulk-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BirthOcrBatchRoute = BirthOcrBatchRouteImport.update({
   id: '/birth-ocr-batch',
   path: '/birth-ocr-batch',
@@ -492,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
   '/birth-ocr-batch': typeof BirthOcrBatchRoute
+  '/bulk-photo': typeof BulkPhotoRoute
   '/complaints': typeof ComplaintsRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
@@ -572,6 +579,7 @@ export interface FileRoutesByTo {
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
   '/birth-ocr-batch': typeof BirthOcrBatchRoute
+  '/bulk-photo': typeof BulkPhotoRoute
   '/complaints': typeof ComplaintsRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
@@ -653,6 +661,7 @@ export interface FileRoutesById {
   '/birth': typeof BirthRoute
   '/birth-ocr': typeof BirthOcrRoute
   '/birth-ocr-batch': typeof BirthOcrBatchRoute
+  '/bulk-photo': typeof BulkPhotoRoute
   '/complaints': typeof ComplaintsRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
@@ -735,6 +744,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/birth-ocr'
     | '/birth-ocr-batch'
+    | '/bulk-photo'
     | '/complaints'
     | '/contact'
     | '/customers'
@@ -815,6 +825,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/birth-ocr'
     | '/birth-ocr-batch'
+    | '/bulk-photo'
     | '/complaints'
     | '/contact'
     | '/customers'
@@ -895,6 +906,7 @@ export interface FileRouteTypes {
     | '/birth'
     | '/birth-ocr'
     | '/birth-ocr-batch'
+    | '/bulk-photo'
     | '/complaints'
     | '/contact'
     | '/customers'
@@ -976,6 +988,7 @@ export interface RootRouteChildren {
   BirthRoute: typeof BirthRoute
   BirthOcrRoute: typeof BirthOcrRoute
   BirthOcrBatchRoute: typeof BirthOcrBatchRoute
+  BulkPhotoRoute: typeof BulkPhotoRoute
   ComplaintsRoute: typeof ComplaintsRoute
   ContactRoute: typeof ContactRoute
   CustomersRoute: typeof CustomersRoute
@@ -1306,6 +1319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComplaintsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bulk-photo': {
+      id: '/bulk-photo'
+      path: '/bulk-photo'
+      fullPath: '/bulk-photo'
+      preLoaderRoute: typeof BulkPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/birth-ocr-batch': {
       id: '/birth-ocr-batch'
       path: '/birth-ocr-batch'
@@ -1617,6 +1637,7 @@ const rootRouteChildren: RootRouteChildren = {
   BirthRoute: BirthRoute,
   BirthOcrRoute: BirthOcrRoute,
   BirthOcrBatchRoute: BirthOcrBatchRoute,
+  BulkPhotoRoute: BulkPhotoRoute,
   ComplaintsRoute: ComplaintsRoute,
   ContactRoute: ContactRoute,
   CustomersRoute: CustomersRoute,
