@@ -78,6 +78,7 @@ export function AppSidebar() {
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
     { to: "/photo-editor", label: "AI ফটো এডিটর", icon: Camera, color: "#db2777" },
     { to: "/manual-editor", label: "ম্যানুয়াল ফটো এডিটর", icon: Camera, color: "#0891b2" },
+    { to: "/bulk-photo", label: "বাল্ক ফটো এডিট", icon: Camera, color: "#059669" },
     { to: "/ai-document", label: "এআই ডকুমেন্ট", icon: FileText, color: "#7c3aed" },
     { to: "/manual-documents", label: "ম্যানুয়াল ডকুমেন্ট", icon: StickyNote, color: "#b45309" },
     { to: "/print-media", label: "প্রিন্ট মিডিয়া", icon: LayoutTemplate, color: "#d946ef" },
