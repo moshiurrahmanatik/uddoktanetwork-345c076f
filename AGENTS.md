@@ -1,0 +1,1 @@
+- The AI photo editor uses a full-width workspace in AppLayout; other pages keep their constrained layout so editor controls can use available horizontal space without changing unrelated pages.

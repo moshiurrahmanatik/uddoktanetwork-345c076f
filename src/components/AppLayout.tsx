@@ -142,7 +142,7 @@ export function AppLayout() {
 
         
         <main className="flex-1 pb-20 md:pb-0">
-          <div key={path} className="page-transition mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
+          <div key={path} className={`page-transition mx-auto w-full ${path === "/photo-editor" ? "min-w-0 px-3 py-3 sm:px-4" : "max-w-5xl px-4 py-6 sm:py-10"}`}>
             <PushAutoPrompt />
             <AdSlot placement="header" />
             <WalletGate><BackupReminderGate><Outlet /></BackupReminderGate></WalletGate>

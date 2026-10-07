@@ -1,0 +1,4 @@
+- [x] Set the passport preset to 40×50 mm in AI, manual, and bulk photo editors.
+- [x] Expand the AI photo editor into the unused side space.
+- [x] Verify the expanded editor layout and 40×50 preset; no horizontal overflow at 1280px.
+- [ ] Passport download verification is blocked because the download control becomes unavailable after the authenticated account gates load.

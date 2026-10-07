@@ -22,7 +22,7 @@ export const Route = createFileRoute("/bulk-photo")({
 });
 
 const SIZES = [
-  { id: "passport", short: "পাসপোর্ট", w: 45, h: 55 },
+  { id: "passport", short: "পাসপোর্ট", w: 40, h: 50 },
   { id: "dual", short: "ডুয়াল", w: 40, h: 50 },
   { id: "stamp", short: "স্ট্যাম্প", w: 20, h: 25 },
   { id: "epass", short: "ই-পাস", w: 25, h: 30 },

@@ -28,7 +28,7 @@ const DPI = 300;
 const mm = (v: number) => Math.round((v / 25.4) * DPI);
 
 const SIZES: { id: string; short: string; w: number; h: number; icon: LucideIcon }[] = [
-  { id: "passport", short: "পাসপোর্ট", w: 45, h: 55, icon: BookUser },
+  { id: "passport", short: "পাসপোর্ট", w: 40, h: 50, icon: BookUser },
   { id: "dual", short: "ডুয়াল", w: 40, h: 50, icon: Images },
   { id: "stamp", short: "স্ট্যাম্প", w: 20, h: 25, icon: Stamp },
   { id: "epass", short: "ই-পাস", w: 25, h: 30, icon: Plane },
