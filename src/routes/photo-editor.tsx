@@ -47,7 +47,7 @@ const mm = (v: number) => Math.round((v / 25.4) * DPI);
 const bnToEn = (s: string) => s.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[^0-9.]/g, "");
 
 const SIZES: { id: string; label: string; short: string; w: number; h: number; icon: LucideIcon }[] = [
-  { id: "passport", label: "পাসপোর্ট", short: "পাসপোর্ট", w: 45, h: 55, icon: BookUser },
+  { id: "passport", label: "পাসপোর্ট", short: "পাসপোর্ট", w: 40, h: 50, icon: BookUser },
   { id: "dual", label: "ডুয়াল", short: "ডুয়াল", w: 40, h: 50, icon: Images },
   { id: "stamp", label: "স্ট্যাম্প", short: "স্ট্যাম্প", w: 20, h: 25, icon: Stamp },
   { id: "epass", label: "ই-পাস", short: "ই-পাস", w: 25, h: 30, icon: Plane },
@@ -454,9 +454,9 @@ function PhotoEditorPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-3">
+    <div className="w-full min-w-0 space-y-4">
       {qrOpen && <MobileUploadQR onClose={() => setQrOpen(false)} onFile={(f) => { setQrOpen(false); onPick(f); }} />}
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr_260px]">
+      <div className="grid min-w-0 gap-3 lg:grid-cols-[240px_minmax(0,1fr)_220px] xl:grid-cols-[minmax(280px,1fr)_minmax(0,1.7fr)_minmax(260px,1fr)]">
         {/* Left: settings */}
         <Card className="space-y-4 p-4">
           <div className="flex items-center gap-2 font-bold"><Camera className="h-5 w-5 text-primary" /> ছবির সেটিংস</div>

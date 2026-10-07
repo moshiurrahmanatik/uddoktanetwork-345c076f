@@ -1,0 +1,3 @@
+- [x] Set the passport preset to 40×50 mm in AI, manual, and bulk photo editors.
+- [x] Expand the AI photo editor into the unused side space.
+- [ ] Verify the editor layout and passport download.
