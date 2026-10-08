@@ -103,7 +103,7 @@ function MobileUpload() {
     const path = `${token}/${Date.now()}.${ext}`;
     const { error: upErr } = await supabase.storage
       .from("mobile-uploads")
-      .upload(path, file, { contentType: file.type, upsert: true });
+      .upload(path, file, { contentType: file.type || "image/jpeg" });
     if (upErr) { setUploading(false); setErrorMsg(upErr.message); return; }
     setUpProgress(70);
     const { data: ok, error: updErr } = await supabase
