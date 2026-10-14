@@ -289,13 +289,37 @@ function PhotoEditorPage() {
     const prompt = `${parts.join(", and ")}. This is an official ID/passport photo. Keep the person's face, identity, facial features, skin tone, hairstyle, expression, head position and pose exactly unchanged except where the instructions above say otherwise. Even, soft frontal lighting. Photorealistic, no text.`;
     const label = `AI ফটো: ${[bg && `ব্যাকগ্রাউন্ড ${bgLabel(bg)}`, d?.label, ...ex.map((x) => x.label), userPrompt && "নিজের প্রম্পট"].filter(Boolean).join(", ")}`;
 
+    const targets: [File, (u: string, f: File) => void][] = [[file, (u, f) => { setFile(f); setSrc(u); }]];
+    if (isDual && file2) targets.push([file2, (u, f) => { setFile2(f); setSrc2(u); }]);
+
+    // ফ্রি অন-ডিভাইস ব্যাকগ্রাউন্ড বদল — আনলিমিটেড, কোনো টাকা কাটে না
+    const freeBg = async (color: string) => {
+      const { removeBackground } = await import("@imgly/background-removal");
+      for (const [f, apply] of targets) {
+        const cut = await removeBackground(f);
+        const img = await createImageBitmap(cut);
+        const c = document.createElement("canvas");
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext("2d")!;
+        ctx.fillStyle = color; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise<Blob>((r, j) => c.toBlob((b) => b ? r(b) : j(new Error("fail")), "image/jpeg", 0.95));
+        apply(URL.createObjectURL(blob), new File([blob], "edited.jpg", { type: "image/jpeg" }));
+      }
+    };
+    const onlyBg = !!bg && !d && !userPrompt && ex.length === 0;
+
     setBusy(true);
     try {
+      if (onlyBg) {
+        toast.info("ফ্রি এডিট চলছে — প্রথমবার একটু সময় লাগতে পারে");
+        await freeBg(bg!);
+        toast.success("ব্যাকগ্রাউন্ড বদল সম্পন্ন — ফ্রি");
+        return;
+      }
       const { data: s } = await supabase.auth.getSession();
       const token = s.session?.access_token;
       if (!token) { toast.error("আগে লগইন করুন"); return; }
-      const targets: [File, (u: string, f: File) => void][] = [[file, (u, f) => { setFile(f); setSrc(u); }]];
-      if (isDual && file2) targets.push([file2, (u, f) => { setFile2(f); setSrc2(u); }]);
       let done = 0;
       for (const [f, apply] of targets) {
         const fd = new FormData();
@@ -305,7 +329,14 @@ function PhotoEditorPage() {
         fd.append("size_label", activeSize.label);
         const res = await fetch("/api/photo-edit", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok) { toast.error(out.error || "এডিট ব্যর্থ হয়েছে"); break; }
+        if (!res.ok) {
+          if (res.status !== 402 && bg) {
+            toast.info("AI ব্যস্ত — ফ্রি মোডে শুধু ব্যাকগ্রাউন্ড বদলানো হচ্ছে");
+            await freeBg(bg);
+            toast.success("ব্যাকগ্রাউন্ড বদল সম্পন্ন — ফ্রি");
+          } else toast.error(out.error || "এডিট ব্যর্থ হয়েছে");
+          break;
+        }
         const blob = await (await fetch(out.image)).blob();
         apply(URL.createObjectURL(blob), new File([blob], "edited.jpg", { type: "image/jpeg" }));
         done++;
@@ -316,7 +347,7 @@ function PhotoEditorPage() {
         qc.invalidateQueries();
       }
     } catch {
-      toast.error("নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন");
+      toast.error("এডিট ব্যর্থ হয়েছে — আবার চেষ্টা করুন");
     } finally {
       setBusy(false);
     }
