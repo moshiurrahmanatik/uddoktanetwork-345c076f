@@ -9,314 +9,89 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WorkspaceRouteImport } from './routes/workspace'
-import { Route as VotersRouteImport } from './routes/voters'
-import { Route as VgfRouteImport } from './routes/vgf'
-import { Route as UploadRouteImport } from './routes/upload'
-import { Route as UdyoktaRouteImport } from './routes/udyokta'
-import { Route as ToolsRouteImport } from './routes/tools'
-import { Route as TicketRouteImport } from './routes/ticket'
-import { Route as TaxRouteImport } from './routes/tax'
-import { Route as SupportRouteImport } from './routes/support'
-import { Route as StorageUpgradeRouteImport } from './routes/storage-upgrade'
-import { Route as StorageRouteImport } from './routes/storage'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as ServicesRouteImport } from './routes/services'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as ReportsRouteImport } from './routes/reports'
-import { Route as ReferralRouteImport } from './routes/referral'
-import { Route as RechargeRouteImport } from './routes/recharge'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as PrintMediaRouteImport } from './routes/print-media'
-import { Route as PhotoEditorRouteImport } from './routes/photo-editor'
-import { Route as PaymentsRouteImport } from './routes/payments'
-import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as NotesRouteImport } from './routes/notes'
-import { Route as NidScanRouteImport } from './routes/nid-scan'
-import { Route as MyFilesRouteImport } from './routes/my-files'
-import { Route as MobileUploadRouteImport } from './routes/mobile-upload'
-import { Route as ManualEditorRouteImport } from './routes/manual-editor'
-import { Route as ManualDocumentsRouteImport } from './routes/manual-documents'
-import { Route as LedgerRouteImport } from './routes/ledger'
-import { Route as HubRouteImport } from './routes/hub'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as CustomersRouteImport } from './routes/customers'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as ComplaintsRouteImport } from './routes/complaints'
-import { Route as BulkPhotoRouteImport } from './routes/bulk-photo'
-import { Route as BirthOcrBatchRouteImport } from './routes/birth-ocr-batch'
-import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
-import { Route as BirthRouteImport } from './routes/birth'
-import { Route as BackupRouteImport } from './routes/backup'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ApplicationsRouteImport } from './routes/applications'
-import { Route as AiDocumentRouteImport } from './routes/ai-document'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ListsIndexRouteImport } from './routes/lists.index'
-import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
-import { Route as VgfNewRouteImport } from './routes/vgf_.new'
-import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
-import { Route as VerifyIdRouteImport } from './routes/verify.$id'
-import { Route as ShopSuppliersRouteImport } from './routes/shop.suppliers'
-import { Route as ShopSettingsRouteImport } from './routes/shop.settings'
-import { Route as ShopSalesRouteImport } from './routes/shop.sales'
-import { Route as ShopReportsRouteImport } from './routes/shop.reports'
-import { Route as ShopProductsRouteImport } from './routes/shop.products'
-import { Route as ShopHelpRouteImport } from './routes/shop.help'
-import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
-import { Route as ShopDuesRouteImport } from './routes/shop.dues'
-import { Route as ShopCustomersRouteImport } from './routes/shop.customers'
-import { Route as ShopAssetsRouteImport } from './routes/shop.assets'
-import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
-import { Route as FreelancerTimeRouteImport } from './routes/freelancer.time'
-import { Route as FreelancerProjectsRouteImport } from './routes/freelancer.projects'
-import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invoices'
-import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clients'
-import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
-import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
-import { Route as ApiPhotoEditRouteImport } from './routes/api/photo-edit'
-import { Route as ApiAiDocumentRouteImport } from './routes/api/ai-document'
-import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
+import { Route as AboutDeveloperRouteImport } from './routes/about-developer'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AiDocumentRouteImport } from './routes/ai-document'
+import { Route as ApplicationsRouteImport } from './routes/applications'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BackupRouteImport } from './routes/backup'
+import { Route as BirthRouteImport } from './routes/birth'
+import { Route as BirthOcrRouteImport } from './routes/birth-ocr'
+import { Route as BirthOcrBatchRouteImport } from './routes/birth-ocr-batch'
+import { Route as BulkPhotoRouteImport } from './routes/bulk-photo'
+import { Route as ComplaintsRouteImport } from './routes/complaints'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as HubRouteImport } from './routes/hub'
+import { Route as LedgerRouteImport } from './routes/ledger'
+import { Route as ManualDocumentsRouteImport } from './routes/manual-documents'
+import { Route as ManualEditorRouteImport } from './routes/manual-editor'
+import { Route as MobileUploadRouteImport } from './routes/mobile-upload'
+import { Route as MyFilesRouteImport } from './routes/my-files'
+import { Route as NidScanRouteImport } from './routes/nid-scan'
+import { Route as NotesRouteImport } from './routes/notes'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PaymentsRouteImport } from './routes/payments'
+import { Route as PhotoEditorRouteImport } from './routes/photo-editor'
+import { Route as PrintMediaRouteImport } from './routes/print-media'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RechargeRouteImport } from './routes/recharge'
+import { Route as ReferralRouteImport } from './routes/referral'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StorageRouteImport } from './routes/storage'
+import { Route as StorageUpgradeRouteImport } from './routes/storage-upgrade'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as TaxRouteImport } from './routes/tax'
+import { Route as TicketRouteImport } from './routes/ticket'
+import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as UdyoktaRouteImport } from './routes/udyokta'
+import { Route as UploadRouteImport } from './routes/upload'
+import { Route as VgfRouteImport } from './routes/vgf'
+import { Route as VotersRouteImport } from './routes/voters'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
-import { Route as PrintMediaEditIdRouteImport } from './routes/print-media_.edit.$id'
-import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
+import { Route as AdminUserIdRouteImport } from './routes/admin_.$userId'
+import { Route as ApiAiDocumentRouteImport } from './routes/api/ai-document'
+import { Route as ApiPhotoEditRouteImport } from './routes/api/photo-edit'
+import { Route as CitizenNidRouteImport } from './routes/citizen.$nid'
+import { Route as CustomerCustomerIdRouteImport } from './routes/customer.$customerId'
+import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
+import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clients'
+import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invoices'
+import { Route as FreelancerProjectsRouteImport } from './routes/freelancer.projects'
+import { Route as FreelancerTimeRouteImport } from './routes/freelancer.time'
+import { Route as ListsIndexRouteImport } from './routes/lists.index'
+import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
+import { Route as ShopAssetsRouteImport } from './routes/shop.assets'
+import { Route as ShopCustomersRouteImport } from './routes/shop.customers'
+import { Route as ShopDuesRouteImport } from './routes/shop.dues'
+import { Route as ShopExpensesRouteImport } from './routes/shop.expenses'
+import { Route as ShopHelpRouteImport } from './routes/shop.help'
+import { Route as ShopProductsRouteImport } from './routes/shop.products'
+import { Route as ShopReportsRouteImport } from './routes/shop.reports'
+import { Route as ShopSalesRouteImport } from './routes/shop.sales'
+import { Route as ShopSettingsRouteImport } from './routes/shop.settings'
+import { Route as ShopSuppliersRouteImport } from './routes/shop.suppliers'
+import { Route as VerifyIdRouteImport } from './routes/verify.$id'
+import { Route as VgfProgramIdRouteImport } from './routes/vgf_.$programId'
+import { Route as VgfNewRouteImport } from './routes/vgf_.new'
 import { Route as ApiPublicDailyTemplatesRouteImport } from './routes/api/public/daily-templates'
-import { Route as ApiPublicHooksZinipayWebhookRouteImport } from './routes/api/public/hooks/zinipay-webhook'
+import { Route as MUploadTokenRouteImport } from './routes/m.upload.$token'
+import { Route as PrintMediaEditIdRouteImport } from './routes/print-media_.edit.$id'
 import { Route as ApiPublicHooksStorageCleanupRouteImport } from './routes/api/public/hooks/storage-cleanup'
+import { Route as ApiPublicHooksZinipayWebhookRouteImport } from './routes/api/public/hooks/zinipay-webhook'
 
-const WorkspaceRoute = WorkspaceRouteImport.update({
-  id: '/workspace',
-  path: '/workspace',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VotersRoute = VotersRouteImport.update({
-  id: '/voters',
-  path: '/voters',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VgfRoute = VgfRouteImport.update({
-  id: '/vgf',
-  path: '/vgf',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UploadRoute = UploadRouteImport.update({
-  id: '/upload',
-  path: '/upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UdyoktaRoute = UdyoktaRouteImport.update({
-  id: '/udyokta',
-  path: '/udyokta',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToolsRoute = ToolsRouteImport.update({
-  id: '/tools',
-  path: '/tools',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TicketRoute = TicketRouteImport.update({
-  id: '/ticket',
-  path: '/ticket',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TaxRoute = TaxRouteImport.update({
-  id: '/tax',
-  path: '/tax',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupportRoute = SupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StorageUpgradeRoute = StorageUpgradeRouteImport.update({
-  id: '/storage-upgrade',
-  path: '/storage-upgrade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StorageRoute = StorageRouteImport.update({
-  id: '/storage',
-  path: '/storage',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesRoute = ServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReportsRoute = ReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReferralRoute = ReferralRouteImport.update({
-  id: '/referral',
-  path: '/referral',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RechargeRoute = RechargeRouteImport.update({
-  id: '/recharge',
-  path: '/recharge',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrintMediaRoute = PrintMediaRouteImport.update({
-  id: '/print-media',
-  path: '/print-media',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PhotoEditorRoute = PhotoEditorRouteImport.update({
-  id: '/photo-editor',
-  path: '/photo-editor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaymentsRoute = PaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotificationsRoute = NotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotesRoute = NotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NidScanRoute = NidScanRouteImport.update({
-  id: '/nid-scan',
-  path: '/nid-scan',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MyFilesRoute = MyFilesRouteImport.update({
-  id: '/my-files',
-  path: '/my-files',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MobileUploadRoute = MobileUploadRouteImport.update({
-  id: '/mobile-upload',
-  path: '/mobile-upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManualEditorRoute = ManualEditorRouteImport.update({
-  id: '/manual-editor',
-  path: '/manual-editor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManualDocumentsRoute = ManualDocumentsRouteImport.update({
-  id: '/manual-documents',
-  path: '/manual-documents',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LedgerRoute = LedgerRouteImport.update({
-  id: '/ledger',
-  path: '/ledger',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HubRoute = HubRouteImport.update({
-  id: '/hub',
-  path: '/hub',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CustomersRoute = CustomersRouteImport.update({
-  id: '/customers',
-  path: '/customers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ComplaintsRoute = ComplaintsRouteImport.update({
-  id: '/complaints',
-  path: '/complaints',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BulkPhotoRoute = BulkPhotoRouteImport.update({
-  id: '/bulk-photo',
-  path: '/bulk-photo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BirthOcrBatchRoute = BirthOcrBatchRouteImport.update({
-  id: '/birth-ocr-batch',
-  path: '/birth-ocr-batch',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BirthOcrRoute = BirthOcrRouteImport.update({
-  id: '/birth-ocr',
-  path: '/birth-ocr',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BirthRoute = BirthRouteImport.update({
-  id: '/birth',
-  path: '/birth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BackupRoute = BackupRouteImport.update({
-  id: '/backup',
-  path: '/backup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApplicationsRoute = ApplicationsRouteImport.update({
-  id: '/applications',
-  path: '/applications',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AiDocumentRoute = AiDocumentRouteImport.update({
-  id: '/ai-document',
-  path: '/ai-document',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutDeveloperRoute = AboutDeveloperRouteImport.update({
@@ -324,134 +99,234 @@ const AboutDeveloperRoute = AboutDeveloperRouteImport.update({
   path: '/about-developer',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ListsIndexRoute = ListsIndexRouteImport.update({
-  id: '/lists/',
-  path: '/lists/',
+const AiDocumentRoute = AiDocumentRouteImport.update({
+  id: '/ai-document',
+  path: '/ai-document',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FreelancerIndexRoute = FreelancerIndexRouteImport.update({
-  id: '/freelancer/',
-  path: '/freelancer/',
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VgfNewRoute = VgfNewRouteImport.update({
-  id: '/vgf_/new',
-  path: '/vgf/new',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VgfProgramIdRoute = VgfProgramIdRouteImport.update({
-  id: '/vgf_/$programId',
-  path: '/vgf/$programId',
+const BackupRoute = BackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerifyIdRoute = VerifyIdRouteImport.update({
-  id: '/verify/$id',
-  path: '/verify/$id',
+const BirthRoute = BirthRouteImport.update({
+  id: '/birth',
+  path: '/birth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopSuppliersRoute = ShopSuppliersRouteImport.update({
-  id: '/shop/suppliers',
-  path: '/shop/suppliers',
+const BirthOcrRoute = BirthOcrRouteImport.update({
+  id: '/birth-ocr',
+  path: '/birth-ocr',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopSettingsRoute = ShopSettingsRouteImport.update({
-  id: '/shop/settings',
-  path: '/shop/settings',
+const BirthOcrBatchRoute = BirthOcrBatchRouteImport.update({
+  id: '/birth-ocr-batch',
+  path: '/birth-ocr-batch',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopSalesRoute = ShopSalesRouteImport.update({
-  id: '/shop/sales',
-  path: '/shop/sales',
+const BulkPhotoRoute = BulkPhotoRouteImport.update({
+  id: '/bulk-photo',
+  path: '/bulk-photo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopReportsRoute = ShopReportsRouteImport.update({
-  id: '/shop/reports',
-  path: '/shop/reports',
+const ComplaintsRoute = ComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopProductsRoute = ShopProductsRouteImport.update({
-  id: '/shop/products',
-  path: '/shop/products',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopHelpRoute = ShopHelpRouteImport.update({
-  id: '/shop/help',
-  path: '/shop/help',
+const CustomersRoute = CustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopExpensesRoute = ShopExpensesRouteImport.update({
-  id: '/shop/expenses',
-  path: '/shop/expenses',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopDuesRoute = ShopDuesRouteImport.update({
-  id: '/shop/dues',
-  path: '/shop/dues',
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopCustomersRoute = ShopCustomersRouteImport.update({
-  id: '/shop/customers',
-  path: '/shop/customers',
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopAssetsRoute = ShopAssetsRouteImport.update({
-  id: '/shop/assets',
-  path: '/shop/assets',
+const HubRoute = HubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ListsListIdRoute = ListsListIdRouteImport.update({
-  id: '/lists/$listId',
-  path: '/lists/$listId',
+const LedgerRoute = LedgerRouteImport.update({
+  id: '/ledger',
+  path: '/ledger',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FreelancerTimeRoute = FreelancerTimeRouteImport.update({
-  id: '/freelancer/time',
-  path: '/freelancer/time',
+const ManualDocumentsRoute = ManualDocumentsRouteImport.update({
+  id: '/manual-documents',
+  path: '/manual-documents',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FreelancerProjectsRoute = FreelancerProjectsRouteImport.update({
-  id: '/freelancer/projects',
-  path: '/freelancer/projects',
+const ManualEditorRoute = ManualEditorRouteImport.update({
+  id: '/manual-editor',
+  path: '/manual-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FreelancerInvoicesRoute = FreelancerInvoicesRouteImport.update({
-  id: '/freelancer/invoices',
-  path: '/freelancer/invoices',
+const MobileUploadRoute = MobileUploadRouteImport.update({
+  id: '/mobile-upload',
+  path: '/mobile-upload',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FreelancerClientsRoute = FreelancerClientsRouteImport.update({
-  id: '/freelancer/clients',
-  path: '/freelancer/clients',
+const MyFilesRoute = MyFilesRouteImport.update({
+  id: '/my-files',
+  path: '/my-files',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
-  id: '/customer/$customerId',
-  path: '/customer/$customerId',
+const NidScanRoute = NidScanRouteImport.update({
+  id: '/nid-scan',
+  path: '/nid-scan',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CitizenNidRoute = CitizenNidRouteImport.update({
-  id: '/citizen/$nid',
-  path: '/citizen/$nid',
+const NotesRoute = NotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPhotoEditRoute = ApiPhotoEditRouteImport.update({
-  id: '/api/photo-edit',
-  path: '/api/photo-edit',
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAiDocumentRoute = ApiAiDocumentRouteImport.update({
-  id: '/api/ai-document',
-  path: '/api/ai-document',
+const PaymentsRoute = PaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminUserIdRoute = AdminUserIdRouteImport.update({
-  id: '/admin_/$userId',
-  path: '/admin/$userId',
+const PhotoEditorRoute = PhotoEditorRouteImport.update({
+  id: '/photo-editor',
+  path: '/photo-editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintMediaRoute = PrintMediaRouteImport.update({
+  id: '/print-media',
+  path: '/print-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RechargeRoute = RechargeRouteImport.update({
+  id: '/recharge',
+  path: '/recharge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralRoute = ReferralRouteImport.update({
+  id: '/referral',
+  path: '/referral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StorageRoute = StorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StorageUpgradeRoute = StorageUpgradeRouteImport.update({
+  id: '/storage-upgrade',
+  path: '/storage-upgrade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TaxRoute = TaxRouteImport.update({
+  id: '/tax',
+  path: '/tax',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketRoute = TicketRouteImport.update({
+  id: '/ticket',
+  path: '/ticket',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UdyoktaRoute = UdyoktaRouteImport.update({
+  id: '/udyokta',
+  path: '/udyokta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadRoute = UploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VgfRoute = VgfRouteImport.update({
+  id: '/vgf',
+  path: '/vgf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VotersRoute = VotersRouteImport.update({
+  id: '/voters',
+  path: '/voters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
@@ -459,14 +334,129 @@ const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   path: '/feedback',
   getParentRoute: () => AdminRoute,
 } as any)
-const PrintMediaEditIdRoute = PrintMediaEditIdRouteImport.update({
-  id: '/print-media_/edit/$id',
-  path: '/print-media/edit/$id',
+const AdminUserIdRoute = AdminUserIdRouteImport.update({
+  id: '/admin_/$userId',
+  path: '/admin/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MUploadTokenRoute = MUploadTokenRouteImport.update({
-  id: '/m/upload/$token',
-  path: '/m/upload/$token',
+const ApiAiDocumentRoute = ApiAiDocumentRouteImport.update({
+  id: '/api/ai-document',
+  path: '/api/ai-document',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPhotoEditRoute = ApiPhotoEditRouteImport.update({
+  id: '/api/photo-edit',
+  path: '/api/photo-edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitizenNidRoute = CitizenNidRouteImport.update({
+  id: '/citizen/$nid',
+  path: '/citizen/$nid',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomerCustomerIdRoute = CustomerCustomerIdRouteImport.update({
+  id: '/customer/$customerId',
+  path: '/customer/$customerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerIndexRoute = FreelancerIndexRouteImport.update({
+  id: '/freelancer/',
+  path: '/freelancer/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerClientsRoute = FreelancerClientsRouteImport.update({
+  id: '/freelancer/clients',
+  path: '/freelancer/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerInvoicesRoute = FreelancerInvoicesRouteImport.update({
+  id: '/freelancer/invoices',
+  path: '/freelancer/invoices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerProjectsRoute = FreelancerProjectsRouteImport.update({
+  id: '/freelancer/projects',
+  path: '/freelancer/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerTimeRoute = FreelancerTimeRouteImport.update({
+  id: '/freelancer/time',
+  path: '/freelancer/time',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListsIndexRoute = ListsIndexRouteImport.update({
+  id: '/lists/',
+  path: '/lists/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListsListIdRoute = ListsListIdRouteImport.update({
+  id: '/lists/$listId',
+  path: '/lists/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopAssetsRoute = ShopAssetsRouteImport.update({
+  id: '/shop/assets',
+  path: '/shop/assets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopCustomersRoute = ShopCustomersRouteImport.update({
+  id: '/shop/customers',
+  path: '/shop/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopDuesRoute = ShopDuesRouteImport.update({
+  id: '/shop/dues',
+  path: '/shop/dues',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopExpensesRoute = ShopExpensesRouteImport.update({
+  id: '/shop/expenses',
+  path: '/shop/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopHelpRoute = ShopHelpRouteImport.update({
+  id: '/shop/help',
+  path: '/shop/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopProductsRoute = ShopProductsRouteImport.update({
+  id: '/shop/products',
+  path: '/shop/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopReportsRoute = ShopReportsRouteImport.update({
+  id: '/shop/reports',
+  path: '/shop/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopSalesRoute = ShopSalesRouteImport.update({
+  id: '/shop/sales',
+  path: '/shop/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopSettingsRoute = ShopSettingsRouteImport.update({
+  id: '/shop/settings',
+  path: '/shop/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopSuppliersRoute = ShopSuppliersRouteImport.update({
+  id: '/shop/suppliers',
+  path: '/shop/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyIdRoute = VerifyIdRouteImport.update({
+  id: '/verify/$id',
+  path: '/verify/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VgfProgramIdRoute = VgfProgramIdRouteImport.update({
+  id: '/vgf_/$programId',
+  path: '/vgf/$programId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VgfNewRoute = VgfNewRouteImport.update({
+  id: '/vgf_/new',
+  path: '/vgf/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicDailyTemplatesRoute = ApiPublicDailyTemplatesRouteImport.update({
@@ -474,16 +464,26 @@ const ApiPublicDailyTemplatesRoute = ApiPublicDailyTemplatesRouteImport.update({
   path: '/api/public/daily-templates',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksZinipayWebhookRoute =
-  ApiPublicHooksZinipayWebhookRouteImport.update({
-    id: '/api/public/hooks/zinipay-webhook',
-    path: '/api/public/hooks/zinipay-webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const MUploadTokenRoute = MUploadTokenRouteImport.update({
+  id: '/m/upload/$token',
+  path: '/m/upload/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintMediaEditIdRoute = PrintMediaEditIdRouteImport.update({
+  id: '/print-media_/edit/$id',
+  path: '/print-media/edit/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksStorageCleanupRoute =
   ApiPublicHooksStorageCleanupRouteImport.update({
     id: '/api/public/hooks/storage-cleanup',
     path: '/api/public/hooks/storage-cleanup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksZinipayWebhookRoute =
+  ApiPublicHooksZinipayWebhookRouteImport.update({
+    id: '/api/public/hooks/zinipay-webhook',
+    path: '/api/public/hooks/zinipay-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -1060,326 +1060,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/workspace': {
-      id: '/workspace'
-      path: '/workspace'
-      fullPath: '/workspace'
-      preLoaderRoute: typeof WorkspaceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/voters': {
-      id: '/voters'
-      path: '/voters'
-      fullPath: '/voters'
-      preLoaderRoute: typeof VotersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/vgf': {
-      id: '/vgf'
-      path: '/vgf'
-      fullPath: '/vgf'
-      preLoaderRoute: typeof VgfRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/upload': {
-      id: '/upload'
-      path: '/upload'
-      fullPath: '/upload'
-      preLoaderRoute: typeof UploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/udyokta': {
-      id: '/udyokta'
-      path: '/udyokta'
-      fullPath: '/udyokta'
-      preLoaderRoute: typeof UdyoktaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tools': {
-      id: '/tools'
-      path: '/tools'
-      fullPath: '/tools'
-      preLoaderRoute: typeof ToolsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ticket': {
-      id: '/ticket'
-      path: '/ticket'
-      fullPath: '/ticket'
-      preLoaderRoute: typeof TicketRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tax': {
-      id: '/tax'
-      path: '/tax'
-      fullPath: '/tax'
-      preLoaderRoute: typeof TaxRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support': {
-      id: '/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof SupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/storage-upgrade': {
-      id: '/storage-upgrade'
-      path: '/storage-upgrade'
-      fullPath: '/storage-upgrade'
-      preLoaderRoute: typeof StorageUpgradeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/storage': {
-      id: '/storage'
-      path: '/storage'
-      fullPath: '/storage'
-      preLoaderRoute: typeof StorageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reports': {
-      id: '/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof ReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/referral': {
-      id: '/referral'
-      path: '/referral'
-      fullPath: '/referral'
-      preLoaderRoute: typeof ReferralRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recharge': {
-      id: '/recharge'
-      path: '/recharge'
-      fullPath: '/recharge'
-      preLoaderRoute: typeof RechargeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/print-media': {
-      id: '/print-media'
-      path: '/print-media'
-      fullPath: '/print-media'
-      preLoaderRoute: typeof PrintMediaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/photo-editor': {
-      id: '/photo-editor'
-      path: '/photo-editor'
-      fullPath: '/photo-editor'
-      preLoaderRoute: typeof PhotoEditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/payments': {
-      id: '/payments'
-      path: '/payments'
-      fullPath: '/payments'
-      preLoaderRoute: typeof PaymentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications': {
-      id: '/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notes': {
-      id: '/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof NotesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nid-scan': {
-      id: '/nid-scan'
-      path: '/nid-scan'
-      fullPath: '/nid-scan'
-      preLoaderRoute: typeof NidScanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/my-files': {
-      id: '/my-files'
-      path: '/my-files'
-      fullPath: '/my-files'
-      preLoaderRoute: typeof MyFilesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mobile-upload': {
-      id: '/mobile-upload'
-      path: '/mobile-upload'
-      fullPath: '/mobile-upload'
-      preLoaderRoute: typeof MobileUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manual-editor': {
-      id: '/manual-editor'
-      path: '/manual-editor'
-      fullPath: '/manual-editor'
-      preLoaderRoute: typeof ManualEditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manual-documents': {
-      id: '/manual-documents'
-      path: '/manual-documents'
-      fullPath: '/manual-documents'
-      preLoaderRoute: typeof ManualDocumentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ledger': {
-      id: '/ledger'
-      path: '/ledger'
-      fullPath: '/ledger'
-      preLoaderRoute: typeof LedgerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hub': {
-      id: '/hub'
-      path: '/hub'
-      fullPath: '/hub'
-      preLoaderRoute: typeof HubRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/customers': {
-      id: '/customers'
-      path: '/customers'
-      fullPath: '/customers'
-      preLoaderRoute: typeof CustomersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/complaints': {
-      id: '/complaints'
-      path: '/complaints'
-      fullPath: '/complaints'
-      preLoaderRoute: typeof ComplaintsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bulk-photo': {
-      id: '/bulk-photo'
-      path: '/bulk-photo'
-      fullPath: '/bulk-photo'
-      preLoaderRoute: typeof BulkPhotoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/birth-ocr-batch': {
-      id: '/birth-ocr-batch'
-      path: '/birth-ocr-batch'
-      fullPath: '/birth-ocr-batch'
-      preLoaderRoute: typeof BirthOcrBatchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/birth-ocr': {
-      id: '/birth-ocr'
-      path: '/birth-ocr'
-      fullPath: '/birth-ocr'
-      preLoaderRoute: typeof BirthOcrRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/birth': {
-      id: '/birth'
-      path: '/birth'
-      fullPath: '/birth'
-      preLoaderRoute: typeof BirthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/backup': {
-      id: '/backup'
-      path: '/backup'
-      fullPath: '/backup'
-      preLoaderRoute: typeof BackupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/applications': {
-      id: '/applications'
-      path: '/applications'
-      fullPath: '/applications'
-      preLoaderRoute: typeof ApplicationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ai-document': {
-      id: '/ai-document'
-      path: '/ai-document'
-      fullPath: '/ai-document'
-      preLoaderRoute: typeof AiDocumentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about-developer': {
@@ -1389,186 +1074,326 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutDeveloperRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lists/': {
-      id: '/lists/'
-      path: '/lists'
-      fullPath: '/lists/'
-      preLoaderRoute: typeof ListsIndexRouteImport
+    '/ai-document': {
+      id: '/ai-document'
+      path: '/ai-document'
+      fullPath: '/ai-document'
+      preLoaderRoute: typeof AiDocumentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/freelancer/': {
-      id: '/freelancer/'
-      path: '/freelancer'
-      fullPath: '/freelancer/'
-      preLoaderRoute: typeof FreelancerIndexRouteImport
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vgf_/new': {
-      id: '/vgf_/new'
-      path: '/vgf/new'
-      fullPath: '/vgf/new'
-      preLoaderRoute: typeof VgfNewRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vgf_/$programId': {
-      id: '/vgf_/$programId'
-      path: '/vgf/$programId'
-      fullPath: '/vgf/$programId'
-      preLoaderRoute: typeof VgfProgramIdRouteImport
+    '/backup': {
+      id: '/backup'
+      path: '/backup'
+      fullPath: '/backup'
+      preLoaderRoute: typeof BackupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verify/$id': {
-      id: '/verify/$id'
-      path: '/verify/$id'
-      fullPath: '/verify/$id'
-      preLoaderRoute: typeof VerifyIdRouteImport
+    '/birth': {
+      id: '/birth'
+      path: '/birth'
+      fullPath: '/birth'
+      preLoaderRoute: typeof BirthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/suppliers': {
-      id: '/shop/suppliers'
-      path: '/shop/suppliers'
-      fullPath: '/shop/suppliers'
-      preLoaderRoute: typeof ShopSuppliersRouteImport
+    '/birth-ocr': {
+      id: '/birth-ocr'
+      path: '/birth-ocr'
+      fullPath: '/birth-ocr'
+      preLoaderRoute: typeof BirthOcrRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/settings': {
-      id: '/shop/settings'
-      path: '/shop/settings'
-      fullPath: '/shop/settings'
-      preLoaderRoute: typeof ShopSettingsRouteImport
+    '/birth-ocr-batch': {
+      id: '/birth-ocr-batch'
+      path: '/birth-ocr-batch'
+      fullPath: '/birth-ocr-batch'
+      preLoaderRoute: typeof BirthOcrBatchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/sales': {
-      id: '/shop/sales'
-      path: '/shop/sales'
-      fullPath: '/shop/sales'
-      preLoaderRoute: typeof ShopSalesRouteImport
+    '/bulk-photo': {
+      id: '/bulk-photo'
+      path: '/bulk-photo'
+      fullPath: '/bulk-photo'
+      preLoaderRoute: typeof BulkPhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/reports': {
-      id: '/shop/reports'
-      path: '/shop/reports'
-      fullPath: '/shop/reports'
-      preLoaderRoute: typeof ShopReportsRouteImport
+    '/complaints': {
+      id: '/complaints'
+      path: '/complaints'
+      fullPath: '/complaints'
+      preLoaderRoute: typeof ComplaintsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/products': {
-      id: '/shop/products'
-      path: '/shop/products'
-      fullPath: '/shop/products'
-      preLoaderRoute: typeof ShopProductsRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/help': {
-      id: '/shop/help'
-      path: '/shop/help'
-      fullPath: '/shop/help'
-      preLoaderRoute: typeof ShopHelpRouteImport
+    '/customers': {
+      id: '/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof CustomersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/expenses': {
-      id: '/shop/expenses'
-      path: '/shop/expenses'
-      fullPath: '/shop/expenses'
-      preLoaderRoute: typeof ShopExpensesRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/dues': {
-      id: '/shop/dues'
-      path: '/shop/dues'
-      fullPath: '/shop/dues'
-      preLoaderRoute: typeof ShopDuesRouteImport
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/customers': {
-      id: '/shop/customers'
-      path: '/shop/customers'
-      fullPath: '/shop/customers'
-      preLoaderRoute: typeof ShopCustomersRouteImport
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop/assets': {
-      id: '/shop/assets'
-      path: '/shop/assets'
-      fullPath: '/shop/assets'
-      preLoaderRoute: typeof ShopAssetsRouteImport
+    '/hub': {
+      id: '/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof HubRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lists/$listId': {
-      id: '/lists/$listId'
-      path: '/lists/$listId'
-      fullPath: '/lists/$listId'
-      preLoaderRoute: typeof ListsListIdRouteImport
+    '/ledger': {
+      id: '/ledger'
+      path: '/ledger'
+      fullPath: '/ledger'
+      preLoaderRoute: typeof LedgerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/freelancer/time': {
-      id: '/freelancer/time'
-      path: '/freelancer/time'
-      fullPath: '/freelancer/time'
-      preLoaderRoute: typeof FreelancerTimeRouteImport
+    '/manual-documents': {
+      id: '/manual-documents'
+      path: '/manual-documents'
+      fullPath: '/manual-documents'
+      preLoaderRoute: typeof ManualDocumentsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/freelancer/projects': {
-      id: '/freelancer/projects'
-      path: '/freelancer/projects'
-      fullPath: '/freelancer/projects'
-      preLoaderRoute: typeof FreelancerProjectsRouteImport
+    '/manual-editor': {
+      id: '/manual-editor'
+      path: '/manual-editor'
+      fullPath: '/manual-editor'
+      preLoaderRoute: typeof ManualEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/freelancer/invoices': {
-      id: '/freelancer/invoices'
-      path: '/freelancer/invoices'
-      fullPath: '/freelancer/invoices'
-      preLoaderRoute: typeof FreelancerInvoicesRouteImport
+    '/mobile-upload': {
+      id: '/mobile-upload'
+      path: '/mobile-upload'
+      fullPath: '/mobile-upload'
+      preLoaderRoute: typeof MobileUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/freelancer/clients': {
-      id: '/freelancer/clients'
-      path: '/freelancer/clients'
-      fullPath: '/freelancer/clients'
-      preLoaderRoute: typeof FreelancerClientsRouteImport
+    '/my-files': {
+      id: '/my-files'
+      path: '/my-files'
+      fullPath: '/my-files'
+      preLoaderRoute: typeof MyFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/customer/$customerId': {
-      id: '/customer/$customerId'
-      path: '/customer/$customerId'
-      fullPath: '/customer/$customerId'
-      preLoaderRoute: typeof CustomerCustomerIdRouteImport
+    '/nid-scan': {
+      id: '/nid-scan'
+      path: '/nid-scan'
+      fullPath: '/nid-scan'
+      preLoaderRoute: typeof NidScanRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/citizen/$nid': {
-      id: '/citizen/$nid'
-      path: '/citizen/$nid'
-      fullPath: '/citizen/$nid'
-      preLoaderRoute: typeof CitizenNidRouteImport
+    '/notes': {
+      id: '/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof NotesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/photo-edit': {
-      id: '/api/photo-edit'
-      path: '/api/photo-edit'
-      fullPath: '/api/photo-edit'
-      preLoaderRoute: typeof ApiPhotoEditRouteImport
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ai-document': {
-      id: '/api/ai-document'
-      path: '/api/ai-document'
-      fullPath: '/api/ai-document'
-      preLoaderRoute: typeof ApiAiDocumentRouteImport
+    '/payments': {
+      id: '/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof PaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin_/$userId': {
-      id: '/admin_/$userId'
-      path: '/admin/$userId'
-      fullPath: '/admin/$userId'
-      preLoaderRoute: typeof AdminUserIdRouteImport
+    '/photo-editor': {
+      id: '/photo-editor'
+      path: '/photo-editor'
+      fullPath: '/photo-editor'
+      preLoaderRoute: typeof PhotoEditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/print-media': {
+      id: '/print-media'
+      path: '/print-media'
+      fullPath: '/print-media'
+      preLoaderRoute: typeof PrintMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recharge': {
+      id: '/recharge'
+      path: '/recharge'
+      fullPath: '/recharge'
+      preLoaderRoute: typeof RechargeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referral': {
+      id: '/referral'
+      path: '/referral'
+      fullPath: '/referral'
+      preLoaderRoute: typeof ReferralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/storage': {
+      id: '/storage'
+      path: '/storage'
+      fullPath: '/storage'
+      preLoaderRoute: typeof StorageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/storage-upgrade': {
+      id: '/storage-upgrade'
+      path: '/storage-upgrade'
+      fullPath: '/storage-upgrade'
+      preLoaderRoute: typeof StorageUpgradeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tax': {
+      id: '/tax'
+      path: '/tax'
+      fullPath: '/tax'
+      preLoaderRoute: typeof TaxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ticket': {
+      id: '/ticket'
+      path: '/ticket'
+      fullPath: '/ticket'
+      preLoaderRoute: typeof TicketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/udyokta': {
+      id: '/udyokta'
+      path: '/udyokta'
+      fullPath: '/udyokta'
+      preLoaderRoute: typeof UdyoktaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload': {
+      id: '/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vgf': {
+      id: '/vgf'
+      path: '/vgf'
+      fullPath: '/vgf'
+      preLoaderRoute: typeof VgfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/voters': {
+      id: '/voters'
+      path: '/voters'
+      fullPath: '/voters'
+      preLoaderRoute: typeof VotersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/feedback': {
@@ -1578,18 +1403,179 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/print-media_/edit/$id': {
-      id: '/print-media_/edit/$id'
-      path: '/print-media/edit/$id'
-      fullPath: '/print-media/edit/$id'
-      preLoaderRoute: typeof PrintMediaEditIdRouteImport
+    '/admin_/$userId': {
+      id: '/admin_/$userId'
+      path: '/admin/$userId'
+      fullPath: '/admin/$userId'
+      preLoaderRoute: typeof AdminUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/m/upload/$token': {
-      id: '/m/upload/$token'
-      path: '/m/upload/$token'
-      fullPath: '/m/upload/$token'
-      preLoaderRoute: typeof MUploadTokenRouteImport
+    '/api/ai-document': {
+      id: '/api/ai-document'
+      path: '/api/ai-document'
+      fullPath: '/api/ai-document'
+      preLoaderRoute: typeof ApiAiDocumentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/photo-edit': {
+      id: '/api/photo-edit'
+      path: '/api/photo-edit'
+      fullPath: '/api/photo-edit'
+      preLoaderRoute: typeof ApiPhotoEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/citizen/$nid': {
+      id: '/citizen/$nid'
+      path: '/citizen/$nid'
+      fullPath: '/citizen/$nid'
+      preLoaderRoute: typeof CitizenNidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customer/$customerId': {
+      id: '/customer/$customerId'
+      path: '/customer/$customerId'
+      fullPath: '/customer/$customerId'
+      preLoaderRoute: typeof CustomerCustomerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/': {
+      id: '/freelancer/'
+      path: '/freelancer'
+      fullPath: '/freelancer/'
+      preLoaderRoute: typeof FreelancerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/clients': {
+      id: '/freelancer/clients'
+      path: '/freelancer/clients'
+      fullPath: '/freelancer/clients'
+      preLoaderRoute: typeof FreelancerClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/invoices': {
+      id: '/freelancer/invoices'
+      path: '/freelancer/invoices'
+      fullPath: '/freelancer/invoices'
+      preLoaderRoute: typeof FreelancerInvoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/projects': {
+      id: '/freelancer/projects'
+      path: '/freelancer/projects'
+      fullPath: '/freelancer/projects'
+      preLoaderRoute: typeof FreelancerProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer/time': {
+      id: '/freelancer/time'
+      path: '/freelancer/time'
+      fullPath: '/freelancer/time'
+      preLoaderRoute: typeof FreelancerTimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lists/': {
+      id: '/lists/'
+      path: '/lists'
+      fullPath: '/lists/'
+      preLoaderRoute: typeof ListsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lists/$listId': {
+      id: '/lists/$listId'
+      path: '/lists/$listId'
+      fullPath: '/lists/$listId'
+      preLoaderRoute: typeof ListsListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/assets': {
+      id: '/shop/assets'
+      path: '/shop/assets'
+      fullPath: '/shop/assets'
+      preLoaderRoute: typeof ShopAssetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/customers': {
+      id: '/shop/customers'
+      path: '/shop/customers'
+      fullPath: '/shop/customers'
+      preLoaderRoute: typeof ShopCustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/dues': {
+      id: '/shop/dues'
+      path: '/shop/dues'
+      fullPath: '/shop/dues'
+      preLoaderRoute: typeof ShopDuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/expenses': {
+      id: '/shop/expenses'
+      path: '/shop/expenses'
+      fullPath: '/shop/expenses'
+      preLoaderRoute: typeof ShopExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/help': {
+      id: '/shop/help'
+      path: '/shop/help'
+      fullPath: '/shop/help'
+      preLoaderRoute: typeof ShopHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/products': {
+      id: '/shop/products'
+      path: '/shop/products'
+      fullPath: '/shop/products'
+      preLoaderRoute: typeof ShopProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/reports': {
+      id: '/shop/reports'
+      path: '/shop/reports'
+      fullPath: '/shop/reports'
+      preLoaderRoute: typeof ShopReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/sales': {
+      id: '/shop/sales'
+      path: '/shop/sales'
+      fullPath: '/shop/sales'
+      preLoaderRoute: typeof ShopSalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/settings': {
+      id: '/shop/settings'
+      path: '/shop/settings'
+      fullPath: '/shop/settings'
+      preLoaderRoute: typeof ShopSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/suppliers': {
+      id: '/shop/suppliers'
+      path: '/shop/suppliers'
+      fullPath: '/shop/suppliers'
+      preLoaderRoute: typeof ShopSuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/$id': {
+      id: '/verify/$id'
+      path: '/verify/$id'
+      fullPath: '/verify/$id'
+      preLoaderRoute: typeof VerifyIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vgf_/$programId': {
+      id: '/vgf_/$programId'
+      path: '/vgf/$programId'
+      fullPath: '/vgf/$programId'
+      preLoaderRoute: typeof VgfProgramIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vgf_/new': {
+      id: '/vgf_/new'
+      path: '/vgf/new'
+      fullPath: '/vgf/new'
+      preLoaderRoute: typeof VgfNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/daily-templates': {
@@ -1599,11 +1585,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDailyTemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/zinipay-webhook': {
-      id: '/api/public/hooks/zinipay-webhook'
-      path: '/api/public/hooks/zinipay-webhook'
-      fullPath: '/api/public/hooks/zinipay-webhook'
-      preLoaderRoute: typeof ApiPublicHooksZinipayWebhookRouteImport
+    '/m/upload/$token': {
+      id: '/m/upload/$token'
+      path: '/m/upload/$token'
+      fullPath: '/m/upload/$token'
+      preLoaderRoute: typeof MUploadTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/print-media_/edit/$id': {
+      id: '/print-media_/edit/$id'
+      path: '/print-media/edit/$id'
+      fullPath: '/print-media/edit/$id'
+      preLoaderRoute: typeof PrintMediaEditIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/storage-cleanup': {
@@ -1611,6 +1604,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/storage-cleanup'
       fullPath: '/api/public/hooks/storage-cleanup'
       preLoaderRoute: typeof ApiPublicHooksStorageCleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/zinipay-webhook': {
+      id: '/api/public/hooks/zinipay-webhook'
+      path: '/api/public/hooks/zinipay-webhook'
+      fullPath: '/api/public/hooks/zinipay-webhook'
+      preLoaderRoute: typeof ApiPublicHooksZinipayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
