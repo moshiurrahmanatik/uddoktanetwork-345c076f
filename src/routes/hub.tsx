@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,373 +6,684 @@ import { AccountGuard } from "@/components/AccountGuard";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
-  ChevronLeft, ChevronRight, ArrowDownCircle, ArrowUpCircle, Wallet, ClipboardCheck,
-  Trash2, Plus, CheckCircle2, Clock, AlertTriangle, Phone, BookOpen,
+  BarChart3, ClipboardList, UserSquare2, Wallet, LayoutDashboard, Search,
+  Phone, User, ChevronRight, TrendingUp, Receipt, AlertCircle, Users, Plus,
 } from "lucide-react";
-import {
-  bn, bnTk, APP_TYPES, APP_TYPE_LABEL, STATUS_FLOW, STATUS_LABEL,
-  type Application, type AppStatus, type LedgerEntry,
-} from "@/lib/applications";
+import { bn, bnTk, APP_TYPE_LABEL, STATUS_LABEL, STATUS_TONE, type Application, type LedgerEntry } from "@/lib/applications";
+import { formatBnDate } from "@/lib/utils";
+import { toast } from "sonner";
+import { AppsPage } from "@/routes/applications";
+import { LedgerPage } from "@/routes/ledger";
+import { ReportsPage } from "@/routes/reports";
+import { CustomersPage } from "@/routes/customers";
+
+type HubTab = "overview" | "customers" | "applications" | "ledger" | "reports";
+
+type CustomerRow = {
+  id: string; user_id: string; name: string; phone: string | null;
+  nid: string | null; birth_reg?: string | null; area?: string | null;
+  notes: string | null; active?: boolean; created_at: string;
+};
 
 export const Route = createFileRoute("/hub")({
   validateSearch: (s: Record<string, unknown>) => ({
-    tab: typeof s.tab === "string" ? s.tab : undefined,
+    tab: (["overview","customers","applications","ledger","reports"].includes(s.tab as string) ? s.tab : "applications") as HubTab,
+    customer: typeof s.customer === "string" ? s.customer : undefined,
+    q: typeof s.q === "string" ? s.q : undefined,
   }),
   head: () => ({
     meta: [
-      { title: "দৈনিক খাতা — আজকের আয়, খরচ ও কাজের হিসাব" },
-      { name: "description", content: "প্রতিদিনের আয়, খরচ, লাভ, বকেয়া আর গ্রাহকের কাজের অগ্রগতি এক পাতায়।" },
+      { title: "দৈনিক খাতা — আবেদন, আয়-ব্যয়, গ্রাহক ও রিপোর্ট" },
+      { name: "description", content: "গ্রাহক CRM, আবেদন ট্র্যাকিং, দৈনিক হিসাব এবং আয়ের রিপোর্ট — সব এক জায়গায় সংযুক্ত।" },
       { property: "og:title", content: "দৈনিক খাতা — উদ্যোক্তা নেটওয়ার্ক" },
-      { property: "og:description", content: "দিনের আয়-ব্যয় ও কাজের হিসাব সহজে রাখুন।" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:description", content: "চারটি মডিউল একসাথে কানেক্টেড ভিউতে।" },
+      { property: "og:url", content: "https://uddoktanetwork.com/hub" },
     ],
+    links: [{ rel: "canonical", href: "https://uddoktanetwork.com/hub" }],
   }),
-  component: () => <AccountGuard allow="udyokta"><KhataPage /></AccountGuard>,
+  component: () => <AccountGuard allow="udyokta"><HubPage /></AccountGuard>,
 });
 
-const EXPENSE_CATS = ["দোকান ভাড়া", "বিদ্যুৎ", "কাগজ-কালি", "ইন্টারনেট", "বেতন", "নাস্তা", "যাতায়াত", "অন্যান্য"];
-const PAY = ["নগদ", "বিকাশ", "নগদ অ্যাপ", "রকেট", "বাকি"];
-const DONE: AppStatus[] = ["approved", "delivered"];
-
-const iso = (d: Date) => {
-  const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return z.toISOString().slice(0, 10);
-};
-const shift = (s: string, n: number) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return iso(d); };
-const bnDay = (s: string) => new Date(s + "T00:00:00").toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long" });
-const income = (e: LedgerEntry) => (e.kind === "expense" ? 0 : Number(e.customer_fee) || 0);
-const cost = (e: LedgerEntry) => (e.kind === "expense" ? Number(e.expense_amount) || 0 : Number(e.govt_fee) || 0);
-
-function KhataPage() {
+function HubPage() {
   const { user } = useAuth();
-  const today = iso(new Date());
-  const [day, setDay] = useState(today);
-  const [entries, setEntries] = useState<LedgerEntry[]>([]);
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [apps, setApps] = useState<Application[]>([]);
+  const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<"in" | "out" | "work">("in");
+  const [query, setQuery] = useState(search.q ?? "");
 
   const load = async () => {
     if (!user) return;
     setLoading(true);
-    const from = shift(day, -6);
-    const [l, a] = await Promise.all([
-      supabase.from("ledger_entries").select("*").eq("user_id", user.id).gte("entry_date", from).lte("entry_date", day).order("created_at", { ascending: false }).limit(1000),
-      supabase.from("applications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(300),
+    const [c, a, l] = await Promise.all([
+      supabase.from("customers").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(2000),
+      supabase.from("applications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(2000),
+      supabase.from("ledger_entries").select("*").eq("user_id", user.id).order("entry_date", { ascending: false }).limit(2000),
     ]);
-    setEntries((l.data ?? []) as LedgerEntry[]);
+    setCustomers((c.data ?? []) as CustomerRow[]);
     setApps((a.data ?? []) as Application[]);
+    setLedger((l.data ?? []) as LedgerEntry[]);
     setLoading(false);
   };
-  useEffect(() => { load(); }, [user, day]);
 
-  const dayEntries = entries.filter((e) => e.entry_date === day);
-  const stats = useMemo(() => {
-    const inc = dayEntries.reduce((s, e) => s + income(e), 0);
-    const exp = dayEntries.reduce((s, e) => s + cost(e), 0);
-    const due = dayEntries.reduce((s, e) => s + (Number(e.due_amount) || 0), 0);
-    return { inc, exp, profit: inc - exp, due, cash: inc - due };
-  }, [dayEntries]);
+  useEffect(() => { load(); }, [user]);
 
-  const week = useMemo(() => Array.from({ length: 7 }, (_, i) => {
-    const d = shift(day, i - 6);
-    const es = entries.filter((e) => e.entry_date === d);
-    const inc = es.reduce((s, e) => s + income(e), 0);
-    const exp = es.reduce((s, e) => s + cost(e), 0);
-    return { d, inc, exp };
-  }), [entries, day]);
-  const maxW = Math.max(1, ...week.map((w) => Math.max(w.inc, w.exp)));
+  const setTab = (tab: HubTab) => navigate({ to: "/hub", search: ((p: Record<string, unknown>) => ({ ...p, tab })) as never });
+  const openCustomer = (id: string) => navigate({ to: "/hub", search: ((p: Record<string, unknown>) => ({ ...p, customer: id })) as never });
+  const closeCustomer = () => navigate({ to: "/hub", search: ((p: Record<string, unknown>) => ({ ...p, customer: undefined })) as never });
 
-  const pending = apps.filter((a) => !DONE.includes(a.status as AppStatus));
-  const doneToday = apps.filter((a) => DONE.includes(a.status as AppStatus) && a.updated_at?.slice(0, 10) === day).length;
-  const newToday = apps.filter((a) => a.created_at.slice(0, 10) === day).length;
+  // Aggregate per customer
+  const customerAgg = useMemo(() => {
+    const map = new Map<string, { apps: Application[]; ledger: LedgerEntry[]; totalFee: number; totalDue: number; lastDate: string }>();
+    for (const c of customers) map.set(c.id, { apps: [], ledger: [], totalFee: 0, totalDue: 0, lastDate: "" });
+    for (const a of apps) {
+      if (!a.customer_id) continue;
+      const bucket = map.get(a.customer_id);
+      if (!bucket) continue;
+      bucket.apps.push(a);
+      bucket.totalFee += Number(a.customer_fee || 0);
+      if (!a.paid) bucket.totalDue += Number(a.customer_fee || 0);
+      if (a.created_at > bucket.lastDate) bucket.lastDate = a.created_at;
+    }
+    for (const e of ledger) {
+      if (!e.application_id) continue;
+      const app = apps.find((x) => x.id === e.application_id);
+      if (!app?.customer_id) continue;
+      const bucket = map.get(app.customer_id);
+      if (bucket) bucket.ledger.push(e);
+    }
+    return map;
+  }, [customers, apps, ledger]);
 
-  const advance = async (a: Application) => {
-    const i = STATUS_FLOW.indexOf(a.status as AppStatus);
-    const next = STATUS_FLOW[Math.min(i + 1, STATUS_FLOW.length - 1)];
-    const { error } = await supabase.from("applications").update({ status: next }).eq("id", a.id);
-    if (error) return toast.error(error.message);
-    toast.success(`${a.applicant_name}: ${STATUS_LABEL[next]}`);
-    load();
-  };
-  const del = async (id: string) => {
-    if (!confirm("এই হিসাবটি মুছবেন?")) return;
-    const { error } = await supabase.from("ledger_entries").delete().eq("id", id);
-    if (error) return toast.error(error.message);
-    load();
-  };
+  // Global search filter
+  const q = query.trim().toLowerCase();
+  const matchesQuery = (c: CustomerRow) => !q ||
+    c.name.toLowerCase().includes(q) ||
+    (c.phone ?? "").includes(q) ||
+    (c.nid ?? "").includes(q);
+
+  const filteredCustomers = customers.filter(matchesQuery);
+
+  // KPI
+  const today = new Date().toISOString().slice(0, 10);
+  const todayLedger = ledger.filter((e) => e.entry_date === today);
+  const todayIncome = todayLedger.filter((e) => e.kind === "service").reduce((s, e) => s + Number(e.customer_fee || 0) - Number(e.govt_fee || 0), 0);
+  const totalDue = apps.filter((a) => !a.paid).reduce((s, a) => s + Number(a.customer_fee || 0), 0);
+  const activeApps = apps.filter((a) => a.status !== "delivered").length;
+  const activeCustomers = customers.filter((c) => c.active !== false).length;
+
+  const selectedCustomer = search.customer ? customers.find((c) => c.id === search.customer) ?? null : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 pb-10">
-      {/* Header + date */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-2xl bg-primary text-primary-foreground"><BookOpen className="size-5" /></div>
-          <div>
-            <h1 className="text-2xl font-bold">দৈনিক খাতা</h1>
-            <p className="text-sm text-muted-foreground">{bnDay(day)}</p>
+    <div className="space-y-4 pb-8">
+      {/* Hero KPI */}
+      <div className="hero-mesh relative rounded-3xl p-5 shadow-glow sm:p-7">
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-foreground/15 text-primary-foreground backdrop-blur">
+              <LayoutDashboard className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold sm:text-2xl">দৈনিক খাতা</h1>
+              <p className="text-xs opacity-90 sm:text-sm">আবেদন · আয়-ব্যয় · গ্রাহক · রিপোর্ট — প্রতিদিনের হিসাব এক জায়গায়</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <KpiTile icon={<TrendingUp className="h-4 w-4" />} label="আজকের আয়" value={bnTk(todayIncome)} />
+            <KpiTile icon={<AlertCircle className="h-4 w-4" />} label="মোট বকেয়া" value={bnTk(totalDue)} />
+            <KpiTile icon={<ClipboardList className="h-4 w-4" />} label="চলমান আবেদন" value={bn(activeApps)} />
+            <KpiTile icon={<Users className="h-4 w-4" />} label="সক্রিয় গ্রাহক" value={bn(activeCustomers)} />
           </div>
         </div>
-        <div className="flex items-center gap-1 rounded-full border bg-card p-1">
-          <Button size="icon" variant="ghost" className="rounded-full" onClick={() => setDay(shift(day, -1))}><ChevronLeft className="size-4" /></Button>
-          <input type="date" value={day} max={today} onChange={(e) => e.target.value && setDay(e.target.value)} className="bg-transparent px-2 text-sm outline-none" />
-          <Button size="icon" variant="ghost" className="rounded-full" disabled={day >= today} onClick={() => setDay(shift(day, 1))}><ChevronRight className="size-4" /></Button>
-          {day !== today && <Button size="sm" variant="secondary" className="rounded-full" onClick={() => setDay(today)}>আজ</Button>}
-        </div>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="আয়" value={bnTk(stats.inc)} icon={ArrowDownCircle} tone="text-primary" />
-        <Stat label="খরচ" value={bnTk(stats.exp)} icon={ArrowUpCircle} tone="text-destructive" />
-        <Stat label="নিট লাভ" value={bnTk(stats.profit)} icon={Wallet} tone={stats.profit >= 0 ? "text-primary" : "text-destructive"} big />
-        <Stat label="বাকি পাওনা" value={bnTk(stats.due)} icon={AlertTriangle} tone="text-muted-foreground" sub={`হাতে এসেছে ${bnTk(stats.cash)}`} />
-      </div>
+      {/* Global search */}
+      <Card className="p-2 flex items-center gap-2">
+        <Search className="h-4 w-4 text-muted-foreground ml-2" />
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="গ্রাহকের নাম, মোবাইল বা NID খুঁজুন…"
+          className="border-0 focus-visible:ring-0 shadow-none"
+        />
+      </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-5">
-          {/* Quick entry */}
-          <Card className="p-4">
-            <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl bg-muted p-1">
-              {([["in", "+ আয়"], ["out", "− খরচ"], ["work", "+ নতুন কাজ"]] as const).map(([k, l]) => (
-                <button key={k} onClick={() => setMode(k)} className={`rounded-lg py-2 text-sm font-semibold transition ${mode === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{l}</button>
-              ))}
-            </div>
-            {mode === "in" && <IncomeForm day={day} onDone={load} />}
-            {mode === "out" && <ExpenseForm day={day} onDone={load} />}
-            {mode === "work" && <WorkForm onDone={load} />}
-          </Card>
+      {/* Tabs */}
+      <Tabs value={search.tab} onValueChange={(v) => setTab(v as HubTab)}>
+        <TabsList className="grid w-full grid-cols-5 h-auto p-1">
+          <TabTrig value="applications" icon={<ClipboardList className="h-4 w-4" />} label="আবেদন" />
+          <TabTrig value="ledger" icon={<Wallet className="h-4 w-4" />} label="হিসাব" />
+          <TabTrig value="overview" icon={<LayoutDashboard className="h-4 w-4" />} label="সারাংশ" />
+          <TabTrig value="customers" icon={<UserSquare2 className="h-4 w-4" />} label="গ্রাহক" />
+          <TabTrig value="reports" icon={<BarChart3 className="h-4 w-4" />} label="রিপোর্ট" />
+        </TabsList>
 
-          {/* Day entries */}
-          <Card className="p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">দিনের লেনদেন</h2>
-              <span className="text-xs text-muted-foreground">{bn(dayEntries.length)}টি</span>
-            </div>
-            {loading ? <p className="py-6 text-center text-sm text-muted-foreground">লোড হচ্ছে…</p> :
-              dayEntries.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">এই দিনে কোনো লেনদেন নেই। উপরে থেকে যোগ করুন।</p> : (
-              <ul className="divide-y">
-                {dayEntries.map((e) => {
-                  const isExp = e.kind === "expense";
-                  return (
-                    <li key={e.id} className="flex items-center gap-3 py-2.5">
-                      <div className={`grid size-9 shrink-0 place-items-center rounded-full ${isExp ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}>
-                        {isExp ? <ArrowUpCircle className="size-4" /> : <ArrowDownCircle className="size-4" />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{e.label}{e.customer_name ? ` · ${e.customer_name}` : ""}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {e.notes || (isExp ? "খরচ" : "আয়")}
-                          {Number(e.due_amount) > 0 && <span className="ml-2 text-destructive">বাকি {bnTk(Number(e.due_amount))}</span>}
-                        </p>
-                      </div>
-                      <span className={`font-semibold tabular-nums ${isExp ? "text-destructive" : "text-primary"}`}>
-                        {isExp ? "−" : "+"}{bnTk(isExp ? cost(e) : income(e))}
-                      </span>
-                      <Button size="icon" variant="ghost" onClick={() => del(e.id)}><Trash2 className="size-4 text-muted-foreground" /></Button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
-        </div>
+        {loading ? (
+          <p className="text-sm text-muted-foreground p-6 text-center">লোড হচ্ছে…</p>
+        ) : (
+          <>
+            <TabsContent value="overview" className="mt-4">
+              <OverviewTab customers={customers} apps={apps} ledger={ledger} customerAgg={customerAgg} onOpenCustomer={openCustomer} />
+            </TabsContent>
+            <TabsContent value="customers" className="mt-4">
+              <CustomersPage />
+            </TabsContent>
+            <TabsContent value="applications" className="mt-4">
+              <AppsPage />
+            </TabsContent>
+            <TabsContent value="ledger" className="mt-4">
+              <LedgerPage />
+            </TabsContent>
+            <TabsContent value="reports" className="mt-4">
+              <ReportsPage />
+            </TabsContent>
+          </>
+        )}
+      </Tabs>
 
-        <div className="space-y-5">
-          {/* Work progress */}
-          <Card className="p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck className="size-4" /> কাজের অগ্রগতি</h2>
-              <Link to="/applications" className="text-xs text-primary">সব দেখুন</Link>
-            </div>
-            <div className="mb-4 grid grid-cols-3 gap-2 text-center">
-              <Mini n={newToday} l="নতুন" />
-              <Mini n={pending.length} l="চলমান" />
-              <Mini n={doneToday} l="সম্পন্ন" />
-            </div>
-            {pending.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">কোনো কাজ বাকি নেই 🎉</p> : (
-              <ul className="max-h-[420px] space-y-2 overflow-y-auto">
-                {pending.slice(0, 30).map((a) => {
-                  const late = a.expected_date && a.expected_date < today;
-                  return (
-                    <li key={a.id} className={`rounded-xl border p-3 ${late ? "border-destructive/50 bg-destructive/5" : ""}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{a.applicant_name}</p>
-                          <p className="text-xs text-muted-foreground">{a.custom_type || APP_TYPE_LABEL[a.app_type] || a.app_type}</p>
-                        </div>
-                        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px]">{STATUS_LABEL[a.status as AppStatus] ?? a.status}</span>
-                      </div>
-                      <div className="mt-2 flex items-center gap-2">
-                        {late && <span className="flex items-center gap-1 text-[11px] text-destructive"><Clock className="size-3" /> দেরি</span>}
-                        {a.applicant_phone && <a href={`tel:${a.applicant_phone}`} className="text-muted-foreground"><Phone className="size-3.5" /></a>}
-                        <Button size="sm" variant="secondary" className="ml-auto h-7 gap-1 text-xs" onClick={() => advance(a)}>
-                          <CheckCircle2 className="size-3.5" /> পরের ধাপ
-                        </Button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
-
-          {/* 7 days */}
-          <Card className="p-4">
-            <h2 className="mb-3 font-semibold">শেষ ৭ দিন</h2>
-            <div className="flex h-36 items-end gap-2">
-              {week.map((w) => (
-                <button key={w.d} onClick={() => setDay(w.d)} className="flex flex-1 flex-col items-center gap-1">
-                  <div className="flex h-28 w-full items-end justify-center gap-0.5">
-                    <div className="w-1/2 rounded-t bg-primary" style={{ height: `${(w.inc / maxW) * 100}%` }} />
-                    <div className="w-1/2 rounded-t bg-destructive/70" style={{ height: `${(w.exp / maxW) * 100}%` }} />
-                  </div>
-                  <span className={`text-[10px] ${w.d === day ? "font-bold text-foreground" : "text-muted-foreground"}`}>
-                    {new Date(w.d + "T00:00:00").toLocaleDateString("bn-BD", { weekday: "short" })}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-primary" /> আয়</span>
-              <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-destructive/70" /> খরচ</span>
-              <span className="ml-auto">৭ দিনের লাভ {bnTk(week.reduce((s, w) => s + w.inc - w.exp, 0))}</span>
-            </div>
-          </Card>
-        </div>
-      </div>
+      {/* Customer Drawer */}
+      <Sheet open={!!selectedCustomer} onOpenChange={(o) => !o && closeCustomer()}>
+        <SheetContent className="w-full sm:max-w-[560px] overflow-y-auto">
+          {selectedCustomer && (
+            <CustomerDrawer
+              customer={selectedCustomer}
+              apps={customerAgg.get(selectedCustomer.id)?.apps ?? []}
+              ledger={customerAgg.get(selectedCustomer.id)?.ledger ?? []}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
 
-function Stat({ label, value, icon: Icon, tone, sub, big }: { label: string; value: string; icon: typeof Wallet; tone: string; sub?: string; big?: boolean }) {
+function KpiTile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <Card className={`p-4 ${big ? "border-primary/40 bg-primary/5" : ""}`}>
-      <div className="flex items-center justify-between text-sm text-muted-foreground">{label}<Icon className={`size-4 ${tone}`} /></div>
-      <p className={`mt-1 text-2xl font-bold tabular-nums ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+    <div className="rounded-2xl bg-primary-foreground/15 backdrop-blur p-3">
+      <div className="flex items-center gap-1.5 text-[11px] opacity-90 mb-1">{icon}{label}</div>
+      <div className="text-lg font-bold sm:text-xl">{value}</div>
+    </div>
+  );
+}
+
+function TabTrig({ value, icon, label }: { value: string; icon: React.ReactNode; label: string }) {
+  return (
+    <TabsTrigger value={value} className="flex flex-col gap-0.5 py-2 px-1 text-[11px] sm:flex-row sm:text-sm sm:gap-2">
+      {icon}<span>{label}</span>
+    </TabsTrigger>
+  );
+}
+
+// ---------- Overview Tab ----------
+function OverviewTab({
+  customers, apps, ledger, customerAgg, onOpenCustomer,
+}: {
+  customers: CustomerRow[]; apps: Application[]; ledger: LedgerEntry[];
+  customerAgg: Map<string, { apps: Application[]; totalFee: number; totalDue: number; lastDate: string }>;
+  onOpenCustomer: (id: string) => void;
+}) {
+  const topCustomers = [...customers]
+    .map((c) => ({ c, agg: customerAgg.get(c.id) }))
+    .filter((x) => x.agg && x.agg.apps.length > 0)
+    .sort((a, b) => (b.agg!.totalFee) - (a.agg!.totalFee))
+    .slice(0, 5);
+
+  const recentApps = apps.slice(0, 5);
+  const recentLedger = ledger.slice(0, 5);
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold">শীর্ষ গ্রাহক</h3>
+          <Badge variant="secondary" className="text-[10px]">আয় অনুসারে</Badge>
+        </div>
+        {topCustomers.length === 0 ? (
+          <p className="text-sm text-muted-foreground">এখনও কোনো ডেটা নেই</p>
+        ) : (
+          <div className="space-y-2">
+            {topCustomers.map(({ c, agg }) => (
+              <button key={c.id} onClick={() => onOpenCustomer(c.id)}
+                className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors">
+                <div className="h-9 w-9 rounded-full bg-primary/15 text-primary flex items-center justify-center font-semibold text-sm">
+                  {c.name.slice(0, 1)}
+                </div>
+                <div className="flex-1 text-left min-w-0">
+                  <div className="font-medium text-sm truncate">{c.name}</div>
+                  <div className="text-[11px] text-muted-foreground">{bn(agg!.apps.length)} আবেদন · {bnTk(agg!.totalFee)}</div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              </button>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-4">
+        <h3 className="font-semibold mb-3">সাম্প্রতিক আবেদন</h3>
+        {recentApps.length === 0 ? (
+          <p className="text-sm text-muted-foreground">আবেদন নেই</p>
+        ) : (
+          <div className="space-y-2">
+            {recentApps.map((a) => (
+              <div key={a.id} className="p-2 rounded-lg border border-border">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-sm truncate">{a.applicant_name}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${STATUS_TONE[a.status]}`}>{STATUS_LABEL[a.status]}</span>
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
+                  {APP_TYPE_LABEL[a.app_type] ?? a.app_type} · {formatBnDate(a.created_at.slice(0, 10))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-4 md:col-span-2">
+        <h3 className="font-semibold mb-3">সাম্প্রতিক লেনদেন</h3>
+        {recentLedger.length === 0 ? (
+          <p className="text-sm text-muted-foreground">লেনদেন নেই</p>
+        ) : (
+          <div className="divide-y divide-border">
+            {recentLedger.map((e) => (
+              <div key={e.id} className="py-2 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium truncate">{e.label}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {formatBnDate(e.entry_date)} · {e.kind === "service" ? "সেবা" : "খরচ"}
+                    {e.customer_name && ` · ${e.customer_name}`}
+                  </div>
+                </div>
+                <div className={`text-sm font-semibold ${e.kind === "service" ? "text-emerald-600" : "text-rose-600"}`}>
+                  {e.kind === "service" ? "+" : "−"}{bnTk(e.kind === "service" ? e.customer_fee : e.expense_amount)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Customers Tab ----------
+function CustomersTab({
+  customers, agg, onOpen, onRefresh,
+}: {
+  customers: CustomerRow[];
+  agg: Map<string, { apps: Application[]; totalFee: number; totalDue: number; lastDate: string }>;
+  onOpen: (id: string) => void;
+  onRefresh: () => void;
+}) {
+  const { user } = useAuth();
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+
+  const create = async () => {
+    if (!user || !newName.trim()) return;
+    const { error } = await supabase.from("customers").insert({
+      user_id: user.id, name: newName.trim(), phone: newPhone.trim() || null,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("গ্রাহক যোগ হয়েছে");
+    setNewName(""); setNewPhone(""); setAdding(false);
+    onRefresh();
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">মোট {bn(customers.length)} জন</p>
+        <Button size="sm" onClick={() => setAdding((v) => !v)}>
+          <Plus className="h-4 w-4 mr-1" /> নতুন গ্রাহক
+        </Button>
+      </div>
+      {adding && (
+        <Card className="p-3 space-y-2">
+          <Input placeholder="নাম" value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <Input placeholder="মোবাইল (ঐচ্ছিক)" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
+          <div className="flex gap-2">
+            <Button size="sm" onClick={create}>সংরক্ষণ</Button>
+            <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>বাতিল</Button>
+          </div>
+        </Card>
+      )}
+      {customers.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-muted-foreground">কোনো গ্রাহক নেই</Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {customers.map((c) => {
+            const a = agg.get(c.id);
+            const hasDue = (a?.totalDue ?? 0) > 0;
+            return (
+              <button key={c.id} onClick={() => onOpen(c.id)}
+                className="card-premium text-left p-4 hover:border-primary/60 transition-colors">
+                <div className="flex items-start gap-3">
+                  <div className="h-11 w-11 rounded-full bg-primary/15 text-primary flex items-center justify-center font-semibold">
+                    {c.name.slice(0, 1)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold truncate">{c.name}</span>
+                      {hasDue && <span className="h-2 w-2 rounded-full bg-amber-500" title="বকেয়া" />}
+                    </div>
+                    {c.phone && (
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
+                        <Phone className="h-3 w-3" />{c.phone}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 mt-2">
+                      <Badge variant="secondary" className="text-[10px]">{bn(a?.apps.length ?? 0)} আবেদন</Badge>
+                      {hasDue && <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">বকেয়া {bnTk(a!.totalDue)}</Badge>}
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Applications Tab ----------
+function ApplicationsTab({
+  apps, customers, onOpenCustomer,
+}: {
+  apps: Application[]; customers: CustomerRow[]; onOpenCustomer: (id: string) => void;
+}) {
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const filtered = statusFilter === "all" ? apps : apps.filter((a) => a.status === statusFilter);
+  const customerName = (id: string | null) => id ? customers.find((c) => c.id === id)?.name : null;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2 items-center">
+        <p className="text-sm text-muted-foreground flex-1">মোট {bn(filtered.length)} টি</p>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
+          className="text-xs border rounded-md px-2 py-1 bg-background">
+          <option value="all">সব স্ট্যাটাস</option>
+          {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <Link to="/applications" className="text-xs text-primary hover:underline">পুরনো ইউআই</Link>
+      </div>
+      {filtered.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-muted-foreground">আবেদন নেই</Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {filtered.map((a) => {
+            const cname = customerName(a.customer_id ?? null);
+            return (
+              <Card key={a.id} className="p-4 hover:shadow-md transition-shadow">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold truncate">{a.applicant_name}</div>
+                    <div className="text-[11px] text-muted-foreground">{APP_TYPE_LABEL[a.app_type] ?? a.app_type}</div>
+                  </div>
+                  <span className={`text-[10px] px-2 py-0.5 rounded ${STATUS_TONE[a.status]}`}>{STATUS_LABEL[a.status]}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
+                  {a.applicant_phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" />{a.applicant_phone}</span>}
+                  {a.expected_date && <span>ডেলিভারি: {formatBnDate(a.expected_date)}</span>}
+                  <span>ফি: {bnTk(a.customer_fee)}</span>
+                  {!a.paid && <span className="text-amber-600">বকেয়া</span>}
+                </div>
+                {a.customer_id && cname && (
+                  <button onClick={() => onOpenCustomer(a.customer_id!)}
+                    className="mt-2 text-xs text-primary hover:underline inline-flex items-center gap-1">
+                    <User className="h-3 w-3" />{cname}-এর প্রোফাইল
+                  </button>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Ledger Tab ----------
+function LedgerTab({
+  entries, apps, onOpenCustomer,
+}: {
+  entries: LedgerEntry[]; apps: Application[]; onOpenCustomer: (id: string) => void;
+}) {
+  const [dateFilter, setDateFilter] = useState<string>("");
+  const filtered = dateFilter ? entries.filter((e) => e.entry_date === dateFilter) : entries;
+  const totalIn = filtered.filter((e) => e.kind === "service").reduce((s, e) => s + Number(e.customer_fee || 0), 0);
+  const totalOut = filtered.filter((e) => e.kind === "expense").reduce((s, e) => s + Number(e.expense_amount || 0), 0);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2 items-center">
+        <Input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} className="w-auto text-sm" />
+        {dateFilter && <Button size="sm" variant="ghost" onClick={() => setDateFilter("")}>রিসেট</Button>}
+        <Link to="/ledger" className="ml-auto text-xs text-primary hover:underline">পুরনো ইউআই</Link>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Card className="p-3 bg-emerald-500/5">
+          <div className="text-[11px] text-muted-foreground">মোট আয়</div>
+          <div className="text-lg font-bold text-emerald-600">{bnTk(totalIn)}</div>
+        </Card>
+        <Card className="p-3 bg-rose-500/5">
+          <div className="text-[11px] text-muted-foreground">মোট খরচ</div>
+          <div className="text-lg font-bold text-rose-600">{bnTk(totalOut)}</div>
+        </Card>
+      </div>
+      {filtered.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-muted-foreground">কোনো লেনদেন নেই</Card>
+      ) : (
+        <Card className="divide-y divide-border">
+          {filtered.slice(0, 100).map((e) => {
+            const app = e.application_id ? apps.find((a) => a.id === e.application_id) : null;
+            return (
+              <div key={e.id} className="p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium truncate">{e.label}</div>
+                  <div className="text-[11px] text-muted-foreground flex flex-wrap gap-2">
+                    <span>{formatBnDate(e.entry_date)}</span>
+                    {e.customer_name && <span>· {e.customer_name}</span>}
+                    {!e.paid && e.kind === "service" && <span className="text-amber-600">· বকেয়া {bnTk(e.due_amount)}</span>}
+                    {app?.customer_id && (
+                      <button onClick={() => onOpenCustomer(app.customer_id!)} className="text-primary hover:underline">
+                        · প্রোফাইল দেখুন
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className={`text-sm font-semibold whitespace-nowrap ${e.kind === "service" ? "text-emerald-600" : "text-rose-600"}`}>
+                  {e.kind === "service" ? "+" : "−"}{bnTk(e.kind === "service" ? e.customer_fee : e.expense_amount)}
+                </div>
+              </div>
+            );
+          })}
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// ---------- Reports Tab ----------
+function ReportsTab({ ledger, apps }: { ledger: LedgerEntry[]; apps: Application[] }) {
+  const [range, setRange] = useState<"7d" | "30d" | "all">("30d");
+  const now = Date.now();
+  const cutoff = range === "7d" ? now - 7 * 86400000 : range === "30d" ? now - 30 * 86400000 : 0;
+  const filtered = ledger.filter((e) => new Date(e.entry_date).getTime() >= cutoff);
+  const income = filtered.filter((e) => e.kind === "service").reduce((s, e) => s + Number(e.customer_fee || 0), 0);
+  const gov = filtered.filter((e) => e.kind === "service").reduce((s, e) => s + Number(e.govt_fee || 0), 0);
+  const expense = filtered.filter((e) => e.kind === "expense").reduce((s, e) => s + Number(e.expense_amount || 0), 0);
+  const net = income - gov - expense;
+
+  const byType: Record<string, { count: number; fee: number }> = {};
+  const inRange = apps.filter((a) => new Date(a.created_at).getTime() >= cutoff);
+  for (const a of inRange) {
+    const k = APP_TYPE_LABEL[a.app_type] ?? a.app_type;
+    byType[k] ??= { count: 0, fee: 0 };
+    byType[k].count += 1;
+    byType[k].fee += Number(a.customer_fee || 0);
+  }
+  const top = Object.entries(byType).sort((a, b) => b[1].fee - a[1].fee).slice(0, 8);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        {(["7d","30d","all"] as const).map((r) => (
+          <button key={r} onClick={() => setRange(r)}
+            className={`text-xs px-3 py-1.5 rounded-md ${range === r ? "bg-primary text-primary-foreground" : "border"}`}>
+            {r === "7d" ? "৭ দিন" : r === "30d" ? "৩০ দিন" : "সব"}
+          </button>
+        ))}
+        <Link to="/reports" className="ml-auto text-xs text-primary hover:underline">বিস্তারিত রিপোর্ট</Link>
+      </div>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <StatCard label="মোট গ্রাহক ফি" value={bnTk(income)} tone="emerald" />
+        <StatCard label="সরকারি ফি" value={bnTk(gov)} tone="slate" />
+        <StatCard label="খরচ" value={bnTk(expense)} tone="rose" />
+        <StatCard label="নেট লাভ" value={bnTk(net)} tone={net >= 0 ? "emerald" : "rose"} />
+      </div>
+      <Card className="p-4">
+        <h3 className="font-semibold mb-3">সেবা অনুসারে আয়</h3>
+        {top.length === 0 ? (
+          <p className="text-sm text-muted-foreground">ডেটা নেই</p>
+        ) : (
+          <div className="space-y-2">
+            {top.map(([name, v]) => {
+              const max = top[0][1].fee || 1;
+              const pct = (v.fee / max) * 100;
+              return (
+                <div key={name}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="truncate">{name}</span>
+                    <span className="text-muted-foreground">{bn(v.count)} টি · {bnTk(v.fee)}</span>
+                  </div>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function StatCard({ label, value, tone }: { label: string; value: string; tone: "emerald" | "rose" | "slate" }) {
+  const bgClass = tone === "emerald" ? "bg-emerald-500/5" : tone === "rose" ? "bg-rose-500/5" : "bg-muted";
+  const textClass = tone === "emerald" ? "text-emerald-600" : tone === "rose" ? "text-rose-600" : "text-foreground";
+  return (
+    <Card className={`p-3 ${bgClass}`}>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className={`text-lg font-bold ${textClass}`}>{value}</div>
     </Card>
   );
 }
-const Mini = ({ n, l }: { n: number; l: string }) => (
-  <div className="rounded-xl bg-muted p-2"><p className="text-lg font-bold">{bn(n)}</p><p className="text-[11px] text-muted-foreground">{l}</p></div>
-);
 
-function Chips({ items, value, onChange }: { items: string[]; value: string; onChange: (v: string) => void }) {
+// ---------- Customer Drawer ----------
+function CustomerDrawer({
+  customer, apps, ledger,
+}: {
+  customer: CustomerRow; apps: Application[]; ledger: LedgerEntry[];
+}) {
+  const totalFee = apps.reduce((s, a) => s + Number(a.customer_fee || 0), 0);
+  const totalDue = apps.filter((a) => !a.paid).reduce((s, a) => s + Number(a.customer_fee || 0), 0);
+  const totalIn = ledger.filter((e) => e.kind === "service").reduce((s, e) => s + Number(e.customer_fee || 0), 0);
+
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {items.map((c) => (
-        <button key={c} type="button" onClick={() => onChange(c)} className={`rounded-full border px-3 py-1 text-xs ${value === c ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}>{c}</button>
-      ))}
-    </div>
+    <>
+      <SheetHeader className="mb-4">
+        <div className="flex items-center gap-3">
+          <div className="h-12 w-12 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-lg">
+            {customer.name.slice(0, 1)}
+          </div>
+          <div>
+            <SheetTitle className="text-left">{customer.name}</SheetTitle>
+            {customer.phone && (
+              <div className="text-xs text-muted-foreground flex items-center gap-1">
+                <Phone className="h-3 w-3" />{customer.phone}
+              </div>
+            )}
+          </div>
+        </div>
+      </SheetHeader>
+
+      <div className="grid grid-cols-3 gap-2 mb-4">
+        <StatCard label="মোট আবেদন" value={bn(apps.length)} tone="slate" />
+        <StatCard label="মোট আয়" value={bnTk(totalIn || totalFee)} tone="emerald" />
+        <StatCard label="বকেয়া" value={bnTk(totalDue)} tone={totalDue > 0 ? "rose" : "slate"} />
+      </div>
+
+      <Tabs defaultValue="apps">
+        <TabsList className="grid grid-cols-3 w-full">
+          <TabsTrigger value="apps">আবেদন</TabsTrigger>
+          <TabsTrigger value="ledger">লেনদেন</TabsTrigger>
+          <TabsTrigger value="profile">প্রোফাইল</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="apps" className="mt-3 space-y-2">
+          {apps.length === 0 ? <p className="text-sm text-muted-foreground text-center py-4">আবেদন নেই</p> : apps.map((a) => (
+            <div key={a.id} className="p-3 rounded-lg border border-border">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="font-medium text-sm">{APP_TYPE_LABEL[a.app_type] ?? a.app_type}</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded ${STATUS_TONE[a.status]}`}>{STATUS_LABEL[a.status]}</span>
+              </div>
+              <div className="text-[11px] text-muted-foreground flex flex-wrap gap-2">
+                <span>{formatBnDate(a.created_at.slice(0, 10))}</span>
+                <span>ফি {bnTk(a.customer_fee)}</span>
+                {!a.paid && <span className="text-amber-600">বকেয়া</span>}
+              </div>
+            </div>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="ledger" className="mt-3 space-y-2">
+          {ledger.length === 0 ? <p className="text-sm text-muted-foreground text-center py-4">লেনদেন নেই</p> : ledger.map((e) => (
+            <div key={e.id} className="p-3 rounded-lg border border-border flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-sm font-medium truncate">{e.label}</div>
+                <div className="text-[11px] text-muted-foreground">{formatBnDate(e.entry_date)}</div>
+              </div>
+              <div className={`text-sm font-semibold ${e.kind === "service" ? "text-emerald-600" : "text-rose-600"}`}>
+                {e.kind === "service" ? "+" : "−"}{bnTk(e.kind === "service" ? e.customer_fee : e.expense_amount)}
+              </div>
+            </div>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="profile" className="mt-3 space-y-2 text-sm">
+          <Row label="নাম" value={customer.name} />
+          <Row label="মোবাইল" value={customer.phone ?? "—"} />
+          <Row label="NID" value={customer.nid ?? "—"} />
+          {customer.area && <Row label="এলাকা" value={customer.area} />}
+          <Row label="যোগ হয়েছে" value={formatBnDate(customer.created_at.slice(0, 10))} />
+          <div className="pt-2">
+            <Link to="/customer/$customerId" params={{ customerId: customer.id }}
+              className="text-xs text-primary hover:underline inline-flex items-center gap-1">
+              পূর্ণ প্রোফাইল খুলুন <ChevronRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </TabsContent>
+      </Tabs>
+    </>
   );
 }
 
-function IncomeForm({ day, onDone }: { day: string; onDone: () => void }) {
-  const { user } = useAuth();
-  const [label, setLabel] = useState("");
-  const [name, setName] = useState("");
-  const [fee, setFee] = useState("");
-  const [cost, setCost] = useState("");
-  const [pay, setPay] = useState("নগদ");
-  const [due, setDue] = useState("");
-  const [busy, setBusy] = useState(false);
-  const save = async () => {
-    const f = Number(fee);
-    if (!user || !label.trim() || !(f > 0)) return toast.error("কাজের নাম ও টাকা দিন");
-    setBusy(true);
-    const d = pay === "বাকি" ? f : Math.min(Number(due) || 0, f);
-    const { error } = await supabase.from("ledger_entries").insert({
-      user_id: user.id, kind: "service", label: label.trim(), customer_name: name.trim() || null,
-      customer_fee: f, govt_fee: Number(cost) || 0, due_amount: d, paid: d === 0, entry_date: day, notes: pay,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("আয় যোগ হয়েছে");
-    setLabel(""); setName(""); setFee(""); setCost(""); setDue(""); onDone();
-  };
+function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Input placeholder="কী কাজ? (যেমন: NID কপি, ফটোকপি)" value={label} onChange={(e) => setLabel(e.target.value)} />
-        <Input placeholder="গ্রাহকের নাম (ঐচ্ছিক)" value={name} onChange={(e) => setName(e.target.value)} />
-        <Input type="number" inputMode="numeric" placeholder="গ্রাহক থেকে নেওয়া ৳" value={fee} onChange={(e) => setFee(e.target.value)} />
-        <Input type="number" inputMode="numeric" placeholder="সরকারি ফি / খরচ ৳ (ঐচ্ছিক)" value={cost} onChange={(e) => setCost(e.target.value)} />
-      </div>
-      <Chips items={PAY} value={pay} onChange={setPay} />
-      {pay !== "বাকি" && <Input type="number" inputMode="numeric" placeholder="আংশিক বাকি থাকলে ৳ (ঐচ্ছিক)" value={due} onChange={(e) => setDue(e.target.value)} />}
-      <Button className="w-full" disabled={busy} onClick={save}><Plus className="size-4" /> আয় যোগ করুন</Button>
-    </div>
-  );
-}
-
-function ExpenseForm({ day, onDone }: { day: string; onDone: () => void }) {
-  const { user } = useAuth();
-  const [cat, setCat] = useState(EXPENSE_CATS[0]);
-  const [amt, setAmt] = useState("");
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const save = async () => {
-    const a = Number(amt);
-    if (!user || !(a > 0)) return toast.error("টাকার পরিমাণ দিন");
-    setBusy(true);
-    const { error } = await supabase.from("ledger_entries").insert({
-      user_id: user.id, kind: "expense", label: cat, expense_amount: a, paid: true, entry_date: day, notes: note.trim() || null,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("খরচ যোগ হয়েছে");
-    setAmt(""); setNote(""); onDone();
-  };
-  return (
-    <div className="space-y-3">
-      <Chips items={EXPENSE_CATS} value={cat} onChange={setCat} />
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Input type="number" inputMode="numeric" placeholder="কত টাকা ৳" value={amt} onChange={(e) => setAmt(e.target.value)} />
-        <Input placeholder="নোট (ঐচ্ছিক)" value={note} onChange={(e) => setNote(e.target.value)} />
-      </div>
-      <Button variant="destructive" className="w-full" disabled={busy} onClick={save}><Plus className="size-4" /> খরচ যোগ করুন</Button>
-    </div>
-  );
-}
-
-function WorkForm({ onDone }: { onDone: () => void }) {
-  const { user } = useAuth();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [type, setType] = useState(APP_TYPES[0]?.value ?? "other");
-  const [fee, setFee] = useState("");
-  const [date, setDate] = useState("");
-  const [busy, setBusy] = useState(false);
-  const save = async () => {
-    if (!user || !name.trim()) return toast.error("গ্রাহকের নাম দিন");
-    setBusy(true);
-    const { error } = await supabase.from("applications").insert({
-      user_id: user.id, applicant_name: name.trim(), applicant_phone: phone.trim() || null,
-      app_type: type, customer_fee: Number(fee) || 0, expected_date: date || null,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("নতুন কাজ যোগ হয়েছে");
-    setName(""); setPhone(""); setFee(""); setDate(""); onDone();
-  };
-  return (
-    <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Input placeholder="গ্রাহকের নাম" value={name} onChange={(e) => setName(e.target.value)} />
-        <Input placeholder="মোবাইল (ঐচ্ছিক)" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <select value={type} onChange={(e) => setType(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm">
-          {APP_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-        </select>
-        <Input type="number" inputMode="numeric" placeholder="ফি ৳ (ঐচ্ছিক)" value={fee} onChange={(e) => setFee(e.target.value)} />
-      </div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">ডেলিভারির তারিখ
-        <Input type="date" className="w-auto" value={date} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      <Button className="w-full" disabled={busy} onClick={save}><Plus className="size-4" /> কাজ যোগ করুন</Button>
+    <div className="flex justify-between py-1.5 border-b border-border last:border-0">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium">{value}</span>
     </div>
   );
 }
