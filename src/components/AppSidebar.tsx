@@ -53,7 +53,7 @@ export function AppSidebar() {
 
   const udyoktaItems = [
     { to: "/udyokta", label: "ড্যাশবোর্ড", icon: LayoutDashboard, color: "#2563eb", exact: true },
-    { to: "/hub", label: "কেন্দ্রীয় হাব", icon: Layers, color: "#7c3aed" },
+    { to: "/hub", label: "দৈনিক খাতা", icon: Layers, color: "#7c3aed" },
     { to: "/services", label: "সরকারি সেবা", icon: Globe, color: "#0ea5e9" },
     { to: "/tools", label: "টুলস ও ক্যালকুলেটর", icon: Wrench, color: "#64748b" },
     { to: "/birth", label: "জন্ম নিবন্ধন", icon: BabyIcon, color: "#ec4899" },

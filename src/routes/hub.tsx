@@ -31,15 +31,15 @@ type CustomerRow = {
 
 export const Route = createFileRoute("/hub")({
   validateSearch: (s: Record<string, unknown>) => ({
-    tab: (["overview","customers","applications","ledger","reports"].includes(s.tab as string) ? s.tab : "overview") as HubTab,
+    tab: (["overview","customers","applications","ledger","reports"].includes(s.tab as string) ? s.tab : "applications") as HubTab,
     customer: typeof s.customer === "string" ? s.customer : undefined,
     q: typeof s.q === "string" ? s.q : undefined,
   }),
   head: () => ({
     meta: [
-      { title: "কেন্দ্রীয় হাব — গ্রাহক, আবেদন, হিসাব ও রিপোর্ট" },
+      { title: "দৈনিক খাতা — আবেদন, আয়-ব্যয়, গ্রাহক ও রিপোর্ট" },
       { name: "description", content: "গ্রাহক CRM, আবেদন ট্র্যাকিং, দৈনিক হিসাব এবং আয়ের রিপোর্ট — সব এক জায়গায় সংযুক্ত।" },
-      { property: "og:title", content: "কেন্দ্রীয় হাব — উদ্যোক্তা নেটওয়ার্ক" },
+      { property: "og:title", content: "দৈনিক খাতা — উদ্যোক্তা নেটওয়ার্ক" },
       { property: "og:description", content: "চারটি মডিউল একসাথে কানেক্টেড ভিউতে।" },
       { property: "og:url", content: "https://uddoktanetwork.com/hub" },
     ],
@@ -130,8 +130,8 @@ function HubPage() {
               <LayoutDashboard className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold sm:text-2xl">কেন্দ্রীয় হাব</h1>
-              <p className="text-xs opacity-90 sm:text-sm">গ্রাহক · আবেদন · হিসাব · রিপোর্ট — একসাথে</p>
+              <h1 className="text-xl font-bold sm:text-2xl">দৈনিক খাতা</h1>
+              <p className="text-xs opacity-90 sm:text-sm">আবেদন · আয়-ব্যয় · গ্রাহক · রিপোর্ট — প্রতিদিনের হিসাব এক জায়গায়</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -157,10 +157,10 @@ function HubPage() {
       {/* Tabs */}
       <Tabs value={search.tab} onValueChange={(v) => setTab(v as HubTab)}>
         <TabsList className="grid w-full grid-cols-5 h-auto p-1">
-          <TabTrig value="overview" icon={<LayoutDashboard className="h-4 w-4" />} label="সারাংশ" />
-          <TabTrig value="customers" icon={<UserSquare2 className="h-4 w-4" />} label="গ্রাহক" />
           <TabTrig value="applications" icon={<ClipboardList className="h-4 w-4" />} label="আবেদন" />
           <TabTrig value="ledger" icon={<Wallet className="h-4 w-4" />} label="হিসাব" />
+          <TabTrig value="overview" icon={<LayoutDashboard className="h-4 w-4" />} label="সারাংশ" />
+          <TabTrig value="customers" icon={<UserSquare2 className="h-4 w-4" />} label="গ্রাহক" />
           <TabTrig value="reports" icon={<BarChart3 className="h-4 w-4" />} label="রিপোর্ট" />
         </TabsList>
 
