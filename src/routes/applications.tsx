@@ -51,7 +51,7 @@ export const Route = createFileRoute("/applications")({
   component: () => <AccountGuard allow="udyokta"><AppsPage /></AccountGuard>,
 });
 
-export function AppsPage() {
+export function AppsPage({ embedded = false, onChanged }: { embedded?: boolean; onChanged?: () => void } = {}) {
   const { user } = useAuth();
   const search = useSearch({ strict: false }) as AppsSearch;
   const navigate = useNavigate();
@@ -155,6 +155,7 @@ export function AppsPage() {
     const { error } = await supabase.from("applications").update({ status: next }).eq("id", a.id);
     if (error) return toast.error(error.message);
     setApps((p) => p.map((x) => x.id === a.id ? { ...x, status: next } : x));
+    onChanged?.();
     toast.success(`${STATUS_LABEL[next]} করা হয়েছে`);
   };
 
@@ -165,14 +166,15 @@ export function AppsPage() {
     const { error } = await supabase.from("applications").delete().eq("id", a.id);
     if (error) return toast.error(error.message);
     setApps((p) => p.filter((x) => x.id !== a.id));
+    onChanged?.();
     toast.success("মুছে ফেলা হয়েছে");
   };
 
   return (
     <div className="space-y-6">
-      <section className="hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10">
+      <section className={embedded ? "flex justify-end" : "hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10"}>
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className={embedded ? "hidden" : "flex items-center gap-3"}>
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
               <ClipboardList className="h-6 w-6" />
             </div>
@@ -183,7 +185,7 @@ export function AppsPage() {
           </div>
           <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditing(null); setPrefill(null); } }}>
             <DialogTrigger asChild>
-              <Button variant="secondary" className="gap-1 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+              <Button variant={embedded ? "default" : "secondary"} className="gap-1">
                 <Plus className="h-4 w-4" /> নতুন আবেদন
               </Button>
             </DialogTrigger>
@@ -193,7 +195,7 @@ export function AppsPage() {
                 editing={editing}
                 prefill={prefill}
                 onClose={() => { setOpen(false); setEditing(null); setPrefill(null); }}
-                onSaved={load}
+                onSaved={() => { void load(); onChanged?.(); }}
               />
             )}
           </Dialog>
@@ -338,7 +340,18 @@ export function AppsPage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        embedded ? <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>{["গ্রাহক ও কাজ", "অগ্রগতি", "ডেলিভারি", "ফি / বকেয়া", ""].map((label) => <th key={label} className="px-4 py-3 font-medium">{label}</th>)}</tr></thead>
+            <tbody className="divide-y divide-border">{filtered.map((a) => <tr key={a.id} className="bg-card hover:bg-muted/30">
+              <td className="px-4 py-3"><div className="font-semibold">{a.applicant_name}</div><div className="mt-1 text-xs text-muted-foreground">{a.custom_type || APP_TYPE_LABEL[a.app_type]}{a.applicant_phone && ` · ${a.applicant_phone}`}</div>{a.tracking_no && <div className="text-xs text-muted-foreground">ট্র্যাকিং: {a.tracking_no}</div>}</td>
+              <td className="px-4 py-3"><span className="rounded-md bg-primary/10 px-2 py-1 text-xs text-primary">{STATUS_LABEL[a.status]}</span></td>
+              <td className="px-4 py-3 text-xs">{a.expected_date || "—"}{deliveryAlert(a.expected_date, a.status) === "overdue" && <div className="text-destructive">বিলম্বিত</div>}</td>
+              <td className="px-4 py-3 font-semibold">{bnTk(Number(a.customer_fee))}<div className={`mt-1 text-xs font-normal ${a.paid ? "text-success" : "text-destructive"}`}>{a.paid ? "পরিশোধিত" : "বকেয়া"}</div></td>
+              <td className="px-3 py-3"><div className="flex items-center gap-1">{a.status !== "delivered" && <Button size="icon" variant="ghost" title="পরের ধাপ" aria-label="পরের ধাপ" onClick={() => advanceStatus(a)}><ChevronRight className="h-4 w-4" /></Button>}<Button variant="outline" size="sm" onClick={() => { setEditing(a); setOpen(true); }}>এডিট</Button><Button size="icon" variant="ghost" title="মুছুন" aria-label="মুছুন" onClick={() => remove(a)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <div className="space-y-3">
           {filtered.map((a) => (
             <AppCard key={a.id} app={a}
               onAdvance={() => advanceStatus(a)}
@@ -456,7 +469,7 @@ function AppCard({ app, onAdvance, onEdit, onDelete }: {
   );
 }
 
-function AppDialog({ editing, prefill, onClose, onSaved }: {
+export function AppDialog({ editing, prefill, onClose, onSaved }: {
   editing: Application | null;
   prefill?: { name?: string; phone?: string; nid?: string } | null;
   onClose: () => void;

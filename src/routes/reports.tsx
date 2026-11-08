@@ -49,7 +49,7 @@ function startOfRange(r: Range): Date {
 
 const PIE_COLORS = ["var(--primary)", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#06b6d4", "#84cc16", "#ef4444"];
 
-export function ReportsPage() {
+export function ReportsPage({ embedded = false, onChanged }: { embedded?: boolean; onChanged?: () => void } = {}) {
   const { user } = useAuth();
   const [range, setRange] = usePersistentState<Range>("reports.range", "week");
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
@@ -335,17 +335,21 @@ export function ReportsPage() {
 
   const markPaid = async (id: string) => {
     const target = dueAll.find((e) => e.id === id); if (!target) return;
-    const { error } = await supabase.from("ledger_entries").update({ paid: true, due_amount: 0 }).eq("id", id);
+    const entry = dueAll.find((e) => e.id === id);
+    const { error } = entry?.application_id
+      ? await supabase.from("applications").update({ paid: true }).eq("id", entry.application_id)
+      : await supabase.from("ledger_entries").update({ paid: true, due_amount: 0 }).eq("id", id);
     if (error) return toast.error(error.message);
     setDueAll((p) => p.filter((e) => e.id !== id));
+    onChanged?.();
     toast.success("পরিশোধিত হিসেবে চিহ্নিত");
   };
 
   return (
     <div className="space-y-6">
-      <section className="hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10">
+      <section className={embedded ? "border-b border-border pb-4" : "hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10"}>
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className={embedded ? "hidden" : "flex items-center gap-3"}>
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
               <BarChart3 className="h-6 w-6" />
             </div>
@@ -354,12 +358,11 @@ export function ReportsPage() {
               <p className="mt-0.5 text-sm opacity-90">দিন/সপ্তাহ/মাস ভিত্তিক সেবা, ফি ও বকেয়ার বিশ্লেষণ</p>
             </div>
           </div>
-          <div className="flex items-center gap-1 rounded-xl bg-primary-foreground/15 p-1 backdrop-blur">
+          <div className={embedded ? "flex items-center gap-1" : "flex items-center gap-1 rounded-xl bg-primary-foreground/15 p-1 backdrop-blur"}>
             {(["week", "month", "year"] as Range[]).map((r) => (
-              <button key={r} onClick={() => setRange(r)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${range === r ? "bg-primary-foreground text-primary" : "hover:bg-primary-foreground/20"}`}>
+              <Button key={r} onClick={() => setRange(r)} size="sm" variant={range === r ? "default" : "ghost"}>
                 {r === "week" ? "৭ দিন" : r === "month" ? "৩০ দিন" : "১ বছর"}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

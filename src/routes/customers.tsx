@@ -90,7 +90,7 @@ function daysSince(iso?: string) {
   return (Date.now() - new Date(iso).getTime()) / 86400000;
 }
 
-export function CustomersPage() {
+export function CustomersPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
@@ -126,6 +126,7 @@ export function CustomersPage() {
       const ph = (c.phone || "").replace(/\D/g, "");
       const nd = (c.nid || "").replace(/\D/g, "");
       const matched = apps.filter((a) => {
+        if (a.customer_id) return a.customer_id === c.id;
         const aph = (a.applicant_phone || "").replace(/\D/g, "");
         const and = (a.applicant_nid || "").replace(/\D/g, "");
         if (ph && aph && aph === ph) return true;
@@ -243,13 +244,13 @@ export function CustomersPage() {
   };
 
   return (
-    <div className="container max-w-6xl py-4 sm:py-6 space-y-5">
+    <div className={embedded ? "space-y-5" : "container max-w-6xl py-4 sm:py-6 space-y-5"}>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/15 via-fuchsia-500/10 to-sky-500/10 p-5 sm:p-6">
-        <div aria-hidden className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-fuchsia-500/15 blur-3xl" />
+      <section className={embedded ? "space-y-4" : "relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/15 via-fuchsia-500/10 to-sky-500/10 p-5 sm:p-6"}>
+        {!embedded && <><div aria-hidden className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-fuchsia-500/15 blur-3xl" /></>}
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+          <div className={embedded ? "hidden" : ""}>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-background/60 px-3 py-1 text-[11px] font-medium text-primary backdrop-blur">
               <Sparkles className="h-3 w-3" /> গ্রাহক সম্পর্ক ব্যবস্থাপনা
             </div>

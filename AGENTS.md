@@ -1,1 +1,2 @@
 - The AI photo editor uses a full-width workspace in AppLayout; other pages keep their constrained layout so editor controls can use available horizontal space without changing unrelated pages.
+- Daily notebook reuses the existing application, ledger, customer and report workflows in embedded mode; application-linked financial edits go through the application source of truth to keep trigger-generated income and customer balances consistent.

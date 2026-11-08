@@ -15,6 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { bn, bnTk, type LedgerEntry } from "@/lib/applications";
 import { printReceipt } from "@/lib/receipt";
+import { AppDialog } from "@/routes/applications";
+import type { Application } from "@/lib/applications";
 
 export const Route = createFileRoute("/ledger")({
   head: () => ({
@@ -61,16 +63,27 @@ function shiftDate(iso: string, days: number) {
   const d = new Date(iso); d.setDate(d.getDate() + days); return todayISO(d);
 }
 
-export function LedgerPage() {
+export function LedgerPage({ embedded = false, selectedDate, onDateChange, onChanged }: { embedded?: boolean; selectedDate?: string; onDateChange?: (date: string) => void; onChanged?: () => void } = {}) {
   const { user } = useAuth();
-  const [date, setDate] = useState(todayISO());
+  const [date, setDate] = useState(selectedDate ?? todayISO());
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [openService, setOpenService] = useState(false);
   const [openExpense, setOpenExpense] = useState(false);
   const [editingService, setEditingService] = useState<LedgerEntry | null>(null);
   const [editingExpense, setEditingExpense] = useState<LedgerEntry | null>(null);
+  const [editingWork, setEditingWork] = useState<Application | null>(null);
 
+  const editService = async (entry: LedgerEntry) => {
+    if (!entry.application_id) { setEditingService(entry); return; }
+    const { data, error } = await supabase.from("applications").select("*").eq("id", entry.application_id).single();
+    if (error) { toast.error("কাজের তথ্য পাওয়া যায়নি"); return; }
+    setEditingWork(data as Application);
+  };
+
+  useEffect(() => { if (selectedDate) setDate(selectedDate); }, [selectedDate]);
+
+  const saved = () => { void load(); onChanged?.(); };
   const load = async () => {
     if (!user) return;
     setLoading(true);
@@ -119,18 +132,18 @@ export function LedgerPage() {
     const prev = entries;
     setEntries((p) => p.filter((e) => e.id !== id));
     const { error } = await supabase.from("ledger_entries").delete().eq("id", id);
-    if (error) { toast.error(error.message); setEntries(prev); }
+    if (error) { toast.error(error.message); setEntries(prev); } else onChanged?.();
   };
 
   const togglePaid = async (e: LedgerEntry) => {
     const newPaid = !e.paid;
     const newDue = newPaid ? 0 : Number(e.customer_fee) * e.quantity;
-    const { error } = await supabase
-      .from("ledger_entries")
-      .update({ paid: newPaid, due_amount: newDue })
-      .eq("id", e.id);
+    const { error } = e.application_id
+      ? await supabase.from("applications").update({ paid: newPaid }).eq("id", e.application_id)
+      : await supabase.from("ledger_entries").update({ paid: newPaid, due_amount: newDue }).eq("id", e.id);
     if (error) return toast.error(error.message);
     setEntries((p) => p.map((x) => x.id === e.id ? { ...x, paid: newPaid, due_amount: newDue } : x));
+    onChanged?.();
   };
 
   const services = entries.filter((e) => e.kind === "service");
@@ -139,7 +152,7 @@ export function LedgerPage() {
 
   return (
     <div className="space-y-6">
-      <section className="hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10">
+      {!embedded && <section className="hero-mesh relative rounded-3xl px-5 py-7 shadow-glow sm:px-8 sm:py-10">
         <div className="relative z-10">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15 backdrop-blur">
@@ -176,36 +189,25 @@ export function LedgerPage() {
             )}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Quick action buttons — large, prominent, easy to tap */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="flex flex-wrap gap-2">
         <Dialog open={openService} onOpenChange={setOpenService}>
           <DialogTrigger asChild>
-            <button className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-emerald-500/10 to-emerald-500/5 px-4 py-6 text-emerald-700 shadow-card transition-all hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] dark:text-emerald-300 sm:py-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/20 sm:h-14 sm:w-14">
-                <Plus className="h-6 w-6 sm:h-7 sm:w-7" />
-              </div>
-              <div className="text-base font-bold sm:text-lg">নতুন সেবা যোগ</div>
-              <div className="text-[11px] opacity-70">গ্রাহকের সেবা এন্ট্রি</div>
-            </button>
+            <Button className="gap-2"><Plus className="h-4 w-4" /> নতুন সেবা যোগ</Button>
           </DialogTrigger>
-          <ServiceDialog onClose={() => setOpenService(false)} onSaved={load} date={date} />
+          <ServiceDialog onClose={() => setOpenService(false)} onSaved={saved} date={date} />
         </Dialog>
         <Dialog open={openExpense} onOpenChange={setOpenExpense}>
           <DialogTrigger asChild>
-            <button className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/15 via-amber-500/10 to-amber-500/5 px-4 py-6 text-amber-700 shadow-card transition-all hover:scale-[1.02] hover:shadow-glow active:scale-[0.99] dark:text-amber-300 sm:py-8">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 sm:h-14 sm:w-14">
-                <Wallet className="h-6 w-6 sm:h-7 sm:w-7" />
-              </div>
-              <div className="text-base font-bold sm:text-lg">নতুন খরচ যোগ</div>
-              <div className="text-[11px] opacity-70">দৈনন্দিন খরচ এন্ট্রি</div>
-            </button>
+            <Button variant="outline" className="gap-2"><Wallet className="h-4 w-4" /> নতুন খরচ যোগ</Button>
           </DialogTrigger>
-          <ExpenseDialog onClose={() => setOpenExpense(false)} onSaved={load} date={date} />
+          <ExpenseDialog onClose={() => setOpenExpense(false)} onSaved={saved} date={date} />
         </Dialog>
       </div>
 
+      {!embedded && <>
       {/* Summary tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryTile label="মোট আয়" value={bnTk(summary.income)} icon={<TrendingUp className="h-4 w-4" />} tone="emerald" />
@@ -245,6 +247,7 @@ export function LedgerPage() {
         </div>
       )}
 
+      </>}
       <Tabs defaultValue="services" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="services">সেবা ({bn(services.length)})</TabsTrigger>
@@ -284,7 +287,7 @@ export function LedgerPage() {
                 <button onClick={() => printReceipt(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="রসিদ প্রিন্ট (QR সহ)">
                   <Printer className="h-4 w-4" />
                 </button>
-                <button onClick={() => setEditingService(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="এডিট">
+                <button onClick={() => editService(e)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary" title="এডিট">
                   <Pencil className="h-4 w-4" />
                 </button>
                 <button onClick={() => removeEntry(e.id)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
@@ -324,11 +327,14 @@ export function LedgerPage() {
       </Tabs>
 
       {/* Edit dialogs */}
+      <Dialog open={!!editingWork} onOpenChange={(v) => !v && setEditingWork(null)}>
+        {editingWork && <AppDialog editing={editingWork} onClose={() => setEditingWork(null)} onSaved={saved} />}
+      </Dialog>
       <Dialog open={!!editingService} onOpenChange={(v) => !v && setEditingService(null)}>
         {editingService && (
           <ServiceDialog
             onClose={() => setEditingService(null)}
-            onSaved={load}
+            onSaved={saved}
             date={date}
             editing={editingService}
           />
@@ -338,7 +344,7 @@ export function LedgerPage() {
         {editingExpense && (
           <ExpenseDialog
             onClose={() => setEditingExpense(null)}
-            onSaved={load}
+            onSaved={saved}
             date={date}
             editing={editingExpense}
           />
@@ -379,7 +385,7 @@ function SummaryTile({ label, value, icon, tone }: {
   );
 }
 
-function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
+export function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
   const pad = (n: number) => String(n).padStart(2, "0");
   const initDt = editing?.created_at ? new Date(editing.created_at) : new Date();
@@ -422,9 +428,11 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
       paid, due_amount: due,
       ...(createdAtIso ? { created_at: createdAtIso } : {}),
     };
-    const { error } = editing
-      ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
-      : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "service" });
+    const { error } = editing?.application_id
+      ? await supabase.from("applications").update({ customer_fee: customer * qty, govt_fee: govt * qty, applicant_name: name.trim() || editing.customer_name || "গ্রাহক", applicant_phone: phone.trim() || null, paid, ...(createdAtIso ? { created_at: createdAtIso } : {}) }).eq("id", editing.application_id)
+      : editing
+        ? await supabase.from("ledger_entries").update(payload).eq("id", editing.id)
+        : await supabase.from("ledger_entries").insert({ ...payload, user_id: user.id, kind: "service" });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(editing ? "আপডেট হয়েছে" : "সেবা যোগ হয়েছে");
@@ -502,7 +510,7 @@ function ServiceDialog({ onClose, onSaved, date, editing }: { onClose: () => voi
   );
 }
 
-function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
+export function ExpenseDialog({ onClose, onSaved, date, editing }: { onClose: () => void; onSaved: () => void; date: string; editing?: LedgerEntry }) {
   const { user } = useAuth();
   const pad = (n: number) => String(n).padStart(2, "0");
   const initDt = editing?.created_at ? new Date(editing.created_at) : new Date();

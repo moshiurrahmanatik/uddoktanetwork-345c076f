@@ -2,3 +2,5 @@
 - [x] Expand the AI photo editor into the unused side space.
 - [x] Verify the expanded editor layout and 40×50 preset; no horizontal overflow at 1280px.
 - [ ] Passport download verification is blocked because the download control becomes unavailable after the authenticated account gates load.
+- [ ] Rebuild দৈনিক খাতা with clean connected work, income, expense, customer and report views while preserving existing functions.
+- [ ] Verify new work creates linked income and customer records and test desktop/mobile layout.

@@ -181,6 +181,21 @@ a[href*="lovable.app"][class*="badge" i],
   }
 }
 
+/* The daily notebook is a restrained working ledger, not a promotional page. */
+.daily-khata { letter-spacing: 0; }
+.daily-khata .card-premium,
+.daily-khata .stat-tile {
+  border-radius: 0.5rem;
+  background: var(--card);
+  box-shadow: none;
+  transform: none;
+}
+.daily-khata .card-premium::before,
+.daily-khata .stat-tile::before { display: none; }
+.daily-khata .card-premium:hover { transform: none; box-shadow: none; }
+.daily-khata [class*="rounded-2xl"],
+.daily-khata [class*="rounded-3xl"] { border-radius: 0.5rem; }
+
 /* সংখ্যাগুলোতেও সাইটের মূল ফন্ট ব্যবহার হবে — মনোস্পেস নয়।
    utilities লেয়ারে রাখা হয়েছে যাতে Tailwind-এর `.font-mono` ইউটিলিটিকে ওভাররাইড করতে পারে। */
 @layer utilities {
