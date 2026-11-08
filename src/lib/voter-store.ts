@@ -350,11 +350,7 @@ export async function ingestPdf(
     source_file: file.name,
   }));
   const CHUNK = 500;
-  for (let i = 0; i < rows.length; i += CHUNK) {
-    const slice = rows.slice(i, i + CHUNK);
-    const { error } = await supabase.from("voter_records").insert(slice);
-    if (error) throw new Error(error.message);
-  }
+  await insertParallel(rows, CHUNK);
 
   await loadFromCloud(true);
   return { added: parsed.length, uploadId: up.id, area: header.area.en, usedOcr };
@@ -465,16 +461,30 @@ export async function ingestExcel(
   }));
   const CHUNK = 500;
   onProgress?.({ stage: "insert", processed: 0, total: rows.length });
-  for (let i = 0; i < rows.length; i += CHUNK) {
-    const slice = rows.slice(i, i + CHUNK);
-    const { error } = await supabase.from("voter_records").insert(slice);
-    if (error) throw new Error(error.message);
-    onProgress?.({ stage: "insert", processed: Math.min(i + CHUNK, rows.length), total: rows.length });
-  }
+  await insertParallel(rows, CHUNK, (done) =>
+    onProgress?.({ stage: "insert", processed: done, total: rows.length }),
+  );
 
   onProgress?.({ stage: "done", processed: rows.length, total: rows.length });
   await loadFromCloud(true);
   return { added: parsed.length, uploadId: up.id, area: areaName };
+}
+
+// Insert rows in chunks, 4 requests at a time (much faster than one-by-one).
+async function insertParallel(rows: any[], chunk: number, onDone?: (n: number) => void) {
+  const slices: any[][] = [];
+  for (let i = 0; i < rows.length; i += chunk) slices.push(rows.slice(i, i + chunk));
+  let next = 0, done = 0;
+  const worker = async () => {
+    while (next < slices.length) {
+      const s = slices[next++];
+      const { error } = await supabase.from("voter_records").insert(s);
+      if (error) throw new Error(error.message);
+      done += s.length;
+      onDone?.(done);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, slices.length) }, worker));
 }
 
 export type VoterInput = {
