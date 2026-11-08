@@ -20,8 +20,10 @@ import { AppsPage } from "@/routes/applications";
 import { LedgerPage } from "@/routes/ledger";
 import { ReportsPage } from "@/routes/reports";
 import { CustomersPage } from "@/routes/customers";
+import { TodayKhata } from "@/components/hub/TodayKhata";
+import { NotebookPen } from "lucide-react";
 
-type HubTab = "overview" | "customers" | "applications" | "ledger" | "reports";
+type HubTab = "today" | "overview" | "customers" | "applications" | "ledger" | "reports";
 
 type CustomerRow = {
   id: string; user_id: string; name: string; phone: string | null;
@@ -31,7 +33,7 @@ type CustomerRow = {
 
 export const Route = createFileRoute("/hub")({
   validateSearch: (s: Record<string, unknown>) => ({
-    tab: (["overview","customers","applications","ledger","reports"].includes(s.tab as string) ? s.tab : "applications") as HubTab,
+    tab: (["today","overview","customers","applications","ledger","reports"].includes(s.tab as string) ? s.tab : "today") as HubTab,
     customer: typeof s.customer === "string" ? s.customer : undefined,
     q: typeof s.q === "string" ? s.q : undefined,
   }),
@@ -156,7 +158,8 @@ function HubPage() {
 
       {/* Tabs */}
       <Tabs value={search.tab} onValueChange={(v) => setTab(v as HubTab)}>
-        <TabsList className="grid w-full grid-cols-5 h-auto p-1">
+        <TabsList className="grid w-full grid-cols-6 h-auto p-1">
+          <TabTrig value="today" icon={<NotebookPen className="h-4 w-4" />} label="আজকের খাতা" />
           <TabTrig value="applications" icon={<ClipboardList className="h-4 w-4" />} label="আবেদন" />
           <TabTrig value="ledger" icon={<Wallet className="h-4 w-4" />} label="হিসাব" />
           <TabTrig value="overview" icon={<LayoutDashboard className="h-4 w-4" />} label="সারাংশ" />
@@ -168,6 +171,9 @@ function HubPage() {
           <p className="text-sm text-muted-foreground p-6 text-center">লোড হচ্ছে…</p>
         ) : (
           <>
+            <TabsContent value="today" className="mt-4">
+              <TodayKhata userId={user!.id} apps={apps} ledger={ledger} onChanged={load} onGoApps={() => setTab("applications")} />
+            </TabsContent>
             <TabsContent value="overview" className="mt-4">
               <OverviewTab customers={customers} apps={apps} ledger={ledger} customerAgg={customerAgg} onOpenCustomer={openCustomer} />
             </TabsContent>
