@@ -4,3 +4,4 @@
 - [ ] Passport download verification is blocked because the download control becomes unavailable after the authenticated account gates load.
 - [ ] Rebuild দৈনিক খাতা with clean connected work, income, expense, customer and report views while preserving existing functions.
 - [ ] Verify new work creates linked income and customer records and test desktop/mobile layout.
+- [ ] Verify ZiniPay settings and test checkout after Lovable Cloud is resumed; currently blocked because Cloud is paused.
