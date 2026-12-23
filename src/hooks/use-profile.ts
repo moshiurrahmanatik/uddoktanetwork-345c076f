@@ -35,47 +35,99 @@ export type Profile = {
   org_division: string | null;
   org_address: string | null;
   profile_completed_at: string | null;
-
 };
+
+type SharedState = {
+  uid: string | null;
+  profile: Profile | null;
+  isAdmin: boolean;
+  loading: boolean;
+};
+
+let sharedState: SharedState = { uid: null, profile: null, isAdmin: false, loading: true };
+let inflightLoad: Promise<void> | null = null;
+const listeners = new Set<(s: SharedState) => void>();
+
+function emit(next: SharedState) {
+  sharedState = next;
+  listeners.forEach((fn) => fn(next));
+}
+
+export function patchSharedProfile(patch: Partial<Profile>) {
+  if (!sharedState.profile) return;
+  emit({ ...sharedState, profile: { ...sharedState.profile, ...patch }, loading: false });
+}
 
 export function useProfile() {
   const { user, loading: authLoading } = useAuth();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  const refresh = useCallback(async () => {
-    if (!user) {
-      setProfile(null);
-      setIsAdmin(false);
-      setLoading(false);
-      try { localStorage.removeItem("cached_account_type"); } catch { /* ignore */ }
-      return;
-    }
-    setLoading(true);
-    const [{ data: prof }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", user.id),
-    ]);
-    setProfile((prof as Profile) ?? null);
-    setIsAdmin(!!roles?.some((r) => r.role === "admin"));
-    // Cache account_type so sidebar can render the correct variant instantly on next load.
-    try {
-      const at = (prof as Profile | null)?.account_type;
-      if (at) localStorage.setItem("cached_account_type", at);
-    } catch { /* ignore */ }
-    // Auto-sync profile's org name to orgStore so prints/receipts have a default shop name.
-    try {
-      const orgName = (prof as Profile | null)?.org_name?.trim();
-      if (orgName && !orgStore.get().name) orgStore.set({ name: orgName });
-    } catch { /* ignore */ }
-    setLoading(false);
-  }, [user]);
-
+  const [state, setState] = useState<SharedState>(() => sharedState);
 
   useEffect(() => {
-    if (!authLoading) refresh();
-  }, [authLoading, refresh]);
+    listeners.add(setState);
+    setState(sharedState);
+    return () => {
+      listeners.delete(setState);
+    };
+  }, []);
 
-  return { profile, isAdmin, loading: loading || authLoading, refresh, user };
+  const load = useCallback(
+    async (force = false) => {
+      if (!user) {
+        try {
+          localStorage.removeItem("cached_account_type");
+        } catch {
+          /* ignore */
+        }
+        emit({ uid: null, profile: null, isAdmin: false, loading: false });
+        return;
+      }
+      if (!force && sharedState.uid === user.id && !sharedState.loading && sharedState.profile) {
+        return;
+      }
+      if (!force && inflightLoad && sharedState.uid === user.id) {
+        return inflightLoad;
+      }
+      emit({ ...sharedState, uid: user.id, loading: sharedState.uid !== user.id || !sharedState.profile });
+      const task = (async () => {
+        const [{ data: prof }, { data: roles }] = await Promise.all([
+          supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
+          supabase.from("user_roles").select("role").eq("user_id", user.id),
+        ]);
+        const nextProfile = (prof as Profile) ?? null;
+        const nextIsAdmin = !!roles?.some((r: any) => r.role === "admin");
+        try {
+          const at = nextProfile?.account_type;
+          if (at) localStorage.setItem("cached_account_type", at);
+        } catch {
+          /* ignore */
+        }
+        try {
+          const orgName = nextProfile?.org_name?.trim();
+          if (orgName && !orgStore.get().name) orgStore.set({ name: orgName });
+        } catch {
+          /* ignore */
+        }
+        emit({ uid: user.id, profile: nextProfile, isAdmin: nextIsAdmin, loading: false });
+      })().finally(() => {
+        inflightLoad = null;
+      });
+      inflightLoad = task;
+      return task;
+    },
+    [user]
+  );
+
+  const refresh = useCallback(() => load(true), [load]);
+
+  useEffect(() => {
+    if (!authLoading) void load(false);
+  }, [authLoading, load]);
+
+  return {
+    profile: state.profile,
+    isAdmin: state.isAdmin,
+    loading: state.loading || authLoading,
+    refresh,
+    user,
+  };
 }
