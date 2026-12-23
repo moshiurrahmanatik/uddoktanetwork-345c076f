@@ -54,8 +54,48 @@ function emit(next: SharedState) {
 }
 
 export function patchSharedProfile(patch: Partial<Profile>) {
-  if (!sharedState.profile) return;
-  emit({ ...sharedState, profile: { ...sharedState.profile, ...patch }, loading: false });
+  const uid = patch.user_id || patch.id || sharedState.uid;
+  const base: Partial<Profile> =
+    sharedState.profile ??
+    (uid
+      ? {
+          id: uid,
+          user_id: uid,
+          email: null,
+          full_name: null,
+          phone: null,
+          address: null,
+          payment_method: null,
+          payment_reference: null,
+          payment_screenshot_url: null,
+          status: "pending",
+          account_type: "udyokta",
+          notes: null,
+          submitted_at: null,
+          reviewed_at: null,
+          referral_code: null,
+          org_name: null,
+          org_district: null,
+          org_upazila: null,
+          org_union: null,
+          division: null,
+          district: null,
+          upazila: null,
+          union_name: null,
+          village: null,
+          office_type: null,
+          org_division: null,
+          org_address: null,
+          profile_completed_at: null,
+        }
+      : {});
+  if (!uid && !base.id) return;
+  emit({
+    ...sharedState,
+    uid: uid || sharedState.uid,
+    profile: { ...(base as Profile), ...patch } as Profile,
+    loading: false,
+  });
 }
 
 export function useProfile() {
