@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, MapPin, Building2, Save, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useProfile } from "@/hooks/use-profile";
+import { useProfile, patchSharedProfile } from "@/hooks/use-profile";
 import { LocationPicker, type LocationValue } from "@/components/LocationPicker";
 import { toast } from "sonner";
 
@@ -23,7 +23,6 @@ function isProfileComplete(p: any): boolean {
     !!(p.upazila && String(p.upazila).trim());
   if (!base) return false;
   if (p.account_type === "shop" || p.account_type === "freelancer") return true;
-  // udyokta needs office info
   return (
     !!(p.org_name && String(p.org_name).trim()) &&
     !!(p.office_type && String(p.office_type).trim()) &&
@@ -33,10 +32,9 @@ function isProfileComplete(p: any): boolean {
 }
 
 export function ProfileCompletionGate() {
-  const { user, profile, isAdmin, loading, refresh } = useProfile();
+  const { user, profile, isAdmin, loading } = useProfile();
   const skip = !user || loading || isAdmin || isProfileComplete(profile);
 
-  // form state
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [home, setHome] = useState<LocationValue>({ division: "", district: "", upazila: "", union: "" });
@@ -48,7 +46,6 @@ export function ProfileCompletionGate() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // Hydrate from profile when modal opens.
   useEffect(() => {
     if (!profile) return;
     setFullName((profile as any).full_name ?? "");
@@ -91,6 +88,7 @@ export function ProfileCompletionGate() {
     setBusy(true);
     setErr(null);
     try {
+      const nowIso = new Date().toISOString();
       const patch: Record<string, any> = {
         full_name: fullName.trim(),
         phone: phone.trim(),
@@ -99,7 +97,7 @@ export function ProfileCompletionGate() {
         upazila: home.upazila || null,
         union_name: home.union || null,
         village: village.trim() || null,
-        profile_completed_at: new Date().toISOString(),
+        profile_completed_at: nowIso,
       };
       if (isUdyokta) {
         patch.org_name = orgName.trim();
@@ -109,11 +107,17 @@ export function ProfileCompletionGate() {
         patch.org_upazila = office.upazila || null;
         patch.org_union = office.union || null;
         patch.org_address = orgAddress.trim() || null;
+        // Mark submitted right away so the duplicate ApplyForm never pops up afterward
+        if (profile?.status !== "approved") {
+          patch.status = "pending";
+          patch.submitted_at = (profile as any)?.submitted_at || nowIso;
+        }
       }
       const { error } = await supabase.from("profiles").update(patch as never).eq("user_id", user.id);
       if (error) throw error;
+      // Instant shared state update closes modal immediately across all components
+      patchSharedProfile(patch);
       toast.success("প্রোফাইল সম্পন্ন হয়েছে — ধন্যবাদ!");
-      await refresh();
     } catch (e: any) {
       setErr(e?.message ?? "সংরক্ষণ ব্যর্থ");
     } finally {
@@ -137,7 +141,6 @@ export function ProfileCompletionGate() {
             </div>
           </div>
         </div>
-
         <form onSubmit={submit} className="max-h-[70vh] space-y-5 overflow-y-auto px-5 py-5">
           <section className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">ব্যক্তিগত তথ্য</h3>
@@ -146,13 +149,11 @@ export function ProfileCompletionGate() {
               <Input label="মোবাইল নম্বর" type="tel" value={phone} onChange={setPhone} required placeholder="01XXXXXXXXX" />
             </div>
           </section>
-
           <section className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">বাসার ঠিকানা</h3>
             <LocationPicker value={home} onChange={setHome} />
             <Input label="গ্রাম / পাড়া / বাড়ির ঠিকানা (ঐচ্ছিক)" value={village} onChange={setVillage} />
           </section>
-
           {isUdyokta && (
             <section className="space-y-3">
               <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -190,11 +191,9 @@ export function ProfileCompletionGate() {
               />
             </section>
           )}
-
           {err && (
             <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{err}</p>
           )}
-
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"

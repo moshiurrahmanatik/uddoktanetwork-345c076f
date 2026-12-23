@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Send, Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import type { Profile } from "@/hooks/use-profile";
+import { patchSharedProfile, type Profile } from "@/hooks/use-profile";
 
 export function ApplyForm({
   profile,
@@ -18,26 +18,22 @@ export function ApplyForm({
   const [orgUnion, setOrgUnion] = useState(profile?.org_union ?? "");
   const [orgUpazila, setOrgUpazila] = useState(profile?.org_upazila ?? "");
   const [orgDistrict, setOrgDistrict] = useState(profile?.org_district ?? "");
-  const [address, setAddress] = useState(profile?.address ?? "");
+  const [address, setAddress] = useState(profile?.address ?? profile?.org_address ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const doUpdate = async () =>
-    supabase
-      .from("profiles")
-      .update({
-        full_name: fullName.trim(),
-        phone: phone.trim(),
-        org_name: orgName.trim(),
-        org_union: orgUnion.trim() || null,
-        org_upazila: orgUpazila.trim() || null,
-        org_district: orgDistrict.trim() || null,
-        address: address.trim() || null,
-        status: "pending",
-        submitted_at: new Date().toISOString(),
-        notes: null,
-      } as any)
-      .eq("user_id", user!.id);
+  // Keep form auto-filled whenever profile finishes loading or updates
+  useEffect(() => {
+    if (!profile) return;
+    if (profile.full_name) setFullName((v) => v || profile.full_name || "");
+    if (profile.phone) setPhone((v) => v || profile.phone || "");
+    if (profile.org_name) setOrgName((v) => v || profile.org_name || "");
+    if (profile.org_union) setOrgUnion((v) => v || profile.org_union || "");
+    if (profile.org_upazila) setOrgUpazila((v) => v || profile.org_upazila || "");
+    if (profile.org_district) setOrgDistrict((v) => v || profile.org_district || "");
+    const addr = profile.address || profile.org_address;
+    if (addr) setAddress((v) => v || addr || "");
+  }, [profile]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,30 +45,22 @@ export function ApplyForm({
     }
     setBusy(true);
     try {
-      // Refresh token proactively if it's near/after expiry to avoid "JWT expired".
-      const { data: sd } = await supabase.auth.getSession();
-      const exp = sd.session?.expires_at ?? 0;
-      const now = Math.floor(Date.now() / 1000);
-      if (!sd.session || exp - now < 60) {
-        await supabase.auth.refreshSession();
-      }
-
-      let { error } = await doUpdate();
-      if (error) {
-        const msg = (error.message || "").toLowerCase();
-        const expired = msg.includes("jwt") || msg.includes("expired") || (error as any).code === "PGRST301";
-        if (expired) {
-          const { error: rErr } = await supabase.auth.refreshSession();
-          if (rErr) {
-            await supabase.auth.signOut();
-            throw new Error("সেশন মেয়াদোত্তীর্ণ হয়েছে। অনুগ্রহ করে আবার লগইন করুন।");
-          }
-          const retry = await doUpdate();
-          if (retry.error) throw retry.error;
-        } else {
-          throw error;
-        }
-      }
+      const nowIso = new Date().toISOString();
+      const patch = {
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        org_name: orgName.trim(),
+        org_union: orgUnion.trim() || null,
+        org_upazila: orgUpazila.trim() || null,
+        org_district: orgDistrict.trim() || null,
+        address: address.trim() || null,
+        status: "pending" as const,
+        submitted_at: nowIso,
+        notes: null,
+      };
+      const { error } = await supabase.from("profiles").update(patch as any).eq("user_id", user.id);
+      if (error) throw error;
+      patchSharedProfile(patch);
       onSubmitted();
     } catch (e: any) {
       setErr(e?.message ?? "জমা দিতে সমস্যা হয়েছে");
@@ -95,10 +83,8 @@ export function ApplyForm({
           </p>
         </div>
       </div>
-
       <Field label="পূর্ণ নাম" value={fullName} onChange={setFullName} required />
       <Field label="মোবাইল নম্বর" value={phone} onChange={setPhone} required type="tel" />
-
       <Field
         label="প্রতিষ্ঠানের নাম"
         value={orgName}
@@ -106,13 +92,11 @@ export function ApplyForm({
         required
         placeholder="যেমন: ৩নং অমুক ইউনিয়ন পরিষদ / অমুক পৌরসভা"
       />
-
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="ইউনিয়ন (যদি থাকে)" value={orgUnion} onChange={setOrgUnion} />
         <Field label="উপজেলা" value={orgUpazila} onChange={setOrgUpazila} />
       </div>
       <Field label="জেলা" value={orgDistrict} onChange={setOrgDistrict} />
-
       <div>
         <label className="text-sm font-medium">ঠিকানা (ঐচ্ছিক)</label>
         <textarea
@@ -123,9 +107,7 @@ export function ApplyForm({
           placeholder="পরিষদ ভবনের ঠিকানা"
         />
       </div>
-
       {err && <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{err}</p>}
-
       <button
         type="submit"
         disabled={busy}
