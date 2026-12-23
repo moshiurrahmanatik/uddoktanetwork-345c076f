@@ -21,6 +21,73 @@ import {
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 
+// Short-TTL in-memory caches + in-flight deduplication to keep the UI instant
+const profileCache = new Map<string, { data: any; ts: number }>();
+const inflightProfiles = new Map<string, Promise<any>>();
+const rolesCache = new Map<string, { data: any[]; ts: number }>();
+const inflightRoles = new Map<string, Promise<any[]>>();
+const CACHE_TTL_MS = 30_000;
+
+export function invalidateProfileCache(uid?: string) {
+  if (uid) {
+    profileCache.delete(uid);
+    inflightProfiles.delete(uid);
+  } else {
+    profileCache.clear();
+    inflightProfiles.clear();
+    rolesCache.clear();
+    inflightRoles.clear();
+  }
+}
+
+async function fetchProfileCached(uid: string): Promise<any> {
+  const cached = profileCache.get(uid);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
+  }
+  const existing = inflightProfiles.get(uid);
+  if (existing) return existing;
+  const p = (async () => {
+    try {
+      const snap = await getDoc(doc(db, "users", uid));
+      const val = snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      profileCache.set(uid, { data: val, ts: Date.now() });
+      return val;
+    } catch {
+      return null;
+    } finally {
+      inflightProfiles.delete(uid);
+    }
+  })();
+  inflightProfiles.set(uid, p);
+  return p;
+}
+
+async function fetchRolesCached(uid: string): Promise<any[]> {
+  const cached = rolesCache.get(uid);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
+  }
+  const existing = inflightRoles.get(uid);
+  if (existing) return existing;
+  const p = (async () => {
+    try {
+      const snap = await getDocs(collection(db, "users", uid, "user_roles"));
+      const items: any[] = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      rolesCache.set(uid, { data: items, ts: Date.now() });
+      return items;
+    } catch {
+      rolesCache.set(uid, { data: [], ts: Date.now() });
+      return [];
+    } finally {
+      inflightRoles.delete(uid);
+    }
+  })();
+  inflightRoles.set(uid, p);
+  return p;
+}
+
 function normalizeBdPhone(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const digits = raw.replace(/\D/g, "");
@@ -29,22 +96,21 @@ function normalizeBdPhone(raw: unknown): string | null {
   return null;
 }
 
-async function syncPhoneLookup(user: FbUser | null, rawPhone: unknown) {
+// Fire-and-forget lookup sync so writes/logins never block on a second round-trip
+function syncPhoneLookupAsync(user: FbUser | null, rawPhone: unknown) {
   const phone = normalizeBdPhone(rawPhone);
   if (!user || !user.email || !phone) return;
-  try {
-    await setDoc(
-      doc(db, "phone_lookup", phone),
-      {
-        uid: user.uid,
-        email: user.email,
-        updated_at: new Date().toISOString(),
-      },
-      { merge: true }
-    );
-  } catch {
+  void setDoc(
+    doc(db, "phone_lookup", phone),
+    {
+      uid: user.uid,
+      email: user.email,
+      updated_at: new Date().toISOString(),
+    },
+    { merge: true }
+  ).catch(() => {
     // Non-blocking best-effort lookup sync
-  }
+  });
 }
 
 function mapUser(u: FbUser | null) {
@@ -86,7 +152,6 @@ class QueryBuilder {
   private inMemoryFilters: Array<(doc: any) => boolean> = [];
   private isSingle = false;
   private isMaybeSingle = false;
-  private countMode: "exact" | "planned" | "estimated" | null = null;
   private headMode = false;
   private limitCount: number | null = null;
   private orderField: string | null = null;
@@ -102,7 +167,11 @@ class QueryBuilder {
     return this.tableName === "profiles" || this.tableName === "users";
   }
 
-  private getTargetProfileUid(): string | null {
+  private isRolesTable() {
+    return this.tableName === "user_roles";
+  }
+
+  private getTargetUid(): string | null {
     const fromFilter = this.eqValues.user_id || this.eqValues.id;
     if (typeof fromFilter === "string" && fromFilter.trim()) return fromFilter.trim();
     return auth.currentUser?.uid || null;
@@ -110,7 +179,6 @@ class QueryBuilder {
 
   select(_columns = "*", options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }) {
     this.operation = "select";
-    if (options?.count) this.countMode = options.count;
     if (options?.head) this.headMode = options.head;
     return this;
   }
@@ -243,7 +311,7 @@ class QueryBuilder {
 
   async then<TResult1 = any, TResult2 = never>(
     onfulfilled?: ((value: { data: any; error: any; count?: number | null }) => TResult1 | PromiseLike<TResult1>) | null,
-    onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null
+    _onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null
   ): Promise<TResult1 | TResult2> {
     try {
       const colRef = this.getCollectionRef();
@@ -264,8 +332,10 @@ class QueryBuilder {
             created_at: item.created_at || new Date().toISOString(),
           };
           await setDoc(doc(colRef, docId), cleanItem, { merge: true });
-          if (this.isProfileTable() && cleanItem.phone) {
-            await syncPhoneLookup(auth.currentUser, cleanItem.phone);
+          if (this.isProfileTable()) {
+            const prev = profileCache.get(docId)?.data || {};
+            profileCache.set(docId, { data: { ...prev, ...cleanItem }, ts: Date.now() });
+            if (cleanItem.phone) syncPhoneLookupAsync(auth.currentUser, cleanItem.phone);
           }
           insertedData.push(cleanItem);
         }
@@ -279,23 +349,32 @@ class QueryBuilder {
 
       if (this.operation === "update") {
         if (this.isProfileTable()) {
-          const targetUid = this.getTargetProfileUid();
+          const targetUid = this.getTargetUid();
           if (targetUid) {
             const payload = { ...this.payload, updated_at: new Date().toISOString() };
             await setDoc(doc(db, "users", targetUid), payload, { merge: true });
-            if (payload.phone) {
-              await syncPhoneLookup(auth.currentUser, payload.phone);
-            }
+            const prev = profileCache.get(targetUid)?.data || { id: targetUid, user_id: targetUid };
+            profileCache.set(targetUid, { data: { ...prev, ...payload }, ts: Date.now() });
+            if (payload.phone) syncPhoneLookupAsync(auth.currentUser, payload.phone);
             const res = { data: null, error: null, count: 1 };
             return (onfulfilled ? onfulfilled(res) : res) as any;
           }
+        }
+        const idFilter = this.eqValues.id;
+        if (typeof idFilter === "string" && idFilter.trim()) {
+          await setDoc(
+            doc(colRef, idFilter.trim()),
+            { ...this.payload, updated_at: new Date().toISOString() },
+            { merge: true }
+          );
+          const res = { data: null, error: null, count: 1 };
+          return (onfulfilled ? onfulfilled(res) : res) as any;
         }
         const snap = await getDocs(colRef);
         let updatedCount = 0;
         for (const d of snap.docs) {
           const data = d.data();
-          const matches = this.inMemoryFilters.every((fn) => fn(data));
-          if (matches) {
+          if (this.inMemoryFilters.every((fn) => fn(data))) {
             await updateDoc(d.ref, { ...this.payload, updated_at: new Date().toISOString() });
             updatedCount++;
           }
@@ -305,12 +384,17 @@ class QueryBuilder {
       }
 
       if (this.operation === "delete") {
+        const idFilter = this.eqValues.id;
+        if (typeof idFilter === "string" && idFilter.trim()) {
+          await deleteDoc(doc(colRef, idFilter.trim()));
+          const res = { data: null, error: null, count: 1 };
+          return (onfulfilled ? onfulfilled(res) : res) as any;
+        }
         const snap = await getDocs(colRef);
         let deletedCount = 0;
         for (const d of snap.docs) {
           const data = d.data();
-          const matches = this.inMemoryFilters.every((fn) => fn(data));
-          if (matches) {
+          if (this.inMemoryFilters.every((fn) => fn(data))) {
             await deleteDoc(d.ref);
             deletedCount++;
           }
@@ -319,19 +403,18 @@ class QueryBuilder {
         return (onfulfilled ? onfulfilled(res) : res) as any;
       }
 
-      // SELECT — for profiles/users always use direct getDoc to satisfy zero-trust Firestore rules
+      // SELECT — use cached direct doc get for profiles and cached list for user_roles
       let items: any[] = [];
       if (this.isProfileTable()) {
-        const targetUid = this.getTargetProfileUid();
+        const targetUid = this.getTargetUid();
         if (targetUid) {
-          try {
-            const snap = await getDoc(doc(db, "users", targetUid));
-            if (snap.exists()) {
-              items = [{ id: snap.id, ...snap.data() }];
-            }
-          } catch {
-            items = [];
-          }
+          const prof = await fetchProfileCached(targetUid);
+          if (prof) items = [prof];
+        }
+      } else if (this.isRolesTable()) {
+        const targetUid = this.getTargetUid();
+        if (targetUid) {
+          items = [...(await fetchRolesCached(targetUid))];
         }
       } else {
         try {
@@ -359,7 +442,6 @@ class QueryBuilder {
       }
 
       const totalCount = items.length;
-
       if (this.limitCount !== null) {
         items = items.slice(0, this.limitCount);
       }
@@ -399,16 +481,11 @@ export const firebaseAdapter = {
     async signInWithPassword({ email, password }: any) {
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        // Best-effort sync of phone -> email lookup from existing profile doc
-        try {
-          const profSnap = await getDoc(doc(db, "users", cred.user.uid));
-          if (profSnap.exists()) {
-            const p = profSnap.data()?.phone;
-            if (p) await syncPhoneLookup(cred.user, p);
-          }
-        } catch {
-          // ignore
-        }
+        invalidateProfileCache(cred.user.uid);
+        // Non-blocking background sync of phone_lookup
+        void fetchProfileCached(cred.user.uid).then((prof) => {
+          if (prof?.phone) syncPhoneLookupAsync(cred.user, prof.phone);
+        });
         return { data: { user: mapUser(cred.user), session: mapSession(cred.user) }, error: null };
       } catch (err: any) {
         return { data: { user: null, session: null }, error: { message: err?.message || "লগইন ব্যর্থ হয়েছে" } };
@@ -421,30 +498,28 @@ export const firebaseAdapter = {
         const extraData = options?.data || {};
 
         if (extraData.full_name) {
-          await fbUpdateProfile(user, { displayName: extraData.full_name });
+          void fbUpdateProfile(user, { displayName: extraData.full_name }).catch(() => {});
         }
 
         const normalizedPhone = normalizeBdPhone(extraData.phone) || extraData.phone || "";
+        const accountType = extraData.account_type || "udyokta";
+        const initialStatus = accountType === "shop" || accountType === "freelancer" ? "approved" : "pending";
 
-        // Write profile document matching Android schema inside named DB
-        await setDoc(
-          doc(db, "users", user.uid),
-          {
-            id: user.uid,
-            user_id: user.uid,
-            email: user.email,
-            phone: normalizedPhone,
-            full_name: extraData.full_name || "",
-            account_type: extraData.account_type || "udyokta",
-            status: "active",
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            ...extraData,
-          },
-          { merge: true }
-        );
-
-        await syncPhoneLookup(user, normalizedPhone);
+        const docData = {
+          id: user.uid,
+          user_id: user.uid,
+          email: user.email,
+          phone: normalizedPhone,
+          full_name: extraData.full_name || "",
+          account_type: accountType,
+          status: initialStatus,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          ...extraData,
+        };
+        await setDoc(doc(db, "users", user.uid), docData, { merge: true });
+        profileCache.set(user.uid, { data: docData, ts: Date.now() });
+        syncPhoneLookupAsync(user, normalizedPhone);
 
         return { data: { user: mapUser(user), session: mapSession(user) }, error: null };
       } catch (err: any) {
@@ -452,11 +527,13 @@ export const firebaseAdapter = {
       }
     },
     async signOut() {
+      invalidateProfileCache();
       await fbSignOut(auth);
       return { error: null };
     },
     onAuthStateChange(callback: (event: string, session: any) => void) {
       const unsub = onAuthStateChanged(auth, (u) => {
+        if (!u) invalidateProfileCache();
         callback(u ? "SIGNED_IN" : "SIGNED_OUT", mapSession(u));
       });
       return {
@@ -480,13 +557,14 @@ export const firebaseAdapter = {
       if (!u) return { data: null, error: { message: "নট অথেনটিকেটেড" } };
       try {
         if (data?.full_name) {
-          await fbUpdateProfile(u, { displayName: data.full_name });
+          void fbUpdateProfile(u, { displayName: data.full_name }).catch(() => {});
         }
         if (data) {
-          await setDoc(doc(db, "users", u.uid), { ...data, updated_at: new Date().toISOString() }, { merge: true });
-          if (data.phone) {
-            await syncPhoneLookup(u, data.phone);
-          }
+          const patch = { ...data, updated_at: new Date().toISOString() };
+          await setDoc(doc(db, "users", u.uid), patch, { merge: true });
+          const prev = profileCache.get(u.uid)?.data || { id: u.uid, user_id: u.uid };
+          profileCache.set(u.uid, { data: { ...prev, ...patch }, ts: Date.now() });
+          if (data.phone) syncPhoneLookupAsync(u, data.phone);
         }
         return { data: { user: mapUser(u) }, error: null };
       } catch (err: any) {
@@ -575,14 +653,9 @@ export const firebaseAdapter = {
       const uid = args?._user_id || auth.currentUser?.uid;
       const role = args?._role;
       if (!uid || !role) return { data: false, error: null };
-      try {
-        const snap = await getDoc(doc(db, "users", uid));
-        const data = snap.exists() ? snap.data() : null;
-        const isMatch = data?.role === role || data?.account_type === role;
-        return { data: !!isMatch, error: null };
-      } catch {
-        return { data: false, error: null };
-      }
+      const data = await fetchProfileCached(uid);
+      const isMatch = data?.role === role || data?.account_type === role;
+      return { data: !!isMatch, error: null };
     }
     if (fnName === "get_storage_status") {
       return { data: { used_bytes: 1024, limit_bytes: 52428800 }, error: null };
