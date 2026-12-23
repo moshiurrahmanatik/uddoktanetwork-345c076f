@@ -16,16 +16,36 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  query,
   where,
-  orderBy,
-  limit as fsLimit,
-  serverTimestamp,
-  DocumentData,
   QueryConstraint,
-  WhereFilterOp,
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
+
+function normalizeBdPhone(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("8801") && digits.length === 13) return digits.slice(2);
+  if (/^01[3-9]\d{8}$/.test(digits)) return digits;
+  return null;
+}
+
+async function syncPhoneLookup(user: FbUser | null, rawPhone: unknown) {
+  const phone = normalizeBdPhone(rawPhone);
+  if (!user || !user.email || !phone) return;
+  try {
+    await setDoc(
+      doc(db, "phone_lookup", phone),
+      {
+        uid: user.uid,
+        email: user.email,
+        updated_at: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+  } catch {
+    // Non-blocking best-effort lookup sync
+  }
+}
 
 function mapUser(u: FbUser | null) {
   if (!u) return null;
@@ -62,6 +82,7 @@ function mapSession(u: FbUser | null) {
 class QueryBuilder {
   private tableName: string;
   private constraints: QueryConstraint[] = [];
+  private eqValues: Record<string, any> = {};
   private inMemoryFilters: Array<(doc: any) => boolean> = [];
   private isSingle = false;
   private isMaybeSingle = false;
@@ -77,7 +98,17 @@ class QueryBuilder {
     this.tableName = tableName;
   }
 
-  select(columns = "*", options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }) {
+  private isProfileTable() {
+    return this.tableName === "profiles" || this.tableName === "users";
+  }
+
+  private getTargetProfileUid(): string | null {
+    const fromFilter = this.eqValues.user_id || this.eqValues.id;
+    if (typeof fromFilter === "string" && fromFilter.trim()) return fromFilter.trim();
+    return auth.currentUser?.uid || null;
+  }
+
+  select(_columns = "*", options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }) {
     this.operation = "select";
     if (options?.count) this.countMode = options.count;
     if (options?.head) this.headMode = options.head;
@@ -109,6 +140,7 @@ class QueryBuilder {
 
   eq(column: string, value: any) {
     if (value !== undefined) {
+      this.eqValues[column] = value;
       this.constraints.push(where(column, "==", value));
       this.inMemoryFilters.push((d) => d[column] === value);
     }
@@ -192,12 +224,9 @@ class QueryBuilder {
 
   private getCollectionRef() {
     const user = auth.currentUser;
-    // Map profiles/users to top-level "users" collection (matches Android FirebaseRepository)
-    if (this.tableName === "profiles" || this.tableName === "users") {
+    if (this.isProfileTable()) {
       return collection(db, "users");
     }
-
-    // Common shared collections
     const sharedCollections = [
       "admin_config",
       "gov_services",
@@ -206,13 +235,9 @@ class QueryBuilder {
       "print_templates",
       "audit_logs",
     ];
-
     if (sharedCollections.includes(this.tableName) || !user) {
       return collection(db, this.tableName);
     }
-
-    // Default to user subcollection to match Android app's FirebaseRepository layout:
-    // users/{uid}/applications, users/{uid}/ledger, users/{uid}/shop_sales, etc.
     return collection(db, "users", user.uid, this.tableName);
   }
 
@@ -226,9 +251,12 @@ class QueryBuilder {
       if (this.operation === "insert" || this.operation === "upsert") {
         const items = Array.isArray(this.payload) ? this.payload : [this.payload];
         const insertedData: any[] = [];
-
         for (const item of items) {
-          const docId = item.id || (item.user_id && this.tableName === "profiles" ? item.user_id : doc(colRef).id);
+          const docId =
+            item.id ||
+            (this.isProfileTable()
+              ? item.user_id || auth.currentUser?.uid || doc(colRef).id
+              : doc(colRef).id);
           const cleanItem = {
             ...item,
             id: docId,
@@ -236,9 +264,11 @@ class QueryBuilder {
             created_at: item.created_at || new Date().toISOString(),
           };
           await setDoc(doc(colRef, docId), cleanItem, { merge: true });
+          if (this.isProfileTable() && cleanItem.phone) {
+            await syncPhoneLookup(auth.currentUser, cleanItem.phone);
+          }
           insertedData.push(cleanItem);
         }
-
         const res = {
           data: Array.isArray(this.payload) ? insertedData : (this.isSingle ? insertedData[0] : insertedData),
           error: null,
@@ -248,6 +278,18 @@ class QueryBuilder {
       }
 
       if (this.operation === "update") {
+        if (this.isProfileTable()) {
+          const targetUid = this.getTargetProfileUid();
+          if (targetUid) {
+            const payload = { ...this.payload, updated_at: new Date().toISOString() };
+            await setDoc(doc(db, "users", targetUid), payload, { merge: true });
+            if (payload.phone) {
+              await syncPhoneLookup(auth.currentUser, payload.phone);
+            }
+            const res = { data: null, error: null, count: 1 };
+            return (onfulfilled ? onfulfilled(res) : res) as any;
+          }
+        }
         const snap = await getDocs(colRef);
         let updatedCount = 0;
         for (const d of snap.docs) {
@@ -277,21 +319,33 @@ class QueryBuilder {
         return (onfulfilled ? onfulfilled(res) : res) as any;
       }
 
-      // SELECT
+      // SELECT — for profiles/users always use direct getDoc to satisfy zero-trust Firestore rules
       let items: any[] = [];
-      try {
-        const snap = await getDocs(colRef);
-        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-      } catch {
-        items = [];
+      if (this.isProfileTable()) {
+        const targetUid = this.getTargetProfileUid();
+        if (targetUid) {
+          try {
+            const snap = await getDoc(doc(db, "users", targetUid));
+            if (snap.exists()) {
+              items = [{ id: snap.id, ...snap.data() }];
+            }
+          } catch {
+            items = [];
+          }
+        }
+      } else {
+        try {
+          const snap = await getDocs(colRef);
+          snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+        } catch {
+          items = [];
+        }
       }
 
-      // Apply in-memory filters
       if (this.inMemoryFilters.length > 0) {
         items = items.filter((item) => this.inMemoryFilters.every((fn) => fn(item)));
       }
 
-      // Order
       if (this.orderField) {
         const field = this.orderField;
         const asc = this.orderAscending;
@@ -304,18 +358,14 @@ class QueryBuilder {
         });
       }
 
-      // Count
       const totalCount = items.length;
 
-      // Limit
       if (this.limitCount !== null) {
         items = items.slice(0, this.limitCount);
       }
 
       let resultData: any = items;
-      if (this.isSingle) {
-        resultData = items.length > 0 ? items[0] : null;
-      } else if (this.isMaybeSingle) {
+      if (this.isSingle || this.isMaybeSingle) {
         resultData = items.length > 0 ? items[0] : null;
       }
 
@@ -349,6 +399,16 @@ export const firebaseAdapter = {
     async signInWithPassword({ email, password }: any) {
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
+        // Best-effort sync of phone -> email lookup from existing profile doc
+        try {
+          const profSnap = await getDoc(doc(db, "users", cred.user.uid));
+          if (profSnap.exists()) {
+            const p = profSnap.data()?.phone;
+            if (p) await syncPhoneLookup(cred.user, p);
+          }
+        } catch {
+          // ignore
+        }
         return { data: { user: mapUser(cred.user), session: mapSession(cred.user) }, error: null };
       } catch (err: any) {
         return { data: { user: null, session: null }, error: { message: err?.message || "লগইন ব্যর্থ হয়েছে" } };
@@ -364,19 +424,27 @@ export const firebaseAdapter = {
           await fbUpdateProfile(user, { displayName: extraData.full_name });
         }
 
-        // Write profile document matching Android schema
-        await setDoc(doc(db, "users", user.uid), {
-          id: user.uid,
-          user_id: user.uid,
-          email: user.email,
-          phone: extraData.phone || "",
-          full_name: extraData.full_name || "",
-          account_type: extraData.account_type || "udyokta",
-          status: "active",
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          ...extraData,
-        }, { merge: true });
+        const normalizedPhone = normalizeBdPhone(extraData.phone) || extraData.phone || "";
+
+        // Write profile document matching Android schema inside named DB
+        await setDoc(
+          doc(db, "users", user.uid),
+          {
+            id: user.uid,
+            user_id: user.uid,
+            email: user.email,
+            phone: normalizedPhone,
+            full_name: extraData.full_name || "",
+            account_type: extraData.account_type || "udyokta",
+            status: "active",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            ...extraData,
+          },
+          { merge: true }
+        );
+
+        await syncPhoneLookup(user, normalizedPhone);
 
         return { data: { user: mapUser(user), session: mapSession(user) }, error: null };
       } catch (err: any) {
@@ -407,7 +475,7 @@ export const firebaseAdapter = {
         return { data: null, error: { message: err?.message || "পাসওয়ার্ড রিসেট লিংক পাঠাতে ব্যর্থ" } };
       }
     },
-    async updateUser({ data, password }: any) {
+    async updateUser({ data }: any) {
       const u = auth.currentUser;
       if (!u) return { data: null, error: { message: "নট অথেনটিকেটেড" } };
       try {
@@ -416,6 +484,9 @@ export const firebaseAdapter = {
         }
         if (data) {
           await setDoc(doc(db, "users", u.uid), { ...data, updated_at: new Date().toISOString() }, { merge: true });
+          if (data.phone) {
+            await syncPhoneLookup(u, data.phone);
+          }
         }
         return { data: { user: mapUser(u) }, error: null };
       } catch (err: any) {
@@ -423,11 +494,9 @@ export const firebaseAdapter = {
       }
     },
   },
-
   from(tableName: string) {
     return new QueryBuilder(tableName);
   },
-
   storage: {
     from(bucket: string) {
       return {
@@ -442,7 +511,13 @@ export const firebaseAdapter = {
           }
         },
         getPublicUrl(path: string) {
-          return { data: { publicUrl: `https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0646579877.firebasestorage.app/o/${encodeURIComponent(`${bucket}/${path}`)}?alt=media` } };
+          return {
+            data: {
+              publicUrl: `https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0646579877.firebasestorage.app/o/${encodeURIComponent(
+                `${bucket}/${path}`
+              )}?alt=media`,
+            },
+          };
         },
         async download(path: string) {
           try {
@@ -478,21 +553,42 @@ export const firebaseAdapter = {
       };
     },
   },
-
   channel(_channelName: string) {
     return {
       on: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
       subscribe: () => ({ unsubscribe: () => {} }),
     };
   },
-
-  async rpc(fnName: string, _args?: any) {
-    // Graceful fallback for custom RPCs
-    if (fnName === "has_role") return { data: true, error: null };
-    if (fnName === "get_storage_status") return { data: { used_bytes: 1024, limit_bytes: 52428800 }, error: null };
+  async rpc(fnName: string, args?: any) {
+    if (fnName === "auth_email_for_phone") {
+      const normalized = normalizeBdPhone(args?.p_phone ?? args?.phone);
+      if (!normalized) return { data: null, error: null };
+      try {
+        const snap = await getDoc(doc(db, "phone_lookup", normalized));
+        const foundEmail = snap.exists() ? snap.data()?.email : null;
+        return { data: typeof foundEmail === "string" && foundEmail ? foundEmail : null, error: null };
+      } catch {
+        return { data: null, error: null };
+      }
+    }
+    if (fnName === "has_role") {
+      const uid = args?._user_id || auth.currentUser?.uid;
+      const role = args?._role;
+      if (!uid || !role) return { data: false, error: null };
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        const data = snap.exists() ? snap.data() : null;
+        const isMatch = data?.role === role || data?.account_type === role;
+        return { data: !!isMatch, error: null };
+      } catch {
+        return { data: false, error: null };
+      }
+    }
+    if (fnName === "get_storage_status") {
+      return { data: { used_bytes: 1024, limit_bytes: 52428800 }, error: null };
+    }
     return { data: null, error: null };
   },
-
   functions: {
     async invoke(_name: string, _options?: any) {
       return { data: null, error: null };
