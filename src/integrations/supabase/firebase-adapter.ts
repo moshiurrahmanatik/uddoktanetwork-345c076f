@@ -44,6 +44,23 @@ export function invalidateProfileCache(uid?: string) {
   }
 }
 
+const SUPER_ADMIN_UIDS = new Set(["erzNe0XzKlhTxraJdFovh6Km85h1"]);
+const SUPER_ADMIN_EMAILS = new Set([
+  "moshiuratik@gmail.com",
+  "admin@uddoktanetwork.com",
+  "admin@uddoktanetwork.local",
+]);
+
+function isSuperAdminIdentity(uid?: string | null, u: FbUser | null = auth.currentUser): boolean {
+  if (uid && SUPER_ADMIN_UIDS.has(uid)) return true;
+  if (u && uid && u.uid !== uid) return false;
+  const email = (u?.email || "").trim().toLowerCase();
+  if (!email) return false;
+  if (SUPER_ADMIN_EMAILS.has(email)) return true;
+  if (email === "moshiurrahmanatik@gmail.com" && u?.emailVerified) return true;
+  return false;
+}
+
 async function fetchProfileCached(uid: string): Promise<any> {
   const cached = profileCache.get(uid);
   if (cached && cached.data && Date.now() - cached.ts < CACHE_TTL_MS) {
@@ -62,12 +79,36 @@ async function fetchProfileCached(uid: string): Promise<any> {
           // keep snap
         }
       }
-      const val = snap.exists() ? { id: snap.id, user_id: snap.id, ...snap.data() } : null;
+      const isSuper = isSuperAdminIdentity(uid);
+      let val = snap.exists() ? { id: snap.id, user_id: snap.id, ...snap.data() } : null;
+      if (isSuper) {
+        val = {
+          id: uid,
+          user_id: uid,
+          email: auth.currentUser?.email || "moshiuratik@gmail.com",
+          full_name: auth.currentUser?.displayName || "Super Admin",
+          ...(val || {}),
+          account_type: (val as any)?.account_type || "admin",
+          status: (val as any)?.status || "approved",
+          profile_completed_at: (val as any)?.profile_completed_at || (val as any)?.submitted_at || new Date().toISOString(),
+        };
+      }
       if (val) {
         profileCache.set(uid, { data: val, ts: Date.now() });
       }
       return val;
     } catch {
+      if (isSuperAdminIdentity(uid)) {
+        return {
+          id: uid,
+          user_id: uid,
+          email: auth.currentUser?.email || "moshiuratik@gmail.com",
+          full_name: auth.currentUser?.displayName || "Super Admin",
+          account_type: "admin",
+          status: "approved",
+          profile_completed_at: new Date().toISOString(),
+        };
+      }
       return null;
     } finally {
       inflightProfiles.delete(uid);
@@ -127,6 +168,9 @@ async function fetchRolesCached(uid: string): Promise<any[]> {
       } catch {
         // ignore
       }
+    }
+    if (isSuperAdminIdentity(uid) && !items.some((r) => r.role === "admin")) {
+      items.push({ id: "admin", user_id: uid, role: "admin" });
     }
     if (items.length > 0) {
       rolesCache.set(uid, { data: items, ts: Date.now() });
@@ -720,8 +764,11 @@ export const firebaseAdapter = {
     }
     if (fnName === "has_role") {
       const uid = args?._user_id || auth.currentUser?.uid;
-      const role = args?._role;
+      const role = typeof args?._role === "string" ? args._role.trim().toLowerCase() : args?._role;
       if (!uid || !role) return { data: false, error: null };
+      if (role === "admin" && isSuperAdminIdentity(uid)) return { data: true, error: null };
+      const roles = await fetchRolesCached(uid);
+      if (roles.some((r) => r.role === role)) return { data: true, error: null };
       const data = await fetchProfileCached(uid);
       const isMatch = data?.role === role || data?.account_type === role;
       return { data: !!isMatch, error: null };
