@@ -166,7 +166,7 @@ export function useProfile() {
   return {
     profile: state.profile,
     isAdmin: state.isAdmin,
-    loading: state.loading || authLoading,
+    loading: state.loading || authLoading || (!!user && state.uid !== user.id),
     refresh,
     user,
   };
