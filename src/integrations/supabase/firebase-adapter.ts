@@ -495,15 +495,19 @@ class QueryBuilder {
 export const firebaseAdapter = {
   auth: {
     async getUser() {
+      await auth.authStateReady();
       const u = auth.currentUser;
       return { data: { user: mapUser(u) }, error: null };
     },
     async getSession() {
+      await auth.authStateReady();
       const u = auth.currentUser;
       return { data: { session: mapSession(u) }, error: null };
     },
     async refreshSession() {
+      await auth.authStateReady();
       const u = auth.currentUser;
+      if (u) await u.getIdToken(true).catch(() => {});
       return { data: { session: mapSession(u) }, error: null };
     },
     async signInWithPassword({ email, password }: any) {
