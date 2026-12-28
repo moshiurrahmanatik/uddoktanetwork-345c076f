@@ -48,6 +48,20 @@ let sharedState: SharedState = { uid: null, profile: null, isAdmin: false, loadi
 let inflightLoad: Promise<void> | null = null;
 const listeners = new Set<(s: SharedState) => void>();
 
+const SUPER_ADMIN_UIDS = new Set(["erzNe0XzKlhTxraJdFovh6Km85h1"]);
+const SUPER_ADMIN_EMAILS = new Set([
+  "moshiuratik@gmail.com",
+  "admin@uddoktanetwork.com",
+  "admin@uddoktanetwork.local",
+]);
+
+export function isSuperAdminUser(user: { id?: string | null; email?: string | null } | null | undefined): boolean {
+  if (!user) return false;
+  if (user.id && SUPER_ADMIN_UIDS.has(user.id)) return true;
+  const email = (user.email || "").trim().toLowerCase();
+  return !!email && SUPER_ADMIN_EMAILS.has(email);
+}
+
 function emit(next: SharedState) {
   sharedState = next;
   listeners.forEach((fn) => fn(next));
@@ -134,7 +148,7 @@ export function useProfile() {
           supabase.from("user_roles").select("role").eq("user_id", user.id),
         ]);
         const nextProfile = (prof as Profile) ?? null;
-        const nextIsAdmin = !!roles?.some((r: any) => r.role === "admin");
+        const nextIsAdmin = isSuperAdminUser(user) || !!roles?.some((r: any) => r.role === "admin");
         try {
           const at = nextProfile?.account_type;
           if (at) localStorage.setItem("cached_account_type", at);
@@ -165,7 +179,7 @@ export function useProfile() {
 
   return {
     profile: state.profile,
-    isAdmin: state.isAdmin,
+    isAdmin: state.isAdmin || isSuperAdminUser(user),
     loading: state.loading || authLoading || (!!user && state.uid !== user.id),
     refresh,
     user,
