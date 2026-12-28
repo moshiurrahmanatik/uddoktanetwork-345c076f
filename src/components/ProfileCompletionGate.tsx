@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, MapPin, Building2, Save, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useProfile, patchSharedProfile } from "@/hooks/use-profile";
+import { useProfile, patchSharedProfile, isSuperAdminUser } from "@/hooks/use-profile";
 import { LocationPicker, type LocationValue } from "@/components/LocationPicker";
 import { toast } from "sonner";
 
@@ -36,7 +36,7 @@ function isProfileComplete(p: any): boolean {
 export function ProfileCompletionGate() {
   const { user, profile, isAdmin, loading } = useProfile();
   const [saved, setSaved] = useState(false);
-  const skip = !user || loading || isAdmin || saved || isProfileComplete(profile);
+  const skip = !user || loading || isAdmin || isSuperAdminUser(user) || saved || isProfileComplete(profile);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
