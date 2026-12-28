@@ -15,6 +15,7 @@ const OFFICE_TYPES: { v: string; label: string }[] = [
 
 function isProfileComplete(p: any): boolean {
   if (!p) return false;
+  if (p.account_type === "admin") return true;
   const base =
     !!(p.full_name && String(p.full_name).trim()) &&
     !!(p.phone && String(p.phone).trim()) &&
@@ -22,6 +23,7 @@ function isProfileComplete(p: any): boolean {
     !!(p.district && String(p.district).trim()) &&
     !!(p.upazila && String(p.upazila).trim());
   if (!base) return false;
+  if (p.profile_completed_at) return true;
   if (p.account_type === "shop" || p.account_type === "freelancer") return true;
   return (
     !!(p.org_name && String(p.org_name).trim()) &&
@@ -33,7 +35,8 @@ function isProfileComplete(p: any): boolean {
 
 export function ProfileCompletionGate() {
   const { user, profile, isAdmin, loading } = useProfile();
-  const skip = !user || loading || isAdmin || isProfileComplete(profile);
+  const [saved, setSaved] = useState(false);
+  const skip = !user || loading || isAdmin || saved || isProfileComplete(profile);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -45,6 +48,10 @@ export function ProfileCompletionGate() {
   const [orgAddress, setOrgAddress] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSaved(false);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!profile) return;
@@ -90,6 +97,10 @@ export function ProfileCompletionGate() {
     try {
       const nowIso = new Date().toISOString();
       const patch: Record<string, any> = {
+        id: user.id,
+        user_id: user.id,
+        email: profile?.email || user.email || null,
+        account_type: profile?.account_type || "udyokta",
         full_name: fullName.trim(),
         phone: phone.trim(),
         division: home.division || null,
@@ -107,7 +118,6 @@ export function ProfileCompletionGate() {
         patch.org_upazila = office.upazila || null;
         patch.org_union = office.union || null;
         patch.org_address = orgAddress.trim() || null;
-        // Mark submitted right away so the duplicate ApplyForm never pops up afterward
         if (profile?.status !== "approved") {
           patch.status = "pending";
           patch.submitted_at = (profile as any)?.submitted_at || nowIso;
@@ -115,8 +125,8 @@ export function ProfileCompletionGate() {
       }
       const { error } = await supabase.from("profiles").update(patch as never).eq("user_id", user.id);
       if (error) throw error;
-      // Instant shared state update closes modal immediately across all components
       patchSharedProfile(patch);
+      setSaved(true);
       toast.success("প্রোফাইল সম্পন্ন হয়েছে — ধন্যবাদ!");
     } catch (e: any) {
       setErr(e?.message ?? "সংরক্ষণ ব্যর্থ");
