@@ -15,6 +15,7 @@ const OFFICE_TYPES: { v: string; label: string }[] = [
 
 function isProfileComplete(p: any): boolean {
   if (!p) return false;
+  if (p.account_type === "admin") return true;
   const base =
     !!(p.full_name && String(p.full_name).trim()) &&
     !!(p.phone && String(p.phone).trim()) &&
@@ -22,6 +23,7 @@ function isProfileComplete(p: any): boolean {
     !!(p.district && String(p.district).trim()) &&
     !!(p.upazila && String(p.upazila).trim());
   if (!base) return false;
+  if (p.profile_completed_at) return true;
   if (p.account_type === "shop" || p.account_type === "freelancer") return true;
   return (
     !!(p.org_name && String(p.org_name).trim()) &&
